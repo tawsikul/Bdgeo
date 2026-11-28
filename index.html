@@ -14,12 +14,12 @@
 <title>Bangladesh Geography Olympiad</title>
 <meta name="description" content="Register, follow notices, sit online exams and count down to the next round of the Bangladesh Geography Olympiad.">
 <meta name="theme-color" content="#04214f">
-<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=2">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
-<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="/icon-180.png?v=2">
 <meta property="og:title" content="Bangladesh Geography Olympiad">
 <meta property="og:image" content="https://geographyolympiad.org/icon-512.png?v=2">
-<link rel="preload" as="image" href="media/earthmap.jpg">
+<link rel="preload" as="image" href="/media/earthmap.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -2490,6 +2490,11 @@ const versionName = m => { const v = VERSIONS.find(x => x[0] === m); return v ? 
 /* a Bangladeshi mobile number: 01XXXXXXXXX, with or without +88 in front; spaces and dashes are ignored */
 const phoneProblem = v => (/^(\+?88)?01[3-9]\d{8}$/.test(String(v || '').replace(/[\s-]/g, '')) ? '' : 'Check the contact number. It should look like 018XXXXXXXX (11 digits).');
 
+/* true on the real website, where pages have plain addresses (/about); false when the site is opened as a file */
+const PATHS = /^https?:$/.test(location.protocol);
+/* where the site's own files (sounds, the map, the map library) are fetched from */
+const ROOT = PATHS ? '/' : '';
+
 /* ---------- the data layer ----------
    Every page reads and writes through Store. In this preview the data lives in the
    browser. For the real site the same functions will talk to the online database,
@@ -2633,6 +2638,8 @@ function seed() {
    Without them it runs as a preview and keeps sample data in the browser. */
 const SUPA = { url: 'https://wbnrpdphtktkugyzmlce.supabase.co', key: 'sb_publishable_IbnmiMjt68kVLfllTjhPYg_EYtqKkma' };
 const WANT_CLOUD = SUPA.url.indexOf('https://') === 0;
+/* where a confirmation or password email sends the person back to: the home page */
+const SITE_HOME = PATHS ? location.origin + '/' : location.origin + location.pathname;
 const CLOUD = WANT_CLOUD && !!(window.supabase && window.supabase.createClient);
 const sb = CLOUD ? window.supabase.createClient(SUPA.url, SUPA.key) : null;
 /* registration numbers are digits only: the year, the number of the olympiad, then the student's own serial */
@@ -2791,7 +2798,7 @@ const Store = (() => {
       const more = { dob: d.dob || '', gender: d.gender || '', medium: d.medium || '', guardianName: (d.guardianName || '').trim(), guardianPhone: (d.guardianPhone || '').trim(), address: (d.address || '').trim() };
       if (CLOUD) return (async () => {
         try {
-          const r = await sb.auth.signUp({ email, password: d.password, options: { emailRedirectTo: location.origin + location.pathname, data: { name: d.name.trim(), phone: d.phone.trim(), institution: d.institution.trim(), klass: +d.klass, region: d.region, district: d.district || '', ...more } } });
+          const r = await sb.auth.signUp({ email, password: d.password, options: { emailRedirectTo: SITE_HOME, data: { name: d.name.trim(), phone: d.phone.trim(), institution: d.institution.trim(), klass: +d.klass, region: d.region, district: d.district || '', ...more } } });
           if (r.error) return { error: friendly(r.error) };
           if (!r.data.session) return { confirm: true, email };
           await refresh(); const u = me();
@@ -2834,7 +2841,7 @@ const Store = (() => {
       if (CLOUD) ok(await sb.from('profiles').update({ ...clean, ...cloud }).eq('id', id));
       Object.assign(u, clean, local); u.category = categoryFor(clean.klass); save();
     },
-    async resetPassword(email) { ok(await sb.auth.resetPasswordForEmail(String(email).trim(), { redirectTo: location.origin + location.pathname })); },
+    async resetPassword(email) { ok(await sb.auth.resetPasswordForEmail(String(email).trim(), { redirectTo: SITE_HOME })); },
     async setPassword(pw) { ok(await sb.auth.updateUser({ password: pw })); },
 
     /* generic rows */
@@ -3195,7 +3202,7 @@ const Globe = (() => {
         texNext = new Uint32Array(d.buffer); fadeAt = performance.now(); waiting.forEach(f => { try { f(); } catch (e) { /* keep going */ } });
       } catch (e) { /* opened as a file on a computer, the picture cannot be read: the drawn map stays */ }
     };
-    im.src = 'media/earthmap.jpg';
+    im.src = ROOT + 'media/earthmap.jpg';
   })();
   /* fn runs when the real map has arrived (a globe that is not moving uses it to draw itself again) */
   const whenReal = fn => { waiting.add(fn); return () => waiting.delete(fn); };
@@ -3781,7 +3788,7 @@ function siteIntro() {
      reference sound, following the camera's speed and height, with each place's own sound quietly under it. It is fetched
      while the title screen waits. If it has not arrived or cannot play, the site's own made version plays instead. */
   let windData = null;
-  try { const conn = navigator.connection; if (location.protocol !== 'file:' && !(conn && conn.saveData)) fetch('media/journey.mp3').then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { windData = b; }).catch(() => {}); } catch (e) { /* no recording */ }
+  try { const conn = navigator.connection; if (location.protocol !== 'file:' && !(conn && conn.saveData)) fetch(ROOT + 'media/journey.mp3').then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { windData = b; }).catch(() => {}); } catch (e) { /* no recording */ }
   /* ---- the title screen: stars, the Earth with a glow round it, two satellites on their orbits, a pin on Dhaka ---- */
   const stars = []; for (let i = 0; i < 90; i++) stars.push([R(), R(), 0.5 + R() * 1.1, R() * 6.28, 0.6 + R() * 1.4]);
   const ORBITS = [{ rx: 1.46, ry: 0.4, tilt: -0.33, speed: 0.55, at: 0.6, color: '154,217,111' }, { rx: 1.78, ry: 0.56, tilt: 0.42, speed: -0.34, at: 3.4, color: '255,255,255' }];
@@ -3939,7 +3946,7 @@ function adminIntro() {
    OpenStreetMap data served by OpenFreeMap, and the map itself is drawn by MapLibre GL JS, which is fetched only when
    someone opens this view. A cross at the top closes it. */
 const EarthView = (() => {
-  const BASE = 'media/earth/';
+  const BASE = ROOT + 'media/earth/';
   const SAT = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg';
   const SAT_CREDIT = '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016 &amp; 2017)';
   const NAMES_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
@@ -4247,23 +4254,66 @@ function syncChrome(name) {
 const PAGES = {};
 let cleanups = [];
 const onLeave = fn => cleanups.push(fn);
-const routeName = () => (location.hash || '').replace(/^#/, '') || 'home';
-function go(name) { if (routeName() === name) render(); else location.hash = name; }
+/* On the real website every page has a plain address: /about, /admin, /dashboard. The old #name addresses still open
+   the right page and are turned into the plain form at once. Opened as a file on a computer (the preview), plain addresses
+   cannot be used, so there the address keeps its #name form. */
+const cleanRoute = s => { try { s = decodeURIComponent(s); } catch (e) { /* use it as it is */ } return /^[a-z0-9-]+$/i.test(s) ? s : ''; };
+const urlOf = name => (!PATHS ? '#' + name : name === 'home' ? '/' : '/' + name);
+const routeName = () => (PATHS ? cleanRoute(location.pathname.replace(/^\/+|\/+$/g, '').replace(/^(index|404)\.html$/, '')) : (location.hash || '').replace(/^#/, '')) || 'home';
+/* set by boot(): what happens when the address changes (the page turn, then the new page) */
+let onRoute = () => render();
+function go(name) {
+  if (routeName() === name) return render();
+  if (!PATHS) { location.hash = name; return; }
+  history.pushState(null, '', urlOf(name)); onRoute();
+}
+/* put a different page's address in the bar without adding a step to the Back button */
+const setRoute = name => { try { history.replaceState(null, '', urlOf(name)); } catch (e) { /* the address stays as it was */ } };
+if (PATHS) {
+  /* an old #name address, a trailing slash or /index.html: show the plain address instead. A # that carries a login token
+     (from a confirmation or password email) is left alone for the login code to read. */
+  const tidy = () => {
+    const h = (location.hash || '').slice(1);
+    if (h && !cleanRoute(h)) return false;
+    const want = urlOf(h ? h : routeName()); if (h || location.pathname !== want) { setRoute(h ? h : routeName()); return !!h; }
+    return false;
+  };
+  tidy();
+  window.addEventListener('hashchange', () => { if (tidy()) onRoute(); });
+  window.addEventListener('popstate', () => onRoute());
+  /* links inside the site are written as #name; here they are given their plain address, and a click changes the page without loading the site again */
+  const fix = a => { const n = cleanRoute((a.getAttribute('href') || '').slice(1)); if (n) { a.dataset.route = n; a.setAttribute('href', urlOf(n)); } };
+  new MutationObserver(ms => {
+    for (const m of ms) {
+      if (m.type === 'attributes') { const a = m.target, h = a.getAttribute('href') || ''; if (a.tagName !== 'A') continue; if (h[0] === '#') fix(a); else if (a.dataset.route && h !== urlOf(a.dataset.route)) delete a.dataset.route; continue; }
+      for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches('a[href^="#"]')) fix(n); n.querySelectorAll('a[href^="#"]').forEach(fix); }
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
+  document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[data-route], a[href^="#"]'); if (!a || a.target === '_blank') return;
+    const h = a.getAttribute('href') || '', name = h[0] === '#' ? cleanRoute(h.slice(1)) : a.dataset.route; if (!name) return;
+    e.preventDefault(); if (routeName() !== name) go(name);
+  });
+}
 function render() {
   const name = routeName();
   cleanups.forEach(f => { try { f(); } catch (e) { /* keep going */ } }); cleanups = [];
   closeMenu();
   /* old addresses of the exam list now lead to the exam portal */
-  if (name === 'exams' || name === 'dashboard-exams' || name === 'exam') { history.replaceState(null, '', '#eregional'); return render(); }
+  if (name === 'exams' || name === 'dashboard-exams' || name === 'exam') { setRoute('eregional'); return render(); }
   const isAdmin = name === 'admin' || name.startsWith('admin-'), isPortal = isExamRoute(name);
   /* the dashboard is its own screen, only for people who are logged in; visitors get the public site */
   const isDash = !isAdmin && isDashRoute(name) && !!Store.me();
   document.body.classList.toggle('is-admin', isAdmin); document.body.classList.toggle('is-dash', isDash || isPortal);
+  /* the admin portal and the personal pages are kept out of search engines */
+  { let m = document.querySelector('meta[name="robots"]'); const hide = isAdmin || isDashRoute(name) || isPortal; if (hide && !m) { m = document.createElement('meta'); m.name = 'robots'; document.head.appendChild(m); } if (m) m.content = hide ? 'noindex, nofollow' : 'index, follow'; }
   $('#site').hidden = isAdmin || isDash || isPortal; $('#admin').hidden = !isAdmin; $('#dash').hidden = !isDash; $('#examp').hidden = !isPortal;
   if (isPortal) { renderPortal(name); window.scrollTo(0, 0); return; }
   if (isAdmin) { renderAdmin(name); window.scrollTo(0, 0); return; }
   if (isDash) { renderDash(DASH_ALIAS[name] || name); window.scrollTo(0, 0); setTimeout(mailMyCard, 600); return; }
   const view = $('#view');
+  if (PATHS && !isDashRoute(name) && !PAGES[name]) setRoute('home');   // an address that is no page of this site shows the home page, under the home address
   const page = isDashRoute(name) ? PAGES.dashgate() : (PAGES[name] || PAGES.home)();
   /* a fresh holder for every page, so one page's tap handlers can never fire on the next */
   /* every page but the home page and the countdown is a blue title band over a pale body */
@@ -6279,13 +6329,14 @@ async function boot() {
      Inside the admin portal and between dashboard tabs the change is instant, since those are places to work in. */
   let drawn = false, lastRoute = routeName(), swapT = 0;
   const isAdminRoute = n => n === 'admin' || n.startsWith('admin-');
-  window.addEventListener('hashchange', () => {
+  onRoute = () => {
     drawn = true; if (intro) intro.cancel();
     const to = routeName(), from = lastRoute; lastRoute = to; clearTimeout(swapT);
     const inDash = n => isDashRoute(n) && !!Store.me();
     if (reducedMotion() || isAdminRoute(to) || (inDash(to) && inDash(from))) { Sound.play('tap'); render(); return; }
     Sound.play('wave'); pageWave(); swapT = setTimeout(render, WAVE_SWAP);
-  });
+  };
+  if (!PATHS) window.addEventListener('hashchange', onRoute);
   /* With a mouse: a soft light follows the pointer across cards, and the hero's lettering and globe lean a little toward it.
      Touch screens get none of this; they get the press instead. */
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reducedMotion()) {
