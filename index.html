@@ -19,6 +19,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <meta property="og:title" content="Bangladesh Geography Olympiad">
 <meta property="og:image" content="https://geographyolympiad.org/icon-512.png?v=2">
+<link rel="preload" as="image" href="media/earthmap.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -2327,6 +2328,7 @@ const IC = {
   mail: '<rect x="3.500" y="5.500" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>',
   alert: '<path d="M12 4.500l8.500 14.500h-17z"/><path d="M12 10v4.500"/><path d="M12 17.200v.300"/>',
   expand: '<path d="M9 4.500H4.500V9"/><path d="M15 4.500h4.500V9"/><path d="M9 19.500H4.500V15"/><path d="M15 19.500h4.500V15"/>',
+  page: '<path d="M7 3.500h7.500L18 7v13.500H7z"/><path d="M14.500 3.500V7H18"/><path d="M10 11.500h5M10 14.500h5M10 17.500h3"/>',
   wallet: '<path d="M4 7.500A2.500 2.500 0 016.500 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.500"/><path d="M15.500 13.500h1"/>',
   lock: '<rect x="5" y="10.500" width="14" height="9.500" rx="2"/><path d="M8 10.500V8a4 4 0 018 0v2.500"/>',
   calendar: '<rect x="4" y="5.500" width="16" height="14.500" rx="2"/><path d="M4 10h16M8 3.500v4M16 3.500v4"/>',
@@ -2576,7 +2578,7 @@ function seed() {
   return {
     v: 7,
     settings: { regOpen: true, cardsOpen: true, contactEmail: '', contactPhone: '', facebook: '', seq: users.length - 1 },
-    payments: [], cardRules: [],
+    payments: [], cardRules: [], added: [],
     users,
     notices: [
       { id: uid('n'), title: 'Registration is open', body: 'Create your account on this website to take part. After you register, your registration card appears in your account.\n\nThis is a sample notice. Replace it from the admin portal.', date: dAt(-1, 9), tag: 'Registration', pinned: true, sample: true },
@@ -2689,7 +2691,7 @@ const Store = (() => {
     const sess = ok(await sb.auth.getSession()).session, authed = !!sess;
     const [settings, content, exams] = await Promise.all([sb.from('settings').select('data').eq('id', 1).maybeSingle().then(ok), fetchAll('content', ['kind', 'id']), fetchAll('exams', ['id'])]);
     const fresh = { v: 7, settings: { regOpen: true, cardsOpen: true, contactEmail: '', contactPhone: '', facebook: '', ...(settings ? settings.data : {}) },
-      users: [], notices: [], news: [], resources: [], events: [], results: [], team: [], faq: [], exams: [], attempts: [], messages: [], emails: [], attendance: [], payments: [], cardRules: [] };
+      users: [], notices: [], news: [], resources: [], events: [], results: [], team: [], faq: [], exams: [], attempts: [], messages: [], emails: [], attendance: [], payments: [], cardRules: [], added: [] };
     content.forEach(r => { if (KINDS.includes(r.kind)) fresh[r.kind].push({ ...r.data, id: r.id }); });
     let qs = [], keys = []; cardMail = null;
     if (authed) {
@@ -2697,6 +2699,7 @@ const Store = (() => {
       fresh.attendance = att.map(mapAtt);
       try { fresh.payments = (await fetchAll('payments', ['at'])).map(mapPay); payReady = true; } catch (e) { payReady = false; }
       try { fresh.cardRules = (await fetchAll('card_rules', ['user_id'])).map(r => ({ userId: r.user_id, rule: r.rule, note: r.note || '', at: r.at })); rulesReady = true; } catch (e) { rulesReady = false; }
+      try { fresh.added = (await fetchAll('admin_added', ['user_id'])).map(r => r.user_id); } catch (e) { fresh.added = []; }   // only admins can read this list
       try { const cm = await sb.from('card_mails').select('tries,sent_at').eq('user_id', sess.user.id).maybeSingle(); cardMail = cm.error ? false : (cm.data || { tries: 0, sent_at: null }); } catch (e) { cardMail = false; }
       fresh.users = users.map(mapUser); fresh.attempts = attempts.map(mapAttempt); fresh.messages = messages.map(mapMsg); fresh.emails = emails.map(mapMail); qs = q; keys = k;
     }
@@ -2739,7 +2742,7 @@ const Store = (() => {
       if (CLOUD) {
         const kept = hasLogin() ? null : read(PUBKEY);
         if (kept && kept.settings && Array.isArray(kept.exams)) {
-          db = { v: 7, users: [], attempts: [], messages: [], emails: [], attendance: [], payments: [], cardRules: [], ...kept }; PUB.forEach(k => { if (k !== 'settings' && !Array.isArray(db[k])) db[k] = []; });
+          db = { v: 7, users: [], attempts: [], messages: [], emails: [], attendance: [], payments: [], cardRules: [], added: [], ...kept }; PUB.forEach(k => { if (k !== 'settings' && !Array.isArray(db[k])) db[k] = []; });
           session = null; lastPub = JSON.stringify(pubOf(db));
           refresh().then(changed => { if (this.onFresh) this.onFresh(changed); }, () => {});
           return Promise.resolve();
@@ -2748,7 +2751,7 @@ const Store = (() => {
       }
       db = read(KEY);
       if (!db || db.v !== 7) { db = seed(); save(); }
-      db.attendance = db.attendance || []; db.news = db.news || []; db.payments = db.payments || []; db.cardRules = db.cardRules || [];
+      db.attendance = db.attendance || []; db.news = db.news || []; db.payments = db.payments || []; db.cardRules = db.cardRules || []; db.added = db.added || [];
       session = read(SKEY);
       if (session && !db.users.some(u => u.id === session)) session = null;
       return Promise.resolve();
@@ -3032,14 +3035,35 @@ const Store = (() => {
         if (!r.data || r.data.error || !r.data.id) throw new Error((r.data && r.data.error) || 'The account could not be made.');
         await refresh();
         const u = db.users.find(x => x.id === r.data.id); if (!u) throw new Error('The account was made, but it did not load. Reload the page.');
+        if (!db.added.includes(u.id)) db.added.push(u.id);
         return u;
       }
       if (db.users.some(x => x.email.toLowerCase() === email)) throw new Error('An account with this email already exists.');
       db.settings.seq += 1;
       const u = { id: uid('u'), role: 'participant', name: data.name, email, phone: data.phone, institution: data.institution, klass: data.klass, category: categoryFor(data.klass), region: data.region, district: data.district, dob: data.dob, gender: '', medium: data.medium, guardianName: '', guardianPhone: '', address: '',
         regNo: REG_PREFIX + String(db.settings.seq).padStart(4, '0'), createdAt: new Date().toISOString(), pass: hashPw(data.password), selected: [] };
-      db.users.push(u); db.messages.push({ id: uid('m'), userId: u.id, title: 'Welcome to BGeO', body: 'Your registration is complete. Watch the Notices page for dates and venues.', at: new Date().toISOString(), kind: 'info' });
+      db.users.push(u); db.added.push(u.id); db.messages.push({ id: uid('m'), userId: u.id, title: 'Welcome to BGeO', body: 'Your registration is complete. Watch the Notices page for dates and venues.', at: new Date().toISOString(), kind: 'info' });
       save(); return u;
+    },
+    /* true for an account an admin made by hand: only those may have their email and password changed by an admin */
+    addedByAdmin(u) { return !!u && (db.added || []).includes(u.id); },
+    async editLogin(id, d) {
+      const u = db.users.find(x => x.id === id), email = String(d.email || '').trim().toLowerCase(), password = String(d.password || ''); if (!u) throw new Error('That account was not found.');
+      if (!this.addedByAdmin(u)) throw new Error('Only accounts that an admin made can be changed here.');
+      if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('That email address does not look right.');
+      if (password && password.length < 8) throw new Error('Choose a password with at least 8 characters.');
+      const newEmail = email && email !== u.email.toLowerCase() ? email : '';
+      if (!newEmail && !password) throw new Error('Nothing was changed.');
+      if (CLOUD) {
+        let r; try { r = await sb.functions.invoke('add-participant', { body: { action: 'edit', id, email: newEmail, password } }); } catch (e) { r = { error: e }; }
+        if (r.error) throw new Error('The login could not be changed. ' + (r.error.message || ''));
+        if (!r.data || r.data.error) throw new Error((r.data && r.data.error) || 'The login could not be changed.');
+      } else {
+        if (newEmail && db.users.some(x => x.id !== id && x.email.toLowerCase() === newEmail)) throw new Error('Another account already uses that email.');
+        if (password) u.pass = hashPw(password);
+      }
+      if (newEmail) u.email = newEmail;
+      save();
     },
     /* ----- an admin's own decision about one student's admit card -----
        'release': the student can download the card now, whatever the payment, the district list or the switches say.
@@ -3132,7 +3156,12 @@ const Store = (() => {
       save();
     },
     async removeUser(id) {
-      if (CLOUD) ok(await sb.from('profiles').delete().eq('id', id));
+      if (CLOUD) {
+        ok(await sb.from('profiles').delete().eq('id', id));
+        /* the login goes too, so the same email can register or be added again (if this step fails the participant is still removed) */
+        try { await sb.functions.invoke('add-participant', { body: { action: 'remove', id } }); } catch (e) { /* the profile is already gone */ }
+      }
+      db.added = (db.added || []).filter(x => x !== id);
       db.users = db.users.filter(u => u.id !== id); db.payments = db.payments.filter(x => x.userId !== id); db.cardRules = db.cardRules.filter(x => x.userId !== id); db.attempts = db.attempts.filter(a => a.userId !== id); db.messages = db.messages.filter(m => m.userId !== id); save();
     },
   };
@@ -3145,16 +3174,41 @@ const Store = (() => {
    sphere pixel by pixel as it turns, lit by a sun from the upper left. */
 const Globe = (() => {
   const MW = 2048, MH = 1024, CW = 1024, CH = 512;
-  let tex = null, clouds = null;
-  /* a thin layer of cloud, made once: soft patches that wrap round the globe without a seam, thicker near the equator
-     and in the two storm belts, thinner over the dry bands in between */
+  let tex = null, texNext = null, fadeAt = 0, clouds = null;
+  const waiting = new Set();
+  /* The real face of the Earth: Natural Earth II, a public-domain map painted from satellite land cover with shaded relief
+     (naturalearthdata.com). It is fetched once; until it arrives, and if it cannot be read, the globe wears the hand-drawn map.
+     When it arrives the globe changes over to it softly, in under a second. */
+  (function loadReal() {
+    const im = new Image(); im.decoding = 'async';
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = MW; c.height = MH;
+        const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, MW, MH);
+        const d = g.getImageData(0, 0, MW, MH).data;
+        /* a touch more colour and light, so it holds its own on the site's bright blue */
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], gg = d[i + 1], bb = d[i + 2], l = (r * 77 + gg * 150 + bb * 29) >> 8;
+          const R2 = (l + (r - l) * 1.22) * 1.05, G2 = (l + (gg - l) * 1.22) * 1.05, B2 = (l + (bb - l) * 1.22) * 1.06;
+          d[i] = R2 < 0 ? 0 : R2 > 255 ? 255 : R2; d[i + 1] = G2 < 0 ? 0 : G2 > 255 ? 255 : G2; d[i + 2] = B2 < 0 ? 0 : B2 > 255 ? 255 : B2;
+        }
+        texNext = new Uint32Array(d.buffer); fadeAt = performance.now(); waiting.forEach(f => { try { f(); } catch (e) { /* keep going */ } });
+      } catch (e) { /* opened as a file on a computer, the picture cannot be read: the drawn map stays */ }
+    };
+    im.src = 'media/earthmap.jpg';
+  })();
+  /* fn runs when the real map has arrived (a globe that is not moving uses it to draw itself again) */
+  const whenReal = fn => { waiting.add(fn); return () => waiting.delete(fn); };
+  /* Clouds, made once: separate white puffs and streaks that wrap round the globe without a seam, more of them near the
+     equator and in the two storm belts, few over the dry bands in between. They do not lie on the ground: the globe draws
+     them on a shell a little above the surface, and each one throws a soft shadow on the land and sea below it. */
   function paintClouds() {
     let seed = 91; const R = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296), sm = t => t * t * (3 - 2 * t);
-    const lay = []; for (let o = 0; o < 5; o++) { const nx = 6 << o, ny = Math.max(2, nx >> 1); lay.push({ nx, ny, amp: 1 / (1 << o), v: Float32Array.from({ length: nx * (ny + 1) }, () => R()) }); }
+    const lay = []; for (let o = 0; o < 5; o++) { const nx = 18 << o, ny = Math.max(2, Math.round(nx * 0.7)); lay.push({ nx, ny, amp: 1 / Math.pow(1.6, o), v: Float32Array.from({ length: nx * (ny + 1) }, () => R()) }); }
     clouds = new Uint8Array(CW * CH);
     for (let y = 0; y < CH; y++) {
       const lat = 90 - (y + 0.5) / CH * 180, a = Math.abs(lat);
-      const belt = 0.5 * Math.exp(-(a * a) / 90) + 0.62 * Math.exp(-((a - 52) * (a - 52)) / 260) - 0.28 * Math.exp(-((a - 24) * (a - 24)) / 110);
+      const belt = 0.5 * Math.exp(-(a * a) / 90) + 0.62 * Math.exp(-((a - 52) * (a - 52)) / 260) - 0.3 * Math.exp(-((a - 24) * (a - 24)) / 110);
       for (let x = 0; x < CW; x++) {
         let f = 0, w = 0;
         for (const l of lay) {
@@ -3162,8 +3216,8 @@ const Globe = (() => {
           const p = l.v[y0 * l.nx + xa] * (1 - tx) + l.v[y0 * l.nx + x1] * tx, q = l.v[(y0 + 1) * l.nx + xa] * (1 - tx) + l.v[(y0 + 1) * l.nx + x1] * tx;
           f += (p * (1 - ty) + q * ty) * l.amp; w += l.amp;
         }
-        const t = Math.max(0, Math.min(1, (f / w + belt * 0.16 - 0.5) / 0.2));
-        clouds[y * CW + x] = Math.round(175 * sm(t));
+        const t = Math.max(0, Math.min(1, (f / w + belt * 0.1 - 0.59) / 0.12));
+        clouds[y * CW + x] = Math.round(212 * sm(t));
       }
     }
   }
@@ -3176,10 +3230,17 @@ const Globe = (() => {
   function create(size) {
     const S = Math.max(32, size | 0), off = document.createElement('canvas'); off.width = off.height = S;
     const og = off.getContext('2d'), img = og.createImageData(S, S), out = new Uint32Array(img.data.buffer);
-    const n = S * S, row = new Int32Array(n), col = new Int32Array(n), lit = new Uint16Array(n), glint = new Uint8Array(n), air = new Uint8Array(n), crow = new Int32Array(n), ccol = new Int32Array(n), r = S / 2;
+    const n = S * S, row = new Int32Array(n), col = new Int32Array(n), lit = new Uint16Array(n), glint = new Uint8Array(n), air = new Uint8Array(n), crow = new Int32Array(n), ccol = new Uint16Array(n), srow = new Int32Array(n), scol = new Uint16Array(n), r = S / 2;
     const tilt = 0.3, roll = 0.26, ct = Math.cos(tilt), st = Math.sin(tilt), cr = Math.cos(roll), sr = Math.sin(roll);
     /* the sun is up and to the left, a little in front: the lit side is bright, the far side falls into soft shade,
        and the sea carries one small glint of sunlight. A thin skin of air shows as a pale blue line round the edge, brightest on the sunny side. */
+    const SHELL = 1.06, CAST = 0.1;   // how far above the ground the clouds ride, and how far their shadows fall away from the sun
+    /* which spot of the cloud map lies in direction (x, y, z) */
+    const spot = (x, y, z, rowTo, colTo, i) => {
+      const x1 = x * cr + y * sr, y1 = -x * sr + y * cr, y2 = y1 * ct - z * st, z2 = y1 * st + z * ct;
+      const la = Math.asin(Math.max(-1, Math.min(1, -y2))), lo = Math.atan2(x1, z2);
+      rowTo[i] = Math.min(CH - 1, Math.max(0, Math.floor((0.5 - la / Math.PI) * CH))) * CW; colTo[i] = Math.floor((lo / 6.283185307 + 0.5) * CW) & (CW - 1);
+    };
     const lx = -0.5, ly = -0.56, lz = 0.66, hl = Math.hypot(lx, ly, lz + 1), hx = lx / hl, hy = ly / hl, hz = (lz + 1) / hl;
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
       const i = y * S + x, nx = (x + 0.5 - r) / r, ny = (y + 0.5 - r) / r, d2 = nx * nx + ny * ny;
@@ -3189,26 +3250,37 @@ const Globe = (() => {
       const ry = Math.min(MH - 1, Math.max(0, Math.floor((0.5 - lat / Math.PI) * MH)));
       row[i] = ry * MW; col[i] = Math.floor((lon / 6.283185307 + 0.5) * MW) & (MW - 1);
       const raw = nx * lx + ny * ly + nz * lz, diffuse = Math.max(0, raw);
-      lit[i] = Math.round(256 * (0.54 + 0.54 * Math.pow(diffuse, 0.8)) * (0.86 + 0.14 * Math.pow(nz, 0.5)));
-      glint[i] = Math.round(150 * Math.pow(Math.max(0, nx * hx + ny * hy + nz * hz), 48));
-      air[i] = Math.round(215 * Math.pow(1 - nz, 2.6) * (0.3 + 0.7 * Math.max(0, Math.min(1, raw * 0.9 + 0.55))));
-      crow[i] = Math.min(CH - 1, Math.max(0, Math.floor((0.5 - lat / Math.PI) * CH))) * CW; ccol[i] = Math.floor((lon / 6.283185307 + 0.5) * CW) & (CW - 1);
+      lit[i] = Math.round(256 * (0.5 + 0.6 * Math.pow(diffuse, 0.8)) * (0.87 + 0.13 * Math.pow(nz, 0.5)));
+      glint[i] = Math.round(140 * Math.pow(Math.max(0, nx * hx + ny * hy + nz * hz), 56));
+      air[i] = Math.round(170 * Math.pow(1 - nz, 3.4) * (0.3 + 0.7 * Math.max(0, Math.min(1, raw * 0.9 + 0.55))));
+      /* the cloud seen at this pixel sits on the higher shell; the cloud that shades this piece of ground lies toward the sun */
+      const qx = nx / SHELL, qy = ny / SHELL; spot(qx, qy, Math.sqrt(1 - qx * qx - qy * qy), crow, ccol, i);
+      const tx = nx + lx * CAST, ty = ny + ly * CAST, tz = nz + lz * CAST, tl = Math.hypot(tx, ty, tz); spot(tx / tl, ty / tl, tz / tl, srow, scol, i);
     }
     /* At rot = 0 the globe faces Bangladesh (90° E). As rot grows the Earth turns the way the real one does, west to east. */
     function paint(rot) {
+      if (!tex && texNext) { tex = texNext; texNext = null; }
       if (!tex) paintMap();
       if (!clouds) paintClouds();
+      /* changing over from the drawn map to the real one */
+      let mix = 0, nxt = texNext;
+      if (nxt) { mix = Math.floor((performance.now() - fadeAt) / 700 * 256); if (mix >= 256) { tex = nxt; texNext = nxt = null; mix = 0; } else if (mix < 0) mix = 0; }
       const sh = Math.floor((0.25 - rot / 6.283185307) * MW) & (MW - 1);
       /* the clouds ride with the Earth and creep slowly eastward over it, so the globe is alive even when it hangs still */
       const csh = Math.floor((0.25 - rot / 6.283185307 - performance.now() / 1000 * 0.0016) * CW) & (CW - 1);
       for (let i = 0; i < n; i++) {
         const ro = row[i]; if (ro < 0) { out[i] = 0; continue; }
-        const p = tex[ro + ((col[i] + sh) & (MW - 1))], k = lit[i]; let cr2 = p & 255, cg = (p >> 8) & 255, cb = (p >> 16) & 255;
+        const ti = ro + ((col[i] + sh) & (MW - 1)), p = tex[ti], k = lit[i]; let cr2 = p & 255, cg = (p >> 8) & 255, cb = (p >> 16) & 255;
+        if (nxt) { const q = nxt[ti]; cr2 += (((q & 255) - cr2) * mix) >> 8; cg += ((((q >> 8) & 255) - cg) * mix) >> 8; cb += ((((q >> 16) & 255) - cb) * mix) >> 8; }
         const s = cb > cg && cb > cr2 + 24 ? glint[i] : 0;   // only water shines
         cr2 = (cr2 * k) >> 8; cg = (cg * k) >> 8; cb = (cb * k) >> 8;
         if (s) { cr2 += ((255 - cr2) * s) >> 8; cg += ((255 - cg) * s) >> 8; cb += ((255 - cb) * s) >> 8; }
+        /* the shadow of a cloud on the ground, then the cloud itself, higher up */
         const c = clouds[crow[i] + ((ccol[i] + csh) & (CW - 1))];
-        if (c) { const w = (c * k) >> 8, cw = k > 255 ? 255 : k; cr2 += ((cw - cr2) * w) >> 8; cg += ((cw - cg) * w) >> 8; cb += (((cw + 6 > 255 ? 255 : cw + 6) - cb) * w) >> 8; }
+        let sd = clouds[srow[i] + ((scol[i] + csh) & (CW - 1))];
+        if (sd && c) sd = (sd * (255 - c)) >> 8;   // under a cloud the ground is hidden, so its shadow is not drawn through the cloud
+        if (sd) { const d = 256 - ((sd * 100) >> 8); cr2 = (cr2 * d) >> 8; cg = (cg * d) >> 8; cb = (cb * (d + 8 > 256 ? 256 : d + 8)) >> 8; }
+        if (c) { let cw = 92 + ((k * 160) >> 8); if (cw > 255) cw = 255; const cw2 = cw + 10 > 255 ? 255 : cw + 10; cr2 += ((cw - cr2) * c) >> 8; cg += ((cw - cg) * c) >> 8; cb += ((cw2 - cb) * c) >> 8; }
         const a = air[i]; if (a) { cr2 += ((150 - cr2) * a) >> 8; cg += ((205 - cg) * a) >> 8; cb += ((255 - cb) * a) >> 8; }
         out[i] = 0xff000000 | ((cb > 255 ? 255 : cb) << 16) | ((cg > 255 ? 255 : cg) << 8) | (cr2 > 255 ? 255 : cr2);
       }
@@ -3247,7 +3319,7 @@ const Globe = (() => {
     raf = requestAnimationFrame(step);
     return () => { alive = false; cancelAnimationFrame(raf); if (io) io.disconnect(); };
   }
-  return { create, loop };
+  return { create, loop, whenReal };
 })();
 
 /* The hero's Earth: it turns the way the real one does, fast at first, easing off as Bangladesh comes round.
@@ -3279,6 +3351,7 @@ function mountHeroStage(stage) {
     draw();
   }
   setup(); frame(0); HeroSync.kick = () => { frame(0); floatOn(); }; if (!HeroSync.live) floatOn();
+  const offReal = Globe.whenReal(() => { if (still) setTimeout(draw, 760); });   // a globe that is standing still draws itself again once the real map is in
   /* a hand on the globe: the surface follows the finger exactly, and keeps the speed it was let go with */
   const down = e => {
     if (e.button || HeroSync.live || !g) return;
@@ -3315,7 +3388,7 @@ function mountHeroStage(stage) {
   if (!still) stop = Globe.loop(stage, frame);
   let rt = 0, lastW = stage.clientWidth; const onResize = () => { clearTimeout(rt); rt = setTimeout(() => { if (stage.clientWidth !== lastW) { lastW = stage.clientWidth; setup(); frame(0); } }, 200); };
   window.addEventListener('resize', onResize);
-  return () => { stop(); HeroSync.kick = null; window.removeEventListener('resize', onResize); };
+  return () => { stop(); offReal(); HeroSync.kick = null; window.removeEventListener('resize', onResize); };
 }
 
 /* a plain turning globe, used on the countdown page */
@@ -3324,14 +3397,15 @@ function mountGlobe(cv, turnsPerMinute = 1.2) {
   cv.width = cv.height = size; const g = cv.getContext('2d'), globe = Globe.create(size); let rot = 2;
   const frame = dt => { rot += dt * turnsPerMinute * 6.2832 / 60; globe.paint(rot); g.clearRect(0, 0, size, size); globe.drawTo(g, size / 2, size / 2, size / 2); };
   frame(0);
-  return reducedMotion() ? () => {} : Globe.loop(cv, frame);
+  if (reducedMotion()) return Globe.whenReal(() => setTimeout(() => frame(0), 760));
+  return Globe.loop(cv, frame);
 }
 
 /* ---------- the Earth's coastlines ----------
    Outlines of the continents and large islands, drawn by hand as longitude and latitude
    (in tenths of a degree). They are simplified: on a small turning globe only the overall
    shapes show. paintEarth() turns them into a flat map, in the logo's greens and blues, with relief on the land and depth in
-   the sea, that the globe wraps onto a sphere. There are no clouds: they hid the land and dulled the colours. */
+   the sea, that the globe wraps onto a sphere. The globe wears this map only until the real one (Natural Earth II) has loaded, or when that cannot be read. */
 const EARTH_LAND = {"africa":[-60,360,-20,350,30,370,100,370,110,340,150,325,200,310,250,320,300,310,325,310,340,275,355,240,370,210,385,180,400,155,430,125,450,110,485,115,513,118,505,90,480,50,455,20,420,-15,405,-40,390,-70,400,-105,407,-150,370,-180,350,-205,355,-240,330,-260,325,-290,300,-315,270,-337,220,-343,185,-343,175,-310,160,-280,148,-245,125,-185,120,-150,135,-115,123,-60,95,-20,95,10,95,40,70,44,50,60,20,63,-10,52,-40,52,-75,44,-95,60,-115,70,-133,90,-150,110,-167,125,-173,147,-163,170,-162,205,-170,215,-155,240,-130,277,-100,295,-97,320,-75,338],"eurasia":[-55,360,-90,370,-93,390,-88,430,-20,435,-13,460,-45,485,-15,490,20,510,40,520,60,535,85,540,83,570,105,575,105,555,125,543,140,540,185,547,210,555,215,575,240,575,235,593,280,597,300,600,250,602,225,600,213,615,215,630,250,650,220,657,210,645,180,625,172,607,187,597,165,575,145,560,130,554,127,565,113,585,105,595,80,582,55,590,50,615,70,630,105,643,130,665,150,685,185,698,220,705,260,710,300,700,330,693,360,690,410,676,400,662,350,664,347,646,370,639,403,646,420,664,440,663,440,684,480,677,540,685,600,690,640,693,685,683,670,710,700,730,750,725,800,735,870,750,950,760,1040,777,1120,765,1130,738,1200,730,1270,725,1300,710,1350,716,1400,725,1500,715,1600,697,1700,695,1760,698,1800,688,1850,670,1900,660,1870,645,1820,648,1790,624,1730,610,1700,600,1650,600,1630,580,1620,550,1600,530,1570,512,1556,555,1560,575,1605,606,1630,620,1600,618,1565,615,1520,590,1460,593,1425,590,1380,565,1355,547,1400,532,1410,520,1405,500,1403,485,1385,460,1350,435,1320,431,1307,423,1297,409,1275,395,1285,382,1294,370,1293,353,1280,349,1265,344,1264,368,1248,382,1250,396,1242,399,1216,389,1220,406,1210,408,1190,392,1177,387,1189,374,1207,378,1225,372,1204,360,1193,350,1208,330,1218,318,1220,300,1215,283,1196,256,1173,236,1142,223,1110,214,1096,216,1082,216,1067,207,1058,190,1075,165,1093,130,1092,116,1068,104,1050,87,1048,102,1032,110,1023,122,1009,134,1000,134,992,105,1004,83,1014,68,1034,45,1040,14,1035,14,1013,28,1004,55,983,80,986,110,977,140,977,165,955,160,943,161,945,185,924,208,918,223,906,223,890,218,870,214,864,200,850,195,823,166,803,155,802,130,798,103,782,89,775,81,763,95,750,125,735,160,728,190,727,210,705,208,690,223,685,235,670,248,645,253,616,252,573,256,563,272,540,266,515,279,503,300,488,303,483,295,486,283,500,267,506,250,516,259,516,243,545,242,562,262,566,245,586,236,598,225,585,204,577,189,550,170,520,160,490,140,450,128,435,127,427,150,425,165,407,190,390,215,380,240,355,275,350,295,343,280,326,300,323,312,343,313,350,330,360,350,360,367,330,362,305,363,280,367,265,385,262,400,290,410,315,413,350,420,380,410,415,415,415,428,390,442,370,453,385,470,350,458,335,445,330,460,307,465,296,453,280,435,280,418,265,408,240,408,228,403,235,380,225,365,213,375,195,405,195,420,160,435,137,456,123,453,124,440,140,422,160,418,184,402,180,400,169,405,166,389,160,380,157,400,123,418,103,430,88,444,65,432,32,433,32,418,0,400,-2,387,-20,368],"namerica":[-1680,656,-1660,683,-1620,702,-1565,713,-1500,705,-1410,697,-1350,693,-1280,703,-1210,696,-1150,685,-1080,680,-1010,680,-960,685,-940,715,-910,695,-880,685,-850,695,-820,695,-815,675,-860,665,-870,645,-925,633,-947,603,-945,587,-925,570,-880,563,-830,552,-822,530,-805,513,-790,515,-795,545,-770,560,-775,585,-785,605,-775,623,-730,620,-700,610,-695,590,-660,587,-645,603,-620,580,-600,555,-570,535,-558,520,-585,513,-600,502,-660,502,-675,488,-645,489,-655,475,-640,460,-615,458,-600,462,-610,452,-640,442,-660,437,-662,448,-670,450,-690,440,-707,430,-705,418,-715,414,-740,406,-742,395,-755,385,-760,370,-757,356,-767,347,-790,333,-810,318,-813,295,-803,270,-802,253,-812,252,-827,277,-828,295,-842,300,-855,298,-875,303,-895,302,-894,292,-915,294,-940,296,-965,283,-973,260,-977,225,-972,205,-960,190,-945,182,-920,186,-907,195,-904,210,-880,215,-868,213,-875,190,-882,175,-888,159,-860,158,-835,152,-836,125,-837,110,-825,92,-810,88,-795,95,-775,87,-773,79,-775,70,-795,89,-805,73,-828,83,-850,100,-858,112,-875,130,-900,138,-922,146,-945,162,-965,157,-998,168,-1020,180,-1055,203,-1055,225,-1080,253,-1095,267,-1120,290,-1130,313,-1147,317,-1145,300,-1125,275,-1100,242,-1100,229,-1122,248,-1142,278,-1158,303,-1171,325,-1185,340,-1206,346,-1220,368,-1225,378,-1243,403,-1242,430,-1240,463,-1247,484,-1230,485,-1230,493,-1250,502,-1275,515,-1303,545,-1315,560,-1340,582,-1370,587,-1400,598,-1440,601,-1480,605,-1515,593,-1520,610,-1540,588,-1575,570,-1610,552,-1645,546,-1610,560,-1580,580,-1575,588,-1618,587,-1622,600,-1655,615,-1645,630,-1610,636,-1610,645,-1660,645],"samerica":[-773,85,-755,107,-730,113,-717,124,-715,108,-700,120,-680,106,-640,106,-620,107,-600,85,-570,60,-540,58,-515,43,-500,10,-500,-5,-480,-7,-445,-25,-415,-29,-385,-37,-353,-53,-348,-80,-370,-110,-390,-130,-390,-175,-408,-210,-420,-230,-445,-232,-465,-240,-485,-258,-486,-280,-505,-305,-525,-330,-540,-347,-565,-348,-583,-340,-570,-363,-576,-380,-620,-390,-623,-408,-650,-410,-637,-427,-653,-450,-675,-460,-660,-478,-685,-500,-690,-523,-683,-530,-652,-547,-665,-552,-700,-553,-725,-540,-745,-520,-755,-485,-745,-460,-735,-420,-738,-395,-732,-370,-716,-330,-715,-290,-705,-254,-702,-200,-704,-184,-720,-170,-755,-150,-765,-135,-773,-120,-790,-80,-810,-60,-813,-45,-800,-33,-809,-22,-800,8,-788,15,-775,38,-775,65],"greenland":[-730,782,-680,805,-600,820,-450,832,-300,835,-220,820,-180,800,-190,770,-210,740,-225,715,-260,698,-320,682,-390,657,-415,630,-435,600,-480,610,-510,640,-535,670,-530,695,-550,715,-580,755,-660,762,-710,772],"baffin":[-800,737,-760,728,-710,713,-670,693,-620,670,-645,650,-655,623,-700,628,-735,645,-775,653,-735,675,-770,697,-820,700,-860,715,-890,730,-850,738],"victoria":[-1170,710,-1100,730,-1040,715,-1015,697,-1050,687,-1100,686,-1160,693],"ellesmere":[-920,813,-850,825,-700,831,-620,825,-640,810,-700,798,-760,785,-800,765,-880,765,-880,785,-850,800],"banks":[-1250,720,-1230,743,-1170,742,-1155,730,-1210,713],"melville":[-1160,750,-1100,764,-1040,766,-980,760,-960,750,-1040,747,-1100,746],"newfoundland":[-593,476,-558,516,-530,487,-530,467,-560,468],"cuba":[-850,219,-820,232,-780,223,-742,202,-777,198,-780,210,-815,221],"hispaniola":[-744,184,-728,199,-698,196,-684,186,-710,177],"iceland":[-243,655,-225,664,-180,662,-145,663,-136,650,-160,640,-190,634,-225,639],"britain":[-52,500,-35,503,2,508,14,512,17,527,3,530,-2,545,-16,555,-22,560,-20,576,-33,586,-50,586,-62,575,-56,562,-48,548,-32,542,-31,533,-46,532,-42,523,-52,518,-30,514,-45,511],"ireland":[-60,522,-62,535,-56,546,-73,553,-85,545,-100,542,-100,522,-95,515],"madagascar":[493,-120,504,-155,495,-180,475,-248,452,-255,433,-223,443,-200,439,-175,462,-157,480,-135],"srilanka":[798,96,809,83,818,73,816,63,804,59,798,72],"honshu":[1309,340,1330,355,1360,357,1370,374,1390,383,1400,405,1414,414,1420,395,1410,380,1409,363,1403,352,1392,352,1380,346,1368,345,1355,335,1350,346,1328,343],"hokkaido":[1403,415,1400,432,1417,454,1432,443,1454,434,1435,420,1412,425],"kyushu":[1297,333,1317,336,1315,314,1303,312],"shikoku":[1325,339,1345,343,1343,333,1328,328],"sakhalin":[1420,543,1433,520,1433,490,1428,466,1420,460,1420,495,1418,520],"taiwan":[1210,252,1220,249,1210,220,1202,228,1202,240],"hainan":[1087,193,1105,201,1110,196,1100,184,1088,186],"luzon":[1205,185,1222,184,1220,160,1240,135,1235,127,1210,138,1200,155],"mindanao":[1220,70,1235,86,1255,98,1265,75,1255,58,1240,65],"visayas":[1220,118,1245,120,1255,110,1245,98,1225,98],"palawan":[1173,85,1195,112,1196,104,1177,83],"borneo":[1090,15,1103,18,1114,24,1130,32,1155,50,1168,69,1180,63,1192,52,1180,42,1175,25,1188,10,1175,-5,1163,-25,1160,-38,1145,-40,1130,-32,1115,-33,1103,-29,1100,-15,1090,0],"sumatra":[953,55,975,52,995,32,1015,18,1036,0,1045,-23,1060,-30,1058,-58,1045,-59,1023,-40,1008,-20,995,0,985,18,970,35],"java":[1052,-68,1068,-60,1086,-67,1108,-64,1127,-69,1145,-77,1144,-87,1115,-83,1085,-78,1065,-74],"sulawesi":[1197,7,1210,12,1240,9,1252,16,1246,4,1225,4,1205,0,1212,-10,1233,-8,1218,-18,1225,-33,1232,-48,1220,-47,1213,-30,1205,-27,1204,-55,1195,-55,1195,-35,1188,-27,1195,-10],"newguinea":[1310,-8,1335,-7,1350,-33,1378,-15,1410,-26,1445,-39,1460,-55,1478,-63,1470,-70,1506,-106,1475,-100,1460,-82,1435,-90,1410,-91,1390,-80,1385,-67,1376,-52,1355,-45,1330,-40,1328,-28],"australia":[1137,-225,1142,-260,1150,-300,1157,-320,1150,-343,1180,-350,1200,-340,1235,-340,1260,-323,1290,-316,1312,-315,1342,-327,1358,-348,1375,-330,1378,-355,1395,-359,1409,-380,1435,-388,1463,-390,1480,-378,1500,-373,1512,-340,1525,-320,1535,-285,1532,-255,1510,-235,1495,-220,1485,-200,1463,-190,1455,-150,1436,-140,1425,-108,1417,-130,1415,-165,1395,-175,1375,-160,1355,-150,1367,-120,1327,-115,1305,-125,1295,-149,1270,-140,1255,-145,1240,-165,1222,-180,1210,-195,1190,-200,1167,-207,1142,-220],"tasmania":[1447,-408,1482,-409,1482,-422,1470,-435,1460,-435,1452,-422],"nz_north":[1727,-344,1743,-353,1755,-367,1783,-376,1770,-395,1769,-405,1752,-416,1748,-399,1738,-393,1748,-379,1730,-352],"nz_south":[1727,-405,1742,-415,1727,-435,1712,-444,1705,-460,1683,-466,1665,-460,1675,-445,1700,-430,1715,-418],"antarctica":[-1800,-765,-1600,-780,-1500,-760,-1350,-745,-1200,-740,-1050,-745,-1000,-725,-900,-730,-750,-730,-650,-680,-600,-640,-570,-635,-620,-665,-610,-720,-500,-780,-350,-780,-200,-735,-100,-710,0,-700,150,-695,300,-690,400,-685,500,-670,600,-675,700,-685,780,-680,900,-665,1000,-660,1100,-660,1200,-665,1300,-660,1400,-665,1500,-680,1600,-700,1700,-720,1800,-765,1800,-900,-1800,-900],"svalbard":[110,797,160,800,220,803,270,800,210,783,170,767,140,777],"novaya":[520,712,550,735,600,760,680,770,630,750,570,720,550,707],"sicily":[124,380,156,383,152,367,124,376],"sardinia":[82,410,97,409,95,391,84,390]};
 const EARTH_LAKES = {"caspian":[470,450,490,465,510,468,530,453,525,425,540,405,535,373,510,368,490,375,495,403,477,425]};
 /* deserts and dry land: [longitude, latitude, half-width, half-height] in degrees */
@@ -5382,7 +5456,7 @@ function examResult(ex, at, st) {
 
 /* ---------- admin portal: its own screen, only for admin accounts ---------- */
 const ADMIN_TABS = [
-  ['admin', 'Overview', 'compass'], ['admin-people', 'Participants', 'people'], ['admin-attend', 'Attendance', 'check'], ['admin-pay', 'Payments', 'wallet'], ['admin-notices', 'Notices', 'mail'], ['admin-news', 'News', 'list'], ['admin-resources', 'Resources', 'book'],
+  ['admin', 'Overview', 'compass'], ['admin-people', 'Participants', 'people'], ['admin-attend', 'Attendance', 'check'], ['admin-pay', 'Payments', 'wallet'], ['admin-notices', 'Notices', 'page'], ['admin-news', 'News', 'list'], ['admin-resources', 'Resources', 'book'],
   ['admin-home', 'Home page', 'image'], ['admin-dates', 'Dates', 'calendar'], ['admin-exams', 'E-Regional exam', 'edit'], ['admin-results', 'Results', 'trophy'], ['admin-emails', 'Emails', 'mail'], ['admin-site', 'Site', 'gear'],
 ];
 /* how the sections are grouped in the side menu */
@@ -5499,6 +5573,7 @@ function personDialog(p, after) {
     <dl class="kv"><dt>Registration no.</dt><dd>${esc(p.regNo)}</dd><dt>Email</dt><dd>${esc(p.email)}</dd><dt>Contact number</dt><dd>${esc(p.phone || 'Not given')}</dd>${p.guardianPhone ? `<dt>Parent's contact</dt><dd>${esc(p.guardianPhone)}</dd>` : ''}<dt>Institution</dt><dd>${esc(p.institution)}</dd><dt>Version</dt><dd>${esc(versionName(p.medium) || 'Not given')}</dd>
       <dt>Class</dt><dd>Class ${esc(p.klass)} (${esc(p.category)})</dd><dt>Division</dt><dd>${esc(p.region || 'Not given')}</dd><dt>District</dt><dd>${esc(p.district || 'Not chosen yet')}</dd><dt>Date of birth</dt><dd>${esc(fmtDay(p.dob) || 'Not given')}</dd><dt>Registered</dt><dd>${fmtDateTime(p.createdAt)}</dd>
       <dt>Selected for</dt><dd>${(p.selected || []).map(s => esc(s.round)).join(', ') || 'Nothing yet'}</dd>
+      <dt>Login</dt><dd id="pd-login"></dd>
       <dt>Fees</dt><dd id="pd-fee"></dd>
       <dt>Admit card</dt><dd id="pd-rule"></dd>
       <dt>Attendance</dt><dd id="pd-att"></dd>
@@ -5523,6 +5598,20 @@ function personDialog(p, after) {
     const v = await formDialog({ title: `Mark the ${roundName(r)} fee as paid`, submit: 'Mark as paid', intro: `Use this when ${p.name} paid in cash, or when the organisers waive the fee. The admit card unlocks at once.`, fields: [{ key: 'note', label: 'Note', placeholder: 'For example: paid in cash at the school' }] });
     if (v) busy(null, async () => { await Store.markPaid(p.id, r, v.note); toast('Marked as paid', 'good'); drawFee(); after(); });
   });
+  /* the login: an admin may change the email and password of an account an admin made; a student's own account can only be looked at */
+  const loginBox = $('#pd-login', d), drawLogin = () => {
+    loginBox.innerHTML = Store.addedByAdmin(p)
+      ? `Made by an admin. Logs in with <b>${esc(p.email)}</b> or the registration number. <span class="btnrow" style="margin-top:8px"><button type="button" class="btn btn-quiet btn-sm" id="pd-login-edit">${icon('edit', 16)} Change email or password</button></span>`
+      : `Made by the student. Logs in with <b>${esc(p.email)}</b> or the registration number. Only the student can change this email and password.`;
+    const b = $('#pd-login-edit', loginBox); if (!b) return;
+    b.onclick = async () => {
+      const v = await formDialog({ title: `Login of ${p.name}`, submit: 'Save', intro: 'Passwords are kept scrambled, so the current one cannot be shown. Type a new one to replace it, or leave it empty to keep it.',
+        fields: [{ key: 'email', label: 'Email', type: 'email', required: true }, { key: 'password', label: 'New password', placeholder: 'Leave empty to keep the current one' }], values: { email: p.email },
+        check: async vals => { try { await Store.editLogin(p.id, vals); return ''; } catch (x) { return x.message; } } });
+      if (v) { toast('Login changed', 'good'); drawLogin(); after(); }
+    };
+  };
+  drawLogin();
   /* the admit card: it follows the usual rules unless an admin releases it or puts it on hold for this one student */
   const cardBoxEl = $('#pd-rule', d), drawCardRule = () => {
     const rule = Store.cardRule(p), auto = cardOpenFor(p) ? (cardLocked(p) ? 'locked until the fee is paid' : 'can be downloaded') : trackOf(p) === 'online' && !hasNationalCard(p) ? 'none, this student takes the E-Regional exam online' : !Store.db.settings.cardsOpen ? 'not released yet' : 'not open for this district';
