@@ -954,12 +954,13 @@ html.ev-open{overflow:hidden}
   background:linear-gradient(90deg,#083988,#3570b5) 50% 100% / var(--mw) calc(100% - var(--sky) - var(--mh) * .62) no-repeat}
 .foot-scene{--p:1;position:relative;z-index:0;height:calc(var(--sky) + var(--mh));margin:0 -16px;pointer-events:none}
 .foot-card{position:relative;z-index:1;margin-top:calc(var(--mh) * -.4)}
-/* on a pale page the sky deepens from the page's own ground to the blue the peaks stand against */
-.on-light .foot{--sky:clamp(120px,15vw,210px)}
-.on-light .foot-scene{background:linear-gradient(180deg,#f1f5fb 0,#c3d7f6 calc(var(--sky) * .3),#6f9ae0 calc(var(--sky) * .58),#2459b3 calc(var(--sky) * .82),#0b3d8f calc(var(--sky) * 1.04),#0b3d8f 100%)}
+/* the mountains belong to the home page. On every other page the footer's panel stands alone, on that page's own ground. */
+.no-peaks .foot{background:none;padding-top:12px}
+.no-peaks.on-light .foot{background:#f1f5fb}
+.no-peaks .foot-scene{display:none}
+.no-peaks .foot-card{margin-top:0}
 /* a few stars above and between the peaks, and now and then a shooting star */
 .fs-sky{position:absolute;left:0;right:0;top:0;height:calc(var(--sky) + var(--mh) * .42);opacity:0;transition:opacity 1.2s ease .2s;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 38%);mask-image:linear-gradient(180deg,transparent 0,#000 38%)}
-.on-light .fs-sky{top:calc(var(--sky) * .62);height:calc(var(--sky) * .38 + var(--mh) * .42)}
 .foot-scene.fs-in .fs-sky{opacity:1}
 .fs-stars{position:absolute;inset:0;animation:fsTwinkle 4.6s ease-in-out infinite alternate}
 .fs-s1{background-image:radial-gradient(1px 1px at 45.3% 52.8%,#fff 98%,transparent),radial-gradient(1px 1px at 45.3% 79.1%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 19.1% 48.6%,#fff 98%,transparent),radial-gradient(1px 1px at 61.2% 19.6%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 30.7% 11.1%,#fff 98%,transparent),radial-gradient(1px 1px at 63.2% 56.0%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 95.5% 61.2%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 64.7% 58.5%,#fff 98%,transparent),radial-gradient(1px 1px at 7.2% 6.2%,#fff 98%,transparent),radial-gradient(1px 1px at 59.8% 72.3%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 44.2% 78.0%,#fff 98%,transparent),radial-gradient(1px 1px at 23.9% 29.2%,#fff 98%,transparent),radial-gradient(1px 1px at 65.9% 43.7%,#fff 98%,transparent),radial-gradient(1px 1px at 40.9% 52.1%,#fff 98%,transparent),radial-gradient(1px 1px at 70.4% 31.1%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 51.3% 5.6%,#fff 98%,transparent),radial-gradient(1px 1px at 76.1% 38.6%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 38.9% 88.3%,#fff 98%,transparent),radial-gradient(1px 1px at 1.1% 21.7%,#fff 98%,transparent),radial-gradient(1px 1px at 47.1% 90.3%,#fff 98%,transparent),radial-gradient(1px 1px at 42.1% 53.4%,#fff 98%,transparent),radial-gradient(1px 1px at 77.3% 27.0%,#fff 98%,transparent),radial-gradient(1px 1px at 31.5% 4.3%,#fff 98%,transparent),radial-gradient(1px 1px at 75.3% 13.5%,#fff 98%,transparent),radial-gradient(1px 1px at 70.3% 4.0%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 79.1% 18.8%,#fff 98%,transparent)}
@@ -4714,6 +4715,7 @@ function render() {
   /* every page but the home page and the countdown is a blue title band over a pale body */
   const holder = document.createElement('div'); holder.className = name === 'countdown' || !(isDashRoute(name) || (PAGES[name] && name !== 'home')) ? 'page' : 'page page-light'; holder.innerHTML = dueStrip() + page.html; view.replaceChildren(holder);
   $('#site').classList.toggle('on-light', holder.classList.contains('page-light'));   // the footer takes the ground of the page above it
+  $('#site').classList.toggle('no-peaks', isDashRoute(name) || (!!PAGES[name] && name !== 'home'));   // the mountains stand behind the footer on the home page only
   if (page.mount) page.mount(holder);
   arriveOnScroll(holder);
   syncChrome(isDashRoute(name) ? (DASH_ALIAS[name] || name) : PAGES[name] ? name : 'home');
