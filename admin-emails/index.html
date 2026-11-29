@@ -973,6 +973,76 @@ html.ev-open{overflow:hidden}
 @keyframes fsShoot{0%{opacity:0;transform:rotate(152deg) translateX(0)}3%{opacity:1}13%{opacity:0;transform:rotate(152deg) translateX(clamp(160px,26vw,420px))}100%{opacity:0;transform:rotate(152deg) translateX(clamp(160px,26vw,420px))}}
 @media(prefers-reduced-motion:reduce){.fs-stars,.fs-shoot{animation:none}.fs-shoot{display:none}.fs-rise,.fs-sky{transition:none;transform:none;opacity:1}.fs-mount{transform:none}}
 
+/* ---------- the guide tiger: he rests in the bottom left corner, and walks to a button to point at it ---------- */
+.tg{--tw:92px}
+.tg-who{position:fixed;left:0;bottom:0;z-index:60;width:var(--tw);transform:translate3d(var(--x,10px),calc((var(--b,10px) + var(--tab-h)) * -1),0);pointer-events:none}
+.tg-walk .tg-who{transition:transform .7s var(--ease-io)}
+.tg-fig{position:relative;display:block;width:var(--tw);padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:16px;filter:drop-shadow(0 6px 9px rgba(2,12,36,.32));-webkit-user-select:none;user-select:none}
+.tg-fig:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.tg-flipper{display:block}
+.tg-flip .tg-flipper{transform:scaleX(-1)}
+.tg-svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 100%;animation:tgBreathe 3.6s ease-in-out infinite}
+.tg-svg *{transform-box:view-box}
+.tg-pupils{transform:translate(calc(var(--px,0) * 1px),calc(var(--py,0) * 1px));transition:transform .14s ease-out}
+.tg-head{transform:rotate(calc(var(--tilt,0) * 1deg));transform-origin:100px 132px;transition:transform .25s ease-out}
+.tg-arm-swing{transform:rotate(calc(var(--arm,0) * 1deg));transform-origin:136px 150px;transition:transform .5s var(--ease)}
+.tg-tail{transform-origin:132px 204px;animation:tgWag 2.8s ease-in-out infinite alternate}
+.tg-brows{transition:transform .2s ease-out}
+.tg-alert .tg-brows{transform:translateY(-3.500px)}
+.tg-shut,.tg-mouth-open{display:none}
+.tg-blink .tg-open,.tg-doze .tg-open{display:none}
+.tg-blink .tg-shut,.tg-doze .tg-shut{display:block}
+.tg-doze .tg-head{transform:rotate(5deg) translateY(3px)}
+.tg-doze .tg-svg{animation-duration:5.4s}
+.tg-talk .tg-mouth-shut{display:none}
+.tg-talk .tg-mouth-open{display:block;transform-origin:100px 113px;animation:tgChat .24s ease-in-out infinite alternate}
+.tg-walk .tg-leg-l{transform-origin:81px 198px;animation:tgStep .24s ease-in-out infinite alternate}
+.tg-walk .tg-leg-r{transform-origin:119px 198px;animation:tgStep .24s ease-in-out infinite alternate-reverse}
+.tg-zz{position:absolute;left:66%;top:-4px;font:700 .82rem/1 var(--body);letter-spacing:.12em;color:var(--lime);text-shadow:0 1px 0 #04214f,0 0 6px rgba(4,33,79,.6);opacity:0;pointer-events:none}
+.tg-doze .tg-zz{animation:tgZz 3s ease-in-out infinite}
+@keyframes tgBreathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.018)}}
+@keyframes tgWag{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
+@keyframes tgChat{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+@keyframes tgStep{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes tgZz{0%{opacity:0;transform:translate(0,6px) scale(.8)}35%{opacity:1}100%{opacity:0;transform:translate(8px,-14px) scale(1.1)}}
+/* his words: the white bubble of the organisers' design, with its tail towards him and a navy shadow */
+.tg-bub,.tg-ask{position:absolute;background:#fff;color:#04214f;border-radius:18px;filter:drop-shadow(3px 4px 0 rgba(4,33,79,.92));pointer-events:auto;animation:tgPop .2s var(--ease) both}
+.tg-bub{left:calc(100% + 14px);bottom:46%;width:max-content;max-width:var(--bw,280px);padding:11px 14px 12px;font:600 .98rem/1.4 var(--body);transform-origin:0 100%}
+.tg-bub::after{content:"";position:absolute;left:-13px;bottom:8px;width:26px;height:20px;background:#fff;clip-path:polygon(0 100%,100% 0,100% 78%)}
+.tg[data-side="l"] .tg-bub{left:auto;right:calc(100% + 14px);transform-origin:100% 100%}
+.tg[data-side="l"] .tg-bub::after{left:auto;right:-13px;clip-path:polygon(100% 100%,0 0,0 78%)}
+.tg[data-v="down"] .tg-bub{bottom:auto;top:10%}
+.tg[data-v="down"] .tg-bub::after{bottom:auto;top:9px;clip-path:polygon(0 0,100% 22%,100% 100%)}
+.tg[data-v="down"][data-side="l"] .tg-bub::after{clip-path:polygon(100% 0,0 22%,0 100%)}
+.tg-say{margin:0;text-wrap:pretty}
+.tg-acts{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin-top:9px}
+.tg-btn{min-height:40px;padding:0 16px;border:0;border-radius:11px;background:#0b3d8f;color:#fff;font:700 .94rem/1 var(--body);cursor:pointer}
+.tg-x{min-height:40px;padding:0 6px;border:0;background:none;color:#4b6088;font:600 .9rem/1 var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tg-tip{font:500 .86rem/1.2 var(--body);color:#4b6088}
+.tg-btn:focus-visible,.tg-x:focus-visible,.tg-go:focus-visible,.tg-chips button:focus-visible{outline:3px solid #0b3d8f;outline-offset:2px}
+/* the question box, above him in his corner */
+.tg-ask{left:0;bottom:calc(100% + 14px);width:min(336px,calc(100vw - 20px));padding:14px 14px 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;transform-origin:0 100%}
+.tg-ask::after{content:"";position:absolute;left:26px;bottom:-12px;width:22px;height:14px;background:#fff;clip-path:polygon(0 0,100% 0,30% 100%)}
+.tg-ask label{font:700 1.02rem/1.2 var(--body)}
+.tg-row{display:flex;gap:8px}
+.tg-row input{flex:1;min-width:0;height:46px;padding:0 12px;border:1.5px solid #c5d4ea;border-radius:12px;background:#fff;color:#04214f;font:500 1rem/1 var(--body)}
+.tg-row input:focus{outline:2px solid #0b3d8f;outline-offset:1px}
+.tg-go{flex:none;width:46px;height:46px;border:0;border-radius:12px;background:var(--lime);color:#04214f;display:grid;place-items:center;cursor:pointer}
+.tg-miss{margin:0;font:600 .92rem/1.35 var(--body);color:#8a3b12}
+.tg-miss:empty{display:none}
+.tg-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tg-chips button{min-height:38px;padding:0 12px;border:1.5px solid #c5d4ea;border-radius:999px;background:#f1f5fb;color:#04214f;font:600 .9rem/1 var(--body);cursor:pointer}
+.tg-foot{display:flex;justify-content:space-between;margin-top:-2px}
+@keyframes tgPop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+/* the glow on the button he is pointing at; the rest of the page dims a little, the way a game's tutorial does */
+.tg-ring{position:fixed;left:0;top:0;z-index:57;pointer-events:none;border-radius:14px;box-shadow:0 0 0 3px #9ad96f,0 0 18px 4px rgba(154,217,111,.6);animation:tgGlow 1s ease-in-out infinite alternate}
+.tg-ring::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 200vmax rgba(2,12,36,.36)}
+@keyframes tgGlow{from{box-shadow:0 0 0 3px #9ad96f,0 0 6px 0 rgba(154,217,111,.35)}to{box-shadow:0 0 0 3px #9ad96f,0 0 24px 9px rgba(154,217,111,.8)}}
+@media(max-width:739px){.tg{--tw:70px}.tg-bub{font-size:.95rem;padding:10px 12px 11px}}
+@media(hover:hover){.tg-btn:hover{background:#052057}.tg-chips button:hover{border-color:#0b3d8f;background:#fff}.tg-go:hover{background:#86cf58}}
+@media(prefers-reduced-motion:reduce){.tg-svg,.tg-tail,.tg-ring,.tg-talk .tg-mouth-open,.tg-doze .tg-zz,.tg-walk .tg-leg-l,.tg-walk .tg-leg-r,.tg-bub,.tg-ask{animation:none}.tg-walk .tg-who,.tg-arm-swing,.tg-head,.tg-pupils{transition:none}}
+@media print{.tg{display:none !important}}
+
 </style>
 </head>
 <body>
@@ -4977,6 +5047,7 @@ PAGES.privacy = () => smallPrint('Privacy Policy', 'What this website keeps abou
   ['Where it is kept', ['In an online database run for us by Supabase. Emails are sent through Brevo.']],
   ['Visitor statistics', ['This website loads Google Tag Manager and Google Analytics, tools from Google that the organisers use to count visits and see which pages are opened. Google may set cookies in your browser and receives technical details such as your browser, your device and the pages you open.', 'This website does not send your registration details to it. This website has no adverts.']],
   ['The real Earth view', ['When you open the real Earth from the globe on the home page, your browser fetches satellite pictures from EOX and place names from OpenFreeMap. As with any website, those services see your internet address while they send the pictures.']],
+  ['The guide tiger', ['What you type in the tiger\'s question box is matched against his list of guides inside your browser. It is not saved and not sent anywhere.', 'His voice is made by the speech that is built into your device or browser. It follows the sound button at the top of the site.']],
   ['Your choices', [`To see, correct or delete your details, write to <a href="mailto:${ORG.email}">${ORG.email}</a> from the email you registered with.`, 'If you are under 18, ask a parent or guardian before you register.']],
 ]);
 PAGES.terms = () => smallPrint('Terms of Use', 'The rules for using this website.', [
@@ -6475,6 +6546,347 @@ ADMIN['admin-site'] = main => {
   if (!CLOUD) main.appendChild(reset);
 };
 
+/* ---------- the guide: a tiger who rests in a corner of the site and shows people round it ----------
+   He is drawn for this site (flat shapes in the site's own colours): a tiger standing on two legs, with round glasses, a bow tie
+   and a book under one arm. Each part that moves has a class of its own: the pupils, the head, the eyelids, the mouth, the
+   pointing arm, the legs and the tail.
+
+   Resting: he stands in the bottom left corner. Left alone he dozes. A scroll, a mouse or a touch wakes him: his eyes follow the
+   mouse, and on a touch screen they go to where the finger landed. One tap and he says hello; a double-tap (or Enter) opens a
+   small box to type a question in.
+
+   Guiding: the question is matched against the guides below by its words (there is no AI behind this). He only helps with the
+   few things people get stuck on (registering, logging in, the admit card, the fee, the exam, notices), in two or three short
+   steps; he does not explain the rest of the site, and never mentions the real Earth behind the globe. Each guide is a list of
+   steps. For each step he walks to the button or box it is about, points at it, the button glows, his words show in a speech
+   bubble and are read out in a high, child-like voice by the device's own speech (when the site's sound is on). "Next" presses
+   the glowing button for the visitor, or they can press it themselves. */
+const TIGER_SVG = `<svg class="tg-svg" viewBox="0 0 200 250" aria-hidden="true" focusable="false"><ellipse class="tg-shadow" cx="100" cy="242" rx="52" ry="6" fill="#020c24" opacity=".28"/><g class="tg-tail"><path d="M132 204c26 4 44-10 44-32 0-12-5-20-10-26" fill="none" stroke="#f59a23" stroke-width="13" stroke-linecap="round"/><path d="M166 146c-2-3-4-5-6-7" fill="none" stroke="#3a2416" stroke-width="13" stroke-linecap="round"/><path d="M169 164l13-3M166 184l12 6M152 197l5 12" fill="none" stroke="#3a2416" stroke-width="4.5" stroke-linecap="round"/></g><g class="tg-legs"><g class="tg-leg tg-leg-l"><rect x="68" y="196" width="26" height="42" rx="12" fill="#f59a23"/><path d="M68 214h10M68 224h8" stroke="#3a2416" stroke-width="4" stroke-linecap="round"/><ellipse cx="79" cy="238" rx="18" ry="9" fill="#fff4dc"/><path d="M72 239v5M80 240v5M88 239v5" stroke="#e2c79a" stroke-width="2" stroke-linecap="round"/></g><g class="tg-leg tg-leg-r"><rect x="106" y="196" width="26" height="42" rx="12" fill="#f59a23"/><path d="M132 214h-10M132 224h-8" stroke="#3a2416" stroke-width="4" stroke-linecap="round"/><ellipse cx="121" cy="238" rx="18" ry="9" fill="#fff4dc"/><path d="M114 239v5M122 240v5M130 239v5" stroke="#e2c79a" stroke-width="2" stroke-linecap="round"/></g></g><g class="tg-body"><path d="M100 126c26 0 40 12 42 38l2 30c1 20-18 30-44 30s-45-10-44-30l2-30c2-26 16-38 42-38z" fill="#f59a23"/><path d="M100 138c16 0 25 14 25 40s-9 42-25 42-25-16-25-42 9-40 25-40z" fill="#fff4dc"/><path d="M58 168l15 4-15 5zM57 186l14 3-14 6zM142 168l-15 4 15 5zM143 186l-14 3 14 6z" fill="#3a2416"/></g><g class="tg-arm-l"><path d="M64 150c-9 9-13 24-12 44" fill="none" stroke="#c9700b" stroke-width="17.500" stroke-linecap="round"/><path d="M64 150c-9 9-13 24-12 44" fill="none" stroke="#f59a23" stroke-width="14" stroke-linecap="round"/><path d="M52 160l11 4M49 172l11 2" stroke="#3a2416" stroke-width="4" stroke-linecap="round"/><g transform="rotate(-9 52 190)"><rect x="30" y="166" width="38" height="48" rx="4" fill="#ffc94d"/><rect x="30" y="166" width="8" height="48" rx="3" fill="#04214f"/><circle cx="53" cy="179" r="8" fill="#2f6db8"/><path d="M48 177c3-3 5-1 5 2s4 2 5 0M49.500 183c3 1 4 0 6-2" fill="none" stroke="#9ad96f" stroke-width="2.200" stroke-linecap="round"/></g><circle cx="52" cy="199" r="10" fill="#fff4dc" stroke="#e2c79a" stroke-width="1.500"/></g><g class="tg-arm-r"><g class="tg-arm-swing"><path d="M136 150c6 10 9 22 8 36" fill="none" stroke="#c9700b" stroke-width="17.500" stroke-linecap="round"/><path d="M136 150c6 10 9 22 8 36" fill="none" stroke="#f59a23" stroke-width="14" stroke-linecap="round"/><path d="M147 160l-11 4M150 172l-11 2" stroke="#3a2416" stroke-width="4" stroke-linecap="round"/><circle cx="144" cy="189" r="10" fill="#fff4dc" stroke="#e2c79a" stroke-width="1.500"/></g></g><g class="tg-tie"><path d="M100 136l-17-9v18zM100 136l17-9v18z" fill="#9ad96f"/><rect x="95" y="130" width="10" height="12" rx="3" fill="#65c65b"/></g><g class="tg-head"><g class="tg-ear"><circle cx="55" cy="40" r="19" fill="#f59a23"/><circle cx="56" cy="42" r="10.500" fill="#fff4dc"/><path d="M41 28c4-6 9-9 15-9" fill="none" stroke="#3a2416" stroke-width="4.500" stroke-linecap="round"/></g><g class="tg-ear"><circle cx="145" cy="40" r="19" fill="#f59a23"/><circle cx="144" cy="42" r="10.500" fill="#fff4dc"/><path d="M159 28c-4-6-9-9-15-9" fill="none" stroke="#3a2416" stroke-width="4.500" stroke-linecap="round"/></g><path d="M100 30c36 0 60 22 60 54 0 14-5 25-12 33l6 6-11-1c-11 8-26 12-43 12s-32-4-43-12l-11 1 6-6c-7-8-12-19-12-33 0-32 24-54 60-54z" fill="#f59a23"/><path d="M100 31l5 17h-10zM84 34l8 15-9 2zM116 34l-8 15 9 2z" fill="#3a2416"/><path d="M40 78l17 3-17 6zM42 96l16-1-13 9zM160 78l-17 3 17 6zM158 96l-16-1 13 9z" fill="#3a2416"/><ellipse cx="77" cy="66" rx="13" ry="7" fill="#ffe3b0" opacity=".7"/><ellipse cx="123" cy="66" rx="13" ry="7" fill="#ffe3b0" opacity=".7"/><path d="M100 92c20 0 34 9 34 23 0 12-14 19-34 19s-34-7-34-19c0-14 14-23 34-23z" fill="#fff4dc"/><g class="tg-eyes"><g class="tg-open"><circle cx="77" cy="84" r="13" fill="#fff"/><circle cx="123" cy="84" r="13" fill="#fff"/><g class="tg-pupils"><circle cx="77" cy="84" r="6.500" fill="#04214f"/><circle cx="123" cy="84" r="6.500" fill="#04214f"/><circle cx="79.500" cy="81.500" r="2.200" fill="#fff"/><circle cx="125.500" cy="81.500" r="2.200" fill="#fff"/></g></g><g class="tg-shut" fill="none" stroke="#3a2416" stroke-width="3.600" stroke-linecap="round"><path d="M67 87c5-8 15-8 20 0"/><path d="M113 87c5-8 15-8 20 0"/></g></g><g class="tg-brows" fill="none" stroke="#3a2416" stroke-width="3" stroke-linecap="round"><path d="M68 62c5-3 11-3 16-1"/><path d="M132 62c-5-3-11-3-16-1"/></g><g class="tg-glasses" fill="rgba(255,255,255,.16)" stroke="#04214f" stroke-width="3.600"><circle cx="77" cy="84" r="17.500"/><circle cx="123" cy="84" r="17.500"/><path d="M94.500 82c3.500-3 7.500-3 11 0" fill="none" stroke-linecap="round"/><path d="M59.500 82l-13-5M140.500 82l13-5" fill="none" stroke-linecap="round"/></g><path d="M93 99h14c1 0 2 1 1 2l-6 7c-1 1-3 1-4 0l-6-7c-1-1 0-2 1-2z" fill="#e8604c"/><g class="tg-mouth-shut" fill="none" stroke="#3a2416" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M100 108v5c-3 6-10 7-14 2M100 113c3 6 10 7 14 2"/></g><g class="tg-mouth-open"><path d="M88 112c3 2 8 3 12 3s9-1 12-3c0 10-5 16-12 16s-12-6-12-16z" fill="#7a1f1a"/><path d="M93 123c2-3 12-3 14 0-2 3-4 5-7 5s-5-2-7-5z" fill="#f08a8a"/><path d="M91 113.500l3 5 3-4.500zM109 113.500l-3 5-3-4.500z" fill="#fff"/></g><g class="tg-whiskers" fill="none" stroke="#3a2416" stroke-width="1.600" stroke-linecap="round" opacity=".75"><path d="M70 108l-22-4M70 114l-22 3M130 108l22-4M130 114l22 3"/></g></g></svg>`;
+
+const Guide = (() => {
+  const HELLO_BN = 'হ্যালো! ছোট্ট বন্ধু, তোমার কি কোনো সাহায্য লাগবে?', HELLO_EN = 'Hello, little friend! Do you need any help?';
+  let root, who, fig, bub, ring, ask, mode = 'rest', tour = null, off = false, shown = false, flip = false;
+  let at = { x: 10, b: 10 }, lastAct = 0, lastClick = 0, lookT = 0, blinkT = 0, talkT = 0, walkT = 0, clickT = 0, hideT = 0, alertT = 0;
+  try { off = sessionStorage.getItem('bgeo-tg-off') === '1'; } catch (e) { /* storage may be blocked */ }
+
+  /* ----- small helpers ----- */
+  const vis = el => (el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' ? el : null);
+  const linkRoute = a => a.dataset.route || (a.getAttribute('href') || '').replace(/^#/, '');
+  const routeIs = n => { const r = routeName(); return r === n || (DASH_ALIAS[r] || r) === n; };
+  const tabH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tab-h')) || 0;
+  const barH = () => { const b = $$('.bar, .dash-top').find(vis); return b ? b.getBoundingClientRect().bottom : 0; };
+  const one = sel => () => vis($(sel));
+  const acct = () => vis($('#acct-btn'));
+
+  /* ----- finding the way to a page: the link on the top bar, or the drop-down or menu it sits in ----- */
+  function navLink(name) {
+    const sel = `[data-nav="${name}"]`;
+    const direct = $$('.bar-links > a, .bar-tools a, .bar .brand').find(a => vis(a) && linkRoute(a) === name);
+    if (direct) return { el: direct };
+    const inDrop = $(`.bar-links .dd-menu a${sel}`);
+    if (inDrop && !inDrop.hidden && vis($('.bar-links'))) { if (vis(inDrop)) return { el: inDrop }; const b = inDrop.closest('.dd').querySelector('.dd-btn'); if (vis(b)) return { el: b, pre: true, say: `First open ${b.textContent.trim()} at the top.` }; }
+    const inMenu = $(`#menu a${sel}`), mb = vis($('#menu-btn'));
+    if (inMenu && !inMenu.hidden) { if (vis(inMenu)) return { el: inMenu }; if (mb) return { el: mb, pre: true, say: 'First open the menu.' }; }
+    return { el: null };
+  }
+  const dashTab = name => () => { const t = $$('.dash-tabs a').find(a => vis(a) && linkRoute(a) === name); if (t) return { el: t }; const b = acct(); if (b && linkRoute(b) === 'dashboard') return { el: b, pre: true, say: 'First open your dashboard.' }; return navLink(name); };
+  const admitBtn = () => { const b = vis($('#bar-admit')); if (b) return { el: b }; const m = $('.menu-admit'), mb = vis($('#menu-btn')); if (m && !m.hidden) { if (vis(m)) return { el: m }; if (mb) return { el: mb, pre: true, say: 'First open the menu.' }; } return { el: null }; };
+
+  /* ----- the guides. keys: words that bring a guide up. steps(): what he says and points at, for the visitor as they are now.
+     A step with "nav" leads to a page; "at" points at something on the page; a step with neither is just words. ----- */
+  const LOGIN = () => [
+    { nav: 'login', label: 'the Log in page', say: 'Click Login at the top.' },
+    { at: one('#login-form'), say: 'Type your registration number or email, and your password. Then press Log in.' },
+  ];
+  const PAY = () => [
+    { nav: 'dashboard-pay', via: dashTab('dashboard-pay'), label: 'the Payment page', say: 'Open Payment in your dashboard.' },
+    { at: one('#dash-view form[data-pay]'), say: 'Send the fee to the number shown above. Then fill in these boxes and send them.' },
+  ];
+  const goTo = (name, label, click) => () => [{ nav: name, label, say: click }, { say: 'Here it is.' }];
+  /* for someone who is logged in already: point at the account button where there is one */
+  const already = msg => (acct() ? [{ at: acct, say: msg + ' This button opens your account.' }] : [{ say: msg }]);
+  /* He only helps with the few things people get stuck on. The rest of the site is left for people to find themselves. */
+  const GUIDES = [
+    { id: 'register', chip: 'Register', keys: ['register', 'registration', 'sign up', 'signup', 'join', 'apply', 'enrol', 'enroll', 'create account', 'new account', 'রেজিস্ট্রেশন', 'রেজিস্টার', 'নিবন্ধন'],
+      steps: ({ u, s }) => (u ? already('You already have an account, and you are logged in.')
+        : !s.regOpen ? [{ say: 'Registration is closed right now. The next dates will be in Notices.' }]
+        : [{ nav: 'register', label: 'the registration form', say: 'Let us register! Click Registration.' },
+          { at: one('#reg-form'), say: 'Fill in every box. Use the name on your certificate, and an email you can open.' },
+          { at: one('#reg-form button[type=submit]'), say: CLOUD ? 'Then press Create my account. We send a link to your email. Tap it, and log in.' : 'Then press Create my account.' }]) },
+    { id: 'login', chip: 'Log in', keys: ['log in', 'login', 'sign in', 'signin', 'my account', 'dashboard', 'লগইন', 'লগ ইন'],
+      steps: ({ u }) => (u ? already('You are already logged in.') : LOGIN()) },
+    { id: 'forgot', keys: ['forgot', 'forget', 'forgotten', 'reset', 'lost password', 'new password', 'change password', 'password', 'পাসওয়ার্ড'],
+      steps: ({ u }) => (u ? [{ say: 'You are logged in. To change your password, log out first, then press Forgot password on the Log in page.' }]
+        : [{ nav: 'login', label: 'the Log in page', say: 'Click Login at the top.' }, { at: one('#forgot'), say: 'Press Forgot password. We email you a link to set a new one.' }]) },
+    { id: 'admit', chip: 'Admit card', keys: ['admit', 'admit card', 'hall ticket', 'entry card', 'download', 'অ্যাডমিট', 'এডমিট', 'প্রবেশপত্র'],
+      steps: ({ u, s }) => {
+        if (u && u.role === 'admin') return [{ say: 'This is an admin account. Admit cards belong to students.' }];
+        if (u && cardOpenFor(u) && cardLocked(u)) return [{ say: 'Your admit card unlocks after your fee is paid.' }].concat(PAY());
+        if (u && cardOpenFor(u)) return [{ nav: 'admit-card', label: 'your admit card', take: 'Your admit card is ready. I will take you to it.' }, { at: one('#ac-get'), say: 'Press Download admit card.' }];
+        if (u) return [{ say: noCardWhy(u) }];
+        if (!s.cardsOpen) return [{ say: 'Admit cards are not open yet. The date will be in Notices.' }];
+        return [{ nav: 'admit-card', via: admitBtn, label: 'the admit card page', say: 'Press the green Admit card button.' },
+          { at: one('#ac-form'), say: 'Type your registration number and your password. Then press Download admit card.' }];
+      } },
+    { id: 'pay', chip: 'Pay the fee', keys: ['pay', 'payment', 'fee', 'fees', 'bkash', 'nagad', 'rocket', 'money', 'taka', 'ফি', 'পেমেন্ট', 'টাকা'],
+      steps: ({ u }) => (!Store.fees().on ? [{ say: 'There is no fee to pay right now.' }]
+        : !u ? [{ say: 'You pay from your dashboard. Log in first.' }].concat(LOGIN())
+        : u.role === 'admin' ? [{ say: 'Students pay from their dashboard. You check the payments in the admin portal.' }] : PAY()) },
+    { id: 'exam', chip: 'E-Regional exam', keys: ['exam', 'e regional', 'eregional', 'online round', 'online exam', 'test', 'পরীক্ষা'],
+      steps: () => [{ nav: 'eregional', label: 'the exam portal', say: 'The online round is in the exam portal. Click E-Regional exam.' }, { say: 'This is the exam portal. When the exam is open, log in here and start it.' }] },
+    { id: 'notices', chip: 'Notices', keys: ['notice', 'notices', 'news', 'announcement', 'update', 'নোটিশ'], steps: goTo('notices', 'the Notice page', 'Click Notice.') },
+    { id: 'schedule', keys: ['schedule', 'date', 'dates', 'when', 'calendar', 'countdown', 'routine', 'তারিখ'], steps: goTo('countdown', 'the Schedule page', 'Click Schedule.') },
+    { id: 'results', keys: ['result', 'results', 'score', 'marks', 'winner', 'selected', 'ফলাফল', 'রেজাল্ট'], steps: goTo('results', 'the Results page', 'Click Results.') },
+    { id: 'contact', chip: 'Contact', keys: ['contact', 'email', 'phone', 'call', 'address', 'support', 'organiser', 'organizer', 'complain', 'যোগাযোগ'],
+      steps: () => [{ nav: 'contact', label: 'the Contact page', say: 'Open Contact.' }, { say: `You can write to the organisers at ${contactOf().email}.` }] },
+  ];
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9ঀ-৿ ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  /* the guide whose words fit the question best; a slip of one letter in a long word still counts */
+  function match(q) {
+    const t = ' ' + norm(q) + ' ', words = t.trim().split(' ').filter(w => w.length > 3); let best = null, top = 0;
+    for (const g of GUIDES) {
+      let sc = 0;
+      for (const k of g.keys) {
+        if (t.includes(' ' + k + ' ') || (k.length > 3 && t.includes(k))) sc += k.length + 2;
+        else if (!k.includes(' ') && k.length > 4 && words.some(w => Math.abs(w.length - k.length) < 2 && editDistance(w, k) <= (k.length > 7 ? 2 : 1))) sc += k.length;
+      }
+      if (sc > top) { top = sc; best = g; }
+    }
+    return best;
+  }
+
+  /* ----- his voice: the device's own speech, pitched high. Silent when the site's sound is off or the device has no speech. ----- */
+  const canSpeak = () => 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
+  function voiceFor(lang) {
+    let all = []; try { all = window.speechSynthesis.getVoices() || []; } catch (e) { /* no voices */ }
+    /* a voice that lives on the device comes first, so nothing has to be sent away to be spoken */
+    const want = lang === 'bn' ? [/^bn/i] : [/^en[-_]IN/i, /^en[-_]GB/i, /^en[-_]US/i, /^en/i];
+    for (const pool of [all.filter(x => x.localService !== false), all]) for (const re of want) { const v = pool.find(x => re.test(x.lang)); if (v) return v; }
+    return null;
+  }
+  function hush() { clearTimeout(talkT); if (root) root.classList.remove('tg-talk'); if (canSpeak()) try { window.speechSynthesis.cancel(); } catch (e) { /* nothing was being said */ } }
+  function speak(text, lang) {
+    hush(); if (!text) return;
+    const quiet = () => root.classList.remove('tg-talk');
+    root.classList.add('tg-talk'); talkT = setTimeout(quiet, Math.min(9000, 700 + text.length * 62));   // his mouth moves for about as long as the words take
+    if (!Sound.on || !canSpeak()) return;
+    const v = voiceFor(lang || 'en'); if (lang === 'bn' && !v) return;
+    try {
+      const u = new window.SpeechSynthesisUtterance(text);
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+      u.pitch = 1.8; u.rate = 1.04; u.onend = u.onerror = () => { clearTimeout(talkT); quiet(); };
+      window.speechSynthesis.speak(u);
+    } catch (e) { /* the words are still in the bubble */ }
+  }
+
+  /* ----- where he stands, and where he looks ----- */
+  function place(x, b, walk) {
+    if (walk && !reducedMotion() && (Math.abs(x - at.x) > 4 || Math.abs(b - at.b) > 4)) { root.classList.add('tg-walk'); clearTimeout(walkT); walkT = setTimeout(() => root.classList.remove('tg-walk'), 720); }
+    at = { x, b }; who.style.setProperty('--x', x.toFixed(1) + 'px'); who.style.setProperty('--b', b.toFixed(1) + 'px');
+  }
+  /* his corner. Near the end of a page he stands on the top edge of the footer's panel, so he never covers its words;
+     while the question box is open he stays in the corner, above the on-screen keyboard. */
+  function homeSpot() {
+    if (mode === 'ask') { const vv = window.visualViewport; return { x: 10, b: 10 + (vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0) }; }
+    const c = $('#site .foot-card'), r = c && !$('#site').hidden ? c.getBoundingClientRect() : null;
+    return { x: 10, b: Math.max(10, r && r.height ? window.innerHeight - r.top - 5 - tabH() : 0) };
+  }
+  const goHome = walk => { const h = homeSpot(); place(h.x, h.b, walk); };
+  /* x, y: a point on the screen. With nothing given he looks straight out at the visitor. */
+  function look(x, y) {
+    if (x == null) { fig.style.setProperty('--px', 0); fig.style.setProperty('--py', 0); fig.style.setProperty('--tilt', 0); return; }
+    const r = fig.getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height * 0.34), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 140), s = flip ? -1 : 1;
+    fig.style.setProperty('--px', (s * dx / d * k * 5.2).toFixed(2)); fig.style.setProperty('--py', (dy / d * k * 4.6).toFixed(2)); fig.style.setProperty('--tilt', (s * dx / d * k * 4).toFixed(2));
+  }
+  const wake = () => { lastAct = Date.now(); root.classList.remove('tg-doze'); };
+  const perk = () => { root.classList.add('tg-alert'); clearTimeout(alertT); alertT = setTimeout(() => root.classList.remove('tg-alert'), 800); };
+  function blinkSoon() {
+    clearTimeout(blinkT);
+    blinkT = setTimeout(() => { if (shown && !root.classList.contains('tg-doze')) { root.classList.add('tg-blink'); setTimeout(() => root.classList.remove('tg-blink'), 150); } blinkSoon(); }, 2600 + Math.random() * 3600);
+  }
+
+  /* ----- the speech bubble ----- */
+  /* which side of him the words sit on, how wide they may be, and whether the bubble rises from his head or hangs down beside
+     him: whichever keeps it on the screen and off the button he is pointing at (avoid: that button's place on the screen) */
+  function layBubble(avoid) {
+    const vw = window.innerWidth, vh = window.innerHeight, tw = fig.offsetWidth, th = fig.offsetHeight, right = vw - (at.x + tw) - 22, left = at.x - 22, side = right >= 190 || right >= left ? 'r' : 'l';
+    root.dataset.side = side; who.style.setProperty('--bw', Math.max(150, Math.min(320, side === 'r' ? right : left)) + 'px');
+    const top = vh - at.b - tabH() - th, h = bub.offsetHeight, w = bub.offsetWidth, x0 = side === 'r' ? at.x + tw + 14 : at.x - 14 - w;
+    const up = { t: top + th * 0.54 - h, b: top + th * 0.54 }, down = { t: top + th * 0.1, b: top + th * 0.1 + h };
+    const bad = o => (avoid && x0 < avoid.right && x0 + w > avoid.left && o.t < avoid.bottom + 6 && o.b > avoid.top - 6 ? 1 : 0) + (o.t >= barH() + 6 && o.b <= vh - 4 ? 0 : 2);   // off the screen is worse than over the button
+    root.dataset.v = bad(down) < bad(up) ? 'down' : 'up';
+    return side;
+  }
+  function bubble(text, buttons, lang) {
+    clearTimeout(hideT);
+    bub.innerHTML = `<p class="tg-say"${lang ? ` lang="${lang}"` : ''}></p><div class="tg-acts">${buttons}</div>`; $('.tg-say', bub).textContent = text;
+    bub.hidden = false; layBubble();
+  }
+  const noBubble = () => { clearTimeout(hideT); bub.hidden = true; };
+  /* his greeting, from the organisers' design. Spoken in Bangla where the device has a Bangla voice, otherwise in English. */
+  function hello(aloud) {
+    wake(); bubble(HELLO_BN, '<button type="button" class="tg-btn" data-ask>Ask me</button><span class="tg-tip">or double-tap me</span>', 'bn');
+    if (aloud) { const bn = canSpeak() && voiceFor('bn'); speak(bn ? HELLO_BN : HELLO_EN, bn ? 'bn' : 'en'); }
+    hideT = setTimeout(() => { if (mode === 'rest') noBubble(); }, 9000);
+  }
+
+  /* ----- the question box ----- */
+  function openAsk(msg) {
+    if (mode === 'tour') endTour();
+    mode = 'ask'; root.dataset.mode = 'ask'; wake(); noBubble(); hush(); look();
+    $('.tg-chips', ask).innerHTML = GUIDES.filter(g => g.chip && (g.id !== 'pay' || Store.fees().on)).map(g => `<button type="button" data-g="${g.id}">${g.chip}</button>`).join('');
+    $('.tg-miss', ask).textContent = msg || ''; ask.hidden = false; goHome(true); Sound.play('open');
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) $('#tg-q', ask).focus({ preventScroll: true });
+  }
+  function closeAsk() { ask.hidden = true; if (mode === 'ask') { mode = 'rest'; root.dataset.mode = 'rest'; goHome(true); } }
+  function answer(q) {
+    const g = match(q);
+    if (!g) { const m = norm(q) ? 'I do not know that one yet. Pick one of these, or say it another way.' : 'Type what you want to do, or pick one of these.'; $('.tg-miss', ask).textContent = m; speak(m); return; }
+    $('#tg-q', ask).value = ''; closeAsk(); run(g);
+  }
+
+  /* ----- a guided tour ----- */
+  function run(g) {
+    const steps = g.steps({ u: Store.me(), s: Store.db.settings }); let on = '';
+    steps.forEach(st => { if (st.nav) on = st.nav; else if (on) st.on = on; });   // a step after "go to this page" belongs to that page
+    mode = 'tour'; root.dataset.mode = 'tour'; wake(); noBubble();
+    tour = { steps, i: -1, el: null, act: null, said: '', voice: '', fresh: true, wait: 0, lost: 0, hold: 0, box: null, shown: 0 };
+    step(); tick();
+  }
+  function step() {
+    tour.i++; tour.el = null; tour.act = null; tour.fresh = true; tour.wait = 0; tour.lost = 0; ring.hidden = true;
+    if (tour.i < tour.steps.length) return;
+    const none = !tour.shown; endTour(!none);
+    if (none) { const m = 'I could not find that from this page. Ask me again from the home page.'; bubble(m, '<button type="button" class="tg-btn" data-ask>Ask again</button>'); speak(m); hideT = setTimeout(() => { if (mode === 'rest') noBubble(); }, 8000); }
+  }
+  function endTour(done) {
+    if (!tour) return; tour = null; mode = 'rest'; root.dataset.mode = 'rest'; ring.hidden = true; noBubble(); hush(); flip = false; root.classList.remove('tg-flip');
+    fig.style.setProperty('--arm', 0); look(); wake(); goHome(true); if (done) Sound.play('good');
+  }
+  /* say this step's words and go and point at its button */
+  function showStep(found) {
+    const st = tour.steps[tour.i], last = tour.i === tour.steps.length - 1; let el = null, say = st.say, voice = st.voice || '', act = null, label = last ? 'Done' : 'Next';
+    if (st.nav) {
+      const r = found || (st.via || navLink)(st.nav); el = r.el;
+      if (el) { act = () => el.click(); if (r.pre) { say = r.say; voice = ''; } else if (!say) say = st.take; }
+      else { say = st.take || `I will take you to ${st.label}.`; voice = ''; label = 'Take me there'; act = () => go(st.nav); }
+    } else if (st.at) el = found || null;
+    tour.el = el; tour.act = act; tour.fresh = false; tour.box = null; tour.shown++;
+    if (!el) goHome(true);   // nothing to point at: he says it from his corner
+    if (tour.said !== say) { tour.said = say; tour.voice = voice || say; bubble(say, `<button type="button" class="tg-btn" data-next>${label}</button><button type="button" class="tg-x" data-stop>Stop</button>`); speak(tour.voice); }
+    aim(true);
+  }
+  /* keep the glow on the button, and stand next to it pointing */
+  function aim(fresh) {
+    const el = tour && tour.el;
+    if (!el || !el.isConnected) { ring.hidden = true; fig.style.setProperty('--arm', 0); if (fresh) { look(); layBubble(); } return; }
+    let r = el.getBoundingClientRect(); const vw = window.innerWidth, vh = window.innerHeight, pad = 6, tw = fig.offsetWidth, th = fig.offsetHeight, gap = 14;
+    /* the room he needs under or over the button: his own height, or his bubble's if that is taller */
+    const need = Math.max(th, bub.offsetHeight + th * 0.12) + gap + 8, cramped = () => vh - r.bottom < need && r.top - barH() < need;
+    if (fresh && (r.top < barH() + 8 || r.bottom > vh - 8 || cramped()) && !el.closest('.bar, .dash-top')) {
+      /* bring it to the middle of the page below the top bar; something too tall for that goes to the top, just under the bar */
+      if (el.closest('.menu')) el.scrollIntoView({ block: 'center', behavior: 'auto' });
+      else { const bh = barH(); window.scrollBy(0, r.height > vh - bh - need ? r.top - bh - 14 : r.top + r.height / 2 - (bh + vh) / 2); }
+      r = el.getBoundingClientRect();
+    }
+    ring.hidden = false; ring.style.width = (r.width + pad * 2) + 'px'; ring.style.height = (r.height + pad * 2) + 'px'; ring.style.transform = `translate(${(r.left - pad).toFixed(1)}px,${(r.top - pad).toFixed(1)}px)`;
+    if (fresh) ring.style.borderRadius = ((parseFloat(getComputedStyle(el).borderTopLeftRadius) || 8) + pad) + 'px';
+    if (tour.box && Math.abs(r.left - tour.box.l) + Math.abs(r.top - tour.box.t) < 24) return;   // it has not moved: he stays where he is
+    tour.box = { l: r.left, t: r.top };
+    const cx = r.left + r.width / 2;
+    let x = Math.max(8, Math.min(vw - tw - 8, cx - tw / 2)), top;
+    if (vh - r.bottom >= need) top = r.bottom + gap; else if (r.top - barH() >= need) top = r.top - gap - th; else if (r.bottom + gap + th <= vh - 8) top = r.bottom + gap; else { top = vh - th - 8; x = cx < vw / 2 ? vw - tw - 8 : 8; }
+    if (vw - (x + tw) - 22 < 190 && x - 22 < 190) x = cx < vw / 2 ? 8 : vw - tw - 8;   // on a narrow screen he keeps to one edge, so his words have room beside him
+    place(x, vh - top - th - tabH(), true);
+    const side = layBubble(r), mid = x + tw / 2;
+    flip = cx < mid - 8 ? true : cx > mid + 8 ? false : side === 'r'; root.classList.toggle('tg-flip', flip);
+    /* his pointing arm turns from the shoulder towards the nearest part of the button */
+    const sx = x + tw * (flip ? 64 : 136) / 200, sy = top + th * 0.6, tx = Math.max(r.left + Math.min(10, r.width / 2), Math.min(r.right - Math.min(10, r.width / 2), sx)), ty = Math.max(r.top, Math.min(r.bottom, sy));
+    let deg = Math.atan2(-(tx - sx) * (flip ? -1 : 1), ty - sy) * 180 / Math.PI; if (deg > 0) deg -= 360;
+    fig.style.setProperty('--arm', deg.toFixed(1));
+    const s = flip ? -1 : 1, dx = tx - mid, dy = ty - (top + th * 0.34), d = Math.hypot(dx, dy) || 1;
+    fig.style.setProperty('--px', (s * dx / d * 5.2).toFixed(2)); fig.style.setProperty('--py', (dy / d * 4.6).toFixed(2)); fig.style.setProperty('--tilt', (s * dx / d * 4).toFixed(2));
+  }
+
+  /* ----- five times a second: is he allowed on this screen, should he doze, and has the tour's page or button changed ----- */
+  function tick() {
+    const ok = !off && !document.body.classList.contains('is-admin') && !document.body.classList.contains('intro-on') && !$('#examp.in-exam') && !$('.earthview');
+    if (ok !== shown) {
+      shown = ok; root.hidden = !ok;
+      if (!ok) { if (mode === 'tour') endTour(); closeAsk(); noBubble(); hush(); }
+      else { wake(); goHome(); }
+    }
+    if (!shown) return;
+    if (mode === 'rest') { if (bub.hidden && Date.now() - lastAct > 14000) root.classList.add('tg-doze'); if (!root.classList.contains('tg-walk')) goHome(); return; }
+    if (mode !== 'tour' || Date.now() < tour.hold) return;
+    const st = tour.steps[tour.i];
+    if (st.nav) {
+      if (routeIs(st.nav)) { if (!tour.fresh) { tour.hold = Date.now() + (reducedMotion() ? 200 : WAVE_SWAP + 520); noBubble(); hush(); fig.style.setProperty('--arm', 0); } step(); if (tour) tick(); return; }
+      const r = (st.via || navLink)(st.nav); if (tour.fresh || r.el !== tour.el) showStep(r);
+    } else if (st.on && !routeIs(st.on)) { if (++tour.lost > 8) endTour(); return; }   // the visitor went somewhere else: he stops
+    else if (st.at) {
+      const el = st.at(); if (!el) { ring.hidden = true; if (++tour.wait > 8) { step(); if (tour) tick(); } return; }   // not on this page after all: on to the next step
+      tour.wait = 0; if (tour.fresh || el !== tour.el) showStep(el);
+    } else if (tour.fresh) showStep();
+    if (tour && tour.el) aim();
+  }
+
+  function start() {
+    if (root) return;
+    root = document.createElement('div'); root.className = 'tg'; root.id = 'tg'; root.hidden = true; root.dataset.mode = 'rest'; root.dataset.side = 'r'; root.dataset.v = 'up';
+    root.innerHTML = `<div class="tg-ring" hidden></div>
+      <div class="tg-who">
+        <form class="tg-ask" hidden novalidate aria-label="Ask the guide">
+          <label for="tg-q">What do you want to do?</label>
+          <div class="tg-row"><input id="tg-q" type="text" autocomplete="off" enterkeyhint="go" maxlength="80" placeholder="How do I register?"><button type="submit" class="tg-go" aria-label="Ask">${icon('goto', 22)}</button></div>
+          <p class="tg-miss" role="status"></p>
+          <div class="tg-chips"></div>
+          <div class="tg-foot"><button type="button" class="tg-x" data-hide>Hide the tiger</button><button type="button" class="tg-x" data-close>Close</button></div>
+        </form>
+        <div class="tg-bub" role="status" hidden></div>
+        <button type="button" class="tg-fig" aria-label="The guide tiger. Press Enter, or double-tap him, to ask how to do something."><span class="tg-zz" aria-hidden="true">z z</span><span class="tg-flipper">${TIGER_SVG}</span></button>
+      </div>`;
+    document.body.appendChild(root);
+    root.guideFor = q => { const g = match(q); return g ? g.id : ''; };   // which guide a question leads to (the site's tests read this)
+    who = $('.tg-who', root); fig = $('.tg-fig', root); bub = $('.tg-bub', root); ring = $('.tg-ring', root); ask = $('.tg-ask', root);
+    if (canSpeak()) try { window.speechSynthesis.getVoices(); } catch (e) { /* the list arrives later, or never */ }
+
+    /* one tap: hello. Two quick taps, or Enter: the question box. During a tour a tap makes him say the step again. */
+    fig.addEventListener('click', e => {
+      wake(); const now = Date.now();
+      if (mode === 'tour') { if (tour.voice) speak(tour.voice); return; }
+      if (e.detail === 0 || now - lastClick < 430) { clearTimeout(clickT); lastClick = 0; if (mode === 'ask') closeAsk(); else openAsk(); return; }
+      lastClick = now; clearTimeout(clickT); clickT = setTimeout(() => { if (mode === 'rest') { Sound.play('pick'); hello(true); } }, 440);
+    });
+    bub.addEventListener('click', e => {
+      e.stopPropagation();   // a press on his buttons is not a press "somewhere else", which would close a menu he has just opened
+      if (e.target.closest('[data-ask]')) return openAsk();
+      if (e.target.closest('[data-stop]')) { Sound.play('tap'); return endTour(); }
+      if (e.target.closest('[data-next]') && tour) { Sound.play('tap'); if (tour.act) tour.act(); else { step(); if (tour) tick(); } }
+    });
+    ask.addEventListener('submit', e => { e.preventDefault(); answer($('#tg-q', ask).value); });
+    ask.addEventListener('click', e => {
+      const g = e.target.closest('[data-g]');
+      if (g) { Sound.play('pick'); closeAsk(); return run(GUIDES.find(x => x.id === g.dataset.g)); }
+      if (e.target.closest('[data-close]')) return closeAsk();
+      if (e.target.closest('[data-hide]')) { off = true; try { sessionStorage.setItem('bgeo-tg-off', '1'); } catch (er) { /* he is hidden until the page is loaded again */ } tick(); toast('The tiger is hidden. He comes back the next time you open the site.'); }
+    });
+    document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !shown) return; if (mode === 'tour') endTour(); else if (mode === 'ask') { closeAsk(); fig.focus({ preventScroll: true }); } else noBubble(); });
+
+    /* what wakes him and what he looks at: the mouse as it moves, a finger where it lands, and the visitor when the page scrolls */
+    let pt = null, queued = false;
+    const later = fn => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; fn(); }); };
+    const rest = ms => { clearTimeout(lookT); lookT = setTimeout(() => { if (mode !== 'tour') look(); }, ms); };
+    document.addEventListener('pointermove', e => { if (!shown || mode === 'tour' || e.pointerType !== 'mouse') return; pt = e; later(() => { wake(); look(pt.clientX, pt.clientY); rest(2600); }); }, { passive: true });
+    document.addEventListener('pointerdown', e => { if (!shown || mode === 'tour' || e.pointerType === 'mouse') return; wake(); look(e.clientX, e.clientY); rest(2400); }, { passive: true, capture: true });
+    window.addEventListener('scroll', () => { if (!shown) return; later(() => { if (mode === 'tour') { if (tour && tour.el) aim(); return; } if (root.classList.contains('tg-doze') || Date.now() - lastAct > 1500) { perk(); look(); } wake(); if (!root.classList.contains('tg-walk')) goHome(); }); }, { passive: true });
+    const refit = () => { if (!shown) return; if (mode === 'tour') { if (tour) { tour.box = null; if (tour.el) aim(); } } else goHome(); if (!bub.hidden) layBubble(tour && tour.el ? tour.el.getBoundingClientRect() : null); };
+    window.addEventListener('resize', refit); if (window.visualViewport) window.visualViewport.addEventListener('resize', refit);
+    blinkSoon(); setInterval(tick, 200); tick();
+  }
+  return { start };
+})();
+
 /* ---------- start ---------- */
 async function boot() {
   buildShell();
@@ -6542,6 +6954,7 @@ async function boot() {
   { const sc = $('#foot-scene'); if (sc) { if ('IntersectionObserver' in window && !reducedMotion()) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { sc.classList.add('fs-in'); io.disconnect(); } }, { threshold: 0.25 }); io.observe(sc); } else sc.classList.add('fs-in'); } }
   /* the page is drawn underneath the opening animation, which then brings the Earth down to its place on it */
   if (!drawn) { render(); if (intro) intro.land(); }
+  Guide.start();   // the tiger takes his corner
   if (Store.recovery) recoveryDialog();
 }
 boot();
