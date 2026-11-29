@@ -952,8 +952,7 @@ html.ev-open{overflow:hidden}
    slopes. The drawing is 1440 by 810 with empty sky in its top third; the part shown is its lower 1440 by 540. --mh is that
    part's height, --mw its width, --sky the open sky kept above the peaks. Below the drawing the footer carries on in the colours
    of the drawing's own bottom edge. */
-.foot{--mh:max(37.5vw,210px);--mw:calc(var(--mh) * 2.6667);--sky:clamp(54px,7.5vw,112px);overflow:hidden;isolation:isolate;
-  background:linear-gradient(90deg,#083988 2.8%,#3570b7 93.1%) 50% 100% / var(--mw) calc(100% - var(--sky) - var(--mh) * .62) no-repeat}
+.foot{--mh:max(37.5vw,210px);--mw:calc(var(--mh) * 2.6667);--sky:clamp(54px,7.5vw,112px);overflow:hidden;isolation:isolate}
 .foot-scene{--p:1;position:relative;z-index:0;height:calc(var(--sky) + var(--mh));margin:0 -16px;pointer-events:none}
 .foot-card{position:relative;z-index:1;margin-top:calc(var(--mh) * -.4)}
 /* the mountains belong to the home page. On every other page the footer's panel stands alone, on that page's own ground. */
@@ -968,13 +967,16 @@ html.ev-open{overflow:hidden}
 .fs-s1{background-image:radial-gradient(1px 1px at 45.3% 52.8%,#fff 98%,transparent),radial-gradient(1px 1px at 45.3% 79.1%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 19.1% 48.6%,#fff 98%,transparent),radial-gradient(1px 1px at 61.2% 19.6%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 30.7% 11.1%,#fff 98%,transparent),radial-gradient(1px 1px at 63.2% 56.0%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 95.5% 61.2%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 64.7% 58.5%,#fff 98%,transparent),radial-gradient(1px 1px at 7.2% 6.2%,#fff 98%,transparent),radial-gradient(1px 1px at 59.8% 72.3%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 44.2% 78.0%,#fff 98%,transparent),radial-gradient(1px 1px at 23.9% 29.2%,#fff 98%,transparent),radial-gradient(1px 1px at 65.9% 43.7%,#fff 98%,transparent),radial-gradient(1px 1px at 40.9% 52.1%,#fff 98%,transparent),radial-gradient(1px 1px at 70.4% 31.1%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 51.3% 5.6%,#fff 98%,transparent),radial-gradient(1px 1px at 76.1% 38.6%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 38.9% 88.3%,#fff 98%,transparent),radial-gradient(1px 1px at 1.1% 21.7%,#fff 98%,transparent),radial-gradient(1px 1px at 47.1% 90.3%,#fff 98%,transparent),radial-gradient(1px 1px at 42.1% 53.4%,#fff 98%,transparent),radial-gradient(1px 1px at 77.3% 27.0%,#fff 98%,transparent),radial-gradient(1px 1px at 31.5% 4.3%,#fff 98%,transparent),radial-gradient(1px 1px at 75.3% 13.5%,#fff 98%,transparent),radial-gradient(1px 1px at 70.3% 4.0%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 79.1% 18.8%,#fff 98%,transparent)}
 .fs-s3{background-image:radial-gradient(2px 2px at 96.8% 14.2%,#fff 98%,transparent),radial-gradient(1.6px 1.6px at 55.8% 78.9%,#fff 98%,transparent),radial-gradient(1.6px 1.6px at 28.5% 84.6%,#fff 98%,transparent),radial-gradient(2px 2px at 74.4% 9.2%,#fff 98%,transparent),radial-gradient(1.6px 1.6px at 44.7% 8.4%,#fff 98%,transparent),radial-gradient(1.6px 1.6px at 28.6% 50.3%,#fff 98%,transparent),radial-gradient(2px 2px at 10.0% 15.3%,#fff 98%,transparent),radial-gradient(1.6px 1.6px at 97.1% 61.5%,#fff 98%,transparent),radial-gradient(2px 2px at 58.8% 85.2%,#fff 98%,transparent);animation-duration:3.4s;animation-delay:-1s}
 .fs-shoot{position:absolute;left:62%;top:8%;width:clamp(60px,9vw,130px);height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);transform:rotate(152deg) translateX(0);transform-origin:100% 50%;opacity:0;animation:fsShoot 7.5s ease-in 2s infinite}
-/* the mountains come up a little from behind the footer the first time they are seen, and drift slightly as the page scrolls */
-.fs-rise{position:absolute;left:50%;bottom:0;width:var(--mw);height:var(--mh);margin-left:calc(var(--mw) / -2);transform:translateY(calc(var(--mh) * .1));transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
-.foot-scene.fs-in .fs-rise{transform:none}
+/* each time the page is scrolled down to them, the mountains come up from behind the footer's panel: they start with their
+   peaks just under the panel's top edge and rise into place. The ground under them (::after, in the colours of the drawing's
+   bottom edge) is part of the same moving piece, so it rises with them and fills the footer beside and below the panel. */
+.fs-rise{position:absolute;left:50%;bottom:0;width:var(--mw);height:var(--mh);margin-left:calc(var(--mw) / -2);transform:translateY(calc(var(--mh) * .64));transition:transform .5s ease-in}
+.fs-rise::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:4000px;background:linear-gradient(90deg,#083988 2.8%,#3570b7 93.1%)}
+.foot-scene.fs-in .fs-rise{transform:none;transition:transform 1.5s cubic-bezier(.16,.84,.3,1)}
 .fs-mount{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 100%;transform:translateY(calc((1 - var(--p)) * var(--mh) * .05));will-change:transform;-webkit-user-select:none;user-select:none;pointer-events:none}
 @keyframes fsTwinkle{from{opacity:.18}to{opacity:.8}}
 @keyframes fsShoot{0%{opacity:0;transform:rotate(152deg) translateX(0)}3%{opacity:1}13%{opacity:0;transform:rotate(152deg) translateX(clamp(160px,26vw,420px))}100%{opacity:0;transform:rotate(152deg) translateX(clamp(160px,26vw,420px))}}
-@media(prefers-reduced-motion:reduce){.fs-stars,.fs-shoot{animation:none}.fs-shoot{display:none}.fs-rise,.fs-sky{transition:none;transform:none;opacity:1}.fs-mount{transform:none}}
+@media(prefers-reduced-motion:reduce){.fs-stars,.fs-shoot{animation:none}.fs-shoot{display:none}.fs-rise,.foot-scene.fs-in .fs-rise,.fs-sky{transition:none;transform:none;opacity:1}.fs-mount{transform:none}}
 
 /* ---------- the guide tiger: he rests in the bottom left corner, and walks to a button to point at it ---------- */
 .tg{--tw:92px}
@@ -1063,22 +1065,18 @@ html.ev-open{overflow:hidden}
 .tg-seg button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 11px;border:0;border-radius:999px;background:none;color:#04214f;font:600 .88rem/1 var(--body);cursor:pointer}
 .tg-seg button[aria-pressed="true"]{background:#0b3d8f;color:#fff}
 .tg-seg .flag{box-shadow:0 0 0 1px rgba(4,33,79,.25)}
-/* ---------- the partners on the home page: three centred rows of the organisers' logo cards, as in their design ---------- */
-.partners{padding-top:clamp(34px,6vw,72px);padding-bottom:clamp(30px,5vw,64px)}
-.pt-group + .pt-group{margin-top:clamp(28px,4.4vw,54px)}
-.partners .pt-title{max-width:none;margin:0 0 clamp(16px,2.3vw,28px);text-align:center;font:300 clamp(1.05rem,1.75vw,1.5rem)/1.2 var(--display);letter-spacing:.035em;text-transform:uppercase;color:#fff}
-.partners .wrap{width:min(100% - 32px,1240px)}
-.pt-row{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(14px,3vw,48px)}
+/* ---------- the partners on the home page: three centred rows of the organisers' logo cards, as in their design.
+   Kept small and quiet, the way a sponsors strip is: faint headings, modest cards, and nothing that moves or reacts to the pointer. ---------- */
+.partners{padding-top:clamp(28px,4.5vw,56px);padding-bottom:clamp(26px,4vw,52px)}
+.pt-group + .pt-group{margin-top:clamp(20px,3vw,34px)}
+.partners .pt-title{max-width:none;margin:0 0 clamp(10px,1.4vw,16px);text-align:center;font:300 clamp(.82rem,1.15vw,1.05rem)/1.2 "Anek Bangla",var(--display);letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.pt-row{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,2vw,28px)}
 /* a card's corners follow the artwork's own (7.45 of 242 across, of 65 down) */
-.pt-card{display:block;width:clamp(210px,24vw,360px);border-radius:3.08% / 11.46%;transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+.pt-card{display:block;width:clamp(150px,18vw,250px);border-radius:3.08% / 11.46%}
 .pt-card img{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none}
 .pt-card:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
-.pt-words{aspect-ratio:243/65;display:grid;place-content:center;gap:1px;padding:0 14px;text-align:center;text-decoration:none;background:#ebebeb;box-shadow:inset 0 0 0 1px #2e3192;color:#262b78;font:600 clamp(.78rem,1.2vw,1.02rem)/1.2 var(--body)}
-.pt-words span{font-weight:500;font-size:.88em}
-@media(hover:hover){.pt-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(2,12,36,.38)}.pt-words:hover{box-shadow:inset 0 0 0 1px #2e3192,0 12px 26px rgba(2,12,36,.38)}}
-/* on a phone the cards stand one under another, large enough to read */
-@media(max-width:739px){.pt-card{width:min(84vw,310px)}.pt-words{font-size:.9rem}}
-@media(prefers-reduced-motion:reduce){.pt-card{transition:none}.pt-card:hover{transform:none}}
+/* on a phone, two cards to a line */
+@media(max-width:739px){.pt-row{gap:12px}.pt-card{width:min(calc(50% - 6px),190px)}}
 
 
 </style>
@@ -2479,7 +2477,15 @@ const IC = {
   play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.500l5 3.500-5 3.500z"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 114 2c-.900.700-1.500 1.200-1.500 2.500M12 17.500v.010"/>',
 };
-const icon = (n, s = 22) => `<svg class="ic" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ''}</svg>`;
+/* two icons are the organisers' own drawings, filled shapes instead of lines: the download arrow and the "learn more" arrow.
+   Each is [its drawing area, its shapes]; they take the colour of the words beside them. */
+const IC_SOLID = {
+  download: ['0 0 20 22', '<path d="M0.935031 15.584C1.18302 15.584 1.42085 15.6825 1.5962 15.8578C1.77155 16.0332 1.87006 16.271 1.87006 16.519V19.0124C1.87006 19.1845 2.00969 19.3241 2.18174 19.3241H17.1422C17.2249 19.3241 17.3042 19.2913 17.3626 19.2328C17.4211 19.1744 17.4539 19.0951 17.4539 19.0124V16.519C17.4539 16.271 17.5524 16.0332 17.7278 15.8578C17.9031 15.6825 18.141 15.584 18.3889 15.584C18.6369 15.584 18.8748 15.6825 19.0501 15.8578C19.2255 16.0332 19.324 16.271 19.324 16.519V19.0124C19.324 19.5911 19.0941 20.146 18.685 20.5552C18.2758 20.9643 17.7209 21.1942 17.1422 21.1942H2.18174C1.60311 21.1942 1.04817 20.9643 0.639017 20.5552C0.229861 20.146 0 19.5911 0 19.0124V16.519C0 16.271 0.0985118 16.0332 0.273864 15.8578C0.449216 15.6825 0.687045 15.584 0.935031 15.584Z" fill-rule="evenodd" clip-rule="evenodd"/><path d="M8.08871 4.16288e-06C7.77916 -0.00048673 7.48072 0.115358 7.25257 0.324571C7.02443 0.533783 6.88322 0.821088 6.85696 1.12952C6.66674 3.31436 6.63258 5.50998 6.75473 7.69967C6.44721 7.7163 6.13969 7.73583 5.83216 7.75827L3.97457 7.89416C3.81097 7.90615 3.65329 7.9604 3.51695 8.05162C3.38061 8.14283 3.27029 8.26788 3.19678 8.41452C3.12327 8.56116 3.08909 8.72438 3.09759 8.8882C3.10608 9.05201 3.15696 9.21082 3.24524 9.34907C4.57019 11.4204 6.27589 13.2217 8.27197 14.6576L9.01626 15.1924C9.20461 15.3272 9.43043 15.3997 9.66205 15.3997C9.89368 15.3997 10.1195 15.3272 10.3078 15.1924L11.0521 14.6576C13.0482 13.2217 14.7539 11.4204 16.0789 9.34907C16.1671 9.21082 16.218 9.05201 16.2265 8.8882C16.235 8.72438 16.2008 8.56116 16.1273 8.41452C16.0538 8.26788 15.9435 8.14283 15.8072 8.05162C15.6708 7.9604 15.5131 7.90615 15.3495 7.89416L13.4919 7.75827C13.1846 7.73602 12.8771 7.71649 12.5694 7.69967C12.6919 5.51001 12.6582 3.31439 12.4684 1.12952C12.4421 0.820873 12.3007 0.533391 12.0723 0.324148C11.8439 0.114905 11.5452 -0.000799911 11.2354 4.16288e-06H8.08871Z"/>'],
+  learn: ['0 0 20 20', '<path d="M4.70998 16.71L10.21 11.21L13 14V7H5.99998L8.78998 9.79L3.28998 15.29L4.70998 16.71Z"/><path d="M10 0C7.33 0 4.82 1.04 2.93 2.93C1.04 4.82 0 7.33 0 10H2C2 7.86 2.83 5.85 4.34 4.34C5.85 2.83 7.86 2 10 2C12.14 2 14.15 2.83 15.66 4.34C17.17 5.85 18 7.86 18 10C18 12.14 17.17 14.15 15.66 15.66C14.15 17.17 12.14 18 10 18V20C12.67 20 15.18 18.96 17.07 17.07C18.96 15.18 20 12.67 20 10C20 7.33 18.96 4.82 17.07 2.93C15.18 1.04 12.67 0 10 0Z"/>'],
+};
+const icon = (n, s = 22) => (IC_SOLID[n]
+  ? `<svg class="ic" viewBox="${IC_SOLID[n][0]}" width="${s}" height="${s}" fill="currentColor" stroke="none" aria-hidden="true">${IC_SOLID[n][1]}</svg>`
+  : `<svg class="ic" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ''}</svg>`);
 
 /* ---------- sound effects, made in the browser (no audio files) ---------- */
 const Sound = (() => {
@@ -4793,16 +4799,14 @@ const STEPS = [
 
 /* The partners, in the three groups of the organisers' design, at the foot of the home page. Each card is the organisers' own
    artwork, used unchanged (media/partners): a pale panel with the partner's logo on it. A card opens the partner's own website in
-   a new tab. Dhaka University's card is words only, because its artwork has not been supplied yet. */
+   a new tab. The cards are still: nothing moves or changes when the pointer is over them. */
 const PARTNERS = [
   ['International Affiliation', [['igeo', 243, 'iGeo, the International Geography Olympiad', 'https://geoolympiad.org'], ['sirius', 242, 'Sirius', 'https://siriusolymp.ru']]],
-  ['Academic Partner', [['', 243, 'Department of Geography and Environment, University of Dhaka', 'https://www.du.ac.bd/body/GEN'], ['princeton', 243, 'Geosciences, Princeton University', 'https://geosciences.princeton.edu'], ['ucberkeley', 243, 'UC Berkeley Geography', 'https://geography.berkeley.edu']]],
+  ['Academic Partner', [['du', 242, 'Department of Geography and Environment, University of Dhaka', 'https://www.du.ac.bd/body/GEN'], ['princeton', 243, 'Geosciences, Princeton University', 'https://geosciences.princeton.edu'], ['ucberkeley', 243, 'UC Berkeley Geography', 'https://geography.berkeley.edu']]],
   ['Official Partner', [['unsdg', 242, 'Sustainable Development Goals, United Nations', 'https://sdgs.un.org'], ['most', 245, 'Ministry of Science and Technology, Bangladesh', 'https://most.gov.bd']]],
 ];
 const partnersBand = () => `<section class="band partners" aria-label="Partners"><div class="wrap">${PARTNERS.map(([title, list]) => `
-      <div class="pt-group"><h2 class="pt-title">${title}</h2><div class="pt-row">${list.map(([file, w, name, url]) => `<a class="pt-card${file ? '' : ' pt-words'}" href="${url}" target="_blank" rel="noopener" aria-label="${name} (opens in a new tab)"${file ? '' : ' data-asis'}>${file
-        ? `<img src="${ROOT}media/partners/${file}.svg" alt="" width="${w}" height="65" loading="lazy" decoding="async" draggable="false">`
-        : '<b>Department of Geography and Environment</b><span>University of Dhaka</span>'}</a>`).join('')}</div></div>`).join('')}
+      <div class="pt-group"><h2 class="pt-title">${title}</h2><div class="pt-row">${list.map(([file, w, name, url]) => `<a class="pt-card" href="${url}" target="_blank" rel="noopener" aria-label="${name} (opens in a new tab)"><img src="${ROOT}media/partners/${file}.svg" alt="" width="${w}" height="65" loading="lazy" decoding="async" draggable="false"></a>`).join('')}</div></div>`).join('')}
     </div></section>`;
 
 PAGES.home = () => {
@@ -4819,7 +4823,7 @@ PAGES.home = () => {
         <div class="hero-copy">
           <h1 class="hero-title" lang="bn"><span class="sr-only">১ম বাংলাদেশ জিওগ্রাফি অলিম্পিয়াড ${bn(year)}</span>${heroMark()}</h1>
           <p class="lede">The <strong>1st Bangladesh Geography Olympiad ${year}</strong>, open to all young geographers and bright minds.</p>
-          <div class="btnrow">${cta}<a class="learn" href="#about">Learn More ${icon('goto', 20)}</a></div>
+          <div class="btnrow">${cta}<a class="learn" href="#about">Learn More ${icon('learn', 20)}</a></div>
         </div>
         <div class="stage" id="stage" tabindex="0" role="img" aria-label="The Earth. Drag it, or press the left and right arrow keys, to spin it. Double-click it, or press Enter, to open the real Earth."><canvas aria-hidden="true"></canvas></div>
       </div>
@@ -7235,11 +7239,17 @@ async function boot() {
       /* the button rides up on top of the footer as the footer comes into view, so it never covers the footer's words */
       const ft = $('#site .foot'), fr = ft && !$('#site').hidden ? ft.getBoundingClientRect() : null; north.style.setProperty('--lift', (fr && fr.height ? Math.max(0, window.innerHeight - fr.top) : 0) + 'px');
       /* the mountains above the footer move a little against their sky as they come up the screen */
-      const sc = $('#foot-scene'); if (sc && fr && fr.height) { const r = sc.getBoundingClientRect(), vh = window.innerHeight; if (r.top < vh && r.bottom > 0) sc.style.setProperty('--p', Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.55 + r.height))).toFixed(3)); } });
+      const sc = $('#foot-scene');
+      if (sc && fr && fr.height && sc.getClientRects().length) {
+        const r = sc.getBoundingClientRect(), vh = window.innerHeight; if (r.top < vh && r.bottom > 0) sc.style.setProperty('--p', Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.55 + r.height))).toFixed(3));
+        /* the mountains come up from behind the footer's panel as the panel's top edge scrolls into view (so the whole rise is
+           seen), and sink back, unseen, once the page is scrolled up past them, ready to come up again */
+        if (!reducedMotion()) { const card = $('.foot-card', ft).getBoundingClientRect(); if (card.top < vh - 24 || r.top < vh * 0.35) sc.classList.add('fs-in'); else if (r.top >= vh) sc.classList.remove('fs-in'); }
+      } });
   }, { passive: true });
   north.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }));
-  /* the first time the mountains come into view they rise into place and the stars come out */
-  { const sc = $('#foot-scene'); if (sc) { if ('IntersectionObserver' in window && !reducedMotion()) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { sc.classList.add('fs-in'); io.disconnect(); } }, { threshold: 0.25 }); io.observe(sc); } else sc.classList.add('fs-in'); } }
+  /* with motion turned down in the device's settings the mountains simply stand in place */
+  if (reducedMotion()) { const sc = $('#foot-scene'); if (sc) sc.classList.add('fs-in'); }
   /* the page is drawn underneath the opening animation, which then brings the Earth down to its place on it */
   if (!drawn) { render(); if (intro) intro.land(); }
   Guide.start();   // the tiger takes his corner
