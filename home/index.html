@@ -414,8 +414,7 @@ details.qa p{padding:0 0 14px;max-width:62ch}
 /* footer, compass, toasts, dialogs */
 /* the footer, from the Figma: deep navy, the committee's details on the left, two columns of links on the right, small print along the bottom */
 /* the footer has no ground of its own: the page's blue runs on behind it, or the pale ground on a pale page, so it joins what is above */
-.foot{position:relative;padding:10px 8px 8px;background:transparent;color:#fff}
-.on-light .foot{background:#f1f5fb}
+.foot{position:relative;padding:0 8px 8px;color:#fff}
 /* laid out the way Upwork lays out its footer: one dark rounded panel set in from the page's edges; on a phone the groups of
    links fold into rows that open with a tap; then "Follow us" and the icons; a hairline; the small print */
 .foot-card{max-width:1480px;margin:0 auto;background:#052057;border-radius:18px;padding:30px 20px 22px}
@@ -443,7 +442,7 @@ details.qa p{padding:0 0 14px;max-width:62ch}
 .foot-legal{display:flex;flex-wrap:wrap;gap:4px 15px}
 .foot-legal a{padding:5px 0;font-size:.88rem;color:#dfe9f9}
 @media(min-width:740px){
-  .foot{padding:16px 16px 16px}
+  .foot{padding:0 16px 16px}
   .foot-card{border-radius:22px;padding:52px clamp(28px,5vw,72px) 26px}
   .foot-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px 72px}
   .foot-main > img{height:86px}
@@ -948,30 +947,31 @@ html.ev-open{overflow:hidden}
 @keyframes evSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.earthview{animation:none}.ev-wait i{animation:none}}
 
-/* the mountains on top of the footer: a night sky behind them, mist in front, and the whole thing runs straight into the footer */
-.foot-scene{--p:1;position:relative;isolation:isolate;max-width:1480px;margin:0 auto;height:clamp(190px,27vw,400px);border-radius:18px 18px 0 0;overflow:hidden;background:linear-gradient(180deg,#020a22 0%,#051b4d 55%,#0a3a86 100%)}
-.foot-scene + .foot-card{border-top-left-radius:0;border-top-right-radius:0}
-@media(min-width:740px){.foot-scene{border-radius:22px 22px 0 0}}
-.fs-sky{position:absolute;inset:0 0 30% 0;transform:translateY(calc((1 - var(--p)) * -16px));opacity:0;transition:opacity 1.2s ease .2s}
+/* the mountains above the footer, from the Figma: the picture runs the full width of the page and stands straight on the page's blue,
+   and the footer's dark panel sits on its lower slopes. --mh is the picture's height, --mw its width (it is 1800 by 690), --sky the
+   open sky kept above the peaks. Below the picture the footer carries on in the colours of the picture's own bottom edge. */
+.foot{--mh:max(38.34vw,210px);--mw:calc(var(--mh) * 2.6087);--sky:clamp(54px,7.5vw,112px);overflow:hidden;isolation:isolate;
+  background:linear-gradient(90deg,#083988,#3570b5) 50% 100% / var(--mw) calc(100% - var(--sky) - var(--mh) * .62) no-repeat}
+.foot-scene{--p:1;position:relative;z-index:0;height:calc(var(--sky) + var(--mh));margin:0 -16px;pointer-events:none}
+.foot-card{position:relative;z-index:1;margin-top:calc(var(--mh) * -.4)}
+/* on a pale page the sky deepens from the page's own ground to the blue the peaks stand against */
+.on-light .foot{--sky:clamp(120px,15vw,210px)}
+.on-light .foot-scene{background:linear-gradient(180deg,#f1f5fb 0,#c3d7f6 calc(var(--sky) * .3),#6f9ae0 calc(var(--sky) * .58),#2459b3 calc(var(--sky) * .82),#0b3d8f calc(var(--sky) * 1.04),#0b3d8f 100%)}
+/* a few stars above and between the peaks, and now and then a shooting star */
+.fs-sky{position:absolute;left:0;right:0;top:0;height:calc(var(--sky) + var(--mh) * .42);opacity:0;transition:opacity 1.2s ease .2s;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 38%);mask-image:linear-gradient(180deg,transparent 0,#000 38%)}
+.on-light .fs-sky{top:calc(var(--sky) * .62);height:calc(var(--sky) * .38 + var(--mh) * .42)}
 .foot-scene.fs-in .fs-sky{opacity:1}
 .fs-stars{position:absolute;inset:0;animation:fsTwinkle 4.6s ease-in-out infinite alternate}
 .fs-s1{background-image:radial-gradient(1px 1px at 45.3% 52.8%,#fff 98%,transparent),radial-gradient(1px 1px at 45.3% 79.1%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 19.1% 48.6%,#fff 98%,transparent),radial-gradient(1px 1px at 61.2% 19.6%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 30.7% 11.1%,#fff 98%,transparent),radial-gradient(1px 1px at 63.2% 56.0%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 95.5% 61.2%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 64.7% 58.5%,#fff 98%,transparent),radial-gradient(1px 1px at 7.2% 6.2%,#fff 98%,transparent),radial-gradient(1px 1px at 59.8% 72.3%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 44.2% 78.0%,#fff 98%,transparent),radial-gradient(1px 1px at 23.9% 29.2%,#fff 98%,transparent),radial-gradient(1px 1px at 65.9% 43.7%,#fff 98%,transparent),radial-gradient(1px 1px at 40.9% 52.1%,#fff 98%,transparent),radial-gradient(1px 1px at 70.4% 31.1%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 51.3% 5.6%,#fff 98%,transparent),radial-gradient(1px 1px at 76.1% 38.6%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 38.9% 88.3%,#fff 98%,transparent),radial-gradient(1px 1px at 1.1% 21.7%,#fff 98%,transparent),radial-gradient(1px 1px at 47.1% 90.3%,#fff 98%,transparent),radial-gradient(1px 1px at 42.1% 53.4%,#fff 98%,transparent),radial-gradient(1px 1px at 77.3% 27.0%,#fff 98%,transparent),radial-gradient(1px 1px at 31.5% 4.3%,#fff 98%,transparent),radial-gradient(1px 1px at 75.3% 13.5%,#fff 98%,transparent),radial-gradient(1px 1px at 70.3% 4.0%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 79.1% 18.8%,#fff 98%,transparent)}
-.fs-s2{background-image:radial-gradient(1.4px 1.4px at 19.5% 48.3%,#fff 98%,transparent),radial-gradient(1px 1px at 76.4% 40.3%,#fff 98%,transparent),radial-gradient(1px 1px at 12.4% 40.4%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 1.0% 79.9%,#fff 98%,transparent),radial-gradient(1px 1px at 30.8% 81.8%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 19.4% 91.6%,#fff 98%,transparent),radial-gradient(1px 1px at 63.9% 11.9%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 21.9% 26.0%,#fff 98%,transparent),radial-gradient(1px 1px at 33.2% 29.4%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 8.3% 21.6%,#fff 98%,transparent),radial-gradient(1px 1px at 24.8% 56.5%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 62.0% 14.3%,#fff 98%,transparent),radial-gradient(1px 1px at 48.4% 54.1%,#fff 98%,transparent),radial-gradient(1px 1px at 18.9% 16.7%,#fff 98%,transparent),radial-gradient(1px 1px at 81.1% 25.2%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 16.5% 59.0%,#fff 98%,transparent),radial-gradient(1px 1px at 20.3% 87.6%,#fff 98%,transparent),radial-gradient(1px 1px at 60.1% 40.5%,#fff 98%,transparent),radial-gradient(1px 1px at 11.7% 48.6%,#fff 98%,transparent),radial-gradient(1px 1px at 24.4% 65.7%,#fff 98%,transparent),radial-gradient(1px 1px at 42.2% 83.5%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 29.8% 18.6%,#fff 98%,transparent);animation-duration:6.3s;animation-delay:-2.1s}
 .fs-s3{background-image:radial-gradient(2px 2px at 96.8% 14.2%,#fff 98%,transparent),radial-gradient(1.6px 1.6px at 55.8% 78.9%,#fff 98%,transparent),radial-gradient(1.6px 1.6px at 28.5% 84.6%,#fff 98%,transparent),radial-gradient(2px 2px at 74.4% 9.2%,#fff 98%,transparent),radial-gradient(1.6px 1.6px at 44.7% 8.4%,#fff 98%,transparent),radial-gradient(1.6px 1.6px at 28.6% 50.3%,#fff 98%,transparent),radial-gradient(2px 2px at 10.0% 15.3%,#fff 98%,transparent),radial-gradient(1.6px 1.6px at 97.1% 61.5%,#fff 98%,transparent),radial-gradient(2px 2px at 58.8% 85.2%,#fff 98%,transparent);animation-duration:3.4s;animation-delay:-1s}
 .fs-shoot{position:absolute;left:62%;top:8%;width:clamp(60px,9vw,130px);height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);transform:rotate(152deg) translateX(0);transform-origin:100% 50%;opacity:0;animation:fsShoot 7.5s ease-in 2s infinite}
-.fs-glow{position:absolute;left:8%;right:8%;bottom:22%;height:62%;background:radial-gradient(closest-side,rgba(255,196,178,.34),rgba(255,196,178,.12) 55%,rgba(255,196,178,0));animation:fsGlow 9s ease-in-out infinite alternate;pointer-events:none}
-.fs-rise{position:absolute;left:0;right:0;bottom:0;height:86%;transform:translateY(64px);opacity:0;transition:transform 1.1s cubic-bezier(.2,.8,.2,1),opacity .7s ease}
-.foot-scene.fs-in .fs-rise{transform:none;opacity:1}
-.fs-mount{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:translateY(calc((1 - var(--p)) * 44px));will-change:transform;-webkit-user-select:none;user-select:none;pointer-events:none}
-.fs-mist{position:absolute;left:-30%;width:160%;height:26%;pointer-events:none;opacity:.9;background:radial-gradient(17% 38% at 16% 58%,rgba(255,255,255,.17),rgba(255,255,255,0) 100%),radial-gradient(14% 34% at 47% 42%,rgba(255,255,255,.12),rgba(255,255,255,0) 100%),radial-gradient(16% 38% at 80% 56%,rgba(255,255,255,.16),rgba(255,255,255,0) 100%);filter:blur(6px);animation:fsDrift 38s ease-in-out infinite alternate}
-.fs-m1{bottom:30%}
-.fs-m2{bottom:12%;height:30%;opacity:.7;animation-duration:54s;animation-direction:alternate-reverse}
-.fs-fade{position:absolute;left:0;right:0;bottom:0;height:48%;pointer-events:none;background:linear-gradient(180deg,rgba(5,32,87,0) 0%,rgba(5,32,87,.72) 58%,#052057 100%)}
-@keyframes fsTwinkle{from{opacity:.3}to{opacity:1}}
+/* the mountains come up a little from behind the footer the first time they are seen, and drift slightly as the page scrolls */
+.fs-rise{position:absolute;left:50%;bottom:0;width:var(--mw);height:var(--mh);margin-left:calc(var(--mw) / -2);transform:translateY(calc(var(--mh) * .1));transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.foot-scene.fs-in .fs-rise{transform:none}
+.fs-mount{display:block;width:100%;height:100%;transform:translateY(calc((1 - var(--p)) * var(--mh) * .05));will-change:transform;-webkit-user-select:none;user-select:none;pointer-events:none}
+@keyframes fsTwinkle{from{opacity:.18}to{opacity:.8}}
 @keyframes fsShoot{0%{opacity:0;transform:rotate(152deg) translateX(0)}3%{opacity:1}13%{opacity:0;transform:rotate(152deg) translateX(clamp(160px,26vw,420px))}100%{opacity:0;transform:rotate(152deg) translateX(clamp(160px,26vw,420px))}}
-@keyframes fsGlow{from{opacity:.55}to{opacity:1}}
-@keyframes fsDrift{from{transform:translateX(-7%)}to{transform:translateX(9%)}}
-@media(prefers-reduced-motion:reduce){.fs-stars,.fs-shoot,.fs-glow,.fs-mist{animation:none}.fs-shoot{display:none}.fs-rise,.fs-sky{transition:none;transform:none;opacity:1}.fs-mount{transform:none}}
+@media(prefers-reduced-motion:reduce){.fs-stars,.fs-shoot{animation:none}.fs-shoot{display:none}.fs-rise,.fs-sky{transition:none;transform:none;opacity:1}.fs-mount{transform:none}}
 
 </style>
 </head>
@@ -2283,16 +2283,13 @@ function qrMatrix(text) {
   return rows;
 }
 
-/* The picture on top of the footer: the organisers' own drawing of snow mountains (media/mountains.webp, cut out of its black sky),
-   standing under a night sky that this site adds behind it. The sky has stars that twinkle and now and then a shooting star,
-   there is a soft dawn glow behind the peaks, and mist drifts across the lower slopes. The mountains rise into place the first
-   time they scroll into view, and move a little against the sky as the page scrolls. Called once the page shell is built. */
-const footScene = () => `<div class="foot-scene" id="foot-scene" role="img" aria-label="Snow mountains under a night sky.">
-    <div class="fs-sky" aria-hidden="true"><i class="fs-stars fs-s1"></i><i class="fs-stars fs-s2"></i><i class="fs-stars fs-s3"></i><i class="fs-shoot"></i></div>
-    <div class="fs-glow" aria-hidden="true"></div>
+/* The picture above the footer, as in the Figma: the organisers' own drawing of snow mountains (media/mountains.webp), full width,
+   standing on the page's blue with the footer's dark panel resting on its lower slopes. A few stars twinkle above the peaks and now
+   and then a shooting star crosses. The mountains come up a little from behind the footer the first time they scroll into view,
+   and drift slightly as the page scrolls. Called once the page shell is built. */
+const footScene = () => `<div class="foot-scene" id="foot-scene" role="img" aria-label="Snow mountains.">
+    <div class="fs-sky" aria-hidden="true"><i class="fs-stars fs-s1"></i><i class="fs-stars fs-s3"></i><i class="fs-shoot"></i></div>
     <div class="fs-rise" aria-hidden="true"><img class="fs-mount" src="${ROOT}media/mountains.webp" alt="" width="1800" height="690" decoding="async" draggable="false"></div>
-    <div class="fs-mist fs-m1" aria-hidden="true"></div><div class="fs-mist fs-m2" aria-hidden="true"></div>
-    <div class="fs-fade" aria-hidden="true"></div>
   </div>`;
 
 /* The four social icons, cut from the organiser's footer design by tools/social_cut.py. White on clear, 112 px. */
