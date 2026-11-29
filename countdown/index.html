@@ -439,9 +439,10 @@ details.qa p{padding:0 0 14px;max-width:62ch}
 .foot-social img{width:30px;height:30px;display:block}
 .foot small{color:#dbe6f8;display:block;font-size:.88rem}
 .foot-base{display:flex;flex-direction:column;gap:12px;margin-top:16px;padding-top:18px;border-top:1px solid rgba(255,255,255,.16)}
-.foot-legal{display:flex;flex-wrap:wrap;gap:4px 15px}
+.foot-legal{display:flex;flex-wrap:wrap;gap:4px 15px;padding-right:58px}   /* room on the right for the compass button, which sits over this corner at the end of a page */
 .foot-legal a{padding:5px 0;font-size:.88rem;color:#dfe9f9}
 @media(min-width:740px){
+  .foot-legal{padding-right:24px}
   .foot{padding:0 16px 16px}
   .foot-card{border-radius:22px;padding:52px clamp(28px,5vw,72px) 26px}
   .foot-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px 72px}
@@ -459,7 +460,7 @@ details.qa p{padding:0 0 14px;max-width:62ch}
 .prose h2{margin:22px 0 8px;font-size:1.2rem}.prose h2:first-child{margin-top:0}.prose p{margin:0 0 9px;max-width:68ch}
 .sitemap{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:22px 28px}
 .sitemap h2{font-size:1.1rem;margin:0 0 6px}.sitemap a{display:block;padding:7px 0;color:var(--ocean);text-decoration:none;font-weight:500}
-.north{position:fixed;right:14px;bottom:max(calc(18px + var(--tab-h)),calc(var(--lift,0px) + 12px));z-index:35;width:54px;height:54px;border-radius:50%;border:0;background:#fff;color:var(--abyss);box-shadow:0 10px 26px -8px rgba(0,0,0,.6);cursor:pointer;display:grid;place-content:center}
+.north{position:fixed;right:14px;bottom:calc(18px + var(--tab-h));z-index:35;width:54px;height:54px;border-radius:50%;border:0;background:#fff;color:var(--abyss);box-shadow:0 10px 26px -8px rgba(0,0,0,.6);cursor:pointer;display:grid;place-content:center}
 .north svg{transform:rotate(var(--turn,0deg))}
 #toasts{position:fixed;left:0;right:0;bottom:calc(18px + var(--tab-h));z-index:90;display:grid;justify-items:center;gap:8px;pointer-events:none;padding:0 16px}
 .toast{background:var(--abyss);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;box-shadow:0 14px 34px -10px rgba(0,0,0,.6);transition:opacity var(--m-std) var(--ease),transform var(--m-std) var(--ease);animation:toastIn var(--m-std) var(--ease) both;max-width:520px;border:1px solid rgba(255,255,255,.2)}
@@ -952,7 +953,7 @@ html.ev-open{overflow:hidden}
    slopes. The drawing is 1440 by 810 with empty sky in its top third; the part shown is its lower 1440 by 540. --mh is that
    part's height, --mw its width, --sky the open sky kept above the peaks. Below the drawing the footer carries on in the colours
    of the drawing's own bottom edge. */
-.foot{--mh:max(37.5vw,210px);--mw:calc(var(--mh) * 2.6667);--sky:clamp(54px,7.5vw,112px);overflow:hidden;isolation:isolate}
+.foot{--mh:max(37.5vw,210px);--mw:calc(var(--mh) * 2.6667);--sky:clamp(30px,4.6vw,66px);overflow:hidden;overflow:clip;isolation:isolate}   /* clip, not hidden: the footer must not count as a scrolling box, or the mountains could not follow the page's scrolling */
 .foot-scene{--p:1;position:relative;z-index:0;height:calc(var(--sky) + var(--mh));margin:0 -16px;pointer-events:none}
 .foot-card{position:relative;z-index:1;margin-top:calc(var(--mh) * -.4)}
 /* the mountains belong to the home page. On every other page the footer's panel stands alone, on that page's own ground. */
@@ -967,24 +968,36 @@ html.ev-open{overflow:hidden}
 .fs-s1{background-image:radial-gradient(1px 1px at 45.3% 52.8%,#fff 98%,transparent),radial-gradient(1px 1px at 45.3% 79.1%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 19.1% 48.6%,#fff 98%,transparent),radial-gradient(1px 1px at 61.2% 19.6%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 30.7% 11.1%,#fff 98%,transparent),radial-gradient(1px 1px at 63.2% 56.0%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 95.5% 61.2%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 64.7% 58.5%,#fff 98%,transparent),radial-gradient(1px 1px at 7.2% 6.2%,#fff 98%,transparent),radial-gradient(1px 1px at 59.8% 72.3%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 44.2% 78.0%,#fff 98%,transparent),radial-gradient(1px 1px at 23.9% 29.2%,#fff 98%,transparent),radial-gradient(1px 1px at 65.9% 43.7%,#fff 98%,transparent),radial-gradient(1px 1px at 40.9% 52.1%,#fff 98%,transparent),radial-gradient(1px 1px at 70.4% 31.1%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 51.3% 5.6%,#fff 98%,transparent),radial-gradient(1px 1px at 76.1% 38.6%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 38.9% 88.3%,#fff 98%,transparent),radial-gradient(1px 1px at 1.1% 21.7%,#fff 98%,transparent),radial-gradient(1px 1px at 47.1% 90.3%,#fff 98%,transparent),radial-gradient(1px 1px at 42.1% 53.4%,#fff 98%,transparent),radial-gradient(1px 1px at 77.3% 27.0%,#fff 98%,transparent),radial-gradient(1px 1px at 31.5% 4.3%,#fff 98%,transparent),radial-gradient(1px 1px at 75.3% 13.5%,#fff 98%,transparent),radial-gradient(1px 1px at 70.3% 4.0%,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 79.1% 18.8%,#fff 98%,transparent)}
 .fs-s3{background-image:radial-gradient(2px 2px at 96.8% 14.2%,#fff 98%,transparent),radial-gradient(1.6px 1.6px at 55.8% 78.9%,#fff 98%,transparent),radial-gradient(1.6px 1.6px at 28.5% 84.6%,#fff 98%,transparent),radial-gradient(2px 2px at 74.4% 9.2%,#fff 98%,transparent),radial-gradient(1.6px 1.6px at 44.7% 8.4%,#fff 98%,transparent),radial-gradient(1.6px 1.6px at 28.6% 50.3%,#fff 98%,transparent),radial-gradient(2px 2px at 10.0% 15.3%,#fff 98%,transparent),radial-gradient(1.6px 1.6px at 97.1% 61.5%,#fff 98%,transparent),radial-gradient(2px 2px at 58.8% 85.2%,#fff 98%,transparent);animation-duration:3.4s;animation-delay:-1s}
 .fs-shoot{position:absolute;left:62%;top:8%;width:clamp(60px,9vw,130px);height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);transform:rotate(152deg) translateX(0);transform-origin:100% 50%;opacity:0;animation:fsShoot 7.5s ease-in 2s infinite}
-/* each time the page is scrolled down to them, the mountains come up from behind the footer's panel: they start with their
-   peaks just under the panel's top edge and rise into place. The ground under them (::after, in the colours of the drawing's
-   bottom edge) is part of the same moving piece, so it rises with them and fills the footer beside and below the panel. */
-.fs-rise{position:absolute;left:50%;bottom:0;width:var(--mw);height:var(--mh);margin-left:calc(var(--mw) / -2);transform:translateY(calc(var(--mh) * .64));transition:transform .5s ease-in}
+/* the mountains stand in place. The ground under them (::after, in the colours of the drawing's bottom edge) fills the footer
+   beside and below the panel. As the page scrolls they move only a little: they sit a touch lower as they first come into view
+   and ease up into place, and ease back down when the page is scrolled up again. Where the browser can tie that movement
+   straight to the scrolling it does (so it cannot lag); elsewhere the page's script feeds it the same position (--p). */
+.fs-rise{position:absolute;left:50%;bottom:0;width:var(--mw);height:var(--mh);margin-left:calc(var(--mw) / -2)}
 .fs-rise::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:4000px;background:linear-gradient(90deg,#083988 2.8%,#3570b7 93.1%)}
-.foot-scene.fs-in .fs-rise{transform:none;transition:transform 1.5s cubic-bezier(.16,.84,.3,1)}
-.fs-mount{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 100%;transform:translateY(calc((1 - var(--p)) * var(--mh) * .05));will-change:transform;-webkit-user-select:none;user-select:none;pointer-events:none}
+.fs-mount{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 100%;transform:translateY(calc((1 - var(--p)) * var(--mh) * .07));will-change:transform;-webkit-user-select:none;user-select:none;pointer-events:none}
+@supports (animation-timeline:view()){
+  .fs-mount{transform:none;animation-name:fsEase;animation-duration:1ms;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:view();animation-range:entry 0% cover 55%}
+  @keyframes fsEase{from{transform:translateY(calc(var(--mh) * .07))}to{transform:none}}
+}
 @keyframes fsTwinkle{from{opacity:.18}to{opacity:.8}}
 @keyframes fsShoot{0%{opacity:0;transform:rotate(152deg) translateX(0)}3%{opacity:1}13%{opacity:0;transform:rotate(152deg) translateX(clamp(160px,26vw,420px))}100%{opacity:0;transform:rotate(152deg) translateX(clamp(160px,26vw,420px))}}
-@media(prefers-reduced-motion:reduce){.fs-stars,.fs-shoot{animation:none}.fs-shoot{display:none}.fs-rise,.foot-scene.fs-in .fs-rise,.fs-sky{transition:none;transform:none;opacity:1}.fs-mount{transform:none}}
+@media(prefers-reduced-motion:reduce){.fs-stars,.fs-shoot{animation:none}.fs-shoot{display:none}.fs-sky{transition:none;opacity:1}.fs-mount{transform:none;animation:none}}
 
 /* ---------- the guide tiger: he rests in the bottom left corner, and walks to a button to point at it ---------- */
 .tg{--tw:92px}
 .tg-who{position:fixed;left:0;bottom:0;z-index:60;width:var(--tw);transform:translate3d(var(--x,10px),calc((var(--b,10px) + var(--tab-h)) * -1),0);pointer-events:none}
-.tg-walk .tg-who{transition:transform .7s var(--ease-io)}
+.tg-walk .tg-who{transition:transform .55s var(--ease-io)}
 .tg-fig{position:relative;display:block;width:var(--tw);padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:16px;filter:drop-shadow(0 6px 9px rgba(2,12,36,.32));-webkit-user-select:none;user-select:none}
 .tg-fig:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
 .tg-flipper{display:block}
+/* peeping over the edge he leans in a little, and holds on to the edge with both paws */
+.tg-paw{position:absolute;top:calc(56% - var(--tw) * .2);width:calc(var(--tw) * .3);height:calc(var(--tw) * .22);opacity:0;transition:opacity .2s ease;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(2,12,36,.3))}
+.tg-paw svg{display:block;width:100%;height:100%;overflow:visible}
+.tg-paw-l{left:-6%}
+.tg-paw-r{right:-6%}
+.tg-peek .tg-paw{opacity:1;transition:opacity .3s ease .35s}
+.tg-fig{transition:transform .4s var(--ease)}
+.tg-peek .tg-fig{transform:rotate(7deg);transform-origin:50% 45%}
 .tg-flip .tg-flipper{transform:scaleX(-1)}
 .tg-svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 100%;animation:tgBreathe 3.6s ease-in-out infinite}
 .tg-svg *{transform-box:view-box}
@@ -1045,7 +1058,7 @@ html.ev-open{overflow:hidden}
 @keyframes tgGlow{from{box-shadow:0 0 0 3px #9ad96f,0 0 6px 0 rgba(154,217,111,.35)}to{box-shadow:0 0 0 3px #9ad96f,0 0 24px 9px rgba(154,217,111,.8)}}
 @media(max-width:739px){.tg{--tw:70px}.tg-bub{font-size:.95rem;padding:10px 12px 11px}}
 @media(hover:hover){.tg-btn:hover{background:#052057}.tg-chips button:hover{border-color:#0b3d8f;background:#fff}.tg-go:hover{background:#86cf58}}
-@media(prefers-reduced-motion:reduce){.tg-svg,.tg-tail,.tg-ring,.tg-talk .tg-mouth-open,.tg-doze .tg-zz,.tg-walk .tg-leg-l,.tg-walk .tg-leg-r,.tg-bub,.tg-ask{animation:none}.tg-walk .tg-who,.tg-arm-swing,.tg-head,.tg-pupils{transition:none}}
+@media(prefers-reduced-motion:reduce){.tg-fig{transition:none}.tg-svg,.tg-tail,.tg-ring,.tg-talk .tg-mouth-open,.tg-doze .tg-zz,.tg-walk .tg-leg-l,.tg-walk .tg-leg-r,.tg-bub,.tg-ask{animation:none}.tg-walk .tg-who,.tg-arm-swing,.tg-head,.tg-pupils{transition:none}}
 @media print{.tg{display:none !important}}
 /* ---------- the language switch: two flags side by side, the chosen one filled in ---------- */
 .lang-sw{display:inline-flex;flex:none;padding:3px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
@@ -1066,18 +1079,18 @@ html.ev-open{overflow:hidden}
 .tg-seg button[aria-pressed="true"]{background:#0b3d8f;color:#fff}
 .tg-seg .flag{box-shadow:0 0 0 1px rgba(4,33,79,.25)}
 /* ---------- the partners on the home page: three centred rows of the organisers' logo cards, as in their design.
-   Kept small and quiet, the way a sponsors strip is: faint headings, modest cards, and nothing that moves or reacts to the pointer. ---------- */
-.partners{padding-top:clamp(28px,4.5vw,56px);padding-bottom:clamp(26px,4vw,52px)}
-.pt-group + .pt-group{margin-top:clamp(20px,3vw,34px)}
-.partners .pt-title{max-width:none;margin:0 0 clamp(10px,1.4vw,16px);text-align:center;font:300 clamp(.82rem,1.15vw,1.05rem)/1.2 "Anek Bangla",var(--display);letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.5)}
-.pt-row{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,2vw,28px)}
-/* a card's corners follow the artwork's own (7.45 of 242 across, of 65 down) */
-.pt-card{display:block;width:clamp(150px,18vw,250px);border-radius:3.08% / 11.46%}
+   Kept small and quiet, the way a sponsors strip is: faint headings, modest cards, and nothing that moves or reacts to the pointer.
+   The rows are the same on every screen (two cards, three cards, two cards); on a phone the cards simply become smaller, all the
+   same size, so that three still fit side by side. The section sits close above the mountains. ---------- */
+.partners{--pg:clamp(8px,2vw,28px);padding-top:clamp(28px,4.5vw,56px);padding-bottom:clamp(8px,1.6vw,22px)}
+.pt-group + .pt-group{margin-top:clamp(14px,3vw,34px)}
+.partners .pt-title{max-width:none;margin:0 0 clamp(8px,1.4vw,16px);text-align:center;font:300 clamp(.72rem,1.15vw,1.05rem)/1.2 "Anek Bangla",var(--display);letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.pt-row{display:flex;flex-wrap:nowrap;justify-content:center;gap:var(--pg)}
+/* a card is as wide as a third of the row allows, and never more than its full size; its corners follow the artwork's own */
+.pt-card{display:block;flex:none;width:min(clamp(150px,18vw,250px),calc((100% - 2 * var(--pg)) / 3));border-radius:3.08% / 11.46%}
 .pt-card img{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none}
 .pt-card:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
-/* on a phone, two cards to a line */
-@media(max-width:739px){.pt-row{gap:12px}.pt-card{width:min(calc(50% - 6px),190px)}}
-
+@media(min-width:1200px){.foot-legal{padding-right:0}}
 
 </style>
 </head>
@@ -2391,8 +2404,7 @@ function qrMatrix(text) {
 
 /* The picture above the footer, as in the Figma: the organisers' own vector drawing of snow mountains (media/mountains.svg), full width,
    standing on the page's blue with the footer's dark panel resting on its lower slopes. A few stars twinkle above the peaks and now
-   and then a shooting star crosses. The mountains come up a little from behind the footer the first time they scroll into view,
-   and drift slightly as the page scrolls. Called once the page shell is built. */
+   and then a shooting star crosses. The mountains stand in place and move only a little as the page scrolls. Called once the page shell is built. */
 const footScene = () => `<div class="foot-scene" id="foot-scene" role="img" aria-label="Snow mountains.">
     <div class="fs-sky" aria-hidden="true"><i class="fs-stars fs-s1"></i><i class="fs-stars fs-s3"></i><i class="fs-shoot"></i></div>
     <div class="fs-rise" aria-hidden="true"><img class="fs-mount" src="${ROOT}media/mountains.svg" alt="" width="1440" height="540" decoding="async" draggable="false"></div>
@@ -6765,7 +6777,9 @@ ADMIN['admin-site'] = main => {
    and a book under one arm. Each part that moves has a class of its own: the pupils, the head, the eyelids, the mouth, the
    pointing arm, the legs and the tail.
 
-   Resting: he stands in the bottom left corner and says nothing by himself. Left alone he dozes. A scroll, a mouse or a touch
+   Resting: he peeps over the bottom edge of the screen in the left corner, only his head showing, and says nothing by himself.
+   He holds on to the edge with both paws (two small paws drawn on the edge, either side of his face).
+   He does not move with the scrolling. Left alone he dozes. A scroll, a mouse or a touch
    wakes him: his eyes follow the mouse, and on a touch screen they go to where the finger landed. One tap and he says hello;
    a double-tap (or Enter) opens a small box to type a question in.
 
@@ -6780,7 +6794,7 @@ ADMIN['admin-site'] = main => {
 const TIGER_SVG = `<svg class="tg-svg" viewBox="0 0 200 250" aria-hidden="true" focusable="false"><ellipse class="tg-shadow" cx="100" cy="242" rx="52" ry="6" fill="#020c24" opacity=".28"/><g class="tg-tail"><path d="M132 204c26 4 44-10 44-32 0-12-5-20-10-26" fill="none" stroke="#f59a23" stroke-width="13" stroke-linecap="round"/><path d="M166 146c-2-3-4-5-6-7" fill="none" stroke="#3a2416" stroke-width="13" stroke-linecap="round"/><path d="M169 164l13-3M166 184l12 6M152 197l5 12" fill="none" stroke="#3a2416" stroke-width="4.5" stroke-linecap="round"/></g><g class="tg-legs"><g class="tg-leg tg-leg-l"><rect x="68" y="196" width="26" height="42" rx="12" fill="#f59a23"/><path d="M68 214h10M68 224h8" stroke="#3a2416" stroke-width="4" stroke-linecap="round"/><ellipse cx="79" cy="238" rx="18" ry="9" fill="#fff4dc"/><path d="M72 239v5M80 240v5M88 239v5" stroke="#e2c79a" stroke-width="2" stroke-linecap="round"/></g><g class="tg-leg tg-leg-r"><rect x="106" y="196" width="26" height="42" rx="12" fill="#f59a23"/><path d="M132 214h-10M132 224h-8" stroke="#3a2416" stroke-width="4" stroke-linecap="round"/><ellipse cx="121" cy="238" rx="18" ry="9" fill="#fff4dc"/><path d="M114 239v5M122 240v5M130 239v5" stroke="#e2c79a" stroke-width="2" stroke-linecap="round"/></g></g><g class="tg-body"><path d="M100 126c26 0 40 12 42 38l2 30c1 20-18 30-44 30s-45-10-44-30l2-30c2-26 16-38 42-38z" fill="#f59a23"/><path d="M100 138c16 0 25 14 25 40s-9 42-25 42-25-16-25-42 9-40 25-40z" fill="#fff4dc"/><path d="M58 168l15 4-15 5zM57 186l14 3-14 6zM142 168l-15 4 15 5zM143 186l-14 3 14 6z" fill="#3a2416"/></g><g class="tg-arm-l"><path d="M64 150c-9 9-13 24-12 44" fill="none" stroke="#c9700b" stroke-width="17.500" stroke-linecap="round"/><path d="M64 150c-9 9-13 24-12 44" fill="none" stroke="#f59a23" stroke-width="14" stroke-linecap="round"/><path d="M52 160l11 4M49 172l11 2" stroke="#3a2416" stroke-width="4" stroke-linecap="round"/><g transform="rotate(-9 52 190)"><rect x="30" y="166" width="38" height="48" rx="4" fill="#ffc94d"/><rect x="30" y="166" width="8" height="48" rx="3" fill="#04214f"/><circle cx="53" cy="179" r="8" fill="#2f6db8"/><path d="M48 177c3-3 5-1 5 2s4 2 5 0M49.500 183c3 1 4 0 6-2" fill="none" stroke="#9ad96f" stroke-width="2.200" stroke-linecap="round"/></g><circle cx="52" cy="199" r="10" fill="#fff4dc" stroke="#e2c79a" stroke-width="1.500"/></g><g class="tg-arm-r"><g class="tg-arm-swing"><path d="M136 150c6 10 9 22 8 36" fill="none" stroke="#c9700b" stroke-width="17.500" stroke-linecap="round"/><path d="M136 150c6 10 9 22 8 36" fill="none" stroke="#f59a23" stroke-width="14" stroke-linecap="round"/><path d="M147 160l-11 4M150 172l-11 2" stroke="#3a2416" stroke-width="4" stroke-linecap="round"/><circle cx="144" cy="189" r="10" fill="#fff4dc" stroke="#e2c79a" stroke-width="1.500"/></g></g><g class="tg-tie"><path d="M100 136l-17-9v18zM100 136l17-9v18z" fill="#9ad96f"/><rect x="95" y="130" width="10" height="12" rx="3" fill="#65c65b"/></g><g class="tg-head"><g class="tg-ear"><circle cx="55" cy="40" r="19" fill="#f59a23"/><circle cx="56" cy="42" r="10.500" fill="#fff4dc"/><path d="M41 28c4-6 9-9 15-9" fill="none" stroke="#3a2416" stroke-width="4.500" stroke-linecap="round"/></g><g class="tg-ear"><circle cx="145" cy="40" r="19" fill="#f59a23"/><circle cx="144" cy="42" r="10.500" fill="#fff4dc"/><path d="M159 28c-4-6-9-9-15-9" fill="none" stroke="#3a2416" stroke-width="4.500" stroke-linecap="round"/></g><path d="M100 30c36 0 60 22 60 54 0 14-5 25-12 33l6 6-11-1c-11 8-26 12-43 12s-32-4-43-12l-11 1 6-6c-7-8-12-19-12-33 0-32 24-54 60-54z" fill="#f59a23"/><path d="M100 31l5 17h-10zM84 34l8 15-9 2zM116 34l-8 15 9 2z" fill="#3a2416"/><path d="M40 78l17 3-17 6zM42 96l16-1-13 9zM160 78l-17 3 17 6zM158 96l-16-1 13 9z" fill="#3a2416"/><ellipse cx="77" cy="66" rx="13" ry="7" fill="#ffe3b0" opacity=".7"/><ellipse cx="123" cy="66" rx="13" ry="7" fill="#ffe3b0" opacity=".7"/><path d="M100 92c20 0 34 9 34 23 0 12-14 19-34 19s-34-7-34-19c0-14 14-23 34-23z" fill="#fff4dc"/><g class="tg-eyes"><g class="tg-open"><circle cx="77" cy="84" r="13" fill="#fff"/><circle cx="123" cy="84" r="13" fill="#fff"/><g class="tg-pupils"><circle cx="77" cy="84" r="6.500" fill="#04214f"/><circle cx="123" cy="84" r="6.500" fill="#04214f"/><circle cx="79.500" cy="81.500" r="2.200" fill="#fff"/><circle cx="125.500" cy="81.500" r="2.200" fill="#fff"/></g></g><g class="tg-shut" fill="none" stroke="#3a2416" stroke-width="3.600" stroke-linecap="round"><path d="M67 87c5-8 15-8 20 0"/><path d="M113 87c5-8 15-8 20 0"/></g></g><g class="tg-brows" fill="none" stroke="#3a2416" stroke-width="3" stroke-linecap="round"><path d="M68 62c5-3 11-3 16-1"/><path d="M132 62c-5-3-11-3-16-1"/></g><g class="tg-glasses" fill="rgba(255,255,255,.16)" stroke="#04214f" stroke-width="3.600"><circle cx="77" cy="84" r="17.500"/><circle cx="123" cy="84" r="17.500"/><path d="M94.500 82c3.500-3 7.500-3 11 0" fill="none" stroke-linecap="round"/><path d="M59.500 82l-13-5M140.500 82l13-5" fill="none" stroke-linecap="round"/></g><path d="M93 99h14c1 0 2 1 1 2l-6 7c-1 1-3 1-4 0l-6-7c-1-1 0-2 1-2z" fill="#e8604c"/><g class="tg-mouth-shut" fill="none" stroke="#3a2416" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M100 108v5c-3 6-10 7-14 2M100 113c3 6 10 7 14 2"/></g><g class="tg-mouth-open"><path d="M88 112c3 2 8 3 12 3s9-1 12-3c0 10-5 16-12 16s-12-6-12-16z" fill="#7a1f1a"/><path d="M93 123c2-3 12-3 14 0-2 3-4 5-7 5s-5-2-7-5z" fill="#f08a8a"/><path d="M91 113.500l3 5 3-4.500zM109 113.500l-3 5-3-4.500z" fill="#fff"/></g><g class="tg-whiskers" fill="none" stroke="#3a2416" stroke-width="1.600" stroke-linecap="round" opacity=".75"><path d="M70 108l-22-4M70 114l-22 3M130 108l22-4M130 114l22 3"/></g></g></svg>`;
 
 const Guide = (() => {
-  let root, who, fig, bub, ring, ask, mode = 'rest', tour = null, off = false, shown = false, flip = false, tl = 'bn';
+  let root, who, fig, bub, ring, ask, mode = 'rest', tour = null, off = false, shown = false, flip = false, duck = false, tl = 'bn';
   let at = { x: 10, b: 10 }, lastAct = 0, lastClick = 0, lookT = 0, blinkT = 0, talkT = 0, walkT = 0, clickT = 0, hideT = 0, alertT = 0;
   try { off = sessionStorage.getItem('bgeo-tg-off') === '1'; if (localStorage.getItem('bgeo-tg-lang') === 'en') tl = 'en'; } catch (e) { /* storage may be blocked */ }
   const L = pair => (Array.isArray(pair) ? pair[tl === 'bn' ? 0 : 1] : pair);
@@ -6966,12 +6980,15 @@ const Guide = (() => {
     if (walk && !reducedMotion() && (Math.abs(x - at.x) > 4 || Math.abs(b - at.b) > 4)) { root.classList.add('tg-walk'); clearTimeout(walkT); walkT = setTimeout(() => root.classList.remove('tg-walk'), 720); }
     at = { x, b }; who.style.setProperty('--x', x.toFixed(1) + 'px'); who.style.setProperty('--b', b.toFixed(1) + 'px');
   }
-  /* his corner. Near the end of a page he stands on the top edge of the footer's panel, so he never covers its words;
-     while the question box is open he stays in the corner, above the on-screen keyboard. */
+  /* his corner. At rest he only peeps over the bottom edge of the screen (head and glasses), so he takes almost no room; he
+     comes all the way up when he is saying something. Over the footer's panel he ducks out of sight, so he never covers its
+     words. While the question box is open he stands in the corner, above the on-screen keyboard. His place does not follow the
+     scrolling, so there is nothing to lag behind it. */
+  const peeping = () => mode === 'rest' && bub.hidden;
   function homeSpot() {
     if (mode === 'ask') { const vv = window.visualViewport; return { x: 10, b: 10 + (vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0) }; }
-    const c = $('#site .foot-card'), r = c && !$('#site').hidden ? c.getBoundingClientRect() : null;
-    return { x: 10, b: Math.max(10, r && r.height ? window.innerHeight - r.top - 5 - tabH() : 0) };
+    const th = fig.offsetHeight;
+    return peeping() ? { x: 6, b: duck ? -(th + 24) : -Math.round(th * 0.44) } : { x: 10, b: 10 };
   }
   const goHome = walk => { const h = homeSpot(); place(h.x, h.b, walk); };
   /* x, y: a point on the screen. With nothing given he looks straight out at the visitor. */
@@ -7107,7 +7124,8 @@ const Guide = (() => {
       if (!ok) { if (mode === 'tour') endTour('quiet'); closeAsk(); noBubble(); hush(); } else { wake(); goHome(); }
     }
     if (!shown) return;
-    if (mode === 'rest') { if (bub.hidden && Date.now() - lastAct > 14000) root.classList.add('tg-doze'); if (!root.classList.contains('tg-walk')) goHome(); return; }
+    root.classList.toggle('tg-peek', peeping());
+    if (mode === 'rest') { if (bub.hidden && Date.now() - lastAct > 14000) root.classList.add('tg-doze'); goHome(true); return; }
     if (mode !== 'tour' || Date.now() < tour.hold) return;
     const st = tour.steps[tour.i];
     if (st.nav) {
@@ -7136,6 +7154,7 @@ const Guide = (() => {
         </form>
         <div class="tg-bub" role="status" hidden></div>
         <button type="button" class="tg-fig"><span class="tg-zz" aria-hidden="true">z z</span><span class="tg-flipper">${TIGER_SVG}</span></button>
+        <span class="tg-paw tg-paw-l"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2.500 23V12.500C2.500 6 8 1.500 15 1.500S27.500 6 27.500 12.500V23z" fill="#fff4dc" stroke="#e2c79a" stroke-width="1.500"/><path d="M10.500 6.500v7M15 5.500v8M19.500 6.500v7" fill="none" stroke="#e2c79a" stroke-width="1.700" stroke-linecap="round"/></svg></span><span class="tg-paw tg-paw-r"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2.500 23V12.500C2.500 6 8 1.500 15 1.500S27.500 6 27.500 12.500V23z" fill="#fff4dc" stroke="#e2c79a" stroke-width="1.500"/><path d="M10.500 6.500v7M15 5.500v8M19.500 6.500v7" fill="none" stroke="#e2c79a" stroke-width="1.700" stroke-linecap="round"/></svg></span>
       </div>`;
     document.body.appendChild(root);
     root.guideFor = q => { const g = match(q); return g ? g.id : ''; };   // which answer a question leads to (the site's tests read this)
@@ -7171,9 +7190,11 @@ const Guide = (() => {
     const rest = ms => { clearTimeout(lookT); lookT = setTimeout(() => { if (mode !== 'tour') look(); }, ms); };
     document.addEventListener('pointermove', e => { if (!shown || mode === 'tour' || e.pointerType !== 'mouse') return; pt = e; later(() => { wake(); look(pt.clientX, pt.clientY); rest(2600); }); }, { passive: true });
     document.addEventListener('pointerdown', e => { if (!shown || mode === 'tour' || e.pointerType === 'mouse') return; wake(); look(e.clientX, e.clientY); rest(2400); }, { passive: true, capture: true });
-    window.addEventListener('scroll', () => { if (!shown) return; later(() => { if (mode === 'tour') { if (tour && tour.el) aim(); return; } if (root.classList.contains('tg-doze') || Date.now() - lastAct > 1500) { perk(); look(); } wake(); if (!root.classList.contains('tg-walk')) goHome(); }); }, { passive: true });
+    window.addEventListener('scroll', () => { if (!shown) return; later(() => { if (mode === 'tour') { if (tour && tour.el) aim(); return; } if (root.classList.contains('tg-doze') || Date.now() - lastAct > 1500) { perk(); look(); } wake(); }); }, { passive: true });
     const refit = () => { if (!shown) return; if (mode === 'tour') { if (tour) { tour.box = null; if (tour.el) aim(); } } else goHome(); if (!bub.hidden) layBubble(tour && tour.el ? tour.el.getBoundingClientRect() : null); };
     window.addEventListener('resize', refit); if (window.visualViewport) window.visualViewport.addEventListener('resize', refit);
+    /* is the footer's panel under his corner? then he stays down */
+    { const card = $('#site .foot-card'); if (card && 'IntersectionObserver' in window) new IntersectionObserver(es => { duck = es[es.length - 1].isIntersecting; }, { rootMargin: '0px 0px -52px 0px' }).observe(card); }
     blinkSoon(); setInterval(tick, 200); tick();
   }
   return { start };
@@ -7236,20 +7257,17 @@ async function boot() {
   window.addEventListener('scroll', () => {
     if (queued) return; queued = true;
     requestAnimationFrame(() => { queued = false; const y = window.scrollY || 0; north.hidden = y < 500 || document.body.classList.contains('is-admin'); north.style.setProperty('--turn', ((y * 0.3) % 360) + 'deg');
-      /* the button rides up on top of the footer as the footer comes into view, so it never covers the footer's words */
-      const ft = $('#site .foot'), fr = ft && !$('#site').hidden ? ft.getBoundingClientRect() : null; north.style.setProperty('--lift', (fr && fr.height ? Math.max(0, window.innerHeight - fr.top) : 0) + 'px');
+      /* the compass stays in its corner, at the bottom of the screen; it does not follow the footer */
+      const ft = $('#site .foot'), fr = ft && !$('#site').hidden ? ft.getBoundingClientRect() : null;
       /* the mountains above the footer move a little against their sky as they come up the screen */
       const sc = $('#foot-scene');
       if (sc && fr && fr.height && sc.getClientRects().length) {
         const r = sc.getBoundingClientRect(), vh = window.innerHeight; if (r.top < vh && r.bottom > 0) sc.style.setProperty('--p', Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.55 + r.height))).toFixed(3));
-        /* the mountains come up from behind the footer's panel as the panel's top edge scrolls into view (so the whole rise is
-           seen), and sink back, unseen, once the page is scrolled up past them, ready to come up again */
-        if (!reducedMotion()) { const card = $('.foot-card', ft).getBoundingClientRect(); if (card.top < vh - 24 || r.top < vh * 0.35) sc.classList.add('fs-in'); else if (r.top >= vh) sc.classList.remove('fs-in'); }
       } });
   }, { passive: true });
   north.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }));
-  /* with motion turned down in the device's settings the mountains simply stand in place */
-  if (reducedMotion()) { const sc = $('#foot-scene'); if (sc) sc.classList.add('fs-in'); }
+  /* the stars above the mountains are out from the start */
+  { const sc = $('#foot-scene'); if (sc) sc.classList.add('fs-in'); }
   /* the page is drawn underneath the opening animation, which then brings the Earth down to its place on it */
   if (!drawn) { render(); if (intro) intro.land(); }
   Guide.start();   // the tiger takes his corner
