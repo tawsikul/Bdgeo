@@ -1061,6 +1061,23 @@ html.ev-open{overflow:hidden}
 .tg-seg button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 11px;border:0;border-radius:999px;background:none;color:#04214f;font:600 .88rem/1 var(--body);cursor:pointer}
 .tg-seg button[aria-pressed="true"]{background:#0b3d8f;color:#fff}
 .tg-seg .flag{box-shadow:0 0 0 1px rgba(4,33,79,.25)}
+/* ---------- the partners on the home page: three centred rows of the organisers' logo cards, as in their design ---------- */
+.partners{padding-top:clamp(34px,6vw,72px);padding-bottom:clamp(30px,5vw,64px)}
+.pt-group + .pt-group{margin-top:clamp(28px,4.4vw,54px)}
+.partners .pt-title{max-width:none;margin:0 0 clamp(16px,2.3vw,28px);text-align:center;font:400 clamp(1.05rem,1.75vw,1.5rem)/1.2 var(--head);letter-spacing:.035em;text-transform:uppercase;color:#fff}
+.partners .wrap{width:min(100% - 32px,1240px)}
+.pt-row{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(14px,3vw,48px)}
+/* a card's corners follow the artwork's own (7.45 of 242 across, of 65 down) */
+.pt-card{display:block;width:clamp(210px,24vw,360px);border-radius:3.08% / 11.46%;transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+.pt-card img{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none}
+.pt-card:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+.pt-words{aspect-ratio:243/65;display:grid;place-content:center;gap:1px;padding:0 14px;text-align:center;text-decoration:none;background:#ebebeb;box-shadow:inset 0 0 0 1px #2e3192;color:#262b78;font:600 clamp(.78rem,1.2vw,1.02rem)/1.2 var(--body)}
+.pt-words span{font-weight:500;font-size:.88em}
+@media(hover:hover){.pt-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(2,12,36,.38)}.pt-words:hover{box-shadow:inset 0 0 0 1px #2e3192,0 12px 26px rgba(2,12,36,.38)}}
+/* on a phone the cards stand one under another, large enough to read */
+@media(max-width:739px){.pt-card{width:min(84vw,310px)}.pt-words{font-size:.9rem}}
+@media(prefers-reduced-motion:reduce){.pt-card{transition:none}.pt-card:hover{transform:none}}
+
 
 </style>
 </head>
@@ -2640,6 +2657,7 @@ const Lang = (() => {
     'Participant dashboard': 'অংশগ্রহণকারীর ড্যাশবোর্ড', 'Registered students log in here for their admit card, study resources and notices.': 'রেজিস্ট্রেশন করা শিক্ষার্থীরা এখানে লগইন করে অ্যাডমিট কার্ড, পড়ার রিসোর্স আর নোটিশ পাবে।',
     'Log in': 'লগইন', 'Open to everyone: quick facts, small labs and a five-question quiz.': 'সবার জন্য খোলা: মজার তথ্য, ছোট ছোট ল্যাব আর পাঁচ প্রশ্নের কুইজ।', 'Start exploring': 'ঘুরে দেখা শুরু করো',
     'E-Regional round': 'ই-রিজিওনাল রাউন্ড', 'The online round, taken from home in the exam portal.': 'অনলাইন রাউন্ড, ঘরে বসেই এক্সাম পোর্টালে দেওয়া যায়।', 'Open the exam portal': 'এক্সাম পোর্টাল খোলো',
+    'International Affiliation': 'আন্তর্জাতিক অধিভুক্তি', 'Academic Partner': 'একাডেমিক পার্টনার', 'Official Partner': 'অফিসিয়াল পার্টনার',
     /* about, syllabus */
     'BGeO is a yearly contest for students who are curious about geography, geology and the other Earth sciences.': 'বিজিও হলো ভূগোল, ভূতত্ত্ব আর অন্যান্য ভূবিজ্ঞান নিয়ে কৌতূহলী শিক্ষার্থীদের বার্ষিক প্রতিযোগিতা।',
     'How it works': 'যেভাবে হয়', 'What the questions cover': 'প্রশ্ন যা নিয়ে হয়', 'Physical geography': 'প্রাকৃতিক ভূগোল', 'Landforms, rivers, oceans, weather and climate.': 'ভূমিরূপ, নদী, মহাসাগর, আবহাওয়া ও জলবায়ু।',
@@ -4771,6 +4789,20 @@ const STEPS = [
   ['Team Bangladesh', 'Top performers train to represent the country at international olympiads.'],
 ];
 
+/* The partners, in the three groups of the organisers' design, at the foot of the home page. Each card is the organisers' own
+   artwork, used unchanged (media/partners): a pale panel with the partner's logo on it. A card opens the partner's own website in
+   a new tab. Dhaka University's card is words only, because its artwork has not been supplied yet. */
+const PARTNERS = [
+  ['International Affiliation', [['igeo', 243, 'iGeo, the International Geography Olympiad', 'https://geoolympiad.org'], ['sirius', 242, 'Sirius', 'https://siriusolymp.ru']]],
+  ['Academic Partner', [['', 243, 'Department of Geography and Environment, University of Dhaka', 'https://www.du.ac.bd/body/GEN'], ['princeton', 243, 'Geosciences, Princeton University', 'https://geosciences.princeton.edu'], ['ucberkeley', 243, 'UC Berkeley Geography', 'https://geography.berkeley.edu']]],
+  ['Official Partner', [['unsdg', 242, 'Sustainable Development Goals, United Nations', 'https://sdgs.un.org'], ['most', 245, 'Ministry of Science and Technology, Bangladesh', 'https://most.gov.bd']]],
+];
+const partnersBand = () => `<section class="band partners" aria-label="Partners"><div class="wrap">${PARTNERS.map(([title, list]) => `
+      <div class="pt-group"><h2 class="pt-title">${title}</h2><div class="pt-row">${list.map(([file, w, name, url]) => `<a class="pt-card${file ? '' : ' pt-words'}" href="${url}" target="_blank" rel="noopener" aria-label="${name} (opens in a new tab)"${file ? '' : ' data-asis'}>${file
+        ? `<img src="${ROOT}media/partners/${file}.svg" alt="" width="${w}" height="65" loading="lazy" decoding="async" draggable="false">`
+        : '<b>Department of Geography and Environment</b><span>University of Dhaka</span>'}</a>`).join('')}</div></div>`).join('')}
+    </div></section>`;
+
 PAGES.home = () => {
   const me = Store.me(), ev = Store.nextEvent(), ex = Store.eRegional(), notices = Store.notices().slice(0, 3), news = Store.news();
   const gallery = (Store.db.settings.media || []).map(mediaItemHtml).filter(Boolean);
@@ -4820,6 +4852,7 @@ PAGES.home = () => {
       </div>
       ${gallery.length ? `<div class="sub reel-wrap"><h2>Photos and videos</h2><div class="reel media-reel" tabindex="0" aria-label="Photos and videos" style="margin-top:22px">${gallery.join('')}</div></div>` : ''}
     </div></section>
+    ${partnersBand()}
     </div>`,
     mount(v) {
       const stage = $('#stage', v); if (!document.body.classList.contains('intro-globe')) stage.classList.add('settle');
