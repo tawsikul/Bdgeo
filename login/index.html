@@ -51,7 +51,7 @@ a{color:inherit}
 img{max-width:100%}
 small{font-size:.875rem}
 button{font:inherit}
-:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+:focus-visible{outline:2px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 4px #04214f}
 .wrap{width:min(100% - 32px,1080px);margin-inline:auto}
 .muted{color:var(--ink-soft)}
 .onsea{color:#d6e5fb}
@@ -2408,14 +2408,15 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const uid = (p = 'id') => p + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
 const pad2 = n => String(n).padStart(2, '0');
 const DHAKA = 'Asia/Dhaka';
-const fmtDate = iso => new Intl.DateTimeFormat('en-GB', { timeZone: DHAKA, day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
+const goodDate = iso => { const d = new Date(iso); return isNaN(d) ? null : d; };
+const fmtDate = iso => !goodDate(iso) ? '' : new Intl.DateTimeFormat('en-GB', { timeZone: DHAKA, day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
 /* a date of birth is a plain day ("2011-05-04"), with no time zone to shift it */
 const fmtDay = d => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? `${+m[3]} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+m[2] - 1]} ${m[1]}` : ''; };
 /* what is wrong with a date of birth, or '' when it is fine: it must be a real day, and a student is between 5 and 25 years old */
 const dobProblem = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); if (!m) return 'Choose your date of birth.'; const t = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])), y = new Date().getFullYear(); return t.getUTCDate() !== +m[3] || +m[1] > y - 5 || +m[1] < y - 25 ? 'Check your date of birth.' : ''; };
 const GENDERS = ['Female', 'Male', 'Other'], MEDIUMS = ['Bangla version', 'English version', 'English medium', 'Madrasa', 'Other'];
-const fmtDateTime = iso => new Intl.DateTimeFormat('en-GB', { timeZone: DHAKA, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(iso));
-const dayMonth = iso => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: DHAKA, day: 'numeric', month: 'short' }).formatToParts(new Date(iso)); return [p.find(x => x.type === 'day').value, p.find(x => x.type === 'month').value]; };
+const fmtDateTime = iso => !goodDate(iso) ? '' : new Intl.DateTimeFormat('en-GB', { timeZone: DHAKA, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(iso));
+const dayMonth = iso => { if (!goodDate(iso)) return ['', '']; const p = new Intl.DateTimeFormat('en-GB', { timeZone: DHAKA, day: 'numeric', month: 'short' }).formatToParts(new Date(iso)); return [p.find(x => x.type === 'day').value, p.find(x => x.type === 'month').value]; };
 /* Bangladesh keeps UTC+6 all year, so form times are read and shown as Dhaka time on any device. */
 const toDhakaInput = iso => new Date(new Date(iso).getTime() + 6 * 3600e3).toISOString().slice(0, 16);
 const fromDhakaInput = v => (v ? new Date(v + ':00+06:00').toISOString() : '');
@@ -2592,7 +2593,7 @@ const Sound = (() => {
     land(now) { bell(now, { f: 659, t: 0.8, g: 0.2 }); bell(now, { f: 988, t: 1.05, g: 0.17, at: 0.16 }); },
   };
   function play(name) { if (!on || !ctx || !lib[name]) return; try { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); lib[name](ctx.currentTime + 0.005); } catch (e) { /* never let a sound break the page */ } }
-  function toggle() { on = !on; try { localStorage.setItem('bgeo-sound', on ? 'on' : 'off'); } catch (e) {} if (on && ensure()) play('pick'); return on; }
+  function toggle() { on = !on; if (!on) hush(); try { localStorage.setItem('bgeo-sound', on ? 'on' : 'off'); } catch (e) {} if (on && ensure()) play('pick'); return on; }
   /* a recorded sound (the wind of the opening). `data` is the file's bytes, fetched ahead of time; it is unpacked and
      started here, skipping however long the unpacking took so it stays in step with the picture. */
   async function clip(data, g = 0.7) {
@@ -3067,7 +3068,7 @@ const KINDS = ['notices', 'resources', 'events', 'team', 'faq', 'results', 'news
 
 const Store = (() => {
   const KEY = 'bgeo-preview-db', SKEY = 'bgeo-preview-session';
-  let db = null, session = null, saveChain = Promise.resolve();
+  let db = null, session = null, saveChain = Promise.resolve(), settingChain = Promise.resolve();
   const boards = {};
   const read = k => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* preview keeps working in memory */ } };
@@ -3275,10 +3276,14 @@ const Store = (() => {
       if (CLOUD) { if (t === 'exams') ok(await sb.from('exams').delete().eq('id', id)); else ok(await sb.from('content').delete().eq('kind', t).eq('id', id)); }
       db[t] = db[t].filter(r => r.id !== id); save();
     },
-    async setting(k, v) {
-      const next = { ...db.settings, [k]: v };
-      if (CLOUD) { const { seq, ...data } = next; ok(await sb.from('settings').update({ data }).eq('id', 1)); }
-      db.settings = next; save();
+    setting(k, v) {
+      const run = settingChain.then(async () => {
+        const next = { ...db.settings, [k]: v };
+        if (CLOUD) { const { seq, ...data } = next; ok(await sb.from('settings').update({ data }).eq('id', 1)); }
+        db.settings = next; save();
+      });
+      settingChain = run.catch(() => {});
+      return run;
     },
 
     /* reads the pages use */
@@ -3318,7 +3323,17 @@ const Store = (() => {
     answer(attemptId, qi, oi) {
       const a = get('attempts', attemptId); if (!a || a.submittedAt) return;
       a.answers[qi] = oi; save();
-      if (CLOUD) { const snapshot = a.answers.slice(); saveChain = saveChain.then(() => sb.from('attempts').update({ answers: snapshot }).eq('id', a.id)).then(r => { if (r.error) api.saveFailed = true; }, () => { api.saveFailed = true; }); }
+      if (CLOUD) api.pushAnswers(a);
+    },
+    /* send all of an attempt's answers; an update the database turns away (time up, no connection) comes back with no row,
+       so success is counted only when the row comes back. onSaveState(ok) lets the exam screen warn the student. */
+    saveFailed: false, onSaveState: null,
+    pushAnswers(a) {
+      const snapshot = a.answers.slice();
+      saveChain = saveChain.then(() => sb.from('attempts').update({ answers: snapshot }).eq('id', a.id).select('id'))
+        .then(r => !r.error && Array.isArray(r.data) && r.data.length > 0, () => false)
+        .then(good => { api.saveFailed = !good; if (api.onSaveState) api.onSaveState(good); });
+      return saveChain;
     },
     finish(attemptId) {
       const a = get('attempts', attemptId); if (!a || a.submittedAt) return a;
@@ -4433,10 +4448,10 @@ const EarthView = (() => {
     $('.ev-close', el).onclick = close; $('.ev-close', el).focus({ preventScroll: true });
     document.addEventListener('keydown', onKey, true);
     Sound.play('open');
-    let gl, names, fit = 1.4;
+    let gl, names, fit = 1.4; const mine = el;
     try { [gl, names] = await Promise.all([loadLib(), loadNames()]); }
-    catch (e) { return say('The Earth view could not open. Check your internet connection and try again.'); }
-    if (!el) return;   // closed while it was loading
+    catch (e) { return el === mine && say('The Earth view could not open. Check your internet connection and try again.'); }
+    if (el !== mine) return;   // closed (or closed and opened again) while it was loading
     const start = Number.isFinite(lon) ? ((lon + 540) % 360) - 180 : 90.4;
     try {
       /* the zoom at which the whole planet fits on this screen */
@@ -4635,7 +4650,7 @@ function fitBar() {
 function arriveOnScroll(root) {
   if (reducedMotion() || !('IntersectionObserver' in window) || !window.matchMedia('(max-width: 739px)').matches) return;
   const parts = $$('.band > .wrap > *, .page-light > .wrap > .sheet, .page-light > .wrap > section, .page-light .acct-grid .sheet', root); if (!parts.length) return;
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0 });
   parts.forEach(p => { p.classList.add('arrive'); io.observe(p); });
   onLeave(() => io.disconnect());
 }
@@ -4961,7 +4976,7 @@ PAGES.countdown = () => {
 async function boardDialog(ex) {
   let rows; try { rows = (await Store.loadBoard(ex.id)).slice(0, 20); } catch (e) { return toast(e.message, 'bad'); }
   const me = Store.me();
-  openDialog({ title: 'Leaderboard', html: `<p class="muted">${esc(ex.title)}</p>${rows.length ? `<div class="tablewrap"><table style="min-width:0"><thead><tr><th>Rank</th><th>Name</th><th class="num">Score</th><th class="num">Time</th></tr></thead><tbody>${rows.map(r => `<tr class="${me && r.user.id === me.id ? 'me' : ''}"><td><span class="rank r${r.rank}">${r.rank}</span></td><td>${esc(r.user.name)}<br><small class="muted">${esc(r.user.region || '')}</small></td><td class="num">${r.attempt.score}/${ex.questions.length}</td><td class="num">${Math.floor(r.attempt.secs / 60)}:${pad2(r.attempt.secs % 60)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Nobody has finished this exam yet.</p>'}` });
+  openDialog({ title: 'Leaderboard', html: `<p class="muted">${esc(ex.title)}</p>${rows.length ? `<div class="tablewrap"><table style="min-width:0"><thead><tr><th>Rank</th><th>Name</th><th class="num">Score</th><th class="num">Time</th></tr></thead><tbody>${rows.map(r => `<tr class="${me && r.user.id === me.id ? 'me' : ''}"><td><span class="rank r${esc(r.rank)}">${r.rank}</span></td><td>${esc(r.user.name)}<br><small class="muted">${esc(r.user.region || '')}</small></td><td class="num">${r.attempt.score}/${ex.questions.length}</td><td class="num">${Math.floor(r.attempt.secs / 60)}:${pad2(r.attempt.secs % 60)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Nobody has finished this exam yet.</p>'}` });
 }
 /* ---------- resources ---------- */
 PAGES.resources = () => {
@@ -5219,7 +5234,7 @@ PAGES.results = () => {
       const draw = () => {
         const s = sets.find(x => x.id === sel.value) || sets[0], term = q.value.trim().toLowerCase();
         const rows = s.rows.filter(r => !term || `${r.name} ${r.institution}`.toLowerCase().includes(term));
-        out.innerHTML = `<div class="notice-meta" style="margin-bottom:8px"><span class="chip">${esc(s.round)}</span><span class="chip">${plural(s.rows.length, 'student')}</span>${sampleChip(s)}</div>` + (rows.length ? `<div class="tablewrap"><table><thead><tr><th>Rank</th><th>Name</th><th>Region</th><th class="num">Score</th><th>Award</th></tr></thead><tbody>${rows.map(r => `<tr class="${me && r.userId === me.id ? 'me' : ''}"><td><span class="rank r${r.rank}">${esc(r.rank)}</span></td><td>${esc(r.name)}<br><small class="muted">${esc(r.institution || '')}</small></td><td>${esc(r.region || '')}</td><td class="num">${esc(r.score ?? '')}</td><td>${esc(r.award || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">No one on this list matches that search.</p>');
+        out.innerHTML = `<div class="notice-meta" style="margin-bottom:8px"><span class="chip">${esc(s.round)}</span><span class="chip">${plural(s.rows.length, 'student')}</span>${sampleChip(s)}</div>` + (rows.length ? `<div class="tablewrap"><table><thead><tr><th>Rank</th><th>Name</th><th>Region</th><th class="num">Score</th><th>Award</th></tr></thead><tbody>${rows.map(r => `<tr class="${me && r.userId === me.id ? 'me' : ''}"><td><span class="rank r${esc(r.rank)}">${esc(r.rank)}</span></td><td>${esc(r.name)}<br><small class="muted">${esc(r.institution || '')}</small></td><td>${esc(r.region || '')}</td><td class="num">${esc(r.score ?? '')}</td><td>${esc(r.award || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">No one on this list matches that search.</p>');
       };
       sel.addEventListener('change', draw); q.addEventListener('input', draw); draw();
     },
@@ -5889,14 +5904,16 @@ function examIntro(ex) {
   return {
     html: examShell(ex, `${examRules(ex)}<section class="sheet stack"><h2>Ready?</h2><p>You have ${plural(ex.minutes, 'minute')} for ${plural(ex.questions.length, 'question')}, from the moment you press Start.</p>
         <div class="btnrow"><button type="button" class="btn btn-ocean" id="begin">Start the exam</button><a class="btn btn-quiet" href="#dashboard">Not now</a></div></section>`),
-    mount(v) { $('#begin', v).onclick = e => busy(e.currentTarget, async () => { await Store.begin(ex.id); examFresh[ex.id] = Date.now(); Sound.play('good'); render(); }); },
+    mount(v) { $('#begin', v).onclick = e => busy(e.currentTarget, async () => { try { await Store.begin(ex.id); examFresh[ex.id] = Date.now(); Sound.play('good'); } finally { render(); } }); },
   };
 }
 function examRun(ex, at) {
-  const n = ex.questions.length; let cur = Math.max(0, at.answers.findIndex(a => a == null)); if (at.answers.every(a => a != null)) cur = n - 1;
+  const n = ex.questions.length; at.answers = Array.from({ length: n }, (_, i) => (at.answers[i] == null ? null : at.answers[i]));
+  let cur = Math.max(0, at.answers.findIndex(a => a == null)); if (n && at.answers.every(a => a != null)) cur = n - 1;
   return {
     html: `<div class="wrap narrow xwrap">
       <div class="exam-top"><b>${esc(ex.title)}</b><span class="timer" id="timer" role="timer" aria-label="Time left">${icon('clock', 22)}<span></span></span></div>
+      <p class="sheet" id="savewarn" role="alert" hidden style="border:2px solid #e8604c;color:#a3271a;font-weight:600">Your last answers have not reached the server yet. Check your internet connection. The site keeps trying.</p>
       <section class="sheet stack" id="qbox"></section>
       <section class="sheet stack"><h3>All questions</h3><div class="qmap" id="qmap"></div><div><button type="button" class="btn btn-ocean" id="handin">Hand in the exam</button></div></section></div>`,
     mount(v) {
@@ -5909,9 +5926,20 @@ function examRun(ex, at) {
           <div class="between"><button type="button" class="btn btn-quiet btn-sm" id="prev"${cur === 0 ? ' disabled' : ''}>${icon('back', 18)} Back</button><button type="button" class="btn btn-ocean btn-sm" id="next"${cur === n - 1 ? ' disabled' : ''}>Next ${icon('next', 18)}</button></div>`;
         qmap.innerHTML = ex.questions.map((_, i) => `<button type="button" data-q="${i}" class="${at.answers[i] != null ? 'done' : ''} ${i === cur ? 'now' : ''}" aria-label="Question ${i + 1}${at.answers[i] != null ? ', answered' : ''}">${i + 1}</button>`).join('');
       };
+      const warn = $('#savewarn', v); let retryT = 0;
+      Store.onSaveState = good => {
+        if (!warn.isConnected) return;
+        warn.hidden = good; clearTimeout(retryT);
+        if (!good && Date.now() < end) retryT = setTimeout(() => Store.pushAnswers(at), 4000);
+      };
+      onLeave(() => { Store.onSaveState = null; clearTimeout(retryT); });
       let ending = false;
       const finish = async msg => {
         if (ending) return; ending = true;
+        if (!msg && CLOUD && Store.saveFailed) {
+          await Store.pushAnswers(at);
+          if (Store.saveFailed) { ending = false; return toast('Some answers have not reached the server yet. Check your internet connection, then hand in again.', 'bad'); }
+        }
         try { await Store.finish(at.id); examFresh[ex.id] = Date.now(); Sound.play('win'); if (msg) toast(msg); render(); }
         catch (e) { ending = false; toast(e.message + ' Your answers are kept. Try handing in again.', 'bad'); }
       };
@@ -5925,11 +5953,12 @@ function examRun(ex, at) {
           if (await confirmDialog(`You answered ${answered} of ${n} questions. Hand in now? You cannot change answers afterwards.`, 'Hand in')) finish();
         }
       });
-      let lastSec = -1;
+      let lastSec = -1, retryAt = 0;
       const tick = () => {
         const left = end - Date.now(); tspan.textContent = clock(left); timer.classList.toggle('low', left < 60000);
         const sec = Math.ceil(left / 1000); if (sec !== lastSec && sec <= 10 && sec > 0) Sound.play('tick'); lastSec = sec;
-        if (left <= 0) { clearInterval(iv); $$('dialog').forEach(d => d.close()); finish('Time is up. Your exam was handed in.'); }
+        /* hand in at time up; if that fails (no connection), try again every few seconds until it works */
+        if (left <= 0 && !ending && Date.now() >= retryAt) { retryAt = Date.now() + 5000; $$('dialog').forEach(d => d.close()); finish('Time is up. Your exam was handed in.'); }
       };
       const iv = setInterval(tick, 400); onLeave(() => clearInterval(iv)); tick(); draw();
     },
@@ -5937,7 +5966,7 @@ function examRun(ex, at) {
 }
 function examResult(ex, at, st) {
   const n = ex.questions.length, canRetake = ex.retake && st === 'live';
-  const canReview = ex.review && n > 0 && ex.questions.every(q => q && q.answer != null);
+  const canReview = !canRetake && ex.review && n > 0 && ex.questions.every(q => q && q.answer != null);
   return {
     html: `<div class="wrap narrow xwrap">${pageHead(ex.title, 'Your result')}
       <section class="sheet stack">
@@ -6209,7 +6238,7 @@ ADMIN['admin-people'] = main => {
   $('#p-mark', main).onclick = () => selectDialog([...picked], () => { picked.clear(); draw(); });
   $('#p-add', main).onclick = () => addParticipantDialog(draw);
   $('#p-csv', main).onclick = () => {
-    const q = s => `"${String(s ?? '').replace(/"/g, '""')}"`;
+    const q = s => `"${String(s ?? '').replace(/^(?=[=+\-@\t\r])(?![+-]?[\d ]+$)/, "'").replace(/"/g, '""')}"`;
     const lines = [['Registration no', 'Name', 'Email', 'Contact number', 'Institution', 'Class', 'Version', 'Category', 'Region', 'District', 'Date of birth', 'Parent contact', 'Registered', 'Selected for', 'Regional fee', 'National fee', 'Admit card'].map(q).join(',')]
       .concat(shown().map(p => [p.regNo, p.name, p.email, p.phone, p.institution, p.klass, versionName(p.medium), p.category, p.region, p.district || '', p.dob || '', p.guardianPhone || '', fmtDateTime(p.createdAt), (p.selected || []).map(s => s.round).join('; '), feeWord(p, 'regional'), feeWord(p, 'national'), Store.cardRule(p) === 'release' ? 'Released' : Store.cardRule(p) === 'hold' ? 'On hold' : 'Automatic'].map(q).join(',')));
     saveAndTell('bgeo-participants.csv', new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' }));
@@ -6290,7 +6319,7 @@ ADMIN['admin-pay'] = main => {
     if (cash) { const u = who(cash.dataset.cash), r = cash.dataset.r; const v = await formDialog({ title: `Mark the ${roundName(r)} fee as paid`, submit: 'Mark as paid', intro: `Use this when ${u.name} paid in cash, or when the organisers waive the fee.`, fields: [{ key: 'note', label: 'Note', placeholder: 'For example: paid in cash' }] }); if (v) busy(cash, async () => { await Store.markPaid(u.id, r, v.note); toast('Marked as paid', 'good'); draw(); }); }
   });
   $('#pay-csv', main).onclick = () => {
-    const q = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
+    const q = x => `"${String(x ?? '').replace(/^(?=[=+\-@\t\r])(?![+-]?[\d ]+$)/, "'").replace(/"/g, '""')}"`;
     const lines = [['Registration no', 'Name', 'District', 'Round', 'Amount', 'Status', 'Method', 'Paid from', 'Transaction ID', 'Sent', 'Checked', 'Certificate name', 'Contact on the day', 'T-shirt', 'Note'].map(q).join(',')]
       .concat((f.show === 'due' ? [] : rows()).map(p => { const u = who(p.userId) || {}, i = p.info || {}; return [u.regNo, u.name, u.district, roundName(p.round), p.amount, p.status, p.method, p.sender, p.trx, fmtDateTime(p.at), p.checkedAt ? fmtDateTime(p.checkedAt) : '', i.certName, i.emergency, i.shirt, p.note].map(q).join(','); }))
       .concat(f.show === 'due' ? due().map(({ u, r }) => [u.regNo, u.name, u.district, roundName(r), Store.feeFor(u, r), 'not paid', '', '', '', '', '', '', '', '', ''].map(q).join(',')) : []);
@@ -6367,7 +6396,7 @@ ADMIN['admin-attend'] = main => {
     });
     const rf = $('#at-refresh', main); if (rf) rf.onclick = () => busy(rf, async () => { await Store.loadAttendance(); draw(); toast('Latest attendance loaded', 'good'); });
     $('#at-csv', main).onclick = () => {
-      const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const q = v => `"${String(v ?? '').replace(/^(?=[=+\-@\t\r])(?![+-]?[\d ]+$)/, "'").replace(/"/g, '""')}"`;
       const lines = [['Registration no', 'Name', 'School', 'Class', 'Region', 'District', 'Marked present'].map(q).join(',')].concat(rows.map(x => [x.u.regNo, x.u.name, x.u.institution, x.u.klass, x.u.region, x.u.district || '', fmtDateTime(x.a.at)].map(q).join(',')));
       saveAndTell('bgeo-attendance.csv', new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv' }));
     };
@@ -6733,10 +6762,10 @@ ADMIN['admin-site'] = main => {
         <p class="err" role="alert" hidden></p><div><button class="btn btn-ocean btn-sm" type="submit">Save fees</button></div></form></section>
     <section class="panel"><h2>Contact details</h2><p class="muted">These show in the footer and on the Contact page. Leave a box empty to keep the one shown in grey.</p><form class="form" id="cf" novalidate>${cf.map(f => fieldHtml(f, s[f.key], 'cf')).join('')}<div><button class="btn btn-ocean btn-sm" type="submit">Save contact details</button></div></form></section>`;
   main.appendChild(top);
-  $('#sw-reg', top).onchange = e => busy(null, async () => { const on = e.target.checked; await Store.setting('regOpen', on); toast(on ? 'Registration is open' : 'Registration is closed', 'good'); });
-  $('#sw-card', top).onchange = e => busy(null, async () => { const on = e.target.checked; await Store.setting('cardsOpen', on); toast(on ? 'Cards can be downloaded' : 'Cards are hidden', 'good'); });
-  $('#sw-split', top).onchange = e => busy(null, async () => { const on = e.target.checked; await Store.setting('examSplit', on); toast(on ? 'The online exam is closed to the admit card districts' : 'Every student can take the online exam', 'good'); });
-  $('#sw-fee', top).onchange = e => busy(null, async () => { const on = e.target.checked; await Store.setting('feesOn', on); toast(on ? 'Fees are on' : 'Fees are off. Every card is free to download.', 'good'); });
+  $('#sw-reg', top).onchange = e => busy(null, async () => { const on = e.target.checked; await Store.setting('regOpen', on).catch(er => { e.target.checked = !on; throw er; }); toast(on ? 'Registration is open' : 'Registration is closed', 'good'); });
+  $('#sw-card', top).onchange = e => busy(null, async () => { const on = e.target.checked; await Store.setting('cardsOpen', on).catch(er => { e.target.checked = !on; throw er; }); toast(on ? 'Cards can be downloaded' : 'Cards are hidden', 'good'); });
+  $('#sw-split', top).onchange = e => busy(null, async () => { const on = e.target.checked; await Store.setting('examSplit', on).catch(er => { e.target.checked = !on; throw er; }); toast(on ? 'The online exam is closed to the admit card districts' : 'Every student can take the online exam', 'good'); });
+  $('#sw-fee', top).onchange = e => busy(null, async () => { const on = e.target.checked; await Store.setting('feesOn', on).catch(er => { e.target.checked = !on; throw er; }); toast(on ? 'Fees are on' : 'Fees are off. Every card is free to download.', 'good'); });
   $('#ff', top).addEventListener('submit', e => {
     e.preventDefault(); const f = e.target, err = $('.err', f), reg = Math.round(+f.elements.feeRegional.value || 0), nat = Math.round(+f.elements.feeNational.value || 0), how = f.elements.payHow.value.trim();
     if (reg < 0 || nat < 0 || reg > 100000 || nat > 100000) { err.textContent = 'A fee is a number of taka from 0 to 100000.'; err.hidden = false; Sound.play('bad'); return; }
