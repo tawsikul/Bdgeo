@@ -97,7 +97,7 @@ body.is-admin{background:var(--foam);color:var(--ink)}
 .iconbtn.dark{background:var(--foam);color:var(--ink)}
 .iconbtn[aria-pressed="false"]{opacity:.7}
 @media(max-width:380px){.bar{gap:6px;padding:0 10px}.bar-tools{gap:6px}.brand img{height:36px}.bar .iconbtn,.bar .bar-admit,.bar.has-card #acct-btn{width:40px;height:40px;min-height:40px}}
-@media(min-width:740px){:root{--bar-h:66px}.bar{gap:clamp(6px,1.4vw,22px);padding:0 max(14px,calc((100% - 1080px) / 2))}.bar-links{display:flex}.bar .iconbtn{width:40px;height:40px}}
+@media(min-width:740px){:root{--bar-h:66px}.bar{gap:clamp(6px,1.4vw,22px);padding:0 max(14px,calc((100% - 1200px) / 2))}.bar-links{display:flex}.bar .iconbtn{width:40px;height:40px}}
 @media(min-width:740px) and (max-width:859px){.brand img{height:38px}.bar{gap:8px}.bar-tools{gap:6px}.bar-links > a,.dd-btn{font-size:.875rem;padding-inline:5px}.bar .iconbtn{width:38px;height:38px}.bar .btn-sm{padding:0 10px;gap:5px}}
 .bar.bar-tight .bar-links{display:none}
 @media(min-width:740px){.bar .bar-admit{width:40px;min-height:40px}}
@@ -1042,6 +1042,24 @@ html.ev-open{overflow:hidden}
 @media(hover:hover){.tg-btn:hover{background:#052057}.tg-chips button:hover{border-color:#0b3d8f;background:#fff}.tg-go:hover{background:#86cf58}}
 @media(prefers-reduced-motion:reduce){.tg-svg,.tg-tail,.tg-ring,.tg-talk .tg-mouth-open,.tg-doze .tg-zz,.tg-walk .tg-leg-l,.tg-walk .tg-leg-r,.tg-bub,.tg-ask{animation:none}.tg-walk .tg-who,.tg-arm-swing,.tg-head,.tg-pupils{transition:none}}
 @media print{.tg{display:none !important}}
+/* ---------- the language switch: two flags side by side, the chosen one filled in ---------- */
+.lang-sw{display:inline-flex;flex:none;padding:3px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
+.lang-sw button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 9px;border:0;border-radius:999px;background:none;color:#dfe9f9;font:700 .8rem/1 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lang-sw button[aria-pressed="true"]{background:#fff;color:#04214f}
+.lang-sw button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.flag{display:block;flex:none;width:20px;height:12px;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.4)}
+.lang-bar{display:none}
+@media(min-width:1000px){.lang-bar{display:inline-flex}}
+.lang-bar button{padding:0 8px;min-height:30px}
+.lang-bar button span{display:none}
+.menu-lang{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:640px;margin:0 auto 14px;padding:8px 8px 8px 14px;border-radius:12px;background:rgba(255,255,255,.08);font:600 1.02rem/1.2 var(--body)}
+.menu-lang .lang-sw button{min-height:40px;padding:0 14px;font-size:.92rem}
+/* the tiger's own language, in his question box */
+.tg-lang{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;border-top:1px solid #dbe5f3;font:600 .9rem/1.2 var(--body);color:#4b6088}
+.tg-seg{display:inline-flex;padding:3px;border-radius:999px;background:#eaf0f9}
+.tg-seg button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 11px;border:0;border-radius:999px;background:none;color:#04214f;font:600 .88rem/1 var(--body);cursor:pointer}
+.tg-seg button[aria-pressed="true"]{background:#0b3d8f;color:#fff}
+.tg-seg .flag{box-shadow:0 0 0 1px rgba(4,33,79,.25)}
 
 </style>
 </head>
@@ -2590,6 +2608,157 @@ const PATHS = /^https?:$/.test(location.protocol);
 /* where the site's own files (sounds, the map, the map library) are fetched from */
 const ROOT = PATHS ? '/' : '';
 
+/* ---------- English and Bangla ----------
+   The site is written in English. Choosing Bangla puts a Bangla wording over each English one, found in the lists below, as the
+   page is drawn. A wording that is not in the lists stays in English, so a page is never left blank. What it covers: the top bar,
+   the menu, the footer, the home page, About, Notices, Schedule, Results, Team, Questions, Contact, Syllabus, the Site Map, and the
+   registration, log in and admit card pages. Not covered yet: Explore the Earth, the small-print pages, the dashboard, the exam
+   portal and the admin portal; and anything the organisers type themselves (notices, news, dates, questions) shows as they typed it.
+   The choice is kept in the browser. */
+const Lang = (() => {
+  let cur = 'en', watch = null;
+  try { if (localStorage.getItem('bgeo-lang') === 'bn') cur = 'bn'; } catch (e) { /* storage may be blocked */ }
+  const bnNum = s => String(s).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+  const BN = {
+    /* top bar, menu, footer */
+    'Home': 'হোম', 'About': 'পরিচিতি', 'About the olympiad': 'অলিম্পিয়াড সম্পর্কে', 'Team and partners': 'টিম ও সহযোগী', 'Questions and answers': 'প্রশ্ন ও উত্তর', 'Contact': 'যোগাযোগ',
+    'Resources': 'রিসোর্স', 'Explore the Earth': 'পৃথিবী ঘুরে দেখো', 'Study resources': 'পড়ার রিসোর্স', 'E-Regional exam': 'ই-রিজিওনাল পরীক্ষা', 'Notice': 'নোটিশ', 'Schedule': 'সময়সূচি', 'Results': 'ফলাফল',
+    'Registration': 'রেজিস্ট্রেশন', 'Download admit card': 'অ্যাডমিট কার্ড ডাউনলোড', 'Admit card': 'অ্যাডমিট কার্ড', 'Login': 'লগইন', 'Dashboard': 'ড্যাশবোর্ড', 'Team': 'টিম', 'Questions': 'প্রশ্নোত্তর',
+    'Menu': 'মেনু', 'Sound effects': 'শব্দ', 'Sound is on': 'শব্দ চালু', 'Sound is off': 'শব্দ বন্ধ', 'Language': 'ভাষা',
+    'Bangladesh Geography Olympiad Committee': 'বাংলাদেশ জিওগ্রাফি অলিম্পিয়াড কমিটি', 'Address:': 'ঠিকানা:', 'Email:': 'ইমেইল:', 'Phone:': 'ফোন:',
+    'Organization': 'সংগঠন', 'About Us': 'আমাদের সম্পর্কে', 'Goals': 'লক্ষ্য', 'Peoples': 'সদস্যবৃন্দ', 'Join Us': 'যোগ দাও', 'FAQs': 'সাধারণ প্রশ্ন', 'General': 'সাধারণ', 'Syllabus & Topic': 'সিলেবাস ও বিষয়',
+    'Follow us': 'আমাদের অনুসরণ করো', 'Privacy Policy': 'গোপনীয়তা নীতি', 'Terms of Use': 'ব্যবহারের শর্ত', 'Legal': 'আইনি তথ্য', 'Site Map': 'সাইট ম্যাপ',
+    /* home */
+    'Register Now!': 'এখনই রেজিস্ট্রেশন করো!', 'Register Now': 'এখনই রেজিস্ট্রেশন করো', 'Learn More': 'আরও জানো', 'Next up': 'সামনে', 'Open my dashboard': 'আমার ড্যাশবোর্ড খোলো', 'Registration is closed': 'রেজিস্ট্রেশন বন্ধ',
+    'From your classroom to Team Bangladesh': 'ক্লাসরুম থেকে টিম বাংলাদেশ', 'Register': 'রেজিস্ট্রেশন', 'Create your account on this website. It takes about two minutes.': 'এই ওয়েবসাইটে তোমার অ্যাকাউন্ট খোলো। মিনিট দুয়েক লাগবে।',
+    'Regional round': 'রিজিওনাল রাউন্ড', 'Dhaka district sits it in person, with an admit card. Everyone else takes the E-Regional round online.': 'ঢাকা জেলার শিক্ষার্থীরা অ্যাডমিট কার্ড নিয়ে সরাসরি কেন্দ্রে অংশ নেবে। বাকিরা অনলাইনে ই-রিজিওনাল রাউন্ডে অংশ নেবে।',
+    'National round': 'ন্যাশনাল রাউন্ড', 'The best students from every region meet for the final.': 'প্রতিটি অঞ্চলের সেরা শিক্ষার্থীরা চূড়ান্ত পর্বে মুখোমুখি হবে।',
+    'Team Bangladesh': 'টিম বাংলাদেশ', 'Top performers train to represent the country at international olympiads.': 'সেরারা আন্তর্জাতিক অলিম্পিয়াডে দেশের প্রতিনিধিত্ব করার প্রশিক্ষণ পাবে।',
+    'Tropic of Cancer, 23.4° N': 'কর্কটক্রান্তি রেখা, ২৩.৪° উত্তর', 'This line of latitude runs right across the middle of Bangladesh.': 'এই অক্ষরেখাটি বাংলাদেশের ঠিক মাঝখান দিয়ে গেছে।',
+    'Latest notices': 'সর্বশেষ নোটিশ', 'All notices': 'সব নোটিশ', 'News': 'খবর', 'Show older news': 'আগের খবর দেখো', 'Learn and take part': 'শেখো আর অংশ নাও',
+    'Participant dashboard': 'অংশগ্রহণকারীর ড্যাশবোর্ড', 'Registered students log in here for their admit card, study resources and notices.': 'রেজিস্ট্রেশন করা শিক্ষার্থীরা এখানে লগইন করে অ্যাডমিট কার্ড, পড়ার রিসোর্স আর নোটিশ পাবে।',
+    'Log in': 'লগইন', 'Open to everyone: quick facts, small labs and a five-question quiz.': 'সবার জন্য খোলা: মজার তথ্য, ছোট ছোট ল্যাব আর পাঁচ প্রশ্নের কুইজ।', 'Start exploring': 'ঘুরে দেখা শুরু করো',
+    'E-Regional round': 'ই-রিজিওনাল রাউন্ড', 'The online round, taken from home in the exam portal.': 'অনলাইন রাউন্ড, ঘরে বসেই এক্সাম পোর্টালে দেওয়া যায়।', 'Open the exam portal': 'এক্সাম পোর্টাল খোলো',
+    /* about, syllabus */
+    'BGeO is a yearly contest for students who are curious about geography, geology and the other Earth sciences.': 'বিজিও হলো ভূগোল, ভূতত্ত্ব আর অন্যান্য ভূবিজ্ঞান নিয়ে কৌতূহলী শিক্ষার্থীদের বার্ষিক প্রতিযোগিতা।',
+    'How it works': 'যেভাবে হয়', 'What the questions cover': 'প্রশ্ন যা নিয়ে হয়', 'Physical geography': 'প্রাকৃতিক ভূগোল', 'Landforms, rivers, oceans, weather and climate.': 'ভূমিরূপ, নদী, মহাসাগর, আবহাওয়া ও জলবায়ু।',
+    'Human and economic geography': 'মানবিক ও অর্থনৈতিক ভূগোল', 'People, cities, farming, industry and trade.': 'মানুষ, শহর, কৃষি, শিল্প ও বাণিজ্য।', 'Environment': 'পরিবেশ', 'Ecosystems, natural hazards and climate change.': 'বাস্তুতন্ত্র, প্রাকৃতিক দুর্যোগ ও জলবায়ু পরিবর্তন।',
+    'Map and data skills': 'মানচিত্র ও তথ্য বোঝার দক্ষতা', 'Reading maps, using scale, and making sense of graphs and field data.': 'মানচিত্র পড়া, স্কেল ব্যবহার, আর গ্রাফ ও মাঠের তথ্য বোঝা।', 'The full syllabus will be shared in Notices.': 'পুরো সিলেবাস নোটিশে জানানো হবে।',
+    'Categories': 'ক্যাটাগরি', 'Sample': 'নমুনা', 'Category': 'ক্যাটাগরি', 'Classes': 'শ্রেণি', 'Junior': 'জুনিয়র', 'Class 6 to 8': 'ষষ্ঠ থেকে অষ্টম শ্রেণি', 'Secondary': 'সেকেন্ডারি', 'Class 9 and 10': 'নবম ও দশম শ্রেণি',
+    'Higher secondary': 'হায়ার সেকেন্ডারি', 'Class 11 and 12': 'একাদশ ও দ্বাদশ শ্রেণি', 'These groups are placeholders until the organisers confirm them.': 'আয়োজকেরা চূড়ান্ত না করা পর্যন্ত এই ভাগগুলো সাময়িক।',
+    'Rules': 'নিয়ম', 'The full rules will be posted in Notices before the first round.': 'প্রথম রাউন্ডের আগে পুরো নিয়ম নোটিশে দেওয়া হবে।',
+    'Syllabus and topics': 'সিলেবাস ও বিষয়', 'What the olympiad questions are about.': 'অলিম্পিয়াডের প্রশ্ন কী নিয়ে হয়।', 'Topics': 'বিষয়', 'See notices': 'নোটিশ দেখো',
+    /* notices, schedule, results, team, questions, contact, site map */
+    'Read notice': 'নোটিশ পড়ো', 'Pinned': 'পিন করা', 'Close': 'বন্ধ করো', 'Open the PDF': 'পিডিএফ খোলো', 'Read more': 'আরও পড়ো',
+    'Notices': 'নোটিশ', 'Dates, venues, results and every other announcement from the organisers.': 'তারিখ, ভেন্যু, ফলাফল আর আয়োজকদের সব ঘোষণা।',
+    'No upcoming date yet': 'এখনো সামনের কোনো তারিখ নেই', 'The next round will appear here as soon as the organisers set it.': 'আয়োজকেরা ঠিক করলেই পরের রাউন্ড এখানে দেখা যাবে।', 'Key dates': 'গুরুত্বপূর্ণ তারিখ', 'No dates have been set yet.': 'এখনো কোনো তারিখ ঠিক হয়নি।',
+    'Results appear here as soon as the organisers publish them.': 'আয়োজকেরা প্রকাশ করলেই ফলাফল এখানে দেখা যাবে।', 'No results have been published yet.': 'এখনো কোনো ফলাফল প্রকাশ হয়নি।',
+    'The people and organisations behind the olympiad.': 'অলিম্পিয়াডের পেছনের মানুষ ও প্রতিষ্ঠান।', 'Quick answers to what students ask most.': 'শিক্ষার্থীরা যা সবচেয়ে বেশি জানতে চায়, তার ঝটপট উত্তর।', 'No questions yet.': 'এখনো কোনো প্রশ্ন নেই।',
+    'Reach the organisers with questions about registration, rounds or results.': 'রেজিস্ট্রেশন, রাউন্ড বা ফলাফল নিয়ে প্রশ্ন থাকলে আয়োজকদের জানাও।', 'Address': 'ঠিকানা', 'Email': 'ইমেইল', 'Phone': 'ফোন',
+    'Every page on this website.': 'এই ওয়েবসাইটের সব পাতা।', 'Olympiad': 'অলিম্পিয়াড', 'Take part': 'অংশ নাও', 'Learn': 'শেখো', 'Small print': 'নিয়মকানুন',
+    /* registration */
+    '1st Bangladesh Geography Olympiad 2027': '১ম বাংলাদেশ জিওগ্রাফি অলিম্পিয়াড ২০২৭', 'Registration Form': 'রেজিস্ট্রেশন ফর্ম', 'Full Name': 'পূর্ণ নাম', 'Date of Birth': 'জন্ম তারিখ', 'Institution': 'শিক্ষাপ্রতিষ্ঠান',
+    'Class': 'শ্রেণি', 'Choose your class': 'তোমার শ্রেণি বেছে নাও', 'Version': 'ভার্সন', 'Choose your version': 'তোমার ভার্সন বেছে নাও', 'Bangla Version': 'বাংলা ভার্সন', 'English Version': 'ইংলিশ ভার্সন',
+    'Contact Number': 'যোগাযোগের নম্বর', 'Division': 'বিভাগ', 'Choose your division': 'তোমার বিভাগ বেছে নাও', 'District': 'জেলা', 'Choose your district': 'তোমার জেলা বেছে নাও', 'Choose your division first': 'আগে বিভাগ বেছে নাও',
+    'Password': 'পাসওয়ার্ড', 'Re-enter Password': 'পাসওয়ার্ড আবার লেখো', 'Create my account': 'আমার অ্যাকাউন্ট খোলো', 'I already have an account': 'আমার অ্যাকাউন্ট আছে',
+    'In English, as on your certificate': 'ইংরেজিতে, সার্টিফিকেটে যেমন আছে', 'Notices and selection emails go here': 'নোটিশ ও নির্বাচনের ইমেইল এখানে যাবে', 'At least 8 characters': 'কমপক্ষে ৮ অক্ষর', 'Type it once more': 'আরেকবার লেখো',
+    'Choose your date of birth.': 'তোমার জন্ম তারিখ বেছে নাও।', 'Check your date of birth.': 'জন্ম তারিখটা আবার দেখো।', 'Check the contact number. It should look like 018XXXXXXXX (11 digits).': 'যোগাযোগের নম্বরটা আবার দেখো। এটা দেখতে এমন হবে: 018XXXXXXXX (১১ সংখ্যা)।',
+    'Choose a password with at least 8 characters.': 'কমপক্ষে ৮ অক্ষরের একটা পাসওয়ার্ড দাও।', 'The two passwords are not the same. Type the password again in both boxes.': 'দুটো পাসওয়ার্ড মিলছে না। দুই ঘরেই পাসওয়ার্ডটা আবার লেখো।',
+    'Checking your email…': 'তোমার ইমেইল যাচাই হচ্ছে…', 'That does not look like an email address. Check it for spaces or missing parts.': 'এটা ইমেইল ঠিকানার মতো লাগছে না। ফাঁকা জায়গা বা বাদ পড়া অংশ আছে কি না দেখো।',
+    'Temporary email addresses are not accepted. Use your own everyday email.': 'অস্থায়ী ইমেইল ঠিকানা নেওয়া হয় না। তোমার নিজের নিয়মিত ইমেইল দাও।', 'An account with this email already exists. Log in instead.': 'এই ইমেইলে আগে থেকেই একটা অ্যাকাউন্ট আছে। লগইন করো।',
+    'Registration is closed right now.': 'এখন রেজিস্ট্রেশন বন্ধ আছে।', 'Yes, fix it': 'হ্যাঁ, ঠিক করে দাও', 'No, mine is correct': 'না, আমারটাই ঠিক', 'Check your email': 'তোমার ইমেইল দেখো', 'Go to log in': 'লগইনে যাও',
+    'Registration is not open right now. Watch the Notices page for the next dates.': 'এখন রেজিস্ট্রেশন খোলা নেই। পরের তারিখের জন্য নোটিশ পাতায় চোখ রাখো।',
+    'You are logged in': 'তুমি লগইন করা আছ', 'Your exams, resources and admit card are in your dashboard.': 'তোমার পরীক্ষা, রিসোর্স আর অ্যাডমিট কার্ড আছে ড্যাশবোর্ডে।', 'Your exam, resources and admit card are in your dashboard.': 'তোমার পরীক্ষা, রিসোর্স আর অ্যাডমিট কার্ড আছে ড্যাশবোর্ডে।',
+    /* log in, admit card, the dashboard's door */
+    'Open your account to see your admit card, the E-Regional exam and your notices.': 'অ্যাডমিট কার্ড, ই-রিজিওনাল পরীক্ষা আর নোটিশ দেখতে তোমার অ্যাকাউন্টে ঢোকো।', 'Registration number or email': 'রেজিস্ট্রেশন নম্বর বা ইমেইল',
+    'Your registration number is on your registration card. It looks like 2027010001.': 'রেজিস্ট্রেশন নম্বরটা তোমার রেজিস্ট্রেশন কার্ডে আছে। দেখতে এমন: 2027010001।', 'Forgot password': 'পাসওয়ার্ড ভুলে গেছ?', 'New here?': 'নতুন এসেছ?', 'Register for the olympiad': 'অলিম্পিয়াডে রেজিস্ট্রেশন করো',
+    'Send the link': 'লিংক পাঠাও', 'Type the email you registered with. We will send a link to set a new password.': 'যে ইমেইল দিয়ে রেজিস্ট্রেশন করেছ সেটা লেখো। নতুন পাসওয়ার্ড বসানোর লিংক পাঠিয়ে দেব।', 'Cancel': 'বাতিল',
+    'Type your registration number and password. Your admit card downloads as a PDF.': 'তোমার রেজিস্ট্রেশন নম্বর আর পাসওয়ার্ড লেখো। অ্যাডমিট কার্ড পিডিএফ হয়ে ডাউনলোড হবে।', 'Registration number': 'রেজিস্ট্রেশন নম্বর',
+    'It is on your registration card and in your welcome email.': 'এটা তোমার রেজিস্ট্রেশন কার্ডে আর স্বাগত ইমেইলে আছে।',
+    'Your admit card, study resources and notices are in the dashboard, for registered students.': 'তোমার অ্যাডমিট কার্ড, পড়ার রিসোর্স আর নোটিশ আছে ড্যাশবোর্ডে, রেজিস্ট্রেশন করা শিক্ষার্থীদের জন্য।',
+    'Log in to open your dashboard. New here? Register first. It takes about two minutes.': 'ড্যাশবোর্ড খুলতে লগইন করো। নতুন এসেছ? আগে রেজিস্ট্রেশন করো। মিনিট দুয়েক লাগবে।',
+    /* divisions and districts */
+    'Barishal': 'বরিশাল', 'Chattogram': 'চট্টগ্রাম', 'Dhaka': 'ঢাকা', 'Khulna': 'খুলনা', 'Mymensingh': 'ময়মনসিংহ', 'Rajshahi': 'রাজশাহী', 'Rangpur': 'রংপুর', 'Sylhet': 'সিলেট',
+    'Barguna': 'বরগুনা', 'Bhola': 'ভোলা', 'Jhalokathi': 'ঝালকাঠি', 'Patuakhali': 'পটুয়াখালী', 'Pirojpur': 'পিরোজপুর',
+    'Bandarban': 'বান্দরবান', 'Brahmanbaria': 'ব্রাহ্মণবাড়িয়া', 'Chandpur': 'চাঁদপুর', "Cox's Bazar": 'কক্সবাজার', 'Cumilla': 'কুমিল্লা', 'Feni': 'ফেনী', 'Khagrachhari': 'খাগড়াছড়ি', 'Lakshmipur': 'লক্ষ্মীপুর', 'Noakhali': 'নোয়াখালী', 'Rangamati': 'রাঙ্গামাটি',
+    'Faridpur': 'ফরিদপুর', 'Gazipur': 'গাজীপুর', 'Gopalganj': 'গোপালগঞ্জ', 'Kishoreganj': 'কিশোরগঞ্জ', 'Madaripur': 'মাদারীপুর', 'Manikganj': 'মানিকগঞ্জ', 'Munshiganj': 'মুন্সীগঞ্জ', 'Narayanganj': 'নারায়ণগঞ্জ', 'Narsingdi': 'নরসিংদী', 'Rajbari': 'রাজবাড়ী', 'Shariatpur': 'শরীয়তপুর', 'Tangail': 'টাঙ্গাইল',
+    'Bagerhat': 'বাগেরহাট', 'Chuadanga': 'চুয়াডাঙ্গা', 'Jashore': 'যশোর', 'Jhenaidah': 'ঝিনাইদহ', 'Kushtia': 'কুষ্টিয়া', 'Magura': 'মাগুরা', 'Meherpur': 'মেহেরপুর', 'Narail': 'নড়াইল', 'Satkhira': 'সাতক্ষীরা',
+    'Jamalpur': 'জামালপুর', 'Netrokona': 'নেত্রকোনা', 'Sherpur': 'শেরপুর',
+    'Bogura': 'বগুড়া', 'Chapai Nawabganj': 'চাঁপাইনবাবগঞ্জ', 'Joypurhat': 'জয়পুরহাট', 'Naogaon': 'নওগাঁ', 'Natore': 'নাটোর', 'Pabna': 'পাবনা', 'Sirajganj': 'সিরাজগঞ্জ',
+    'Dinajpur': 'দিনাজপুর', 'Gaibandha': 'গাইবান্ধা', 'Kurigram': 'কুড়িগ্রাম', 'Lalmonirhat': 'লালমনিরহাট', 'Nilphamari': 'নীলফামারী', 'Panchagarh': 'পঞ্চগড়', 'Thakurgaon': 'ঠাকুরগাঁও',
+    'Habiganj': 'হবিগঞ্জ', 'Moulvibazar': 'মৌলভীবাজার', 'Sunamganj': 'সুনামগঞ্জ',
+  };
+  /* wordings with a changing part */
+  const RULES = [
+    [/^Class (\d+)$/, (m, n) => 'শ্রেণি ' + bnNum(n)],
+    [/^Please fill in "(.+)"\.$/, (m, a) => `“${BN[a] || a}” ঘরটি পূরণ করো।`],
+    [/^© (\d{4}) BdGeO\. All rights reserved\.$/, (m, y) => `© ${bnNum(y)} BdGeO। সর্বস্বত্ব সংরক্ষিত।`],
+  ];
+  /* whole lines that have a link or bold words inside them: [the English line, what its inside becomes] */
+  const safe = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const BLOCKS = [
+    [/^The 1st Bangladesh Geography Olympiad (\d{4}), open to all young geographers and bright minds\.$/, m => `<strong>১ম বাংলাদেশ জিওগ্রাফি অলিম্পিয়াড ${bnNum(m[1])}</strong>, সব তরুণ ভূগোলপ্রেমী আর মেধাবী মনের জন্য উন্মুক্ত।`],
+    [/^Still stuck\? See the contact page\.$/, () => 'এখনো আটকে আছ? <a href="#contact">যোগাযোগ পাতা</a> দেখো।'],
+    [/^We sent a confirmation link to (\S+)\. Open it, then log in here\.$/, m => `আমরা <b>${safe(m[1])}</b> ঠিকানায় একটা নিশ্চিতকরণ লিংক পাঠিয়েছি। সেটা খুলে তারপর এখানে লগইন করো।`],
+    [/^Did you mean (\S+)\?$/, m => `তুমি কি <b>${safe(m[1])}</b> বোঝাতে চেয়েছ?`],
+  ];
+  const ATTRS = ['placeholder', 'aria-label', 'title'];
+  const key = s => s.replace(/\s+/g, ' ').trim();
+  function word(text) {
+    const k = key(text); if (!k) return null;
+    if (Object.prototype.hasOwnProperty.call(BN, k)) return BN[k];
+    for (const [re, to] of RULES) if (re.test(k)) return k.replace(re, to);
+    return null;
+  }
+  /* only the public pages, and the small windows they open, are put into Bangla */
+  const outside = el => !el || !!el.closest('#admin, #dash, #examp, .tg, .earthview, script, style, textarea, [data-asis]') || (el.closest('dialog') && (document.body.classList.contains('is-admin') || document.body.classList.contains('is-dash')));
+  function textNode(n) {
+    if (n.__bn === n.nodeValue || outside(n.parentElement)) return;
+    const raw = n.nodeValue, to = word(raw); if (to == null) return;
+    n.__en = raw; n.__bn = raw.match(/^\s*/)[0] + to + raw.match(/\s*$/)[0]; n.nodeValue = n.__bn;
+  }
+  function attrs(el) {
+    for (const a of ATTRS) { const v = el.getAttribute(a); if (!v) continue; const had = el.__bnAttr && el.__bnAttr[a]; if (had === v) continue; const to = word(v); if (to == null) continue; (el.__enAttr || (el.__enAttr = {}))[a] = v; (el.__bnAttr || (el.__bnAttr = {}))[a] = to; el.setAttribute(a, to); }
+  }
+  function block(el) {
+    if (el.__enHtml != null || !el.firstElementChild) return; const k = key(el.textContent);
+    for (const [re, to] of BLOCKS) { const m = re.exec(k); if (m) { el.__enHtml = el.innerHTML; el.innerHTML = to(m); el.__bnHtml = el.innerHTML; return; } }
+  }
+  function sweep(root) {
+    if (cur !== 'bn' || !root) return;
+    if (root.nodeType === 3) return textNode(root);
+    if (root.nodeType !== 1 || outside(root)) return;
+    (root.matches('p') ? [root] : []).concat([...root.querySelectorAll('p')]).forEach(block);
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; const found = []; while ((n = w.nextNode())) found.push(n); found.forEach(textNode);
+    if (root.matches('[placeholder], [aria-label], [title]')) attrs(root); root.querySelectorAll('[placeholder], [aria-label], [title]').forEach(attrs);
+  }
+  /* back to English: every changed piece of text remembers what it said */
+  function restore() {
+    document.querySelectorAll('p').forEach(el => { if (el.__enHtml != null) { if (el.innerHTML === el.__bnHtml) el.innerHTML = el.__enHtml; el.__enHtml = el.__bnHtml = null; } });
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.__en != null) { if (n.nodeValue === n.__bn) n.nodeValue = n.__en; n.__en = n.__bn = null; }
+    document.querySelectorAll('[placeholder], [aria-label], [title]').forEach(el => { if (!el.__enAttr) return; for (const a of ATTRS) if (el.__enAttr[a] != null && el.getAttribute(a) === el.__bnAttr[a]) el.setAttribute(a, el.__enAttr[a]); el.__enAttr = el.__bnAttr = null; });
+  }
+  function apply() {
+    document.documentElement.lang = cur === 'bn' ? 'bn' : 'en'; document.documentElement.classList.toggle('lang-bn', cur === 'bn');
+    document.querySelectorAll('.lang-sw [data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === cur ? 'true' : 'false'));
+    if (cur === 'bn') {
+      sweep(document.body);
+      if (!watch) { watch = new MutationObserver(ms => { for (const m of ms) { if (m.type === 'childList') m.addedNodes.forEach(sweep); else if (m.type === 'characterData') textNode(m.target); else if (m.target.nodeType === 1 && !outside(m.target)) attrs(m.target); } }); }
+      watch.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+    } else { if (watch) watch.disconnect(); restore(); }
+  }
+  function set(l) { l = l === 'bn' ? 'bn' : 'en'; if (l === cur) return; cur = l; try { localStorage.setItem('bgeo-lang', cur); } catch (e) { /* kept until the page is closed */ } apply(); fitBar(); }
+  /* the two flags, drawn small: the Union Jack for English, the red disc on green for Bangla */
+  const FLAG = {
+    en: '<svg class="flag" viewBox="0 0 60 36" aria-hidden="true"><rect width="60" height="36" fill="#012169"/><path d="M0 0l60 36M60 0L0 36" stroke="#fff" stroke-width="7"/><path d="M0 0l60 36M60 0L0 36" stroke="#c8102e" stroke-width="2.6"/><path d="M30 0v36M0 18h60" stroke="#fff" stroke-width="12"/><path d="M30 0v36M0 18h60" stroke="#c8102e" stroke-width="7"/></svg>',
+    bn: '<svg class="flag" viewBox="0 0 60 36" aria-hidden="true"><rect width="60" height="36" fill="#006a4e"/><circle cx="27" cy="18" r="12" fill="#f42a41"/></svg>',
+  };
+  /* the switch itself: two buttons side by side, the chosen one filled in */
+  const switchHtml = extra => `<div class="lang-sw ${extra || ''}" role="group" aria-label="Language" data-asis><button type="button" data-lang="en" aria-pressed="${cur === 'en'}" title="English">${FLAG.en}<span>EN</span></button><button type="button" data-lang="bn" aria-pressed="${cur === 'bn'}" title="বাংলা" lang="bn">${FLAG.bn}<span>বাং</span></button></div>`;
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.lang-sw [data-lang]'); if (!b) return; set(b.dataset.lang); });
+  return { get cur() { return cur; }, set, apply, switchHtml, FLAG, word: t => (cur === 'bn' ? word(t) : null) };
+})();
+
 /* ---------- the data layer ----------
    Every page reads and writes through Store. In this preview the data lives in the
    browser. For the real site the same functions will talk to the online database,
@@ -3460,7 +3629,8 @@ const Globe = (() => {
     const S = Math.max(32, size | 0), off = document.createElement('canvas'); off.width = off.height = S;
     const og = off.getContext('2d'), img = og.createImageData(S, S), out = new Uint32Array(img.data.buffer);
     const n = S * S, row = new Int32Array(n), col = new Int32Array(n), lit = new Uint16Array(n), glint = new Uint8Array(n), air = new Uint8Array(n), crow = new Int32Array(n), ccol = new Uint16Array(n), srow = new Int32Array(n), scol = new Uint16Array(n), r = S / 2;
-    const tilt = 0.3, roll = 0.26, ct = Math.cos(tilt), st = Math.sin(tilt), cr = Math.cos(roll), sr = Math.sin(roll);
+    /* the axis leans 23.4 degrees, as the real Earth's does, and is tipped a little towards the viewer so the north shows well */
+    const tilt = 0.3, roll = 0.4084, ct = Math.cos(tilt), st = Math.sin(tilt), cr = Math.cos(roll), sr = Math.sin(roll);
     /* the sun is up and to the left, a little in front: the lit side is bright, the far side falls into soft shade,
        and the sea carries one small glint of sunlight. A thin skin of air shows as a pale blue line round the edge, brightest on the sunny side. */
     const SHELL = 1.06, CAST = 0.1;   // how far above the ground the clouds ride, and how far their shadows fall away from the sun
@@ -3565,17 +3735,17 @@ function mountHeroStage(stage) {
     /* after the opening animation, keep using its globe instead of building a second one */
     const want = Math.min(560, S); globe = HeroSync.globe && HeroSync.globe.size >= want * 0.8 ? HeroSync.globe : Globe.create(want);
   }
-  /* the Earth does not spin on its own. It hangs in place, swaying a little from side to side, and comes to rest with Bangladesh in view */
-  const draw = () => { if (!g) return; globe.paint(rot + (still ? 0 : 0.2 * Math.sin(clock * 0.5))); g.clearRect(0, 0, S, S); globe.drawTo(g, S / 2, S / 2, S / 2); };
+  /* the Earth turns by itself the way the real one does: steadily from west to east, about its leaning axis (one turn in about a minute) */
+  const CRUISE = still ? 0 : 0.105;
+  const draw = () => { if (!g) return; globe.paint(rot); g.clearRect(0, 0, S, S); globe.drawTo(g, S / 2, S / 2, S / 2); };
   function frame(dt) {
     if (!g || HeroSync.live) return;   // while the opening animation runs, its own globe is the one on screen
     /* after the opening animation, carry on from where its globe stopped */
     if (HeroSync.rot !== null) { rot = HeroSync.rot; HeroSync.rot = null; speed = HeroSync.speed || 2.4; }
     clock += dt;
     if (!drag) {
-      speed += (0 - speed) * Math.min(1, dt * 1.1); rot += speed * dt;
-      /* until someone has turned it by hand, it settles back to its home view; after that it stays where it was left */
-      if (!stage.classList.contains('used') && Math.abs(speed) < 0.6) { let d = (HOME_TURN - rot) % 6.2832; if (d > 3.1416) d -= 6.2832; if (d < -3.1416) d += 6.2832; rot += d * Math.min(1, dt * 0.7); }
+      /* the fast spin it arrives with, or a throw of the hand, eases back to its own steady turn */
+      speed += (CRUISE - speed) * Math.min(1, dt * 1.1); rot += speed * dt;
     }
     draw();
   }
@@ -3602,7 +3772,7 @@ function mountHeroStage(stage) {
   };
   const key = e => { if (e.key === 'Enter' && e.target === stage) { e.preventDefault(); return openEarth(); } if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); stage.classList.add('used'); if (still) { rot += e.key === 'ArrowRight' ? 0.35 : -0.35; draw(); } else speed = e.key === 'ArrowRight' ? 2.6 : -2.6; } };
   /* a double click, a double tap, or Enter opens the real Earth, facing the same side of the planet */
-  const facing = () => 90 - (rot + (still ? 0 : 0.2 * Math.sin(clock * 0.5))) * 57.29578;
+  const facing = () => 90 - rot * 57.29578;
   const openEarth = () => { if (HeroSync.live) return; stage.classList.add('used'); EarthView.open(facing()); };
   let tapT = 0, tapX = 0, tapY = 0;
   stage.addEventListener('dblclick', e => { e.preventDefault(); openEarth(); });
@@ -4380,11 +4550,12 @@ function buildShell() {
     <div class="bar-tools">
       <button type="button" class="btn btn-lime btn-sm bar-admit" id="bar-admit" data-admit aria-label="Download admit card" title="Download admit card" hidden><span><i class="long">Download admit card</i><i class="short">Admit card</i></span>${icon('download', 16)}</button>
       <a class="btn btn-ghost btn-sm" id="acct-btn" href="#login">Login</a>
+      ${Lang.switchHtml('lang-bar')}
       <button type="button" class="iconbtn" id="sound-btn" aria-label="Sound effects"></button>
       <button type="button" class="iconbtn" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu">${icon('menu')}</button>
     </div>
   </header>
-  <div class="menu" id="menu" hidden><nav class="menu-grid" aria-label="All pages">
+  <div class="menu" id="menu" hidden><div class="menu-lang"><span>Language</span>${Lang.switchHtml()}</div><nav class="menu-grid" aria-label="All pages">
     ${NAV.map(n => `<a href="#${n[0]}" data-nav="${n[0]}">${icon(n[2])}<span>${n[1]}</span></a>`).join('')}
     <a href="#register" data-nav="register">${icon('edit')}<span>Registration</span></a>
     <a href="#dashboard" data-nav="dashboard">${icon('user')}<span>Dashboard</span></a>
@@ -4468,6 +4639,8 @@ function syncChrome(name) {
   const hasCard = cardOpenFor(u), offer = hasCard || (!u && !!Store.db.settings.cardsOpen);
   $$('[data-admit]').forEach(a => { a.hidden = !offer; }); $('.bar').classList.toggle('has-card', hasCard); $('.bar').classList.toggle('offers-card', offer && !hasCard);
   $$('[data-nav="register"]').forEach(a => { a.hidden = !!u; });
+  /* the Notice links show only while there is a notice to read; the site never shows an empty notice board */
+  { const none = !Store.notices().length; $$('[data-nav="notices"], .foot-links a').forEach(a => { if (a.dataset.nav === 'notices' || a.dataset.route === 'notices' || a.getAttribute('href') === '#notices') a.hidden = none; }); }
   $$('.menu [data-nav="dashboard"]').forEach(a => { a.hidden = !!(u && u.role === 'admin'); });
   fitBar();
 }
@@ -4627,15 +4800,15 @@ PAGES.home = () => {
       </div>
       <div class="tropic"><b>Tropic of Cancer, 23.4° N</b><p>This line of latitude runs right across the middle of Bangladesh.</p></div>
     </div></section>
-    <section class="band ground-light"><div class="wrap">
-      <div class="between"><h2>Latest notices</h2><a class="btn btn-quiet btn-sm" href="#notices">All notices ${icon('next', 16)}</a></div>
-      <div class="sheet" style="margin-top:22px">${notices.map(noticeRow).join('') || '<p class="empty">No notices yet.</p>'}</div>
-      ${news.length ? `<div class="sub">
+    ${notices.length || news.length ? `<section class="band ground-light"><div class="wrap">
+      ${notices.length ? `<div class="between"><h2>Latest notices</h2><a class="btn btn-quiet btn-sm" href="#notices">All notices ${icon('next', 16)}</a></div>
+      <div class="sheet" style="margin-top:22px">${notices.map(noticeRow).join('')}</div>` : ''}
+      ${news.length ? `<div class="${notices.length ? 'sub' : ''}">
         <h2>News</h2>
         <div class="newsgrid" id="newsgrid">${news.map((n, i) => newsCard(n, i >= 6)).join('')}</div>
         ${news.length > 6 ? '<div style="margin-top:16px"><button type="button" class="btn btn-quiet btn-sm" id="news-more">Show older news</button></div>' : ''}
       </div>` : ''}
-    </div></section>
+    </div></section>` : ''}
     <section class="band"><div class="wrap">
       <h2>Learn and take part</h2>
       <div class="doors">
@@ -4699,7 +4872,7 @@ PAGES.about = () => ({
 PAGES.notices = () => {
   const list = Store.notices();
   return { html: `<div class="wrap">${pageHead('Notices', 'Dates, venues, results and every other announcement from the organisers.')}
-    <section class="sheet">${list.map(noticeRow).join('') || '<p class="empty">No notices yet. Check back soon.</p>'}</section></div>` };
+    ${list.length ? `<section class="sheet">${list.map(noticeRow).join('')}</section>` : ''}</div>` };   // with nothing posted the page is left empty: no "no notices yet" board
 };
 
 /* ---------- countdown ---------- */
@@ -5067,7 +5240,7 @@ PAGES.sitemap = () => {
     ['Learn', [['explore', 'Explore the Earth'], ['dashboard-resources', 'Study resources']]],
     ['Small print', [['privacy', 'Privacy Policy'], ['terms', 'Terms of Use'], ['legal', 'Legal']]]];
   return { html: `<div class="wrap">${pageHead('Site Map', 'Every page on this website.')}
-    <section class="sheet"><div class="sitemap">${groups.map(([h, links]) => `<div><h2>${h}</h2>${links.map(([to, label]) => `<a href="#${to}">${label}</a>`).join('')}</div>`).join('')}</div></section></div>` };
+    <section class="sheet"><div class="sitemap">${groups.map(([h, links]) => `<div><h2>${h}</h2>${links.filter(([to]) => to !== 'notices' || Store.notices().length).map(([to, label]) => `<a href="#${to}">${label}</a>`).join('')}</div>`).join('')}</div></section></div>` };
 };
 
 /* ---------- log in, register, my account ---------- */
@@ -5486,7 +5659,7 @@ DASH.dashboard = () => {
               : `<p class="note" style="margin-top:12px">Admit cards are open for ${esc(cardDistrictWords())} only right now.</p>`}</section>`}
         </div>
         <aside class="acct-side">
-          <section class="sheet"><h2>My notices</h2><div class="stack" style="margin-top:12px">${msgs.map(m => `<div class="msg ${m.kind === 'selected' ? 'sel' : ''}"><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p><small class="muted">${fmtDateTime(m.at)}</small></div>`).join('') || '<p class="muted">No personal notices yet.</p>'}</div></section>
+          ${msgs.length ? `          <section class="sheet"><h2>My notices</h2><div class="stack" style="margin-top:12px">${msgs.map(m => `<div class="msg ${m.kind === 'selected' ? 'sel' : ''}"><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p><small class="muted">${fmtDateTime(m.at)}</small></div>`).join('')}</div></section>` : ''}
           ${track === 'venue' ? venuePanel : track === 'online' && !national && !regional && !held ? '' : exPanel(false)}
         </aside>
       </div>
@@ -6546,28 +6719,47 @@ ADMIN['admin-site'] = main => {
   if (!CLOUD) main.appendChild(reset);
 };
 
-/* ---------- the guide: a tiger who rests in a corner of the site and shows people round it ----------
+/* ---------- the guide: a tiger who rests in a corner of the site and helps people who are stuck ----------
    He is drawn for this site (flat shapes in the site's own colours): a tiger standing on two legs, with round glasses, a bow tie
    and a book under one arm. Each part that moves has a class of its own: the pupils, the head, the eyelids, the mouth, the
    pointing arm, the legs and the tail.
 
-   Resting: he stands in the bottom left corner. Left alone he dozes. A scroll, a mouse or a touch wakes him: his eyes follow the
-   mouse, and on a touch screen they go to where the finger landed. One tap and he says hello; a double-tap (or Enter) opens a
-   small box to type a question in.
+   Resting: he stands in the bottom left corner and says nothing by himself. Left alone he dozes. A scroll, a mouse or a touch
+   wakes him: his eyes follow the mouse, and on a touch screen they go to where the finger landed. One tap and he says hello;
+   a double-tap (or Enter) opens a small box to type a question in.
 
-   Guiding: the question is matched against the guides below by its words (there is no AI behind this). He only helps with the
-   few things people get stuck on (registering, logging in, the admit card, the fee, the exam, notices), in two or three short
-   steps; he does not explain the rest of the site, and never mentions the real Earth behind the globe. Each guide is a list of
-   steps. For each step he walks to the button or box it is about, points at it, the button glows, his words show in a speech
-   bubble and are read out in a high, child-like voice by the device's own speech (when the site's sound is on). "Next" presses
-   the glowing button for the visitor, or they can press it themselves. */
+   Helping: the question is matched against the list below by its words (there is no AI behind this). Some answers are a sentence
+   or two; some are a short walk: he goes to the button, points at it, the button glows, and "Next" presses it for the visitor.
+   He never mentions the real Earth behind the globe. When he is done he says he is going back to his corner.
+
+   His language is his own, apart from the site's: Bangla unless the visitor switches him to English in his question box. Every
+   line is written twice, [Bangla, English]. In a line, “{b}” stands for the words on the button he is pointing at.
+   His voice is the device's own speech in that language, set low and unhurried for a grown-up tiger; he is silent when the
+   site's sound is off or the device has no voice for the language. */
 const TIGER_SVG = `<svg class="tg-svg" viewBox="0 0 200 250" aria-hidden="true" focusable="false"><ellipse class="tg-shadow" cx="100" cy="242" rx="52" ry="6" fill="#020c24" opacity=".28"/><g class="tg-tail"><path d="M132 204c26 4 44-10 44-32 0-12-5-20-10-26" fill="none" stroke="#f59a23" stroke-width="13" stroke-linecap="round"/><path d="M166 146c-2-3-4-5-6-7" fill="none" stroke="#3a2416" stroke-width="13" stroke-linecap="round"/><path d="M169 164l13-3M166 184l12 6M152 197l5 12" fill="none" stroke="#3a2416" stroke-width="4.5" stroke-linecap="round"/></g><g class="tg-legs"><g class="tg-leg tg-leg-l"><rect x="68" y="196" width="26" height="42" rx="12" fill="#f59a23"/><path d="M68 214h10M68 224h8" stroke="#3a2416" stroke-width="4" stroke-linecap="round"/><ellipse cx="79" cy="238" rx="18" ry="9" fill="#fff4dc"/><path d="M72 239v5M80 240v5M88 239v5" stroke="#e2c79a" stroke-width="2" stroke-linecap="round"/></g><g class="tg-leg tg-leg-r"><rect x="106" y="196" width="26" height="42" rx="12" fill="#f59a23"/><path d="M132 214h-10M132 224h-8" stroke="#3a2416" stroke-width="4" stroke-linecap="round"/><ellipse cx="121" cy="238" rx="18" ry="9" fill="#fff4dc"/><path d="M114 239v5M122 240v5M130 239v5" stroke="#e2c79a" stroke-width="2" stroke-linecap="round"/></g></g><g class="tg-body"><path d="M100 126c26 0 40 12 42 38l2 30c1 20-18 30-44 30s-45-10-44-30l2-30c2-26 16-38 42-38z" fill="#f59a23"/><path d="M100 138c16 0 25 14 25 40s-9 42-25 42-25-16-25-42 9-40 25-40z" fill="#fff4dc"/><path d="M58 168l15 4-15 5zM57 186l14 3-14 6zM142 168l-15 4 15 5zM143 186l-14 3 14 6z" fill="#3a2416"/></g><g class="tg-arm-l"><path d="M64 150c-9 9-13 24-12 44" fill="none" stroke="#c9700b" stroke-width="17.500" stroke-linecap="round"/><path d="M64 150c-9 9-13 24-12 44" fill="none" stroke="#f59a23" stroke-width="14" stroke-linecap="round"/><path d="M52 160l11 4M49 172l11 2" stroke="#3a2416" stroke-width="4" stroke-linecap="round"/><g transform="rotate(-9 52 190)"><rect x="30" y="166" width="38" height="48" rx="4" fill="#ffc94d"/><rect x="30" y="166" width="8" height="48" rx="3" fill="#04214f"/><circle cx="53" cy="179" r="8" fill="#2f6db8"/><path d="M48 177c3-3 5-1 5 2s4 2 5 0M49.500 183c3 1 4 0 6-2" fill="none" stroke="#9ad96f" stroke-width="2.200" stroke-linecap="round"/></g><circle cx="52" cy="199" r="10" fill="#fff4dc" stroke="#e2c79a" stroke-width="1.500"/></g><g class="tg-arm-r"><g class="tg-arm-swing"><path d="M136 150c6 10 9 22 8 36" fill="none" stroke="#c9700b" stroke-width="17.500" stroke-linecap="round"/><path d="M136 150c6 10 9 22 8 36" fill="none" stroke="#f59a23" stroke-width="14" stroke-linecap="round"/><path d="M147 160l-11 4M150 172l-11 2" stroke="#3a2416" stroke-width="4" stroke-linecap="round"/><circle cx="144" cy="189" r="10" fill="#fff4dc" stroke="#e2c79a" stroke-width="1.500"/></g></g><g class="tg-tie"><path d="M100 136l-17-9v18zM100 136l17-9v18z" fill="#9ad96f"/><rect x="95" y="130" width="10" height="12" rx="3" fill="#65c65b"/></g><g class="tg-head"><g class="tg-ear"><circle cx="55" cy="40" r="19" fill="#f59a23"/><circle cx="56" cy="42" r="10.500" fill="#fff4dc"/><path d="M41 28c4-6 9-9 15-9" fill="none" stroke="#3a2416" stroke-width="4.500" stroke-linecap="round"/></g><g class="tg-ear"><circle cx="145" cy="40" r="19" fill="#f59a23"/><circle cx="144" cy="42" r="10.500" fill="#fff4dc"/><path d="M159 28c-4-6-9-9-15-9" fill="none" stroke="#3a2416" stroke-width="4.500" stroke-linecap="round"/></g><path d="M100 30c36 0 60 22 60 54 0 14-5 25-12 33l6 6-11-1c-11 8-26 12-43 12s-32-4-43-12l-11 1 6-6c-7-8-12-19-12-33 0-32 24-54 60-54z" fill="#f59a23"/><path d="M100 31l5 17h-10zM84 34l8 15-9 2zM116 34l-8 15 9 2z" fill="#3a2416"/><path d="M40 78l17 3-17 6zM42 96l16-1-13 9zM160 78l-17 3 17 6zM158 96l-16-1 13 9z" fill="#3a2416"/><ellipse cx="77" cy="66" rx="13" ry="7" fill="#ffe3b0" opacity=".7"/><ellipse cx="123" cy="66" rx="13" ry="7" fill="#ffe3b0" opacity=".7"/><path d="M100 92c20 0 34 9 34 23 0 12-14 19-34 19s-34-7-34-19c0-14 14-23 34-23z" fill="#fff4dc"/><g class="tg-eyes"><g class="tg-open"><circle cx="77" cy="84" r="13" fill="#fff"/><circle cx="123" cy="84" r="13" fill="#fff"/><g class="tg-pupils"><circle cx="77" cy="84" r="6.500" fill="#04214f"/><circle cx="123" cy="84" r="6.500" fill="#04214f"/><circle cx="79.500" cy="81.500" r="2.200" fill="#fff"/><circle cx="125.500" cy="81.500" r="2.200" fill="#fff"/></g></g><g class="tg-shut" fill="none" stroke="#3a2416" stroke-width="3.600" stroke-linecap="round"><path d="M67 87c5-8 15-8 20 0"/><path d="M113 87c5-8 15-8 20 0"/></g></g><g class="tg-brows" fill="none" stroke="#3a2416" stroke-width="3" stroke-linecap="round"><path d="M68 62c5-3 11-3 16-1"/><path d="M132 62c-5-3-11-3-16-1"/></g><g class="tg-glasses" fill="rgba(255,255,255,.16)" stroke="#04214f" stroke-width="3.600"><circle cx="77" cy="84" r="17.500"/><circle cx="123" cy="84" r="17.500"/><path d="M94.500 82c3.500-3 7.500-3 11 0" fill="none" stroke-linecap="round"/><path d="M59.500 82l-13-5M140.500 82l13-5" fill="none" stroke-linecap="round"/></g><path d="M93 99h14c1 0 2 1 1 2l-6 7c-1 1-3 1-4 0l-6-7c-1-1 0-2 1-2z" fill="#e8604c"/><g class="tg-mouth-shut" fill="none" stroke="#3a2416" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M100 108v5c-3 6-10 7-14 2M100 113c3 6 10 7 14 2"/></g><g class="tg-mouth-open"><path d="M88 112c3 2 8 3 12 3s9-1 12-3c0 10-5 16-12 16s-12-6-12-16z" fill="#7a1f1a"/><path d="M93 123c2-3 12-3 14 0-2 3-4 5-7 5s-5-2-7-5z" fill="#f08a8a"/><path d="M91 113.500l3 5 3-4.500zM109 113.500l-3 5-3-4.500z" fill="#fff"/></g><g class="tg-whiskers" fill="none" stroke="#3a2416" stroke-width="1.600" stroke-linecap="round" opacity=".75"><path d="M70 108l-22-4M70 114l-22 3M130 108l22-4M130 114l22 3"/></g></g></svg>`;
 
 const Guide = (() => {
-  const HELLO_BN = 'হ্যালো! ছোট্ট বন্ধু, তোমার কি কোনো সাহায্য লাগবে?', HELLO_EN = 'Hello, little friend! Do you need any help?';
-  let root, who, fig, bub, ring, ask, mode = 'rest', tour = null, off = false, shown = false, flip = false;
+  let root, who, fig, bub, ring, ask, mode = 'rest', tour = null, off = false, shown = false, flip = false, tl = 'bn';
   let at = { x: 10, b: 10 }, lastAct = 0, lastClick = 0, lookT = 0, blinkT = 0, talkT = 0, walkT = 0, clickT = 0, hideT = 0, alertT = 0;
-  try { off = sessionStorage.getItem('bgeo-tg-off') === '1'; } catch (e) { /* storage may be blocked */ }
+  try { off = sessionStorage.getItem('bgeo-tg-off') === '1'; if (localStorage.getItem('bgeo-tg-lang') === 'en') tl = 'en'; } catch (e) { /* storage may be blocked */ }
+  const L = pair => (Array.isArray(pair) ? pair[tl === 'bn' ? 0 : 1] : pair);
+
+  /* ----- his own words, outside the guides ----- */
+  const T = {
+    hello: ['হ্যালো! ছোট্ট বন্ধু, তোমার কি কোনো সাহায্য লাগবে?', 'Hello, little friend! Do you need any help?'],
+    askMe: ['জিজ্ঞেস করো', 'Ask me'], orTap: ['অথবা আমাকে দুবার ট্যাপ করো', 'or double-tap me'],
+    bye: ['ঠিক আছে, আমি আমার জায়গায় ফিরে যাচ্ছি। দরকার পড়লে আমাকে দুবার ট্যাপ কোরো!', 'All right, I am heading back to my spot. If you need me, just double-tap me!'],
+    what: ['বলো, কী করতে চাও?', 'So, what do you need?'], eg: ['যেমন: রেজিস্ট্রেশন কীভাবে করব?', 'For example: How do I register?'],
+    hide: ['বাঘকে লুকিয়ে রাখো', 'Hide the tiger'], close: ['বন্ধ করো', 'Close'], mine: ['আমার ভাষা', 'My language'], send: ['জিজ্ঞেস করো', 'Ask'],
+    miss: ['হুম, এটা তো আমার জানা নেই। নিচের কোনোটা বেছে নাও, নয়তো অন্যভাবে লিখে দেখো।', 'Hmm, that one I do not know yet. Pick one of these, or try saying it another way.'],
+    empty: ['কী জানতে চাও লিখে ফেলো, নয়তো নিচ থেকে একটা বেছে নাও।', 'Type what you need, or just pick one below.'],
+    next: ['তারপর', 'Next'], done: ['বুঝেছি', 'Got it'], stop: ['থাক', 'Stop'], take: ['নিয়ে চলো', 'Take me there'], again: ['আবার জিজ্ঞেস করি', 'Ask again'],
+    takeYou: ['চলো, তোমাকে সেখানে নিয়ে যাই।', 'Come on, I will take you there.'],
+    lost: ['এই পাতা থেকে ওটা দেখাতে পারছি না। হোম পাতায় গিয়ে আবার জিজ্ঞেস কোরো।', 'I cannot show that from this page. Ask me again from the home page.'],
+    gone: ['বাঘ লুকিয়ে পড়ল। পরের বার সাইট খুললে আবার ফিরে আসবে।', 'The tiger is hidden. He comes back the next time you open the site.'],
+    menu: ['আগে উপরের মেনুটা খোলো।', 'First, open the menu up there.'], drop: ['আগে উপরে “{b}” খোলো।', 'First, open “{b}” at the top.'], dash: ['আগে তোমার ড্যাশবোর্ডটা খোলো।', 'First, open your dashboard.'],
+    thisBtn: ['এই বোতাম', 'this button'], fig: ['গাইড বাঘ। কিছু জানতে চাইলে এন্টার চাপো, অথবা তাকে দুবার ট্যাপ করো।', 'The guide tiger. Press Enter, or double-tap him, to ask how to do something.'],
+  };
 
   /* ----- small helpers ----- */
   const vis = el => (el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' ? el : null);
@@ -6577,6 +6769,9 @@ const Guide = (() => {
   const barH = () => { const b = $$('.bar, .dash-top').find(vis); return b ? b.getBoundingClientRect().bottom : 0; };
   const one = sel => () => vis($(sel));
   const acct = () => vis($('#acct-btn'));
+  /* the words on a button, as the visitor sees them */
+  const labelOf = el => (el ? ((el.innerText || '').replace(/\s+/g, ' ').trim() || el.getAttribute('aria-label') || '') : '');
+  const fill = (text, el) => { const b = labelOf(el); return String(text).replace(/“\{b\}”/g, b ? `“${b}”` : L(T.thisBtn)); };
 
   /* ----- finding the way to a page: the link on the top bar, or the drop-down or menu it sits in ----- */
   function navLink(name) {
@@ -6584,97 +6779,143 @@ const Guide = (() => {
     const direct = $$('.bar-links > a, .bar-tools a, .bar .brand').find(a => vis(a) && linkRoute(a) === name);
     if (direct) return { el: direct };
     const inDrop = $(`.bar-links .dd-menu a${sel}`);
-    if (inDrop && !inDrop.hidden && vis($('.bar-links'))) { if (vis(inDrop)) return { el: inDrop }; const b = inDrop.closest('.dd').querySelector('.dd-btn'); if (vis(b)) return { el: b, pre: true, say: `First open ${b.textContent.trim()} at the top.` }; }
+    if (inDrop && !inDrop.hidden && vis($('.bar-links'))) { if (vis(inDrop)) return { el: inDrop }; const b = inDrop.closest('.dd').querySelector('.dd-btn'); if (vis(b)) return { el: b, pre: T.drop }; }
     const inMenu = $(`#menu a${sel}`), mb = vis($('#menu-btn'));
-    if (inMenu && !inMenu.hidden) { if (vis(inMenu)) return { el: inMenu }; if (mb) return { el: mb, pre: true, say: 'First open the menu.' }; }
+    if (inMenu && !inMenu.hidden) { if (vis(inMenu)) return { el: inMenu }; if (mb) return { el: mb, pre: T.menu }; }
     return { el: null };
   }
-  const dashTab = name => () => { const t = $$('.dash-tabs a').find(a => vis(a) && linkRoute(a) === name); if (t) return { el: t }; const b = acct(); if (b && linkRoute(b) === 'dashboard') return { el: b, pre: true, say: 'First open your dashboard.' }; return navLink(name); };
-  const admitBtn = () => { const b = vis($('#bar-admit')); if (b) return { el: b }; const m = $('.menu-admit'), mb = vis($('#menu-btn')); if (m && !m.hidden) { if (vis(m)) return { el: m }; if (mb) return { el: mb, pre: true, say: 'First open the menu.' }; } return { el: null }; };
+  const dashTab = name => () => { const t = $$('.dash-tabs a').find(a => vis(a) && linkRoute(a) === name); if (t) return { el: t }; const b = acct(); if (b && linkRoute(b) === 'dashboard') return { el: b, pre: T.dash }; return navLink(name); };
+  const admitBtn = () => { const b = vis($('#bar-admit')); if (b) return { el: b }; const m = $('.menu-admit'), mb = vis($('#menu-btn')); if (m && !m.hidden) { if (vis(m)) return { el: m }; if (mb) return { el: mb, pre: T.menu }; } return { el: null }; };
+  /* the site's language switch: on the top bar of a computer, inside the menu on a phone */
+  const langSwitch = () => { const b = vis($('.lang-bar')); if (b) return b; const m = vis($('.menu-lang')); if (m) return m; const mb = vis($('#menu-btn')); return mb ? { el: mb, pre: T.menu } : null; };
 
-  /* ----- the guides. keys: words that bring a guide up. steps(): what he says and points at, for the visitor as they are now.
-     A step with "nav" leads to a page; "at" points at something on the page; a step with neither is just words. ----- */
+  /* ----- what he can help with. keys: words that bring an answer up. steps(): what he says and points at, for the visitor as
+     they are now. A step with "nav" leads to a page; "at" points at something on the page; a step with neither is just words. ----- */
+  const HERE = ['এই যে, এখানেই।', 'Here you go.'];
   const LOGIN = () => [
-    { nav: 'login', label: 'the Log in page', say: 'Click Login at the top.' },
-    { at: one('#login-form'), say: 'Type your registration number or email, and your password. Then press Log in.' },
+    { nav: 'login', say: ['উপরে “{b}” বোতামে ক্লিক করো।', 'Click “{b}” up at the top.'] },
+    { at: one('#login-form'), say: ['এখানে তোমার রেজিস্ট্রেশন নম্বর বা ইমেইল আর পাসওয়ার্ড লিখে লগইন করো।', 'Type your registration number or email here, then your password, and log in.'] },
   ];
   const PAY = () => [
-    { nav: 'dashboard-pay', via: dashTab('dashboard-pay'), label: 'the Payment page', say: 'Open Payment in your dashboard.' },
-    { at: one('#dash-view form[data-pay]'), say: 'Send the fee to the number shown above. Then fill in these boxes and send them.' },
+    { nav: 'dashboard-pay', via: dashTab('dashboard-pay'), say: ['ড্যাশবোর্ডে “{b}” খোলো।', 'Open “{b}” in your dashboard.'] },
+    { at: one('#dash-view form[data-pay]'), say: ['উপরে লেখা নম্বরে ফি পাঠাও। তারপর এই ঘরগুলো পূরণ করে পাঠিয়ে দাও। আয়োজকেরা মিলিয়ে দেখলেই কাজ শেষ।', 'Send the fee to the number shown above. Then fill in these boxes and send them. Once the organisers match it, you are all set.'] },
   ];
-  const goTo = (name, label, click) => () => [{ nav: name, label, say: click }, { say: 'Here it is.' }];
+  const goTo = (name, click, after) => () => [{ nav: name, say: click }, { say: after || HERE }];
+  const CLICK = ['“{b}”-এ ক্লিক করো।', 'Click “{b}”.'], OPEN = ['“{b}” খোলো।', 'Open “{b}”.'];
   /* for someone who is logged in already: point at the account button where there is one */
-  const already = msg => (acct() ? [{ at: acct, say: msg + ' This button opens your account.' }] : [{ say: msg }]);
-  /* He only helps with the few things people get stuck on. The rest of the site is left for people to find themselves. */
+  const already = msg => (acct() ? [{ at: acct, say: [msg[0] + ' এই বোতামে চাপলেই তোমার অ্যাকাউন্ট।', msg[1] + ' This button opens your account.'] }] : [{ say: msg }]);
+  const mail = () => contactOf().email;
   const GUIDES = [
-    { id: 'register', chip: 'Register', keys: ['register', 'registration', 'sign up', 'signup', 'join', 'apply', 'enrol', 'enroll', 'create account', 'new account', 'রেজিস্ট্রেশন', 'রেজিস্টার', 'নিবন্ধন'],
-      steps: ({ u, s }) => (u ? already('You already have an account, and you are logged in.')
-        : !s.regOpen ? [{ say: 'Registration is closed right now. The next dates will be in Notices.' }]
-        : [{ nav: 'register', label: 'the registration form', say: 'Let us register! Click Registration.' },
-          { at: one('#reg-form'), say: 'Fill in every box. Use the name on your certificate, and an email you can open.' },
-          { at: one('#reg-form button[type=submit]'), say: CLOUD ? 'Then press Create my account. We send a link to your email. Tap it, and log in.' : 'Then press Create my account.' }]) },
-    { id: 'login', chip: 'Log in', keys: ['log in', 'login', 'sign in', 'signin', 'my account', 'dashboard', 'লগইন', 'লগ ইন'],
-      steps: ({ u }) => (u ? already('You are already logged in.') : LOGIN()) },
-    { id: 'forgot', keys: ['forgot', 'forget', 'forgotten', 'reset', 'lost password', 'new password', 'change password', 'password', 'পাসওয়ার্ড'],
-      steps: ({ u }) => (u ? [{ say: 'You are logged in. To change your password, log out first, then press Forgot password on the Log in page.' }]
-        : [{ nav: 'login', label: 'the Log in page', say: 'Click Login at the top.' }, { at: one('#forgot'), say: 'Press Forgot password. We email you a link to set a new one.' }]) },
-    { id: 'admit', chip: 'Admit card', keys: ['admit', 'admit card', 'hall ticket', 'entry card', 'download', 'অ্যাডমিট', 'এডমিট', 'প্রবেশপত্র'],
+    { id: 'register', chip: ['রেজিস্ট্রেশন', 'Register'], keys: ['register', 'registration', 'sign up', 'signup', 'join', 'apply', 'enrol', 'enroll', 'create account', 'new account', 'রেজিস্ট্রেশন', 'রেজিস্টার', 'নিবন্ধন', 'অংশ নিতে চাই'],
+      steps: ({ u, s }) => (u ? already(['তোমার তো অ্যাকাউন্ট আছেই, লগইনও করা আছে।', 'You already have an account, and you are logged in.'])
+        : !s.regOpen ? [{ say: ['এখন রেজিস্ট্রেশন বন্ধ আছে। আবার খুললে নোটিশে জানানো হবে।', 'Registration is closed right now. When it opens again, it will be announced in Notices.'] }]
+        : [{ nav: 'register', say: ['চলো, রেজিস্ট্রেশনটা সেরে ফেলি! “{b}”-এ ক্লিক করো।', 'Let us get you registered! Click “{b}”.'] },
+          { at: one('#reg-form'), say: ['ফর্মটা ধীরেসুস্থে পূরণ করো। নামটা সার্টিফিকেটের মতো করে লিখো, আর এমন একটা ইমেইল দিয়ো যেটা তুমি নিজে খুলতে পারো।', 'Take your time with this form. Write your name the way it is on your certificate, and use an email you can actually open.'] },
+          { at: one('#reg-form button[type=submit]'), say: CLOUD ? ['সব ঘর পূরণ হলে “{b}” চাপো। তারপর তোমার ইমেইলে একটা লিংক যাবে। সেটায় ট্যাপ করে লগইন করলেই হয়ে গেল!', 'Once every box is filled in, press “{b}”. We will email you a link. Tap it, log in, and that is it!'] : ['সব ঘর পূরণ হলে “{b}” চাপো। ব্যস, হয়ে গেল!', 'Once every box is filled in, press “{b}”. That is it!'] }]) },
+    { id: 'login', chip: ['লগইন', 'Log in'], keys: ['log in', 'login', 'sign in', 'signin', 'my account', 'dashboard', 'লগইন', 'লগ ইন', 'ড্যাশবোর্ড', 'ঢুকব'],
+      steps: ({ u }) => (u ? already(['তুমি তো লগইন করেই আছ।', 'You are already logged in.']) : LOGIN()) },
+    { id: 'forgot', chip: ['পাসওয়ার্ড ভুলে গেছি', 'Forgot password'], keys: ['forgot', 'forget', 'forgotten', 'reset', 'lost password', 'new password', 'change password', 'password', 'vule', 'bhule', 'পাসওয়ার্ড', 'ভুলে'],
+      steps: ({ u }) => (u ? [{ say: ['তুমি এখন লগইন করা আছ। পাসওয়ার্ড বদলাতে চাইলে আগে লগআউট করো, তারপর লগইন পাতায় পাসওয়ার্ড ভুলে যাওয়ার বোতামটা চাপো।', 'You are logged in right now. To change your password, log out first, then use the forgot-password button on the Log in page.'] }]
+        : [{ nav: 'login', say: ['উপরে “{b}” বোতামে ক্লিক করো।', 'Click “{b}” up at the top.'] }, { at: one('#forgot'), say: ['চিন্তা নেই, এমন হয়ই। “{b}” চাপো, তোমার ইমেইলে নতুন পাসওয়ার্ড বানানোর লিংক চলে যাবে।', 'No worries, it happens. Press “{b}” and we will email you a link to set a new one.'] }]) },
+    { id: 'admit', chip: ['অ্যাডমিট কার্ড', 'Admit card'], keys: ['admit', 'admit card', 'hall ticket', 'entry card', 'download', 'অ্যাডমিট', 'এডমিট', 'প্রবেশপত্র'],
       steps: ({ u, s }) => {
-        if (u && u.role === 'admin') return [{ say: 'This is an admin account. Admit cards belong to students.' }];
-        if (u && cardOpenFor(u) && cardLocked(u)) return [{ say: 'Your admit card unlocks after your fee is paid.' }].concat(PAY());
-        if (u && cardOpenFor(u)) return [{ nav: 'admit-card', label: 'your admit card', take: 'Your admit card is ready. I will take you to it.' }, { at: one('#ac-get'), say: 'Press Download admit card.' }];
-        if (u) return [{ say: noCardWhy(u) }];
-        if (!s.cardsOpen) return [{ say: 'Admit cards are not open yet. The date will be in Notices.' }];
-        return [{ nav: 'admit-card', via: admitBtn, label: 'the admit card page', say: 'Press the green Admit card button.' },
-          { at: one('#ac-form'), say: 'Type your registration number and your password. Then press Download admit card.' }];
+        if (u && u.role === 'admin') return [{ say: ['এটা অ্যাডমিন অ্যাকাউন্ট। অ্যাডমিট কার্ড শুধু শিক্ষার্থীদের জন্য।', 'This is an admin account. Admit cards are for students.'] }];
+        if (u && cardOpenFor(u) && cardLocked(u)) return [{ say: ['ফি দেওয়া হলেই তোমার অ্যাডমিট কার্ড খুলে যাবে। চলো, কোথায় দিতে হবে দেখাই।', 'Your admit card unlocks once the fee is paid. Come, I will show you where.'] }].concat(PAY());
+        if (u && cardOpenFor(u)) return [{ nav: 'admit-card', take: ['তোমার অ্যাডমিট কার্ড তৈরি আছে। চলো, নিয়ে যাই।', 'Your admit card is ready. Come on, I will take you to it.'] }, { at: one('#ac-get'), say: ['“{b}” চাপলেই কার্ডটা পিডিএফ হয়ে নেমে যাবে।', 'Press “{b}” and it downloads as a PDF.'] }];
+        if (u) return [{ say: cardHeld(u) ? ['তোমার অ্যাডমিট কার্ড আপাতত আটকে রাখা হয়েছে। আয়োজকদের সঙ্গে যোগাযোগ করো।', 'Your admit card is on hold for now. Please write to the organisers.']
+          : trackOf(u) === 'online' && !hasNationalCard(u) ? ['তুমি ই-রিজিওনাল রাউন্ড অনলাইনে দেবে, তাই তোমার রিজিওনাল অ্যাডমিট কার্ড লাগবে না।', 'You take the E-Regional round online, so you do not need a Regional admit card.']
+          : !s.cardsOpen ? ['অ্যাডমিট কার্ড এখনো ছাড়া হয়নি। নোটিশে চোখ রেখো।', 'Admit cards are not out yet. Keep an eye on Notices.']
+          : ['এখন শুধু কয়েকটি জেলার অ্যাডমিট কার্ড ছাড়া হয়েছে। তোমারটা এলে নোটিশে জানতে পারবে।', 'Admit cards are out for some districts only for now. You will hear in Notices when yours is.'] }];
+        if (!s.cardsOpen) return [{ say: ['অ্যাডমিট কার্ড এখনো ছাড়া হয়নি। ছাড়লে নোটিশে জানানো হবে।', 'Admit cards are not out yet. When they are, it will be in Notices.'] }];
+        return [{ nav: 'admit-card', via: admitBtn, say: ['উপরের সবুজ “{b}” বোতামটা চাপো।', 'Press the green “{b}” button.'] },
+          { at: one('#ac-form'), say: ['রেজিস্ট্রেশন নম্বর আর পাসওয়ার্ড লিখে ডাউনলোড বোতাম চাপো। কার্ডটা পিডিএফ হয়ে নেমে যাবে।', 'Type your registration number and password, then press download. It is saved as a PDF.'] }];
       } },
-    { id: 'pay', chip: 'Pay the fee', keys: ['pay', 'payment', 'fee', 'fees', 'bkash', 'nagad', 'rocket', 'money', 'taka', 'ফি', 'পেমেন্ট', 'টাকা'],
-      steps: ({ u }) => (!Store.fees().on ? [{ say: 'There is no fee to pay right now.' }]
-        : !u ? [{ say: 'You pay from your dashboard. Log in first.' }].concat(LOGIN())
-        : u.role === 'admin' ? [{ say: 'Students pay from their dashboard. You check the payments in the admin portal.' }] : PAY()) },
-    { id: 'exam', chip: 'E-Regional exam', keys: ['exam', 'e regional', 'eregional', 'online round', 'online exam', 'test', 'পরীক্ষা'],
-      steps: () => [{ nav: 'eregional', label: 'the exam portal', say: 'The online round is in the exam portal. Click E-Regional exam.' }, { say: 'This is the exam portal. When the exam is open, log in here and start it.' }] },
-    { id: 'notices', chip: 'Notices', keys: ['notice', 'notices', 'news', 'announcement', 'update', 'নোটিশ'], steps: goTo('notices', 'the Notice page', 'Click Notice.') },
-    { id: 'schedule', keys: ['schedule', 'date', 'dates', 'when', 'calendar', 'countdown', 'routine', 'তারিখ'], steps: goTo('countdown', 'the Schedule page', 'Click Schedule.') },
-    { id: 'results', keys: ['result', 'results', 'score', 'marks', 'winner', 'selected', 'ফলাফল', 'রেজাল্ট'], steps: goTo('results', 'the Results page', 'Click Results.') },
-    { id: 'contact', chip: 'Contact', keys: ['contact', 'email', 'phone', 'call', 'address', 'support', 'organiser', 'organizer', 'complain', 'যোগাযোগ'],
-      steps: () => [{ nav: 'contact', label: 'the Contact page', say: 'Open Contact.' }, { say: `You can write to the organisers at ${contactOf().email}.` }] },
+    { id: 'pay', chip: ['ফি দেওয়া', 'Pay the fee'], keys: ['pay', 'payment', 'bkash', 'nagad', 'rocket', 'transaction', 'trx', 'পেমেন্ট', 'বিকাশ', 'নগদ', 'ফি দিব', 'ফি দেব', 'ফি দেওয়া'],
+      steps: ({ u }) => (!Store.fees().on ? [{ say: ['এখন কোনো ফি দিতে হবে না।', 'There is no fee to pay right now.'] }]
+        : !u ? [{ say: ['ফি দিতে হয় ড্যাশবোর্ড থেকে। আগে লগইন করে নাও।', 'You pay from your dashboard. Log in first.'] }].concat(LOGIN())
+        : u.role === 'admin' ? [{ say: ['শিক্ষার্থীরা ড্যাশবোর্ড থেকে ফি দেয়। তুমি অ্যাডমিন পোর্টালে পেমেন্টগুলো যাচাই করো।', 'Students pay from their dashboard. You check the payments in the admin portal.'] }] : PAY()) },
+    { id: 'cost', keys: ['fee', 'fees', 'how much', 'cost', 'price', 'free', 'money', 'taka', 'koto', 'ফি', 'কত', 'টাকা', 'ফ্রি', 'খরচ'],
+      steps: () => { const f = Store.fees(); return [{ say: f.on && f.regional > 0 ? [`যারা রিজিওনাল রাউন্ড সরাসরি কেন্দ্রে দেবে, তাদের ফি ${taka(f.regional)}। ফি দিতে হয় ড্যাশবোর্ড থেকে।`, `The fee is ${taka(f.regional)} for students who sit the Regional round in person. You pay it from your dashboard.`] : ['এখন কোনো ফি নেই।', 'There is no fee right now.'] }]; } },
+    { id: 'exam', chip: ['ই-রিজিওনাল পরীক্ষা', 'E-Regional exam'], keys: ['exam', 'e regional', 'eregional', 'online round', 'online exam', 'test', 'porikkha', 'পরীক্ষা', 'অনলাইন'],
+      steps: () => [{ nav: 'eregional', say: ['অনলাইন রাউন্ডটা হয় এক্সাম পোর্টালে। “{b}”-এ ক্লিক করো।', 'The online round happens in the exam portal. Click “{b}”.'] }, { say: ['এটাই এক্সাম পোর্টাল। পরীক্ষা খুললে এখানে লগইন করে শুরু করে দিয়ো। শুভকামনা!', 'This is the exam portal. When the exam opens, log in here and start. Good luck!'] }] },
+    { id: 'round', keys: ['which round', 'regional', 'venue', 'in person', 'offline', 'where is the exam', 'রিজিওনাল', 'কোন রাউন্ড', 'কেন্দ্র', 'ভেন্যু'],
+      steps: ({ u }) => { const t = u ? trackOf(u) : 'both'; return [{ say: ['রিজিওনাল রাউন্ড হয় সরাসরি কেন্দ্রে, অ্যাডমিট কার্ড নিয়ে। আর ই-রিজিওনাল রাউন্ড হয় অনলাইনে, ঘরে বসেই।', 'The Regional round is in person, with an admit card. The E-Regional round is online, from home.'] }]
+        .concat(t === 'venue' ? [{ say: ['তুমি দেবে রিজিওনাল রাউন্ড, সরাসরি কেন্দ্রে।', 'You sit the Regional round, in person.'] }] : t === 'online' ? [{ say: ['তুমি দেবে ই-রিজিওনাল রাউন্ড, অনলাইনে।', 'You take the E-Regional round, online.'] }] : []); } },
+    { id: 'notices', chip: ['নোটিশ', 'Notices'], keys: ['notice', 'notices', 'news', 'announcement', 'update', 'notish', 'নোটিশ', 'ঘোষণা'],
+      steps: () => (Store.notices().length ? goTo('notices', CLICK, ['এই যে, সব নোটিশ এখানে।', 'Here you go, all the notices are here.'])() : [{ say: ['এখন কোনো নোটিশ নেই। এলে উপরে নোটিশের বোতামটা দেখতে পাবে।', 'There is no notice right now. When one comes, you will see the Notice button at the top.'] }]) },
+    { id: 'schedule', keys: ['schedule', 'date', 'dates', 'when', 'calendar', 'countdown', 'routine', 'kobe', 'তারিখ', 'কবে', 'সময়সূচি', 'কখন'],
+      steps: () => { const ev = Store.nextEvent(); return (ev ? [{ say: [`সামনে আছে: ${ev.label}, ${fmtDate(ev.at)}।`, `Next up: ${ev.label}, on ${fmtDate(ev.at)}.`] }] : []).concat(goTo('countdown', CLICK, ['এই যে, সব তারিখ এখানে।', 'Here you go, all the dates are here.'])()); } },
+    { id: 'results', keys: ['result', 'results', 'score', 'marks', 'winner', 'selected', 'ফলাফল', 'রেজাল্ট', 'ফল'],
+      steps: goTo('results', CLICK, ['ফল প্রকাশ হলে এখানেই পাবে।', 'When results are out, you will find them right here.']) },
+    { id: 'who', chip: ['কারা অংশ নিতে পারে?', 'Who can join?'], keys: ['who can', 'eligible', 'eligibility', 'which class', 'can i join', 'can i take part', 'age', 'কারা', 'কোন শ্রেণি', 'কোন ক্লাস', 'অংশ নিতে পারব', 'যোগ্যতা'],
+      steps: () => { const nth = { 6: 'ষষ্ঠ', 7: 'সপ্তম', 8: 'অষ্টম', 9: 'নবম', 10: 'দশম', 11: 'একাদশ', 12: 'দ্বাদশ' }, lo = CLASSES[0], hi = CLASSES[CLASSES.length - 1]; return [{ say: [`${nth[lo] || lo} থেকে ${nth[hi] || hi} শ্রেণির শিক্ষার্থীরা রেজিস্ট্রেশন করতে পারে।`, `Students from class ${lo} to ${hi} can register.`] }]; } },
+    { id: 'regno', keys: ['registration number', 'reg number', 'reg no', 'my number', 'id number', 'roll', 'রেজিস্ট্রেশন নম্বর', 'রোল', 'আইডি'],
+      steps: () => [{ say: ['তোমার রেজিস্ট্রেশন নম্বরটা আছে স্বাগত ইমেইলে আর রেজিস্ট্রেশন কার্ডে। দেখতে এমন: 2027010001।', 'Your registration number is in your welcome email and on your registration card. It looks like 2027010001.'] }] },
+    { id: 'nomail', keys: ['no email', 'not get email', 'did not get', 'didnt get', 'confirmation', 'confirm', 'verify', 'verification', 'spam', 'link not', 'ইমেইল আসেনি', 'ইমেইল পাইনি', 'লিংক আসেনি', 'কনফার্ম'],
+      steps: () => [{ say: [`ইমেইল আসেনি? আগে স্প্যাম ফোল্ডারটা দেখো। কয়েক মিনিট পরেও না এলে আয়োজকদের লেখো: ${mail()}`, `No email yet? Check your spam folder first. If it still is not there after a few minutes, write to the organisers at ${mail()}.`] }] },
+    { id: 'details', keys: ['change my', 'edit my', 'update my', 'my details', 'wrong name', 'correct my', 'profile', 'তথ্য বদল', 'তথ্য ঠিক', 'নাম ভুল', 'প্রোফাইল'],
+      steps: ({ u }) => (!u ? [{ say: ['তথ্য বদলাতে হলে আগে লগইন করো।', 'To change your details, log in first.'] }].concat(LOGIN())
+        : [{ nav: 'dashboard-me', via: dashTab('dashboard-me'), say: ['ড্যাশবোর্ডে “{b}” খোলো।', 'Open “{b}” in your dashboard.'] }, { say: ['এখান থেকেই তোমার তথ্য ঠিক করে নিতে পারবে।', 'You can fix your details right here.'] }]) },
+    { id: 'logout', keys: ['log out', 'logout', 'sign out', 'signout', 'লগআউট', 'লগ আউট', 'বের হব'],
+      steps: ({ u }) => (!u ? [{ say: ['তুমি তো লগইনই করোনি!', 'You are not even logged in!'] }]
+        : [{ nav: 'dashboard', say: ['আগে তোমার ড্যাশবোর্ডে চলো। “{b}” চাপো।', 'First, off to your dashboard. Press “{b}”.'] }, { at: one('#logout'), say: ['এই বোতামটা চাপলেই লগআউট।', 'Press this button to log out.'] }]) },
+    { id: 'study', keys: ['study', 'resource', 'resources', 'book', 'books', 'material', 'materials', 'prepare', 'preparation', 'পড়া', 'প্রস্তুতি', 'বই', 'রিসোর্স'],
+      steps: ({ u }) => (u ? [{ nav: 'dashboard-resources', via: dashTab('dashboard-resources'), say: ['ড্যাশবোর্ডে “{b}” খোলো।', 'Open “{b}” in your dashboard.'] }, { say: ['পড়ার সব রিসোর্স এখানে।', 'All your study resources are here.'] }]
+        : [{ say: ['পড়ার রিসোর্সগুলো রেজিস্ট্রেশন করা শিক্ষার্থীদের জন্য। আগে লগইন করো।', 'Study resources are for registered students. Log in first.'] }].concat(LOGIN())) },
+    { id: 'syllabus', keys: ['syllabus', 'topic', 'topics', 'chapter', 'what to study', 'what comes', 'সিলেবাস', 'কী পড়ব', 'কী আসবে'],
+      steps: goTo('syllabus', OPEN, ['এই যে, প্রশ্ন আসবে এসব বিষয় থেকেই।', 'Here you go. The questions come from these topics.']) },
+    { id: 'contact', chip: ['যোগাযোগ', 'Contact'], keys: ['contact', 'phone', 'call', 'address', 'support', 'organiser', 'organizer', 'complain', 'problem', 'jogajog', 'যোগাযোগ', 'ফোন', 'সমস্যা'],
+      steps: () => [{ nav: 'contact', say: OPEN }, { say: [`আয়োজকদের লিখতে পারো এই ঠিকানায়: ${mail()}`, `You can write to the organisers at ${mail()}.`] }] },
+    { id: 'about', keys: ['what is', 'bgeo', 'bdgeo', 'about', 'অলিম্পিয়াড কী', 'বিজিও', 'কী এটা'],
+      steps: () => [{ say: ['বিজিও হলো ভূগোল নিয়ে কৌতূহলী শিক্ষার্থীদের বার্ষিক প্রতিযোগিতা।', 'BGeO is a yearly contest for students who are curious about geography.'] }, { nav: 'about', say: ['আরও জানতে “{b}” খোলো।', 'To know more, open “{b}”.'] }, { say: HERE }] },
+    { id: 'team', keys: ['team', 'committee', 'partner', 'partners', 'sponsor', 'who runs', 'who organises', 'কারা আয়োজন', 'আয়োজক', 'কমিটি'],
+      steps: goTo('team', OPEN, ['এই যে, অলিম্পিয়াডের পেছনের মানুষগুলো।', 'Here they are, the people behind the olympiad.']) },
+    { id: 'lang', keys: ['language', 'bangla', 'bengali', 'english', 'translate', 'ভাষা', 'বাংলা', 'ইংরেজি', 'ইংলিশ'],
+      steps: () => [{ at: langSwitch, say: ['এই বোতাম দিয়ে সাইটের ভাষা বদলানো যায়: ইংরেজি বা বাংলা। আর আমার ভাষা বদলাতে চাইলে আমার প্রশ্নের বাক্সে দেখো।', 'This switch changes the site between English and Bangla. To change my own language, look in my question box.'] }] },
+    { id: 'sound', keys: ['sound', 'voice', 'mute', 'quiet', 'silent', 'volume', 'শব্দ', 'আওয়াজ', 'চুপ'],
+      steps: () => (vis($('#sound-btn')) ? [{ at: one('#sound-btn'), say: ['এই বোতাম দিয়ে সাইটের শব্দ আর আমার গলা চালু-বন্ধ করা যায়।', 'This button turns the site sounds, and my voice, on or off.'] }] : [{ say: ['শব্দের বোতামটা আছে মূল সাইটের একদম উপরে।', 'The sound button is at the very top of the main site.'] }]) },
+    { id: 'me', keys: ['who are you', 'your name', 'what can you do', 'what do you do', 'help', 'তুমি কে', 'তোমার নাম', 'কী করতে পারো', 'সাহায্য'],
+      steps: () => [{ say: ['আমি এই সাইটের গাইড। রেজিস্ট্রেশন, লগইন, অ্যাডমিট কার্ড বা ফি নিয়ে কোথাও আটকে গেলে আমাকে জিজ্ঞেস কোরো, হাত ধরে দেখিয়ে দেব।', 'I am the guide around here. Stuck on registration, logging in, your admit card or the fee? Ask me and I will walk you through it.'] }] },
+    { id: 'hi', keys: ['hello', 'hi', 'hey', 'salam', 'assalamu', 'হ্যালো', 'হাই', 'সালাম', 'আসসালামু'],
+      steps: () => [{ say: ['হ্যালো হ্যালো! বলো, কী সাহায্য লাগবে?', 'Hello hello! Tell me, what do you need?'] }] },
+    { id: 'thanks', keys: ['thanks', 'thank you', 'thank', 'dhonnobad', 'ধন্যবাদ', 'থ্যাংকস'],
+      steps: () => [{ say: ['আরে, এ আর এমন কী! ভালো থেকো।', 'Ah, it was nothing! Take care.'] }] },
   ];
   const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9ঀ-৿ ]+/g, ' ').replace(/\s+/g, ' ').trim();
-  /* the guide whose words fit the question best; a slip of one letter in a long word still counts */
+  /* the answer whose words fit the question best; a slip of one letter in a long word still counts */
   function match(q) {
     const t = ' ' + norm(q) + ' ', words = t.trim().split(' ').filter(w => w.length > 3); let best = null, top = 0;
     for (const g of GUIDES) {
       let sc = 0;
       for (const k of g.keys) {
         if (t.includes(' ' + k + ' ') || (k.length > 3 && t.includes(k))) sc += k.length + 2;
-        else if (!k.includes(' ') && k.length > 4 && words.some(w => Math.abs(w.length - k.length) < 2 && editDistance(w, k) <= (k.length > 7 ? 2 : 1))) sc += k.length;
+        else if (!k.includes(' ') && k.length > 4 && /^[a-z]+$/.test(k) && words.some(w => Math.abs(w.length - k.length) < 2 && editDistance(w, k) <= (k.length > 7 ? 2 : 1))) sc += k.length;
       }
       if (sc > top) { top = sc; best = g; }
     }
     return best;
   }
 
-  /* ----- his voice: the device's own speech, pitched high. Silent when the site's sound is off or the device has no speech. ----- */
+  /* ----- his voice: the device's own speech in his language, the most natural voice it has, set low and unhurried ----- */
   const canSpeak = () => 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
+  const MAN = /\bmale\b|pradeep|bashkar|david|george|daniel|james|ryan|guy\b|mark\b|thomas|prabhat|ravi|william|christopher|eric\b|arthur|oliver|rishi/i;
+  const isMan = v => MAN.test(v.name) && !/female/i.test(v.name);
   function voiceFor(lang) {
     let all = []; try { all = window.speechSynthesis.getVoices() || []; } catch (e) { /* no voices */ }
-    /* a voice that lives on the device comes first, so nothing has to be sent away to be spoken */
-    const want = lang === 'bn' ? [/^bn/i] : [/^en[-_]IN/i, /^en[-_]GB/i, /^en[-_]US/i, /^en/i];
-    for (const pool of [all.filter(x => x.localService !== false), all]) for (const re of want) { const v = pool.find(x => re.test(x.lang)); if (v) return v; }
-    return null;
+    const pool = all.filter(v => (lang === 'bn' ? /^bn/i : /^en/i).test(v.lang)); if (!pool.length) return null;
+    const score = v => (/natural|neural|premium|enhanced/i.test(v.name) ? 8 : 0) + (isMan(v) ? 4 : 0) + (lang === 'bn' ? (/^bn[-_]BD/i.test(v.lang) ? 2 : 0) : /^en[-_]IN/i.test(v.lang) ? 2 : /^en[-_]GB/i.test(v.lang) ? 1 : 0) + (v.localService === false ? 0 : 1);
+    return pool.slice().sort((a, b) => score(b) - score(a))[0];
   }
   function hush() { clearTimeout(talkT); if (root) root.classList.remove('tg-talk'); if (canSpeak()) try { window.speechSynthesis.cancel(); } catch (e) { /* nothing was being said */ } }
-  function speak(text, lang) {
+  function speak(text) {
     hush(); if (!text) return;
     const quiet = () => root.classList.remove('tg-talk');
-    root.classList.add('tg-talk'); talkT = setTimeout(quiet, Math.min(9000, 700 + text.length * 62));   // his mouth moves for about as long as the words take
+    root.classList.add('tg-talk'); talkT = setTimeout(quiet, Math.min(11000, 800 + text.length * 70));   // his mouth moves for about as long as the words take
     if (!Sound.on || !canSpeak()) return;
-    const v = voiceFor(lang || 'en'); if (lang === 'bn' && !v) return;
+    const v = voiceFor(tl); if (!v) return;   // no voice for his language on this device: the words stay in the bubble
     try {
       const u = new window.SpeechSynthesisUtterance(text);
-      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
-      u.pitch = 1.8; u.rate = 1.04; u.onend = u.onerror = () => { clearTimeout(talkT); quiet(); };
+      u.voice = v; u.lang = v.lang; u.pitch = isMan(v) ? 0.92 : 0.72; u.rate = 0.95; u.onend = u.onerror = () => { clearTimeout(talkT); quiet(); };
       window.speechSynthesis.speak(u);
     } catch (e) { /* the words are still in the bubble */ }
   }
@@ -6717,63 +6958,70 @@ const Guide = (() => {
     root.dataset.v = bad(down) < bad(up) ? 'down' : 'up';
     return side;
   }
-  function bubble(text, buttons, lang) {
+  function bubble(text, buttons) {
     clearTimeout(hideT);
-    bub.innerHTML = `<p class="tg-say"${lang ? ` lang="${lang}"` : ''}></p><div class="tg-acts">${buttons}</div>`; $('.tg-say', bub).textContent = text;
+    bub.innerHTML = `<p class="tg-say" lang="${tl}"></p><div class="tg-acts">${buttons || ''}</div>`; $('.tg-say', bub).textContent = text;
     bub.hidden = false; layBubble();
   }
   const noBubble = () => { clearTimeout(hideT); bub.hidden = true; };
-  /* his greeting, from the organisers' design. Spoken in Bangla where the device has a Bangla voice, otherwise in English. */
-  function hello(aloud) {
-    wake(); bubble(HELLO_BN, '<button type="button" class="tg-btn" data-ask>Ask me</button><span class="tg-tip">or double-tap me</span>', 'bn');
-    if (aloud) { const bn = canSpeak() && voiceFor('bn'); speak(bn ? HELLO_BN : HELLO_EN, bn ? 'bn' : 'en'); }
-    hideT = setTimeout(() => { if (mode === 'rest') noBubble(); }, 9000);
-  }
+  /* something he says from his corner, which goes away by itself */
+  function remark(text, buttons, ms) { bubble(text, buttons); speak(text); hideT = setTimeout(() => { if (mode === 'rest') noBubble(); }, ms || 8000); }
+  /* his greeting, from the organisers' design */
+  const hello = () => { wake(); remark(L(T.hello), `<button type="button" class="tg-btn" data-ask>${L(T.askMe)}</button><span class="tg-tip">${L(T.orTap)}</span>`, 9000); };
 
   /* ----- the question box ----- */
+  function paintAsk() {
+    $('label', ask).textContent = L(T.what); const q = $('#tg-q', ask); q.placeholder = L(T.eg); q.lang = tl; $('.tg-go', ask).setAttribute('aria-label', L(T.send));
+    $('.tg-chips', ask).innerHTML = GUIDES.filter(g => g.chip && (g.id !== 'pay' || Store.fees().on) && (g.id !== 'notices' || Store.notices().length)).map(g => `<button type="button" data-g="${g.id}">${L(g.chip)}</button>`).join('');
+    $('[data-hide]', ask).textContent = L(T.hide); $('[data-close]', ask).textContent = L(T.close); $('.tg-lang > span', ask).textContent = L(T.mine);
+    $$('.tg-lang [data-tl]', ask).forEach(b => b.setAttribute('aria-pressed', b.dataset.tl === tl ? 'true' : 'false'));
+    fig.setAttribute('aria-label', L(T.fig)); root.lang = tl;
+  }
   function openAsk(msg) {
-    if (mode === 'tour') endTour();
-    mode = 'ask'; root.dataset.mode = 'ask'; wake(); noBubble(); hush(); look();
-    $('.tg-chips', ask).innerHTML = GUIDES.filter(g => g.chip && (g.id !== 'pay' || Store.fees().on)).map(g => `<button type="button" data-g="${g.id}">${g.chip}</button>`).join('');
+    if (mode === 'tour') endTour('quiet');
+    mode = 'ask'; root.dataset.mode = 'ask'; wake(); noBubble(); hush(); look(); paintAsk();
     $('.tg-miss', ask).textContent = msg || ''; ask.hidden = false; goHome(true); Sound.play('open');
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) $('#tg-q', ask).focus({ preventScroll: true });
   }
   function closeAsk() { ask.hidden = true; if (mode === 'ask') { mode = 'rest'; root.dataset.mode = 'rest'; goHome(true); } }
   function answer(q) {
     const g = match(q);
-    if (!g) { const m = norm(q) ? 'I do not know that one yet. Pick one of these, or say it another way.' : 'Type what you want to do, or pick one of these.'; $('.tg-miss', ask).textContent = m; speak(m); return; }
+    if (!g) { const m = L(norm(q) ? T.miss : T.empty); $('.tg-miss', ask).textContent = m; speak(m); return; }
     $('#tg-q', ask).value = ''; closeAsk(); run(g);
   }
+  function setTongue(l) { tl = l === 'en' ? 'en' : 'bn'; try { localStorage.setItem('bgeo-tg-lang', tl); } catch (e) { /* kept until the page is closed */ } hush(); paintAsk(); $('.tg-miss', ask).textContent = ''; }
 
-  /* ----- a guided tour ----- */
+  /* ----- answering: a sentence or two, or a short walk to the right button ----- */
   function run(g) {
     const steps = g.steps({ u: Store.me(), s: Store.db.settings }); let on = '';
     steps.forEach(st => { if (st.nav) on = st.nav; else if (on) st.on = on; });   // a step after "go to this page" belongs to that page
     mode = 'tour'; root.dataset.mode = 'tour'; wake(); noBubble();
-    tour = { steps, i: -1, el: null, act: null, said: '', voice: '', fresh: true, wait: 0, lost: 0, hold: 0, box: null, shown: 0 };
+    tour = { steps, i: -1, el: null, act: null, said: '', fresh: true, wait: 0, lost: 0, hold: 0, box: null, shown: 0 };
     step(); tick();
   }
   function step() {
     tour.i++; tour.el = null; tour.act = null; tour.fresh = true; tour.wait = 0; tour.lost = 0; ring.hidden = true;
     if (tour.i < tour.steps.length) return;
-    const none = !tour.shown; endTour(!none);
-    if (none) { const m = 'I could not find that from this page. Ask me again from the home page.'; bubble(m, '<button type="button" class="tg-btn" data-ask>Ask again</button>'); speak(m); hideT = setTimeout(() => { if (mode === 'rest') noBubble(); }, 8000); }
+    if (tour.shown) endTour('bye'); else { endTour('quiet'); remark(L(T.lost), `<button type="button" class="tg-btn" data-ask>${L(T.again)}</button>`); }
   }
-  function endTour(done) {
+  /* how: 'bye' he says he is going back to his corner; 'quiet' he just goes */
+  function endTour(how) {
     if (!tour) return; tour = null; mode = 'rest'; root.dataset.mode = 'rest'; ring.hidden = true; noBubble(); hush(); flip = false; root.classList.remove('tg-flip');
-    fig.style.setProperty('--arm', 0); look(); wake(); goHome(true); if (done) Sound.play('good');
+    fig.style.setProperty('--arm', 0); look(); wake(); goHome(true);
+    if (how === 'bye') { Sound.play('good'); remark(L(T.bye), '', 6500); }
   }
-  /* say this step's words and go and point at its button */
+  /* say this step's words and go and point at its button. found: what the step's finder gave (a button, or a button to open first) */
   function showStep(found) {
-    const st = tour.steps[tour.i], last = tour.i === tour.steps.length - 1; let el = null, say = st.say, voice = st.voice || '', act = null, label = last ? 'Done' : 'Next';
+    const st = tour.steps[tour.i], last = tour.i === tour.steps.length - 1; let el = null, say = L(st.say), act = null, label = L(last ? T.done : T.next);
     if (st.nav) {
-      const r = found || (st.via || navLink)(st.nav); el = r.el;
-      if (el) { act = () => el.click(); if (r.pre) { say = r.say; voice = ''; } else if (!say) say = st.take; }
-      else { say = st.take || `I will take you to ${st.label}.`; voice = ''; label = 'Take me there'; act = () => go(st.nav); }
-    } else if (st.at) el = found || null;
+      el = found.el;
+      if (el) { act = () => el.click(); if (found.pre) say = L(found.pre); else if (!say) say = L(st.take); }
+      else { say = L(st.take || T.takeYou); label = L(T.take); act = () => go(st.nav); }
+    } else if (st.at) { el = found.el; if (found.pre) { say = L(found.pre); act = () => el.click(); label = L(T.next); } }
+    say = fill(say, el);
     tour.el = el; tour.act = act; tour.fresh = false; tour.box = null; tour.shown++;
     if (!el) goHome(true);   // nothing to point at: he says it from his corner
-    if (tour.said !== say) { tour.said = say; tour.voice = voice || say; bubble(say, `<button type="button" class="tg-btn" data-next>${label}</button><button type="button" class="tg-x" data-stop>Stop</button>`); speak(tour.voice); }
+    if (tour.said !== say) { tour.said = say; bubble(say, `<button type="button" class="tg-btn" data-next>${label}</button><button type="button" class="tg-x" data-stop>${L(T.stop)}</button>`); speak(say); }
     aim(true);
   }
   /* keep the glow on the button, and stand next to it pointing */
@@ -6808,13 +7056,14 @@ const Guide = (() => {
     fig.style.setProperty('--px', (s * dx / d * 5.2).toFixed(2)); fig.style.setProperty('--py', (dy / d * 4.6).toFixed(2)); fig.style.setProperty('--tilt', (s * dx / d * 4).toFixed(2));
   }
 
-  /* ----- five times a second: is he allowed on this screen, should he doze, and has the tour's page or button changed ----- */
+  /* what an "at" step found: a thing to point at, or a button that has to be opened first, or nothing */
+  const findAt = st => { const got = st.at(); return !got ? null : got.nodeType ? { el: got } : got; };
+  /* ----- five times a second: is he allowed on this screen, should he doze, and has the page or button changed ----- */
   function tick() {
     const ok = !off && !document.body.classList.contains('is-admin') && !document.body.classList.contains('intro-on') && !$('#examp.in-exam') && !$('.earthview');
     if (ok !== shown) {
       shown = ok; root.hidden = !ok;
-      if (!ok) { if (mode === 'tour') endTour(); closeAsk(); noBubble(); hush(); }
-      else { wake(); goHome(); }
+      if (!ok) { if (mode === 'tour') endTour('quiet'); closeAsk(); noBubble(); hush(); } else { wake(); goHome(); }
     }
     if (!shown) return;
     if (mode === 'rest') { if (bub.hidden && Date.now() - lastAct > 14000) root.classList.add('tg-doze'); if (!root.classList.contains('tg-walk')) goHome(); return; }
@@ -6823,10 +7072,10 @@ const Guide = (() => {
     if (st.nav) {
       if (routeIs(st.nav)) { if (!tour.fresh) { tour.hold = Date.now() + (reducedMotion() ? 200 : WAVE_SWAP + 520); noBubble(); hush(); fig.style.setProperty('--arm', 0); } step(); if (tour) tick(); return; }
       const r = (st.via || navLink)(st.nav); if (tour.fresh || r.el !== tour.el) showStep(r);
-    } else if (st.on && !routeIs(st.on)) { if (++tour.lost > 8) endTour(); return; }   // the visitor went somewhere else: he stops
+    } else if (st.on && !routeIs(st.on)) { if (++tour.lost > 8) endTour('quiet'); return; }   // the visitor went somewhere else: he stops
     else if (st.at) {
-      const el = st.at(); if (!el) { ring.hidden = true; if (++tour.wait > 8) { step(); if (tour) tick(); } return; }   // not on this page after all: on to the next step
-      tour.wait = 0; if (tour.fresh || el !== tour.el) showStep(el);
+      const got = findAt(st); if (!got || !got.el) { ring.hidden = true; if (++tour.wait > 8) { step(); if (tour) tick(); } return; }   // not on this page after all: on to the next step
+      tour.wait = 0; if (tour.fresh || got.el !== tour.el) showStep(got);
     } else if (tour.fresh) showStep();
     if (tour && tour.el) aim();
   }
@@ -6837,41 +7086,43 @@ const Guide = (() => {
     root.innerHTML = `<div class="tg-ring" hidden></div>
       <div class="tg-who">
         <form class="tg-ask" hidden novalidate aria-label="Ask the guide">
-          <label for="tg-q">What do you want to do?</label>
-          <div class="tg-row"><input id="tg-q" type="text" autocomplete="off" enterkeyhint="go" maxlength="80" placeholder="How do I register?"><button type="submit" class="tg-go" aria-label="Ask">${icon('goto', 22)}</button></div>
+          <label for="tg-q"></label>
+          <div class="tg-row"><input id="tg-q" type="text" autocomplete="off" enterkeyhint="go" maxlength="80"><button type="submit" class="tg-go">${icon('goto', 22)}</button></div>
           <p class="tg-miss" role="status"></p>
           <div class="tg-chips"></div>
-          <div class="tg-foot"><button type="button" class="tg-x" data-hide>Hide the tiger</button><button type="button" class="tg-x" data-close>Close</button></div>
+          <div class="tg-lang"><span></span><div class="tg-seg" role="group"><button type="button" data-tl="bn" lang="bn">${Lang.FLAG.bn}বাংলা</button><button type="button" data-tl="en" lang="en">${Lang.FLAG.en}English</button></div></div>
+          <div class="tg-foot"><button type="button" class="tg-x" data-hide></button><button type="button" class="tg-x" data-close></button></div>
         </form>
         <div class="tg-bub" role="status" hidden></div>
-        <button type="button" class="tg-fig" aria-label="The guide tiger. Press Enter, or double-tap him, to ask how to do something."><span class="tg-zz" aria-hidden="true">z z</span><span class="tg-flipper">${TIGER_SVG}</span></button>
+        <button type="button" class="tg-fig"><span class="tg-zz" aria-hidden="true">z z</span><span class="tg-flipper">${TIGER_SVG}</span></button>
       </div>`;
     document.body.appendChild(root);
-    root.guideFor = q => { const g = match(q); return g ? g.id : ''; };   // which guide a question leads to (the site's tests read this)
-    who = $('.tg-who', root); fig = $('.tg-fig', root); bub = $('.tg-bub', root); ring = $('.tg-ring', root); ask = $('.tg-ask', root);
+    root.guideFor = q => { const g = match(q); return g ? g.id : ''; };   // which answer a question leads to (the site's tests read this)
+    who = $('.tg-who', root); fig = $('.tg-fig', root); bub = $('.tg-bub', root); ring = $('.tg-ring', root); ask = $('.tg-ask', root); paintAsk();
     if (canSpeak()) try { window.speechSynthesis.getVoices(); } catch (e) { /* the list arrives later, or never */ }
 
-    /* one tap: hello. Two quick taps, or Enter: the question box. During a tour a tap makes him say the step again. */
+    /* one tap: hello. Two quick taps, or Enter: the question box. While he is showing something, a tap makes him say it again. */
     fig.addEventListener('click', e => {
       wake(); const now = Date.now();
-      if (mode === 'tour') { if (tour.voice) speak(tour.voice); return; }
+      if (mode === 'tour') { if (tour.said) speak(tour.said); return; }
       if (e.detail === 0 || now - lastClick < 430) { clearTimeout(clickT); lastClick = 0; if (mode === 'ask') closeAsk(); else openAsk(); return; }
-      lastClick = now; clearTimeout(clickT); clickT = setTimeout(() => { if (mode === 'rest') { Sound.play('pick'); hello(true); } }, 440);
+      lastClick = now; clearTimeout(clickT); clickT = setTimeout(() => { if (mode === 'rest') { Sound.play('pick'); hello(); } }, 440);
     });
     bub.addEventListener('click', e => {
       e.stopPropagation();   // a press on his buttons is not a press "somewhere else", which would close a menu he has just opened
       if (e.target.closest('[data-ask]')) return openAsk();
-      if (e.target.closest('[data-stop]')) { Sound.play('tap'); return endTour(); }
+      if (e.target.closest('[data-stop]')) { Sound.play('tap'); return endTour('bye'); }
       if (e.target.closest('[data-next]') && tour) { Sound.play('tap'); if (tour.act) tour.act(); else { step(); if (tour) tick(); } }
     });
     ask.addEventListener('submit', e => { e.preventDefault(); answer($('#tg-q', ask).value); });
     ask.addEventListener('click', e => {
-      const g = e.target.closest('[data-g]');
+      const g = e.target.closest('[data-g]'), t = e.target.closest('[data-tl]');
       if (g) { Sound.play('pick'); closeAsk(); return run(GUIDES.find(x => x.id === g.dataset.g)); }
+      if (t) { Sound.play('pick'); return setTongue(t.dataset.tl); }
       if (e.target.closest('[data-close]')) return closeAsk();
-      if (e.target.closest('[data-hide]')) { off = true; try { sessionStorage.setItem('bgeo-tg-off', '1'); } catch (er) { /* he is hidden until the page is loaded again */ } tick(); toast('The tiger is hidden. He comes back the next time you open the site.'); }
+      if (e.target.closest('[data-hide]')) { off = true; try { sessionStorage.setItem('bgeo-tg-off', '1'); } catch (er) { /* he is hidden until the page is loaded again */ } tick(); toast(L(T.gone)); }
     });
-    document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !shown) return; if (mode === 'tour') endTour(); else if (mode === 'ask') { closeAsk(); fig.focus({ preventScroll: true }); } else noBubble(); });
+    document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !shown) return; if (mode === 'tour') endTour('bye'); else if (mode === 'ask') { closeAsk(); fig.focus({ preventScroll: true }); } else noBubble(); });
 
     /* what wakes him and what he looks at: the mouse as it moves, a finger where it lands, and the visitor when the page scrolls */
     let pt = null, queued = false;
@@ -6955,6 +7206,7 @@ async function boot() {
   /* the page is drawn underneath the opening animation, which then brings the Earth down to its place on it */
   if (!drawn) { render(); if (intro) intro.land(); }
   Guide.start();   // the tiger takes his corner
+  Lang.apply();    // a visitor who chose Bangla last time gets Bangla again
   if (Store.recovery) recoveryDialog();
 }
 boot();
