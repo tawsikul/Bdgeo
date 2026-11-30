@@ -1004,52 +1004,30 @@ html.ev-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.fs-stars,.fs-shoot{animation:none}.fs-shoot{display:none}.fs-sky{transition:none;opacity:1}.fs-mount{transform:none;animation:none}}
 
 /* ---------- the guide tiger: he rests in the bottom left corner, and walks to a button to point at it ---------- */
-.tg{--tw:92px}
-.tg-who{position:fixed;left:0;bottom:0;z-index:60;width:var(--tw);transform:translate3d(var(--x,10px),calc((var(--b,10px) + var(--tab-h)) * -1),0);pointer-events:none}
+.tg{--tw:108px}
+.tg-who{position:fixed;left:0;bottom:0;z-index:60;width:var(--tw);transform:translate3d(var(--x,8px),calc((var(--b,0px) + var(--tab-h)) * -1),0);pointer-events:none}
 .tg-walk .tg-who{transition:transform .55s var(--ease-io)}
-.tg-fig{position:relative;display:block;width:var(--tw);padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:16px;filter:drop-shadow(0 6px 9px rgba(2,12,36,.32));-webkit-user-select:none;user-select:none}
+/* the figure: full size while he has something to say; at rest he sits small in the corner, anchored to the bottom left */
+.tg-fig{position:relative;display:block;width:var(--tw);padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:14px;-webkit-user-select:none;user-select:none;transform-origin:0 100%;transition:transform .4s var(--ease)}
 .tg-fig:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.tg-rest .tg-fig{transform:scale(.72)}
+.tg-rest.tg-doze .tg-fig{transform:scale(.72) translateY(7%)}
+.tg-lean{display:block;transform:rotate(calc(var(--tilt,0) * 1deg));transform-origin:50% 100%;transition:transform .35s ease-out}
+.tg-alert .tg-lean{transform:translateY(-4px) rotate(calc(var(--tilt,0) * 1deg))}
 .tg-flipper{display:block}
-/* peeping over the edge he leans in a little, and holds on to the edge with both paws */
-.tg-paw{position:absolute;top:calc(56% - var(--tw) * .2);width:calc(var(--tw) * .3);height:calc(var(--tw) * .22);opacity:0;transition:opacity .2s ease;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(2,12,36,.3))}
-.tg-paw svg{display:block;width:100%;height:100%;overflow:visible}
-.tg-paw-l{left:-6%}
-.tg-paw-r{right:-6%}
-.tg-peek .tg-paw{opacity:1;transition:opacity .3s ease .35s}
-.tg-fig{transition:transform .4s var(--ease)}
-.tg-peek .tg-fig{transform:rotate(7deg);transform-origin:50% 45%}
 .tg-flip .tg-flipper{transform:scaleX(-1)}
-.tg-svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 100%;animation:tgBreathe 3.6s ease-in-out infinite}
-.tg-svg *{transform-box:view-box}
-.tg-pupils{transform:translate(calc(var(--px,0) * 1px),calc(var(--py,0) * 1px));transition:transform .14s ease-out}
-.tg-head{transform:rotate(calc(var(--tilt,0) * 1deg));transform-origin:100px 132px;transition:transform .25s ease-out}
-.tg-arm-swing{transform:rotate(calc(var(--arm,0) * 1deg));transform-origin:136px 150px;transition:transform .5s var(--ease)}
-.tg-tail{transform-origin:132px 204px;animation:tgWag 2.8s ease-in-out infinite alternate}
-.tg-brows{transition:transform .2s ease-out}
-.tg-alert .tg-brows{transform:translateY(-3.500px)}
-.tg-shut,.tg-mouth-open{display:none}
-.tg-blink .tg-open,.tg-doze .tg-open{display:none}
-.tg-blink .tg-shut,.tg-doze .tg-shut{display:block}
-.tg-doze .tg-head{transform:rotate(5deg) translateY(3px)}
-.tg-doze .tg-svg{animation-duration:5.4s}
-.tg-talk .tg-mouth-shut{display:none}
-.tg-talk .tg-mouth-open{display:block;transform-origin:100px 113px;animation:tgChat .24s ease-in-out infinite alternate}
-.tg-walk .tg-leg-l{transform-origin:81px 198px;animation:tgStep .24s ease-in-out infinite alternate}
-.tg-walk .tg-leg-r{transform-origin:119px 198px;animation:tgStep .24s ease-in-out infinite alternate-reverse}
-.tg-zz{position:absolute;left:66%;top:-4px;font:700 .82rem/1 var(--body);letter-spacing:.12em;color:var(--lime);text-shadow:0 1px 0 #04214f,0 0 6px rgba(4,33,79,.6);opacity:0;pointer-events:none}
-.tg-doze .tg-zz{animation:tgZz 3s ease-in-out infinite}
-@keyframes tgBreathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.018)}}
-@keyframes tgWag{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
-@keyframes tgChat{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
-@keyframes tgStep{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
-@keyframes tgZz{0%{opacity:0;transform:translate(0,6px) scale(.8)}35%{opacity:1}100%{opacity:0;transform:translate(8px,-14px) scale(1.1)}}
-/* his words: the white bubble of the organisers' design, with its tail towards him and a navy shadow */
-.tg-bub,.tg-ask{position:absolute;background:#fff;color:#04214f;border-radius:18px;filter:drop-shadow(3px 4px 0 rgba(4,33,79,.92));pointer-events:auto;animation:tgPop .2s var(--ease) both}
-.tg-bub{left:calc(100% + 14px);bottom:46%;width:max-content;max-width:var(--bw,280px);padding:11px 14px 12px;font:600 .98rem/1.4 var(--body);transform-origin:0 100%}
+.tg-img{display:block;width:100%;height:auto;transform-origin:50% 100%;filter:drop-shadow(0 5px 7px rgba(2,12,36,.34));animation:tgBreathe 4.2s ease-in-out infinite;-webkit-user-drag:none}
+.tg-doze .tg-img{animation-duration:6s}
+.tg-talk .tg-img{animation:tgSpeak .38s ease-in-out infinite alternate}
+@keyframes tgBreathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.014)}}
+@keyframes tgSpeak{from{transform:rotate(-.9deg)}to{transform:rotate(1deg) translateY(-1.5%)}}
+
+.tg-bub,.tg-ask{position:absolute;background:#fff;color:#0b3d8f;border-radius:18px;filter:drop-shadow(0 4px 9px rgba(2,12,36,.38));pointer-events:auto;animation:tgPop .2s var(--ease) both}
+.tg-bub{left:calc(100% + 14px);bottom:58%;width:max-content;max-width:var(--bw,280px);padding:11px 14px 12px;font:600 .98rem/1.4 var(--body);transform-origin:0 100%}
 .tg-bub::after{content:"";position:absolute;left:-13px;bottom:8px;width:26px;height:20px;background:#fff;clip-path:polygon(0 100%,100% 0,100% 78%)}
 .tg[data-side="l"] .tg-bub{left:auto;right:calc(100% + 14px);transform-origin:100% 100%}
 .tg[data-side="l"] .tg-bub::after{left:auto;right:-13px;clip-path:polygon(100% 100%,0 0,0 78%)}
-.tg[data-v="down"] .tg-bub{bottom:auto;top:10%}
+.tg[data-v="down"] .tg-bub{bottom:auto;top:8%}
 .tg[data-v="down"] .tg-bub::after{bottom:auto;top:9px;clip-path:polygon(0 0,100% 22%,100% 100%)}
 .tg[data-v="down"][data-side="l"] .tg-bub::after{clip-path:polygon(100% 0,0 22%,0 100%)}
 .tg-say{margin:0;text-wrap:pretty}
@@ -1075,10 +1053,15 @@ html.ev-open{overflow:hidden}
 /* the glow on the button he is pointing at; the rest of the page dims a little, the way a game's tutorial does */
 .tg-ring{position:fixed;left:0;top:0;z-index:57;pointer-events:none;border-radius:14px;box-shadow:0 0 0 3px #9ad96f,0 0 18px 4px rgba(154,217,111,.6);animation:tgGlow 1s ease-in-out infinite alternate}
 .tg-ring::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 200vmax rgba(2,12,36,.36)}
+/* a small arrow in his orange, on the side of the button where he stands */
+.tg-ring::after{content:"";position:absolute;left:50%;margin-left:-9px;border:9px solid transparent;display:none;animation:tgNudge .55s ease-in-out infinite alternate}
+.tg-ring[data-from="below"]::after{display:block;top:calc(100% + 5px);border-top-width:0;border-bottom:11px solid #f59a23;--n:5px}
+.tg-ring[data-from="above"]::after{display:block;bottom:calc(100% + 5px);border-bottom-width:0;border-top:11px solid #f59a23;--n:-5px}
+@keyframes tgNudge{from{transform:translateY(0)}to{transform:translateY(var(--n,5px))}}
 @keyframes tgGlow{from{box-shadow:0 0 0 3px #9ad96f,0 0 6px 0 rgba(154,217,111,.35)}to{box-shadow:0 0 0 3px #9ad96f,0 0 24px 9px rgba(154,217,111,.8)}}
-@media(max-width:739px){.tg{--tw:70px}.tg-bub{font-size:.95rem;padding:10px 12px 11px}}
+@media(max-width:739px){.tg{--tw:80px}.tg-bub{font-size:.95rem;padding:10px 12px 11px}}
 @media(hover:hover){.tg-btn:hover{background:#052057}.tg-chips button:hover{border-color:#0b3d8f;background:#fff}.tg-go:hover{background:#86cf58}}
-@media(prefers-reduced-motion:reduce){.tg-fig{transition:none}.tg-svg,.tg-tail,.tg-ring,.tg-talk .tg-mouth-open,.tg-doze .tg-zz,.tg-walk .tg-leg-l,.tg-walk .tg-leg-r,.tg-bub,.tg-ask{animation:none}.tg-walk .tg-who,.tg-arm-swing,.tg-head,.tg-pupils{transition:none}}
+@media(prefers-reduced-motion:reduce){.tg-fig,.tg-lean{transition:none}.tg-img,.tg-talk .tg-img,.tg-ring,.tg-ring::after,.tg-bub,.tg-ask{animation:none}.tg-walk .tg-who{transition:none}}
 @media print{.tg{display:none !important}}
 /* ---------- the language switch: two flags side by side, the chosen one filled in ---------- */
 .lang-sw{display:inline-flex;flex:none;padding:3px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
@@ -2589,6 +2572,73 @@ const Sound = (() => {
   }
   /* a bird: two or three quick whistles that slide up and fall */
   function bird(now, at, f, n = 2, g = 0.045) { for (let i = 0; i < n; i++) { tone(now, { f: f * (1 + i * 0.06), f2: f * 1.32, t: 0.075, g, at: at + i * 0.1, attack: 0.012 }); } }
+  /* ----- the guide tiger's voice. It is not speech and it is not the device's reading voice: it is made here, a low,
+     unhurried murmur with one soft syllable for each syllable of what he is saying (the first sentence or so), so every line
+     has its own rhythm and a question rises at the end. A buzzing tone at a grown man's pitch goes through two moving
+     filters, which is what turns a throat's buzz into "ah", "oh" or "oo"; a slow flutter under it gives the big-cat purr. ----- */
+  const VOWEL = { a: [690, 1120], o: [500, 860], u: [350, 780], e: [470, 1600], i: [330, 1850] };
+  const BN_SIGN = { 'া': 'a', 'ি': 'i', 'ী': 'i', 'ু': 'u', 'ূ': 'u', 'ৃ': 'i', 'ে': 'e', 'ৈ': 'o', 'ো': 'o', 'ৌ': 'o' };
+  const BN_VOWEL = { 'অ': 'o', 'আ': 'a', 'ই': 'i', 'ঈ': 'i', 'উ': 'u', 'ঊ': 'u', 'ঋ': 'i', 'এ': 'e', 'ঐ': 'o', 'ও': 'o', 'ঔ': 'o' };
+  /* the syllables of a line, near enough for a murmur: [{ v: vowel, gap: pause before it in seconds, last, ask }] */
+  function syllables(text) {
+    const out = [], MAX = 12; let pause = 0, done = false, ask = false;
+    for (const raw of String(text || '').replace(/“[^”]*”/g, ' ').split(/\s+/)) {
+      if (done) break;
+      const word = raw.replace(/[^a-zA-Zঀ-৿]/g, ''), tail = (raw.match(/[.!?।,;:]+$/) || [''])[0], vs = [];
+      if (/[ঀ-৿]/.test(word)) {
+        const ch = Array.from(word); let bare = false;
+        for (let i = 0; i < ch.length; i++) {
+          const c = ch[i];
+          if (BN_VOWEL[c]) { vs.push(BN_VOWEL[c]); bare = false; }
+          else if (BN_SIGN[c]) { if (vs.length) vs[vs.length - 1] = BN_SIGN[c]; else vs.push(BN_SIGN[c]); bare = false; }
+          else if (/[ক-হৎড়-য়]/.test(c)) { if (ch[i + 1] === '্') { i++; continue; } vs.push('o'); bare = true; }   // a letter joined to the next one has no vowel of its own
+        }
+        if (bare && vs.length > 1) vs.pop();   // the vowel that is written but not said at the end of a word
+      } else if (word) {
+        const groups = word.toLowerCase().match(/[aeiouy]+/g) || ['o'];
+        if (groups.length > 1 && /[^aeiouy]e$/i.test(word)) groups.pop();   // a silent e
+        groups.forEach(g => vs.push(g[0] === 'y' ? 'i' : g[0]));
+      }
+      vs.forEach((v, i) => out.push({ v, gap: i ? 0 : out.length ? 0.05 + pause : 0 })); if (vs.length) pause = 0;
+      if (/[,;:]/.test(tail)) pause = 0.15;
+      if (/[.!?।]/.test(tail)) { ask = /\?/.test(tail); if (out.length >= 5) done = true; else pause = 0.2; }
+      if (out.length >= MAX) { out.length = MAX; done = true; }
+    }
+    if (out.length) { out[out.length - 1].last = true; out[out.length - 1].ask = ask; }
+    return out;
+  }
+  let speaking = null;
+  /* plays the murmur for a line, starting at `now`; returns the voice's parts and how long it lasts */
+  function murmur(now, text) {
+    const syl = syllables(text); if (!syl.length) return null;
+    const t0 = now + 0.03, BASE = 104, osc = ctx.createOscillator(), f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter(), chest = ctx.createBiquadFilter(), g2 = ctx.createGain(), gc = ctx.createGain(),
+      env = ctx.createGain(), trem = ctx.createGain(), purr = ctx.createOscillator(), depth = ctx.createGain(), soft = ctx.createBiquadFilter(), lvl = ctx.createGain(), parts = [osc, f1, f2, chest, g2, gc, env, trem, purr, depth, soft, lvl];
+    osc.type = 'sawtooth'; f1.type = f2.type = 'bandpass'; f1.Q.value = 4.5; f2.Q.value = 6; chest.type = 'lowpass'; chest.frequency.value = 240; g2.gain.value = 0.55; gc.gain.value = 0.5;
+    soft.type = 'lowpass'; soft.frequency.value = 2300; purr.type = 'sine'; purr.frequency.value = 27; depth.gain.value = 0.16; trem.gain.value = 0.84; lvl.gain.value = 0.42;
+    osc.connect(f1); osc.connect(f2); osc.connect(chest); f1.connect(env); f2.connect(g2); g2.connect(env); chest.connect(gc); gc.connect(env); env.connect(trem); purr.connect(depth); depth.connect(trem.gain); trem.connect(soft); soft.connect(lvl); lvl.connect(out);
+    const lilt = [0, 0.05, -0.03, 0.06, -0.02, 0.03, -0.04]; let t = t0;
+    env.gain.setValueAtTime(FLOOR, t0); osc.frequency.setValueAtTime(BASE, t0); f1.frequency.setValueAtTime(VOWEL[syl[0].v][0], t0); f2.frequency.setValueAtTime(VOWEL[syl[0].v][1], t0);
+    syl.forEach((sy, k) => {
+      if (sy.gap) { env.gain.exponentialRampToValueAtTime(0.004, t + Math.min(0.04, sy.gap)); t += sy.gap; env.gain.setValueAtTime(0.004, t); }
+      const d = (sy.v === 'a' ? 0.215 : 0.19) + (sy.last ? 0.11 : 0), next = syl[k + 1], pk = k === 0 ? 1 : 0.78 + 0.16 * ((k * 5) % 3) / 2;
+      const f = BASE * (1 - 0.13 * k / Math.max(1, syl.length - 1)) * (1 + lilt[k % lilt.length]), [a, b] = VOWEL[sy.v];
+      osc.frequency.linearRampToValueAtTime(f, t + 0.04); f1.frequency.linearRampToValueAtTime(a, t + 0.045); f2.frequency.linearRampToValueAtTime(b, t + 0.045);
+      if (sy.last) osc.frequency.linearRampToValueAtTime(f * (sy.ask ? 1.24 : 0.86), t + d);
+      env.gain.exponentialRampToValueAtTime(pk, t + 0.04); env.gain.exponentialRampToValueAtTime(pk * 0.6, t + d * 0.68);
+      env.gain.exponentialRampToValueAtTime(sy.last ? FLOOR : next && next.gap ? 0.03 : pk * 0.28, t + d);   // syllables inside a word run together; a word ends softly
+      t += d;
+    });
+    osc.onended = () => parts.forEach(n => { try { n.disconnect(); } catch (e) { /* already gone */ } });
+    osc.start(t0); purr.start(t0); osc.stop(t + 0.03); purr.stop(t + 0.03);
+    return { osc, purr, lvl, secs: t - now };
+  }
+  /* the tiger says a line: returns how many seconds his voice lasts (0 when sound is off or has not been started by a tap) */
+  function say(text) {
+    if (!on || !ctx) return 0;
+    try { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); shh(); const v = murmur(ctx.currentTime + 0.005, text); if (!v) return 0; speaking = v; v.osc.addEventListener('ended', () => { if (speaking === v) speaking = null; }); return v.secs; } catch (e) { return 0; }
+  }
+  /* he stops mid-line */
+  function shh() { const v = speaking; speaking = null; if (!v || !ctx) return; try { const now = ctx.currentTime; v.lvl.gain.setValueAtTime(v.lvl.gain.value, now); v.lvl.gain.exponentialRampToValueAtTime(FLOOR, now + 0.06); v.osc.stop(now + 0.08); v.purr.stop(now + 0.08); } catch (e) { /* it had ended already */ } }
   const lib = {
     /* a pebble: a soft click with a little body under it */
     tap(now) { air(now, { t: 0.045, f: 1700, q: 1.4, g: 0.22, peak: 0 }); tone(now, { f: 480, f2: 300, t: 0.06, g: 0.07, attack: 0.003 }); },
@@ -2622,11 +2672,14 @@ const Sound = (() => {
     },
     /* a tsunami: a deep surge that swells, breaks and hisses away */
     wave(now) { air(now, { t: 1.05, f: 180, fm: 1300, f2: 300, q: 0.9, g: 0.2, type: 'lowpass', peak: 0.45 }); air(now, { t: 0.7, f: 2400, f2: 5200, q: 0.9, g: 0.06, at: 0.38, peak: 0.25 }); tone(now, { f: 58, f2: 40, t: 0.9, g: 0.16, peak: 0.3 }); },
+    /* the guide tiger's greeting in his two languages, here so the checking tool can measure his voice */
+    tigerBn(now) { murmur(now, 'হ্যালো! ছোট্ট বন্ধু, তোমার কি কোনো সাহায্য লাগবে?'); },
+    tigerEn(now) { murmur(now, 'Hello, little friend! Do you need any help?'); },
     /* the landing: two soft bells, a fifth apart */
     land(now) { bell(now, { f: 659, t: 0.8, g: 0.2 }); bell(now, { f: 988, t: 1.05, g: 0.17, at: 0.16 }); },
   };
   function play(name) { if (!on || !ctx || !lib[name]) return; try { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); lib[name](ctx.currentTime + 0.005); } catch (e) { /* never let a sound break the page */ } }
-  function toggle() { on = !on; if (!on) hush(); try { localStorage.setItem('bgeo-sound', on ? 'on' : 'off'); } catch (e) {} if (on && ensure()) play('pick'); return on; }
+  function toggle() { on = !on; if (!on) { hush(); shh(); } try { localStorage.setItem('bgeo-sound', on ? 'on' : 'off'); } catch (e) {} if (on && ensure()) play('pick'); return on; }
   /* a recorded sound (the wind of the opening). `data` is the file's bytes, fetched ahead of time; it is unpacked and
      started here, skipping however long the unpacking took so it stays in step with the picture. */
   async function clip(data, g = 0.7) {
@@ -2647,8 +2700,8 @@ const Sound = (() => {
     try { ctx = off; out = chain(off); noiseBuf = null; lib[name](0.005); } finally { [ctx, out, noiseBuf] = live; }
     return (await off.startRendering()).getChannelData(0);
   }
-  if (window.__bgeoTest) window.__bgeoTest.sound = { render, names: Object.keys(lib) };
-  return { play, clip, hush, toggle, unlock: ensure, ready: () => !!ctx && ctx.state === 'running', get on() { return on; } };
+  if (window.__bgeoTest) window.__bgeoTest.sound = { render, names: Object.keys(lib), syllables };
+  return { play, clip, hush, say, shh, toggle, unlock: ensure, ready: () => !!ctx && ctx.state === 'running', get on() { return on; } };
 })();
 
 /* fees */
@@ -5310,7 +5363,7 @@ PAGES.privacy = () => smallPrint('Privacy Policy', 'What this website keeps abou
   ['Where it is kept', ['In an online database run for us by Supabase. Emails are sent through Brevo.']],
   ['Visitor statistics', ['This website loads Google Tag Manager and Google Analytics, tools from Google that the organisers use to count visits and see which pages are opened. Google may set cookies in your browser and receives technical details such as your browser, your device and the pages you open.', 'It also loads the Meta Pixel, a tool from Meta (the company behind Facebook and Instagram) that the organisers use to see how many visits come from their Facebook and Instagram pages. Meta may set cookies in your browser and receives the same kind of technical details.', 'This website does not send your registration details to Google or to Meta. This website shows no adverts.']],
   ['The real Earth view', ['When you open the real Earth from the globe on the home page, your browser fetches satellite pictures from EOX and place names from OpenFreeMap. As with any website, those services see your internet address while they send the pictures.']],
-  ['The guide tiger', ['What you type in the tiger\'s question box is matched against his list of guides inside your browser. It is not saved and not sent anywhere.', 'His voice is made by the speech that is built into your device or browser. It follows the sound button at the top of the site.']],
+  ['The guide tiger', ['What you type in the tiger\'s question box is matched against his list of guides inside your browser. It is not saved and not sent anywhere.', 'His voice is a sound made inside your browser by the site itself. It does not use your device\'s reading voice or your microphone, and it follows the sound button at the top of the site.']],
   ['Your choices', [`To see, correct or delete your details, write to <a href="mailto:${ORG.email}">${ORG.email}</a> from the email you registered with.`, 'If you are under 18, ask a parent or guardian before you register.']],
 ]);
 PAGES.terms = () => smallPrint('Terms of Use', 'The rules for using this website.', [
@@ -6826,29 +6879,26 @@ ADMIN['admin-site'] = main => {
 };
 
 /* ---------- the guide: a tiger who rests in a corner of the site and helps people who are stuck ----------
-   He is drawn for this site (flat shapes in the site's own colours): a tiger standing on two legs, with round glasses, a bow tie
-   and a book under one arm. Each part that moves has a class of its own: the pupils, the head, the eyelids, the mouth, the
-   pointing arm, the legs and the tail.
+   He is the organisers' own figure (media/tiger.webp, cut out of their design sheet): a grown-up tiger from the waist up, in
+   glasses and a work shirt, holding a clipboard. He speaks in a white voice box beside his head, as on the sheet.
 
-   Resting: he peeps over the bottom edge of the screen in the left corner, only his head showing, and says nothing by himself.
-   He holds on to the edge with both paws (two small paws drawn on the edge, either side of his face).
-   He does not move with the scrolling. Left alone he dozes. A scroll, a mouse or a touch
-   wakes him: his eyes follow the mouse, and on a touch screen they go to where the finger landed. One tap and he says hello;
-   a double-tap (or Enter) opens a small box to type a question in.
+   Resting: he sits small in the bottom left corner with his clipboard, whole and in view, and says nothing by himself. He is
+   never drawn large over the page. He does not move with the scrolling. A scroll, a mouse or a touch gets his attention: he
+   leans a little towards the mouse, or towards where a finger landed. One tap and he says hello; a double-tap (or Enter)
+   opens a small box to type a question in. Over the footer's panel he goes down out of the way.
 
    Helping: the question is matched against the list below by its words (there is no AI behind this). Some answers are a sentence
-   or two; some are a short walk: he goes to the button, points at it, the button glows, and "Next" presses it for the visitor.
+   or two; some are a short walk: he goes to the button, a small arrow and a glow mark it, and "Next" presses it for the visitor.
    He never mentions the real Earth behind the globe. When he is done he says he is going back to his corner.
 
+   He talks like what he is: a calm, grown-up tiger who has seen every form there is. Short, sure, kind, a little dry.
    His language is his own, apart from the site's: Bangla unless the visitor switches him to English in his question box. Every
    line is written twice, [Bangla, English]. In a line, “{b}” stands for the words on the button he is pointing at.
-   His voice is the device's own speech in that language, set low and unhurried for a grown-up tiger; he is silent when the
-   site's sound is off or the device has no voice for the language. */
-const TIGER_SVG = `<svg class="tg-svg" viewBox="0 0 200 250" aria-hidden="true" focusable="false"><ellipse class="tg-shadow" cx="100" cy="242" rx="52" ry="6" fill="#020c24" opacity=".28"/><g class="tg-tail"><path d="M132 204c26 4 44-10 44-32 0-12-5-20-10-26" fill="none" stroke="#f59a23" stroke-width="13" stroke-linecap="round"/><path d="M166 146c-2-3-4-5-6-7" fill="none" stroke="#3a2416" stroke-width="13" stroke-linecap="round"/><path d="M169 164l13-3M166 184l12 6M152 197l5 12" fill="none" stroke="#3a2416" stroke-width="4.5" stroke-linecap="round"/></g><g class="tg-legs"><g class="tg-leg tg-leg-l"><rect x="68" y="196" width="26" height="42" rx="12" fill="#f59a23"/><path d="M68 214h10M68 224h8" stroke="#3a2416" stroke-width="4" stroke-linecap="round"/><ellipse cx="79" cy="238" rx="18" ry="9" fill="#fff4dc"/><path d="M72 239v5M80 240v5M88 239v5" stroke="#e2c79a" stroke-width="2" stroke-linecap="round"/></g><g class="tg-leg tg-leg-r"><rect x="106" y="196" width="26" height="42" rx="12" fill="#f59a23"/><path d="M132 214h-10M132 224h-8" stroke="#3a2416" stroke-width="4" stroke-linecap="round"/><ellipse cx="121" cy="238" rx="18" ry="9" fill="#fff4dc"/><path d="M114 239v5M122 240v5M130 239v5" stroke="#e2c79a" stroke-width="2" stroke-linecap="round"/></g></g><g class="tg-body"><path d="M100 126c26 0 40 12 42 38l2 30c1 20-18 30-44 30s-45-10-44-30l2-30c2-26 16-38 42-38z" fill="#f59a23"/><path d="M100 138c16 0 25 14 25 40s-9 42-25 42-25-16-25-42 9-40 25-40z" fill="#fff4dc"/><path d="M58 168l15 4-15 5zM57 186l14 3-14 6zM142 168l-15 4 15 5zM143 186l-14 3 14 6z" fill="#3a2416"/></g><g class="tg-arm-l"><path d="M64 150c-9 9-13 24-12 44" fill="none" stroke="#c9700b" stroke-width="17.500" stroke-linecap="round"/><path d="M64 150c-9 9-13 24-12 44" fill="none" stroke="#f59a23" stroke-width="14" stroke-linecap="round"/><path d="M52 160l11 4M49 172l11 2" stroke="#3a2416" stroke-width="4" stroke-linecap="round"/><g transform="rotate(-9 52 190)"><rect x="30" y="166" width="38" height="48" rx="4" fill="#ffc94d"/><rect x="30" y="166" width="8" height="48" rx="3" fill="#04214f"/><circle cx="53" cy="179" r="8" fill="#2f6db8"/><path d="M48 177c3-3 5-1 5 2s4 2 5 0M49.500 183c3 1 4 0 6-2" fill="none" stroke="#9ad96f" stroke-width="2.200" stroke-linecap="round"/></g><circle cx="52" cy="199" r="10" fill="#fff4dc" stroke="#e2c79a" stroke-width="1.500"/></g><g class="tg-arm-r"><g class="tg-arm-swing"><path d="M136 150c6 10 9 22 8 36" fill="none" stroke="#c9700b" stroke-width="17.500" stroke-linecap="round"/><path d="M136 150c6 10 9 22 8 36" fill="none" stroke="#f59a23" stroke-width="14" stroke-linecap="round"/><path d="M147 160l-11 4M150 172l-11 2" stroke="#3a2416" stroke-width="4" stroke-linecap="round"/><circle cx="144" cy="189" r="10" fill="#fff4dc" stroke="#e2c79a" stroke-width="1.500"/></g></g><g class="tg-tie"><path d="M100 136l-17-9v18zM100 136l17-9v18z" fill="#9ad96f"/><rect x="95" y="130" width="10" height="12" rx="3" fill="#65c65b"/></g><g class="tg-head"><g class="tg-ear"><circle cx="55" cy="40" r="19" fill="#f59a23"/><circle cx="56" cy="42" r="10.500" fill="#fff4dc"/><path d="M41 28c4-6 9-9 15-9" fill="none" stroke="#3a2416" stroke-width="4.500" stroke-linecap="round"/></g><g class="tg-ear"><circle cx="145" cy="40" r="19" fill="#f59a23"/><circle cx="144" cy="42" r="10.500" fill="#fff4dc"/><path d="M159 28c-4-6-9-9-15-9" fill="none" stroke="#3a2416" stroke-width="4.500" stroke-linecap="round"/></g><path d="M100 30c36 0 60 22 60 54 0 14-5 25-12 33l6 6-11-1c-11 8-26 12-43 12s-32-4-43-12l-11 1 6-6c-7-8-12-19-12-33 0-32 24-54 60-54z" fill="#f59a23"/><path d="M100 31l5 17h-10zM84 34l8 15-9 2zM116 34l-8 15 9 2z" fill="#3a2416"/><path d="M40 78l17 3-17 6zM42 96l16-1-13 9zM160 78l-17 3 17 6zM158 96l-16-1 13 9z" fill="#3a2416"/><ellipse cx="77" cy="66" rx="13" ry="7" fill="#ffe3b0" opacity=".7"/><ellipse cx="123" cy="66" rx="13" ry="7" fill="#ffe3b0" opacity=".7"/><path d="M100 92c20 0 34 9 34 23 0 12-14 19-34 19s-34-7-34-19c0-14 14-23 34-23z" fill="#fff4dc"/><g class="tg-eyes"><g class="tg-open"><circle cx="77" cy="84" r="13" fill="#fff"/><circle cx="123" cy="84" r="13" fill="#fff"/><g class="tg-pupils"><circle cx="77" cy="84" r="6.500" fill="#04214f"/><circle cx="123" cy="84" r="6.500" fill="#04214f"/><circle cx="79.500" cy="81.500" r="2.200" fill="#fff"/><circle cx="125.500" cy="81.500" r="2.200" fill="#fff"/></g></g><g class="tg-shut" fill="none" stroke="#3a2416" stroke-width="3.600" stroke-linecap="round"><path d="M67 87c5-8 15-8 20 0"/><path d="M113 87c5-8 15-8 20 0"/></g></g><g class="tg-brows" fill="none" stroke="#3a2416" stroke-width="3" stroke-linecap="round"><path d="M68 62c5-3 11-3 16-1"/><path d="M132 62c-5-3-11-3-16-1"/></g><g class="tg-glasses" fill="rgba(255,255,255,.16)" stroke="#04214f" stroke-width="3.600"><circle cx="77" cy="84" r="17.500"/><circle cx="123" cy="84" r="17.500"/><path d="M94.500 82c3.500-3 7.500-3 11 0" fill="none" stroke-linecap="round"/><path d="M59.500 82l-13-5M140.500 82l13-5" fill="none" stroke-linecap="round"/></g><path d="M93 99h14c1 0 2 1 1 2l-6 7c-1 1-3 1-4 0l-6-7c-1-1 0-2 1-2z" fill="#e8604c"/><g class="tg-mouth-shut" fill="none" stroke="#3a2416" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M100 108v5c-3 6-10 7-14 2M100 113c3 6 10 7 14 2"/></g><g class="tg-mouth-open"><path d="M88 112c3 2 8 3 12 3s9-1 12-3c0 10-5 16-12 16s-12-6-12-16z" fill="#7a1f1a"/><path d="M93 123c2-3 12-3 14 0-2 3-4 5-7 5s-5-2-7-5z" fill="#f08a8a"/><path d="M91 113.500l3 5 3-4.500zM109 113.500l-3 5-3-4.500z" fill="#fff"/></g><g class="tg-whiskers" fill="none" stroke="#3a2416" stroke-width="1.600" stroke-linecap="round" opacity=".75"><path d="M70 108l-22-4M70 114l-22 3M130 108l22-4M130 114l22 3"/></g></g></svg>`;
-
+   His voice is his own too (Sound.say): a low, unhurried murmur made in the browser, never the device's reading voice. He is
+   silent when the site's sound is off. */
 const Guide = (() => {
   let root, who, fig, bub, ring, ask, mode = 'rest', tour = null, off = false, shown = false, flip = false, duck = false, tl = 'bn';
-  let at = { x: 10, b: 10 }, lastAct = 0, lastClick = 0, lookT = 0, blinkT = 0, talkT = 0, walkT = 0, clickT = 0, hideT = 0, alertT = 0;
+  let at = { x: 8, b: 0 }, lastAct = 0, lastClick = 0, lookT = 0, talkT = 0, walkT = 0, clickT = 0, hideT = 0, alertT = 0;
   try { off = sessionStorage.getItem('bgeo-tg-off') === '1'; if (localStorage.getItem('bgeo-tg-lang') === 'en') tl = 'en'; } catch (e) { /* storage may be blocked */ }
   const L = pair => (Array.isArray(pair) ? pair[tl === 'bn' ? 0 : 1] : pair);
 
@@ -6856,15 +6906,15 @@ const Guide = (() => {
   const T = {
     hello: ['হ্যালো! ছোট্ট বন্ধু, তোমার কি কোনো সাহায্য লাগবে?', 'Hello, little friend! Do you need any help?'],
     askMe: ['জিজ্ঞেস করো', 'Ask me'], orTap: ['অথবা আমাকে দুবার ট্যাপ করো', 'or double-tap me'],
-    bye: ['ঠিক আছে, আমি আমার জায়গায় ফিরে যাচ্ছি। দরকার পড়লে আমাকে দুবার ট্যাপ কোরো!', 'All right, I am heading back to my spot. If you need me, just double-tap me!'],
-    what: ['বলো, কী করতে চাও?', 'So, what do you need?'], eg: ['যেমন: রেজিস্ট্রেশন কীভাবে করব?', 'For example: How do I register?'],
+    bye: ['ঠিক আছে, আমি আমার জায়গায় ফিরছি। দরকার হলে আমাকে দুবার ট্যাপ কোরো, আমি এখানেই আছি।', 'All right, I am going back to my spot. Need me again? Double-tap me. I am right here.'],
+    what: ['বলো, কী দরকার?', 'Go on, what do you need?'], eg: ['যেমন: রেজিস্ট্রেশন কীভাবে করব?', 'For example: How do I register?'],
     hide: ['বাঘকে লুকিয়ে রাখো', 'Hide the tiger'], close: ['বন্ধ করো', 'Close'], mine: ['আমার ভাষা', 'My language'], send: ['জিজ্ঞেস করো', 'Ask'],
-    miss: ['হুম, এটা তো আমার জানা নেই। নিচের কোনোটা বেছে নাও, নয়তো অন্যভাবে লিখে দেখো।', 'Hmm, that one I do not know yet. Pick one of these, or try saying it another way.'],
-    empty: ['কী জানতে চাও লিখে ফেলো, নয়তো নিচ থেকে একটা বেছে নাও।', 'Type what you need, or just pick one below.'],
+    miss: ['হুম। এটা আমার খাতায় নেই। নিচ থেকে একটা বেছে নাও, নয়তো অন্যভাবে লিখে দেখো।', 'Hmm. That one is not on my clipboard. Pick one below, or put it another way.'],
+    empty: ['আগে লিখে ফেলো কী জানতে চাও। নয়তো নিচ থেকে একটা বেছে নাও।', 'Tell me what you need first. Or just pick one below.'],
     next: ['তারপর', 'Next'], done: ['বুঝেছি', 'Got it'], stop: ['থাক', 'Stop'], take: ['নিয়ে চলো', 'Take me there'], again: ['আবার জিজ্ঞেস করি', 'Ask again'],
-    takeYou: ['চলো, তোমাকে সেখানে নিয়ে যাই।', 'Come on, I will take you there.'],
+    takeYou: ['চলো, আমি নিয়ে যাচ্ছি।', 'Come along, I will take you there.'],
     lost: ['এই পাতা থেকে ওটা দেখাতে পারছি না। হোম পাতায় গিয়ে আবার জিজ্ঞেস কোরো।', 'I cannot show that from this page. Ask me again from the home page.'],
-    gone: ['বাঘ লুকিয়ে পড়ল। পরের বার সাইট খুললে আবার ফিরে আসবে।', 'The tiger is hidden. He comes back the next time you open the site.'],
+    gone: ['বাঘ সরে গেল। পরের বার সাইট খুললে আবার থাকবে।', 'The tiger has stepped away. He will be back the next time you open the site.'],
     menu: ['আগে উপরের মেনুটা খোলো।', 'First, open the menu up there.'], drop: ['আগে উপরে “{b}” খোলো।', 'First, open “{b}” at the top.'], dash: ['আগে তোমার ড্যাশবোর্ডটা খোলো।', 'First, open your dashboard.'],
     thisBtn: ['এই বোতাম', 'this button'], fig: ['গাইড বাঘ। কিছু জানতে চাইলে এন্টার চাপো, অথবা তাকে দুবার ট্যাপ করো।', 'The guide tiger. Press Enter, or double-tap him, to ask how to do something.'],
   };
@@ -6915,16 +6965,16 @@ const Guide = (() => {
   const mail = () => contactOf().email;
   const GUIDES = [
     { id: 'register', chip: ['রেজিস্ট্রেশন', 'Register'], keys: ['register', 'registration', 'sign up', 'signup', 'join', 'apply', 'enrol', 'enroll', 'create account', 'new account', 'রেজিস্ট্রেশন', 'রেজিস্টার', 'নিবন্ধন', 'অংশ নিতে চাই'],
-      steps: ({ u, s }) => (u ? already(['তোমার তো অ্যাকাউন্ট আছেই, লগইনও করা আছে।', 'You already have an account, and you are logged in.'])
+      steps: ({ u, s }) => (u ? already(['তোমার অ্যাকাউন্ট আগে থেকেই আছে, লগইনও করা আছে।', 'You already have an account, and you are logged in.'])
         : !s.regOpen ? [{ say: ['এখন রেজিস্ট্রেশন বন্ধ আছে। আবার খুললে নোটিশে জানানো হবে।', 'Registration is closed right now. When it opens again, it will be announced in Notices.'] }]
-        : [{ nav: 'register', say: ['চলো, রেজিস্ট্রেশনটা সেরে ফেলি! “{b}”-এ ক্লিক করো।', 'Let us get you registered! Click “{b}”.'] },
-          { at: one('#reg-form'), say: ['ফর্মটা ধীরেসুস্থে পূরণ করো। নামটা সার্টিফিকেটের মতো করে লিখো, আর এমন একটা ইমেইল দিয়ো যেটা তুমি নিজে খুলতে পারো।', 'Take your time with this form. Write your name the way it is on your certificate, and use an email you can actually open.'] },
-          { at: one('#reg-form button[type=submit]'), say: CLOUD ? ['সব ঘর পূরণ হলে “{b}” চাপো। তারপর তোমার ইমেইলে একটা লিংক যাবে। সেটায় ট্যাপ করে লগইন করলেই হয়ে গেল!', 'Once every box is filled in, press “{b}”. We will email you a link. Tap it, log in, and that is it!'] : ['সব ঘর পূরণ হলে “{b}” চাপো। ব্যস, হয়ে গেল!', 'Once every box is filled in, press “{b}”. That is it!'] }]) },
+        : [{ nav: 'register', say: ['রেজিস্ট্রেশন? সহজ কাজ। “{b}”-এ ক্লিক করো।', 'Registration? Easy. Click “{b}”.'] },
+          { at: one('#reg-form'), say: ['ফর্মটা ধীরেসুস্থে পূরণ করো, তাড়া নেই। নাম লিখো সার্টিফিকেটে যেমন আছে, আর এমন ইমেইল দিয়ো যেটা তুমি নিজে খুলতে পারো।', 'Take your time with this form. There is no rush. Write your name as it is on your certificate, and use an email you can open yourself.'] },
+          { at: one('#reg-form button[type=submit]'), say: CLOUD ? ['সব ঘর পূরণ হলে “{b}” চাপো। তোমার ইমেইলে একটা লিংক যাবে। সেটায় ট্যাপ করে লগইন করো, কাজ শেষ।', 'When every box is filled in, press “{b}”. A link goes to your email. Tap it, log in, and you are done.'] : ['সব ঘর পূরণ হলে “{b}” চাপো। কাজ শেষ।', 'When every box is filled in, press “{b}”. Done.'] }]) },
     { id: 'login', chip: ['লগইন', 'Log in'], keys: ['log in', 'login', 'sign in', 'signin', 'my account', 'dashboard', 'লগইন', 'লগ ইন', 'ড্যাশবোর্ড', 'ঢুকব'],
       steps: ({ u }) => (u ? already(['তুমি তো লগইন করেই আছ।', 'You are already logged in.']) : LOGIN()) },
     { id: 'forgot', chip: ['পাসওয়ার্ড ভুলে গেছি', 'Forgot password'], keys: ['forgot', 'forget', 'forgotten', 'reset', 'lost password', 'new password', 'change password', 'password', 'vule', 'bhule', 'পাসওয়ার্ড', 'ভুলে'],
       steps: ({ u }) => (u ? [{ say: ['তুমি এখন লগইন করা আছ। পাসওয়ার্ড বদলাতে চাইলে আগে লগআউট করো, তারপর লগইন পাতায় পাসওয়ার্ড ভুলে যাওয়ার বোতামটা চাপো।', 'You are logged in right now. To change your password, log out first, then use the forgot-password button on the Log in page.'] }]
-        : [{ nav: 'login', say: ['উপরে “{b}” বোতামে ক্লিক করো।', 'Click “{b}” up at the top.'] }, { at: one('#forgot'), say: ['চিন্তা নেই, এমন হয়ই। “{b}” চাপো, তোমার ইমেইলে নতুন পাসওয়ার্ড বানানোর লিংক চলে যাবে।', 'No worries, it happens. Press “{b}” and we will email you a link to set a new one.'] }]) },
+        : [{ nav: 'login', say: ['উপরে “{b}” বোতামে ক্লিক করো।', 'Click “{b}” up at the top.'] }, { at: one('#forgot'), say: ['চিন্তার কিছু নেই, সবারই হয়। “{b}” চাপো, নতুন পাসওয়ার্ড বানানোর লিংক তোমার ইমেইলে চলে যাবে।', 'Nothing to worry about, it happens to everyone. Press “{b}” and a link to set a new password goes to your email.'] }]) },
     { id: 'admit', chip: ['অ্যাডমিট কার্ড', 'Admit card'], keys: ['admit', 'admit card', 'hall ticket', 'entry card', 'download', 'অ্যাডমিট', 'এডমিট', 'প্রবেশপত্র'],
       steps: ({ u, s }) => {
         if (u && u.role === 'admin') return [{ say: ['এটা অ্যাডমিন অ্যাকাউন্ট। অ্যাডমিট কার্ড শুধু শিক্ষার্থীদের জন্য।', 'This is an admin account. Admit cards are for students.'] }];
@@ -6945,7 +6995,7 @@ const Guide = (() => {
     { id: 'cost', keys: ['fee', 'fees', 'how much', 'cost', 'price', 'free', 'money', 'taka', 'koto', 'ফি', 'কত', 'টাকা', 'ফ্রি', 'খরচ'],
       steps: () => { const f = Store.fees(); return [{ say: f.on && f.regional > 0 ? [`যারা রিজিওনাল রাউন্ড সরাসরি কেন্দ্রে দেবে, তাদের ফি ${taka(f.regional)}। ফি দিতে হয় ড্যাশবোর্ড থেকে।`, `The fee is ${taka(f.regional)} for students who sit the Regional round in person. You pay it from your dashboard.`] : ['এখন কোনো ফি নেই।', 'There is no fee right now.'] }]; } },
     { id: 'exam', chip: ['ই-রিজিওনাল পরীক্ষা', 'E-Regional exam'], keys: ['exam', 'e regional', 'eregional', 'online round', 'online exam', 'test', 'porikkha', 'পরীক্ষা', 'অনলাইন'],
-      steps: () => [{ nav: 'eregional', say: ['অনলাইন রাউন্ডটা হয় এক্সাম পোর্টালে। “{b}”-এ ক্লিক করো।', 'The online round happens in the exam portal. Click “{b}”.'] }, { say: ['এটাই এক্সাম পোর্টাল। পরীক্ষা খুললে এখানে লগইন করে শুরু করে দিয়ো। শুভকামনা!', 'This is the exam portal. When the exam opens, log in here and start. Good luck!'] }] },
+      steps: () => [{ nav: 'eregional', say: ['অনলাইন রাউন্ড হয় এক্সাম পোর্টালে। “{b}”-এ ক্লিক করো।', 'The online round happens in the exam portal. Click “{b}”.'] }, { say: ['এটাই এক্সাম পোর্টাল। পরীক্ষা খুললে এখানে লগইন করে শুরু কোরো। মাথা ঠান্ডা রেখো, ভালো হবে।', 'This is the exam portal. When the exam opens, log in here and begin. Keep a cool head and you will do well.'] }] },
     { id: 'round', keys: ['which round', 'regional', 'venue', 'in person', 'offline', 'where is the exam', 'রিজিওনাল', 'কোন রাউন্ড', 'কেন্দ্র', 'ভেন্যু'],
       steps: ({ u }) => { const t = u ? trackOf(u) : 'both'; return [{ say: ['রিজিওনাল রাউন্ড হয় সরাসরি কেন্দ্রে, অ্যাডমিট কার্ড নিয়ে। আর ই-রিজিওনাল রাউন্ড হয় অনলাইনে, ঘরে বসেই।', 'The Regional round is in person, with an admit card. The E-Regional round is online, from home.'] }]
         .concat(t === 'venue' ? [{ say: ['তুমি দেবে রিজিওনাল রাউন্ড, সরাসরি কেন্দ্রে।', 'You sit the Regional round, in person.'] }] : t === 'online' ? [{ say: ['তুমি দেবে ই-রিজিওনাল রাউন্ড, অনলাইনে।', 'You take the E-Regional round, online.'] }] : []); } },
@@ -6965,8 +7015,8 @@ const Guide = (() => {
       steps: ({ u }) => (!u ? [{ say: ['তথ্য বদলাতে হলে আগে লগইন করো।', 'To change your details, log in first.'] }].concat(LOGIN())
         : [{ nav: 'dashboard-me', via: dashTab('dashboard-me'), say: ['ড্যাশবোর্ডে “{b}” খোলো।', 'Open “{b}” in your dashboard.'] }, { say: ['এখান থেকেই তোমার তথ্য ঠিক করে নিতে পারবে।', 'You can fix your details right here.'] }]) },
     { id: 'logout', keys: ['log out', 'logout', 'sign out', 'signout', 'লগআউট', 'লগ আউট', 'বের হব'],
-      steps: ({ u }) => (!u ? [{ say: ['তুমি তো লগইনই করোনি!', 'You are not even logged in!'] }]
-        : [{ nav: 'dashboard', say: ['আগে তোমার ড্যাশবোর্ডে চলো। “{b}” চাপো।', 'First, off to your dashboard. Press “{b}”.'] }, { at: one('#logout'), say: ['এই বোতামটা চাপলেই লগআউট।', 'Press this button to log out.'] }]) },
+      steps: ({ u }) => (!u ? [{ say: ['তুমি তো এখনো লগইনই করোনি।', 'You have not logged in yet.'] }]
+        : [{ nav: 'dashboard', say: ['আগে তোমার ড্যাশবোর্ডে চলো। “{b}” চাপো।', 'First, to your dashboard. Press “{b}”.'] }, { at: one('#logout'), say: ['এই বোতামটা চাপলেই লগআউট।', 'Press this button to log out.'] }]) },
     { id: 'study', keys: ['study', 'resource', 'resources', 'book', 'books', 'material', 'materials', 'prepare', 'preparation', 'পড়া', 'প্রস্তুতি', 'বই', 'রিসোর্স'],
       steps: ({ u }) => (u ? [{ nav: 'dashboard-resources', via: dashTab('dashboard-resources'), say: ['ড্যাশবোর্ডে “{b}” খোলো।', 'Open “{b}” in your dashboard.'] }, { say: ['পড়ার সব রিসোর্স এখানে।', 'All your study resources are here.'] }]
         : [{ say: ['পড়ার রিসোর্সগুলো রেজিস্ট্রেশন করা শিক্ষার্থীদের জন্য। আগে লগইন করো।', 'Study resources are for registered students. Log in first.'] }].concat(LOGIN())) },
@@ -6983,11 +7033,11 @@ const Guide = (() => {
     { id: 'sound', keys: ['sound', 'voice', 'mute', 'quiet', 'silent', 'volume', 'শব্দ', 'আওয়াজ', 'চুপ'],
       steps: () => (vis($('#sound-btn')) ? [{ at: one('#sound-btn'), say: ['এই বোতাম দিয়ে সাইটের শব্দ আর আমার গলা চালু-বন্ধ করা যায়।', 'This button turns the site sounds, and my voice, on or off.'] }] : [{ say: ['শব্দের বোতামটা আছে মূল সাইটের একদম উপরে।', 'The sound button is at the very top of the main site.'] }]) },
     { id: 'me', keys: ['who are you', 'your name', 'what can you do', 'what do you do', 'help', 'তুমি কে', 'তোমার নাম', 'কী করতে পারো', 'সাহায্য'],
-      steps: () => [{ say: ['আমি এই সাইটের গাইড। রেজিস্ট্রেশন, লগইন, অ্যাডমিট কার্ড বা ফি নিয়ে কোথাও আটকে গেলে আমাকে জিজ্ঞেস কোরো, হাত ধরে দেখিয়ে দেব।', 'I am the guide around here. Stuck on registration, logging in, your admit card or the fee? Ask me and I will walk you through it.'] }] },
+      steps: () => [{ say: ['আমি এই সাইটের গাইড। রেজিস্ট্রেশন, লগইন, অ্যাডমিট কার্ড, ফি, সবই আমার খাতায় আছে। কোথাও আটকে গেলে জিজ্ঞেস কোরো, দেখিয়ে দেব।', 'I am the guide around here. Registration, logging in, admit cards, fees: it is all on my clipboard. If you get stuck, ask me and I will show you.'] }] },
     { id: 'hi', keys: ['hello', 'hi', 'hey', 'salam', 'assalamu', 'হ্যালো', 'হাই', 'সালাম', 'আসসালামু'],
-      steps: () => [{ say: ['হ্যালো হ্যালো! বলো, কী সাহায্য লাগবে?', 'Hello hello! Tell me, what do you need?'] }] },
+      steps: () => [{ say: ['হ্যালো। বলো, কী সাহায্য করতে পারি?', 'Hello there. What can I do for you?'] }] },
     { id: 'thanks', keys: ['thanks', 'thank you', 'thank', 'dhonnobad', 'ধন্যবাদ', 'থ্যাংকস'],
-      steps: () => [{ say: ['আরে, এ আর এমন কী! ভালো থেকো।', 'Ah, it was nothing! Take care.'] }] },
+      steps: () => [{ say: ['এ তো আমার কাজই। ভালো থেকো, মন দিয়ে পড়ো।', 'Just doing my job. Take care, and study well.'] }] },
   ];
   const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9ঀ-৿ ]+/g, ' ').replace(/\s+/g, ' ').trim();
   /* the answer whose words fit the question best; a slip of one letter in a long word still counts */
@@ -7004,28 +7054,13 @@ const Guide = (() => {
     return best;
   }
 
-  /* ----- his voice: the device's own speech in his language, the most natural voice it has, set low and unhurried ----- */
-  const canSpeak = () => 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
-  const MAN = /\bmale\b|pradeep|bashkar|david|george|daniel|james|ryan|guy\b|mark\b|thomas|prabhat|ravi|william|christopher|eric\b|arthur|oliver|rishi/i;
-  const isMan = v => MAN.test(v.name) && !/female/i.test(v.name);
-  function voiceFor(lang) {
-    let all = []; try { all = window.speechSynthesis.getVoices() || []; } catch (e) { /* no voices */ }
-    const pool = all.filter(v => (lang === 'bn' ? /^bn/i : /^en/i).test(v.lang)); if (!pool.length) return null;
-    const score = v => (/natural|neural|premium|enhanced/i.test(v.name) ? 8 : 0) + (isMan(v) ? 4 : 0) + (lang === 'bn' ? (/^bn[-_]BD/i.test(v.lang) ? 2 : 0) : /^en[-_]IN/i.test(v.lang) ? 2 : /^en[-_]GB/i.test(v.lang) ? 1 : 0) + (v.localService === false ? 0 : 1);
-    return pool.slice().sort((a, b) => score(b) - score(a))[0];
-  }
-  function hush() { clearTimeout(talkT); if (root) root.classList.remove('tg-talk'); if (canSpeak()) try { window.speechSynthesis.cancel(); } catch (e) { /* nothing was being said */ } }
+  /* ----- his voice: his own low murmur, made by the site's sound code (never the device's reading voice). While it lasts he
+     nods along. With the sound off the words are still in the voice box. ----- */
+  function hush() { clearTimeout(talkT); if (root) root.classList.remove('tg-talk'); Sound.shh(); }
   function speak(text) {
     hush(); if (!text) return;
-    const quiet = () => root.classList.remove('tg-talk');
-    root.classList.add('tg-talk'); talkT = setTimeout(quiet, Math.min(11000, 800 + text.length * 70));   // his mouth moves for about as long as the words take
-    if (!Sound.on || !canSpeak()) return;
-    const v = voiceFor(tl); if (!v) return;   // no voice for his language on this device: the words stay in the bubble
-    try {
-      const u = new window.SpeechSynthesisUtterance(text);
-      u.voice = v; u.lang = v.lang; u.pitch = isMan(v) ? 0.92 : 0.72; u.rate = 0.95; u.onend = u.onerror = () => { clearTimeout(talkT); quiet(); };
-      window.speechSynthesis.speak(u);
-    } catch (e) { /* the words are still in the bubble */ }
+    const secs = Sound.say(text); root.lastSaid = text; if (secs) root.spoke = (root.spoke || 0) + 1;   // the two notes on `root` are for the site's tests
+    root.classList.add('tg-talk'); talkT = setTimeout(() => root.classList.remove('tg-talk'), Math.max(900, secs * 1000));
   }
 
   /* ----- where he stands, and where he looks ----- */
@@ -7033,38 +7068,35 @@ const Guide = (() => {
     if (walk && !reducedMotion() && (Math.abs(x - at.x) > 4 || Math.abs(b - at.b) > 4)) { root.classList.add('tg-walk'); clearTimeout(walkT); walkT = setTimeout(() => root.classList.remove('tg-walk'), 720); }
     at = { x, b }; who.style.setProperty('--x', x.toFixed(1) + 'px'); who.style.setProperty('--b', b.toFixed(1) + 'px');
   }
-  /* his corner. At rest he only peeps over the bottom edge of the screen (head and glasses), so he takes almost no room; he
-     comes all the way up when he is saying something. Over the footer's panel he ducks out of sight, so he never covers its
-     words. While the question box is open he stands in the corner, above the on-screen keyboard. His place does not follow the
-     scrolling, so there is nothing to lag behind it. */
-  const peeping = () => mode === 'rest' && bub.hidden;
+  /* his corner, bottom left. At rest he is small and sits on the bottom edge of the screen, whole and in view; with something
+     to say he is his full size in the same corner. Over the footer's panel he goes down out of sight, so he never covers its
+     words. While the question box is open he stays above the on-screen keyboard. His place does not follow the scrolling, so
+     there is nothing to lag behind it. */
+  const resting = () => mode === 'rest' && bub.hidden;
+  const pose = () => root.classList.toggle('tg-rest', resting());
   function homeSpot() {
-    if (mode === 'ask') { const vv = window.visualViewport; return { x: 10, b: 10 + (vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0) }; }
-    const th = fig.offsetHeight;
-    return peeping() ? { x: 6, b: duck ? -(th + 24) : -Math.round(th * 0.44) } : { x: 10, b: 10 };
+    if (mode === 'ask') { const vv = window.visualViewport; return { x: 8, b: vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0 }; }
+    return resting() ? { x: 6, b: duck ? -(fig.offsetHeight + 24) : -4 } : { x: 8, b: 0 };
   }
-  const goHome = walk => { const h = homeSpot(); place(h.x, h.b, walk); };
-  /* x, y: a point on the screen. With nothing given he looks straight out at the visitor. */
-  function look(x, y) {
-    if (x == null) { fig.style.setProperty('--px', 0); fig.style.setProperty('--py', 0); fig.style.setProperty('--tilt', 0); return; }
-    const r = fig.getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height * 0.34), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 140), s = flip ? -1 : 1;
-    fig.style.setProperty('--px', (s * dx / d * k * 5.2).toFixed(2)); fig.style.setProperty('--py', (dy / d * k * 4.6).toFixed(2)); fig.style.setProperty('--tilt', (s * dx / d * k * 4).toFixed(2));
+  const goHome = walk => { pose(); const h = homeSpot(); place(h.x, h.b, walk); };
+  /* x: a point across the screen he leans towards, a little. With nothing given he sits straight. */
+  function look(x) {
+    if (x == null) { fig.style.setProperty('--tilt', 0); return; }
+    const r = fig.getBoundingClientRect(), dx = x - (r.left + r.width / 2);
+    fig.style.setProperty('--tilt', (Math.max(-1, Math.min(1, dx / 320)) * 3).toFixed(2));
   }
   const wake = () => { lastAct = Date.now(); root.classList.remove('tg-doze'); };
   const perk = () => { root.classList.add('tg-alert'); clearTimeout(alertT); alertT = setTimeout(() => root.classList.remove('tg-alert'), 800); };
-  function blinkSoon() {
-    clearTimeout(blinkT);
-    blinkT = setTimeout(() => { if (shown && !root.classList.contains('tg-doze')) { root.classList.add('tg-blink'); setTimeout(() => root.classList.remove('tg-blink'), 150); } blinkSoon(); }, 2600 + Math.random() * 3600);
-  }
 
-  /* ----- the speech bubble ----- */
+  /* ----- the voice box ----- */
   /* which side of him the words sit on, how wide they may be, and whether the bubble rises from his head or hangs down beside
      him: whichever keeps it on the screen and off the button he is pointing at (avoid: that button's place on the screen) */
   function layBubble(avoid) {
     const vw = window.innerWidth, vh = window.innerHeight, tw = fig.offsetWidth, th = fig.offsetHeight, right = vw - (at.x + tw) - 22, left = at.x - 22, side = right >= 190 || right >= left ? 'r' : 'l';
-    root.dataset.side = side; who.style.setProperty('--bw', Math.max(150, Math.min(320, side === 'r' ? right : left)) + 'px');
+    root.dataset.side = side; flip = side === 'l'; root.classList.toggle('tg-flip', flip);   // he faces his words
+    who.style.setProperty('--bw', Math.max(150, Math.min(380, side === 'r' ? right : left)) + 'px');
     const top = vh - at.b - tabH() - th, h = bub.offsetHeight, w = bub.offsetWidth, x0 = side === 'r' ? at.x + tw + 14 : at.x - 14 - w;
-    const up = { t: top + th * 0.54 - h, b: top + th * 0.54 }, down = { t: top + th * 0.1, b: top + th * 0.1 + h };
+    const up = { t: top + th * 0.42 - h, b: top + th * 0.42 }, down = { t: top + th * 0.08, b: top + th * 0.08 + h };
     const bad = o => (avoid && x0 < avoid.right && x0 + w > avoid.left && o.t < avoid.bottom + 6 && o.b > avoid.top - 6 ? 1 : 0) + (o.t >= barH() + 6 && o.b <= vh - 4 ? 0 : 2);   // off the screen is worse than over the button
     root.dataset.v = bad(down) < bad(up) ? 'down' : 'up';
     return side;
@@ -7072,11 +7104,11 @@ const Guide = (() => {
   function bubble(text, buttons) {
     clearTimeout(hideT);
     bub.innerHTML = `<p class="tg-say" lang="${tl}"></p><div class="tg-acts">${buttons || ''}</div>`; $('.tg-say', bub).textContent = text;
-    bub.hidden = false; layBubble();
+    bub.hidden = false; pose(); layBubble();
   }
-  const noBubble = () => { clearTimeout(hideT); bub.hidden = true; };
+  const noBubble = () => { clearTimeout(hideT); bub.hidden = true; pose(); };
   /* something he says from his corner, which goes away by itself */
-  function remark(text, buttons, ms) { bubble(text, buttons); speak(text); hideT = setTimeout(() => { if (mode === 'rest') noBubble(); }, ms || 8000); }
+  function remark(text, buttons, ms) { bubble(text, buttons); goHome(true); layBubble(); speak(text); hideT = setTimeout(() => { if (mode === 'rest') { noBubble(); goHome(true); } }, ms || 8000); }
   /* his greeting, from the organisers' design */
   const hello = () => { wake(); remark(L(T.hello), `<button type="button" class="tg-btn" data-ask>${L(T.askMe)}</button><span class="tg-tip">${L(T.orTap)}</span>`, 9000); };
 
@@ -7118,7 +7150,7 @@ const Guide = (() => {
   /* how: 'bye' he says he is going back to his corner; 'quiet' he just goes */
   function endTour(how) {
     if (!tour) return; tour = null; mode = 'rest'; root.dataset.mode = 'rest'; ring.hidden = true; noBubble(); hush(); flip = false; root.classList.remove('tg-flip');
-    fig.style.setProperty('--arm', 0); look(); wake(); goHome(true);
+    look(); wake(); goHome(true);
     if (how === 'bye') { Sound.play('good'); remark(L(T.bye), '', 6500); }
   }
   /* say this step's words and go and point at its button. found: what the step's finder gave (a button, or a button to open first) */
@@ -7135,11 +7167,11 @@ const Guide = (() => {
     if (tour.said !== say) { tour.said = say; bubble(say, `<button type="button" class="tg-btn" data-next>${label}</button><button type="button" class="tg-x" data-stop>${L(T.stop)}</button>`); speak(say); }
     aim(true);
   }
-  /* keep the glow on the button, and stand next to it pointing */
+  /* keep the glow on the button, and stand next to it; a small arrow on the glow points at the button from his side */
   function aim(fresh) {
     const el = tour && tour.el;
-    if (!el || !el.isConnected) { ring.hidden = true; fig.style.setProperty('--arm', 0); if (fresh) { look(); layBubble(); } return; }
-    let r = el.getBoundingClientRect(); const vw = window.innerWidth, vh = window.innerHeight, pad = 6, tw = fig.offsetWidth, th = fig.offsetHeight, gap = 14;
+    if (!el || !el.isConnected) { ring.hidden = true; if (fresh) { look(); layBubble(); } return; }
+    let r = el.getBoundingClientRect(); const vw = window.innerWidth, vh = window.innerHeight, pad = 6, tw = fig.offsetWidth, th = fig.offsetHeight, gap = 28;
     /* the room he needs under or over the button: his own height, or his bubble's if that is taller */
     const need = Math.max(th, bub.offsetHeight + th * 0.12) + gap + 8, cramped = () => vh - r.bottom < need && r.top - barH() < need;
     if (fresh && (r.top < barH() + 8 || r.bottom > vh - 8 || cramped()) && !el.closest('.bar, .dash-top')) {
@@ -7157,19 +7189,14 @@ const Guide = (() => {
     if (vh - r.bottom >= need) top = r.bottom + gap; else if (r.top - barH() >= need) top = r.top - gap - th; else if (r.bottom + gap + th <= vh - 8) top = r.bottom + gap; else { top = vh - th - 8; x = cx < vw / 2 ? vw - tw - 8 : 8; }
     if (vw - (x + tw) - 22 < 190 && x - 22 < 190) x = cx < vw / 2 ? 8 : vw - tw - 8;   // on a narrow screen he keeps to one edge, so his words have room beside him
     place(x, vh - top - th - tabH(), true);
-    const side = layBubble(r), mid = x + tw / 2;
-    flip = cx < mid - 8 ? true : cx > mid + 8 ? false : side === 'r'; root.classList.toggle('tg-flip', flip);
-    /* his pointing arm turns from the shoulder towards the nearest part of the button */
-    const sx = x + tw * (flip ? 64 : 136) / 200, sy = top + th * 0.6, tx = Math.max(r.left + Math.min(10, r.width / 2), Math.min(r.right - Math.min(10, r.width / 2), sx)), ty = Math.max(r.top, Math.min(r.bottom, sy));
-    let deg = Math.atan2(-(tx - sx) * (flip ? -1 : 1), ty - sy) * 180 / Math.PI; if (deg > 0) deg -= 360;
-    fig.style.setProperty('--arm', deg.toFixed(1));
-    const s = flip ? -1 : 1, dx = tx - mid, dy = ty - (top + th * 0.34), d = Math.hypot(dx, dy) || 1;
-    fig.style.setProperty('--px', (s * dx / d * 5.2).toFixed(2)); fig.style.setProperty('--py', (dy / d * 4.6).toFixed(2)); fig.style.setProperty('--tilt', (s * dx / d * 4).toFixed(2));
+    ring.dataset.from = top >= r.bottom ? 'below' : top + th <= r.top ? 'above' : '';
+    layBubble(r);
+    fig.style.setProperty('--tilt', (Math.max(-1, Math.min(1, (cx - (x + tw / 2)) / 200)) * 3).toFixed(2));   // he leans towards the button
   }
 
   /* what an "at" step found: a thing to point at, or a button that has to be opened first, or nothing */
   const findAt = st => { const got = st.at(); return !got ? null : got.nodeType ? { el: got } : got; };
-  /* ----- five times a second: is he allowed on this screen, should he doze, and has the page or button changed ----- */
+  /* ----- five times a second: is he allowed on this screen, has he been left alone, and has the page or button changed ----- */
   function tick() {
     const ok = !off && !document.body.classList.contains('is-admin') && !document.body.classList.contains('intro-on') && !$('#examp.in-exam') && !$('.earthview');
     if (ok !== shown) {
@@ -7177,12 +7204,12 @@ const Guide = (() => {
       if (!ok) { if (mode === 'tour') endTour('quiet'); closeAsk(); noBubble(); hush(); } else { wake(); goHome(); }
     }
     if (!shown) return;
-    root.classList.toggle('tg-peek', peeping());
+    pose();
     if (mode === 'rest') { if (bub.hidden && Date.now() - lastAct > 14000) root.classList.add('tg-doze'); goHome(true); return; }
     if (mode !== 'tour' || Date.now() < tour.hold) return;
     const st = tour.steps[tour.i];
     if (st.nav) {
-      if (routeIs(st.nav)) { if (!tour.fresh) { tour.hold = Date.now() + (reducedMotion() ? 200 : WAVE_SWAP + 520); noBubble(); hush(); fig.style.setProperty('--arm', 0); } step(); if (tour) tick(); return; }
+      if (routeIs(st.nav)) { if (!tour.fresh) { tour.hold = Date.now() + (reducedMotion() ? 200 : WAVE_SWAP + 520); noBubble(); hush(); } step(); if (tour) tick(); return; }
       const r = (st.via || navLink)(st.nav); if (tour.fresh || r.el !== tour.el) showStep(r);
     } else if (st.on && !routeIs(st.on)) { if (++tour.lost > 8) endTour('quiet'); return; }   // the visitor went somewhere else: he stops
     else if (st.at) {
@@ -7206,13 +7233,11 @@ const Guide = (() => {
           <div class="tg-foot"><button type="button" class="tg-x" data-hide></button><button type="button" class="tg-x" data-close></button></div>
         </form>
         <div class="tg-bub" role="status" hidden></div>
-        <button type="button" class="tg-fig"><span class="tg-zz" aria-hidden="true">z z</span><span class="tg-flipper">${TIGER_SVG}</span></button>
-        <span class="tg-paw tg-paw-l"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2.500 23V12.500C2.500 6 8 1.500 15 1.500S27.500 6 27.500 12.500V23z" fill="#fff4dc" stroke="#e2c79a" stroke-width="1.500"/><path d="M10.500 6.500v7M15 5.500v8M19.500 6.500v7" fill="none" stroke="#e2c79a" stroke-width="1.700" stroke-linecap="round"/></svg></span><span class="tg-paw tg-paw-r"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2.500 23V12.500C2.500 6 8 1.500 15 1.500S27.500 6 27.500 12.500V23z" fill="#fff4dc" stroke="#e2c79a" stroke-width="1.500"/><path d="M10.500 6.500v7M15 5.500v8M19.500 6.500v7" fill="none" stroke="#e2c79a" stroke-width="1.700" stroke-linecap="round"/></svg></span>
+        <button type="button" class="tg-fig"><span class="tg-lean"><span class="tg-flipper"><img class="tg-img" src="${ROOT}media/tiger.webp" width="620" height="714" alt="" decoding="async" draggable="false"></span></span></button>
       </div>`;
     document.body.appendChild(root);
     root.guideFor = q => { const g = match(q); return g ? g.id : ''; };   // which answer a question leads to (the site's tests read this)
     who = $('.tg-who', root); fig = $('.tg-fig', root); bub = $('.tg-bub', root); ring = $('.tg-ring', root); ask = $('.tg-ask', root); paintAsk();
-    if (canSpeak()) try { window.speechSynthesis.getVoices(); } catch (e) { /* the list arrives later, or never */ }
 
     /* one tap: hello. Two quick taps, or Enter: the question box. While he is showing something, a tap makes him say it again. */
     fig.addEventListener('click', e => {
@@ -7241,14 +7266,14 @@ const Guide = (() => {
     let pt = null, queued = false;
     const later = fn => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; fn(); }); };
     const rest = ms => { clearTimeout(lookT); lookT = setTimeout(() => { if (mode !== 'tour') look(); }, ms); };
-    document.addEventListener('pointermove', e => { if (!shown || mode === 'tour' || e.pointerType !== 'mouse') return; pt = e; later(() => { wake(); look(pt.clientX, pt.clientY); rest(2600); }); }, { passive: true });
-    document.addEventListener('pointerdown', e => { if (!shown || mode === 'tour' || e.pointerType === 'mouse') return; wake(); look(e.clientX, e.clientY); rest(2400); }, { passive: true, capture: true });
+    document.addEventListener('pointermove', e => { if (!shown || mode === 'tour' || e.pointerType !== 'mouse') return; pt = e; later(() => { wake(); look(pt.clientX); rest(2600); }); }, { passive: true });
+    document.addEventListener('pointerdown', e => { if (!shown || mode === 'tour' || e.pointerType === 'mouse') return; wake(); look(e.clientX); rest(2400); }, { passive: true, capture: true });
     window.addEventListener('scroll', () => { if (!shown) return; later(() => { if (mode === 'tour') { if (tour && tour.el) aim(); return; } if (root.classList.contains('tg-doze') || Date.now() - lastAct > 1500) { perk(); look(); } wake(); }); }, { passive: true });
     const refit = () => { if (!shown) return; if (mode === 'tour') { if (tour) { tour.box = null; if (tour.el) aim(); } } else goHome(); if (!bub.hidden) layBubble(tour && tour.el ? tour.el.getBoundingClientRect() : null); };
     window.addEventListener('resize', refit); if (window.visualViewport) window.visualViewport.addEventListener('resize', refit);
     /* is the footer's panel under his corner? then he stays down */
     { const card = $('#site .foot-card'); if (card && 'IntersectionObserver' in window) new IntersectionObserver(es => { duck = es[es.length - 1].isIntersecting; }, { rootMargin: '0px 0px -52px 0px' }).observe(card); }
-    blinkSoon(); setInterval(tick, 200); tick();
+    setInterval(tick, 200); tick();
   }
   return { start };
 })();
