@@ -459,10 +459,10 @@ details.qa p{padding:0 0 14px;max-width:62ch}
 .foot-social img{width:30px;height:30px;display:block}
 .foot small{color:#dbe6f8;display:block;font-size:.88rem}
 .foot-base{display:flex;flex-direction:column;gap:12px;margin-top:16px;padding-top:18px;border-top:1px solid rgba(255,255,255,.16)}
-.foot-legal{display:flex;flex-wrap:wrap;gap:4px 15px;padding-right:58px}   /* room on the right for the compass button, which sits over this corner at the end of a page */
+.foot-legal{display:flex;flex-wrap:wrap;gap:4px 15px;padding-left:58px}   /* room on the left for the compass button, which sits over this corner at the end of a page */
 .foot-legal a{padding:5px 0;font-size:.88rem;color:#dfe9f9}
 @media(min-width:740px){
-  .foot-legal{padding-right:24px}
+  .foot-legal{padding-left:24px}
   .foot{padding:0 16px 16px}
   .foot-card{border-radius:22px;padding:52px clamp(28px,5vw,72px) 26px}
   .foot-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px 72px}
@@ -480,7 +480,9 @@ details.qa p{padding:0 0 14px;max-width:62ch}
 .prose h2{margin:22px 0 8px;font-size:1.2rem}.prose h2:first-child{margin-top:0}.prose p{margin:0 0 9px;max-width:68ch}
 .sitemap{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:22px 28px}
 .sitemap h2{font-size:1.1rem;margin:0 0 6px}.sitemap a{display:block;padding:7px 0;color:var(--ocean);text-decoration:none;font-weight:500}
-.north{position:fixed;right:14px;bottom:calc(18px + var(--tab-h));z-index:35;width:54px;height:54px;border-radius:50%;border:0;background:#fff;color:var(--abyss);box-shadow:0 10px 26px -8px rgba(0,0,0,.6);cursor:pointer;display:grid;place-content:center}
+.north{position:fixed;left:14px;bottom:calc(18px + var(--tab-h));z-index:35;width:54px;height:54px;border-radius:50%;border:0;background:#fff;color:var(--abyss);box-shadow:0 10px 26px -8px rgba(0,0,0,.6);cursor:pointer;display:grid;place-content:center;opacity:0;visibility:hidden;transform:translateY(14px) scale(.9);transition:opacity .28s var(--ease),transform .28s var(--ease),visibility 0s .28s}
+.north.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+@media(prefers-reduced-motion:reduce){.north{transition:none}}
 .north svg{transform:rotate(var(--turn,0deg))}
 #toasts{position:fixed;left:0;right:0;bottom:calc(18px + var(--tab-h));z-index:90;display:grid;justify-items:center;gap:8px;pointer-events:none;padding:0 16px}
 .toast{background:var(--abyss);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;box-shadow:0 14px 34px -10px rgba(0,0,0,.6);transition:opacity var(--m-std) var(--ease),transform var(--m-std) var(--ease);animation:toastIn var(--m-std) var(--ease) both;max-width:520px;border:1px solid rgba(255,255,255,.2)}
@@ -1005,21 +1007,27 @@ html.ev-open{overflow:hidden}
 
 /* ---------- the guide tiger: he rests in the bottom left corner, and walks to a button to point at it ---------- */
 .tg{--tw:104px}
-.tg-who{position:fixed;left:0;bottom:0;z-index:60;width:var(--tw);transform:translate3d(var(--x,8px),calc((var(--b,0px) + var(--tab-h)) * -1),0);pointer-events:none}
+.tg-who{position:fixed;left:0;bottom:0;z-index:60;width:var(--tw);transform:translate3d(var(--x,8px),calc((var(--b,0px) + var(--tab-h)) * -1),0);pointer-events:none;will-change:transform}
 .tg-walk .tg-who{transition:transform .55s var(--ease-io)}
 /* the figure: full size while he has something to say; at rest he sits small in the corner, anchored to the bottom left */
-.tg-fig{position:relative;display:block;width:var(--tw);padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:14px;-webkit-user-select:none;user-select:none;transform-origin:0 100%;transition:transform .4s var(--ease)}
+.tg-fig{position:relative;display:block;width:var(--tw);padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:14px;-webkit-user-select:none;user-select:none;transform-origin:100% 100%;transition:transform .4s var(--ease)}
 .tg-fig:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
 .tg-rest .tg-fig{transform:scale(.72)}
 .tg-rest.tg-doze .tg-fig{transform:scale(.72) translateY(7%)}
-.tg-lean{display:block;transform:rotate(calc(var(--tilt,0) * 1deg));transform-origin:50% 100%;transition:transform .35s ease-out}
+.tg-lean{display:block;transform:rotate(calc(var(--tilt,0) * 1deg));transform-origin:50% 100%;transition:transform .35s ease-out;will-change:transform}
+/* small movements of the whole figure, each on its own property so they never fight the lean or the mirror: a hop when he is
+   greeted, a bob while he walks to a button */
+.tg-hop .tg-lean{animation:tgHop .52s var(--ease)}
+.tg-walk .tg-lean{animation:tgBob .26s ease-in-out infinite alternate}
+@keyframes tgHop{0%,100%{translate:0 0}35%{translate:0 -9%}70%{translate:0 0}85%{translate:0 -2.5%}}
+@keyframes tgBob{from{translate:0 0}to{translate:0 -2.6%}}
 .tg-alert .tg-lean{transform:translateY(-4px) rotate(calc(var(--tilt,0) * 1deg))}
 .tg-flipper{display:block}
 .tg-flip .tg-flipper{transform:scaleX(-1)}
 .tg-img{display:block;width:100%;height:auto;transform-origin:50% 100%;filter:drop-shadow(0 5px 7px rgba(2,12,36,.34));animation:tgBreathe 4.2s ease-in-out infinite;-webkit-user-drag:none}
 .tg-doze .tg-img{animation-duration:6s}
 .tg-talk .tg-img{animation:tgSpeak .38s ease-in-out infinite alternate}
-@keyframes tgBreathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.014)}}
+@keyframes tgBreathe{0%,100%{transform:scaleY(1) rotate(-.45deg)}50%{transform:scaleY(1.014) rotate(.45deg)}}
 @keyframes tgSpeak{from{transform:rotate(-.9deg)}to{transform:rotate(1deg) translateY(-1.5%)}}
 
 .tg-bub,.tg-ask{position:absolute;background:#fff;color:#0b3d8f;border-radius:18px;filter:drop-shadow(0 4px 9px rgba(2,12,36,.38));pointer-events:auto;animation:tgPop .2s var(--ease) both}
@@ -1037,8 +1045,8 @@ html.ev-open{overflow:hidden}
 .tg-tip{font:500 .86rem/1.2 var(--body);color:#4b6088}
 .tg-btn:focus-visible,.tg-x:focus-visible,.tg-go:focus-visible,.tg-chips button:focus-visible{outline:3px solid #0b3d8f;outline-offset:2px}
 /* the question box, above him in his corner */
-.tg-ask{left:0;bottom:calc(100% + 14px);width:min(336px,calc(100vw - 20px));padding:14px 14px 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;transform-origin:0 100%}
-.tg-ask::after{content:"";position:absolute;left:26px;bottom:-12px;width:22px;height:14px;background:#fff;clip-path:polygon(0 0,100% 0,30% 100%)}
+.tg-ask{right:0;bottom:calc(100% + 14px);width:min(336px,calc(100vw - 20px));padding:14px 14px 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;transform-origin:100% 100%}
+.tg-ask::after{content:"";position:absolute;right:26px;bottom:-12px;width:22px;height:14px;background:#fff;clip-path:polygon(0 0,100% 0,70% 100%)}
 .tg-ask label{font:700 1.02rem/1.2 var(--body)}
 .tg-row{display:flex;gap:8px}
 .tg-row input{flex:1;min-width:0;height:46px;padding:0 12px;border:1.5px solid #c5d4ea;border-radius:12px;background:#fff;color:#04214f;font:500 1rem/1 var(--body)}
@@ -1051,7 +1059,9 @@ html.ev-open{overflow:hidden}
 .tg-foot{display:flex;justify-content:space-between;margin-top:-2px}
 @keyframes tgPop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 /* the glow on the button he is pointing at; the rest of the page dims a little, the way a game's tutorial does */
-.tg-ring{position:fixed;left:0;top:0;z-index:57;pointer-events:none;border-radius:14px;box-shadow:0 0 0 3px #9ad96f,0 0 18px 4px rgba(154,217,111,.6);animation:tgGlow 1s ease-in-out infinite alternate}
+.tg-ring{position:fixed;left:0;top:0;z-index:57;pointer-events:none;border-radius:14px;box-shadow:0 0 0 3px #9ad96f}
+/* the glow itself is drawn once and only fades in and out, which costs a phone almost nothing */
+.tg-halo{position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 24px 9px rgba(154,217,111,.8);animation:tgGlow 1s ease-in-out infinite alternate;will-change:opacity}
 .tg-ring::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 200vmax rgba(2,12,36,.36)}
 /* his words are typed in a letter at a time; the line keeps its full size from the start, so the voice box never jumps */
 .tg-c{opacity:0}.tg-c.on{opacity:1}
@@ -1067,10 +1077,10 @@ html.ev-open{overflow:hidden}
 .tg-ring[data-from="below"]::after{display:block;top:calc(100% + 5px);border-top-width:0;border-bottom:11px solid #f59a23;--n:5px}
 .tg-ring[data-from="above"]::after{display:block;bottom:calc(100% + 5px);border-bottom-width:0;border-top:11px solid #f59a23;--n:-5px}
 @keyframes tgNudge{from{transform:translateY(0)}to{transform:translateY(var(--n,5px))}}
-@keyframes tgGlow{from{box-shadow:0 0 0 3px #9ad96f,0 0 6px 0 rgba(154,217,111,.35)}to{box-shadow:0 0 0 3px #9ad96f,0 0 24px 9px rgba(154,217,111,.8)}}
+@keyframes tgGlow{from{opacity:.3}to{opacity:1}}
 @media(max-width:739px){.tg{--tw:78px}.tg-bub{font-size:.95rem;padding:10px 12px 11px}}
 @media(hover:hover){.tg-btn:hover{background:#052057}.tg-chips button:hover{border-color:#0b3d8f;background:#fff}.tg-go:hover{background:#86cf58}}
-@media(prefers-reduced-motion:reduce){.tg-fig,.tg-lean{transition:none}.tg-img,.tg-talk .tg-img,.tg-ring,.tg-ring::after,.tg-bub,.tg-ask{animation:none}.tg-walk .tg-who{transition:none}}
+@media(prefers-reduced-motion:reduce){.tg-fig,.tg-lean{transition:none}.tg-img,.tg-talk .tg-img,.tg-halo,.tg-ring::after,.tg-bub,.tg-ask,.tg-hop .tg-lean,.tg-walk .tg-lean{animation:none}.tg-walk .tg-who{transition:none}}
 @media print{.tg{display:none !important}}
 /* ---------- the language switch: two flags side by side, the chosen one filled in ---------- */
 .lang-sw{display:inline-flex;flex:none;padding:3px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
@@ -1102,7 +1112,7 @@ html.ev-open{overflow:hidden}
 .pt-card{display:block;flex:none;width:min(clamp(150px,18vw,250px),calc((100% - 2 * var(--pg)) / 3));border-radius:3.08% / 11.46%}
 .pt-card img{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none}
 .pt-card:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
-@media(min-width:1200px){.foot-legal{padding-right:0}}
+@media(min-width:1200px){.foot-legal{padding-left:0}}
 
 </style>
 </head>
@@ -6848,7 +6858,7 @@ ADMIN['admin-site'] = main => {
    and a clipboard in the other. The picture is their design sheet's tiger with the arm it was missing drawn back in. He
    speaks in a white voice box beside his head, as on the sheet.
 
-   Resting: he sits small in the bottom left corner with his clipboard, whole and in view, and says nothing by himself. He is
+   Resting: he sits small in the bottom right corner with his clipboard, whole and in view, and says nothing by himself. He is
    never drawn large over the page. He does not move with the scrolling. A scroll, a mouse or a touch gets his attention: he
    leans a little towards the mouse, or towards where a finger landed. One tap and he says hello; a double-tap (or Enter)
    opens a small box to type a question in. Over the footer's panel he goes down out of the way.
@@ -6864,7 +6874,7 @@ ADMIN['admin-site'] = main => {
    turns on his real voice: recorded lines (media/voice), never the device's reading voice. See "how he speaks" below. */
 const Guide = (() => {
   let root, who, fig, bub, ring, ask, mode = 'rest', tour = null, off = false, shown = false, flip = false, duck = false, tl = 'bn';
-  let at = { x: 8, b: 0 }, lastAct = 0, lastClick = 0, lookT = 0, talkT = 0, walkT = 0, clickT = 0, hideT = 0, alertT = 0;
+  let at = { x: -200, b: 0 }, lastAct = 0, lastClick = 0, lookT = 0, talkT = 0, walkT = 0, clickT = 0, hideT = 0, alertT = 0;
   try { off = sessionStorage.getItem('bgeo-tg-off') === '1'; if (localStorage.getItem('bgeo-tg-lang') === 'en') tl = 'en'; } catch (e) { /* storage may be blocked */ }
   const L = pair => (Array.isArray(pair) ? pair[tl === 'bn' ? 0 : 1] : pair);
 
@@ -7078,17 +7088,19 @@ const Guide = (() => {
   /* ----- where he stands, and where he looks ----- */
   function place(x, b, walk) {
     if (walk && !reducedMotion() && (Math.abs(x - at.x) > 4 || Math.abs(b - at.b) > 4)) { root.classList.add('tg-walk'); clearTimeout(walkT); walkT = setTimeout(() => root.classList.remove('tg-walk'), 720); }
+    if (Math.abs(x - at.x) < 0.05 && Math.abs(b - at.b) < 0.05) return;   // nothing to move: leave the page alone
     at = { x, b }; who.style.setProperty('--x', x.toFixed(1) + 'px'); who.style.setProperty('--b', b.toFixed(1) + 'px');
   }
-  /* his corner, bottom left. At rest he is small and sits on the bottom edge of the screen, whole and in view; with something
+  /* his corner, bottom right. At rest he is small and sits on the bottom edge of the screen, whole and in view; with something
      to say he is his full size in the same corner. Over the footer's panel he goes down out of sight, so he never covers its
      words. While the question box is open he stays above the on-screen keyboard. His place does not follow the scrolling, so
      there is nothing to lag behind it. */
   const resting = () => mode === 'rest' && bub.hidden;
-  const pose = () => root.classList.toggle('tg-rest', resting());
+  const pose = () => { const r = resting(); root.classList.toggle('tg-rest', r); if (r && !flip) { flip = true; root.classList.add('tg-flip'); } };   // in his corner he faces the page
   function homeSpot() {
-    if (mode === 'ask') { const vv = window.visualViewport; return { x: 8, b: vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0 }; }
-    return resting() ? { x: 6, b: duck ? -(fig.offsetHeight + 24) : -4 } : { x: 8, b: 0 };
+    const right = m => document.documentElement.clientWidth - fig.offsetWidth - m;   // his box is as wide when he is small: he shrinks towards this corner
+    if (mode === 'ask') { const vv = window.visualViewport; return { x: right(8), b: vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0 }; }
+    return resting() ? { x: right(6), b: duck ? -(fig.offsetHeight + 24) : -4 } : { x: right(8), b: 0 };
   }
   const goHome = walk => { pose(); const h = homeSpot(); place(h.x, h.b, walk); };
   /* x: a point across the screen he leans towards, a little. With nothing given he sits straight. */
@@ -7122,7 +7134,8 @@ const Guide = (() => {
   /* something he says from his corner, which goes away by itself */
   function remark(text, buttons, ms) { bubble(text, buttons); bub.dataset.raw = text; goHome(true); layBubble(); speak($('.tg-say', bub), text); hideT = setTimeout(() => { if (mode === 'rest') { noBubble(); goHome(true); } }, ms || 8000); }
   /* his greeting */
-  const hello = () => { wake(); remark(L(T.hello), `<button type="button" class="tg-btn" data-ask>${L(T.askMe)}</button><span class="tg-tip">${L(T.orTap)}</span>`, 9000); };
+  const hop = () => { root.classList.remove('tg-hop'); void root.offsetWidth; root.classList.add('tg-hop'); setTimeout(() => root.classList.remove('tg-hop'), 600); };
+  const hello = () => { wake(); hop(); remark(L(T.hello), `<button type="button" class="tg-btn" data-ask>${L(T.askMe)}</button><span class="tg-tip">${L(T.orTap)}</span>`, 9000); };
 
   /* ----- the question box ----- */
   function paintAsk() {
@@ -7162,7 +7175,7 @@ const Guide = (() => {
   }
   /* how: 'bye' he says he is going back to his corner; 'quiet' he just goes */
   function endTour(how) {
-    if (!tour) return; tour = null; mode = 'rest'; root.dataset.mode = 'rest'; ring.hidden = true; noBubble(); hush(); flip = false; root.classList.remove('tg-flip');
+    if (!tour) return; tour = null; mode = 'rest'; root.dataset.mode = 'rest'; ring.hidden = true; noBubble(); hush();
     look(); wake(); goHome(true);
     if (how === 'bye') { Sound.play('good'); remark(L(T.bye), '', 6500); }
   }
@@ -7235,7 +7248,7 @@ const Guide = (() => {
   function start() {
     if (root) return;
     root = document.createElement('div'); root.className = 'tg'; root.id = 'tg'; root.hidden = true; root.dataset.mode = 'rest'; root.dataset.side = 'r'; root.dataset.v = 'up';
-    root.innerHTML = `<div class="tg-ring" hidden></div>
+    root.innerHTML = `<div class="tg-ring" hidden><i class="tg-halo"></i></div>
       <div class="tg-who">
         <form class="tg-ask" hidden novalidate aria-label="Ask the guide">
           <label for="tg-q"></label>
@@ -7346,11 +7359,12 @@ async function boot() {
     if (e.target.closest('a.btn, button.btn, .iconbtn, .menu a, .bar-links a, .brand, .door, .nextup, .adm-nav a, .adm-side-foot a, .foot a, summary, .mini')) Sound.play('tap');
   }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
-  /* the compass button: its needle turns as you scroll, and a tap takes you back north (to the top) */
+  /* the compass button, bottom left: it only comes in once the visitor is well down the page (a screen and a half), its
+     needle turns with the scrolling, and a tap takes you back north (to the top) */
   const north = $('#north'); let queued = false;
   window.addEventListener('scroll', () => {
     if (queued) return; queued = true;
-    requestAnimationFrame(() => { queued = false; const y = window.scrollY || 0; north.hidden = y < 500 || document.body.classList.contains('is-admin'); north.style.setProperty('--turn', ((y * 0.3) % 360) + 'deg');
+    requestAnimationFrame(() => { queued = false; const y = window.scrollY || 0; north.hidden = document.body.classList.contains('is-admin'); north.classList.toggle('on', y > Math.max(900, window.innerHeight * 1.5)); north.style.setProperty('--turn', ((y * 0.3) % 360) + 'deg');
       /* the compass stays in its corner, at the bottom of the screen; it does not follow the footer */
       const ft = $('#site .foot'), fr = ft && !$('#site').hidden ? ft.getBoundingClientRect() : null;
       /* the mountains above the footer move a little against their sky as they come up the screen */
