@@ -1053,6 +1053,9 @@ body.cookie-open .north{opacity:0;visibility:hidden}
 .foot-legal [data-cookies]{display:none}
 body.has-cookies .foot-legal [data-cookies]{display:inline}
 @keyframes cookieIn{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+/* on a wide screen the card sits in the bottom left corner, out of the middle of the page */
+@media(min-width:900px){.cookie{left:24px;bottom:24px;width:400px;transform:none;animation-name:cookieSide}.cookie-acts .btn{flex:1 1 120px}}
+@keyframes cookieSide{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.cookie{animation:none}}
 /* his words are typed in a letter at a time; the line keeps its full size from the start, so the voice box never jumps */
 .tg-c{opacity:0}.tg-c.on{opacity:1}
@@ -2705,8 +2708,8 @@ const Lang = (() => {
     'Menu': 'মেনু', 'Sound effects': 'শব্দ', 'Sound is on': 'শব্দ চালু', 'Sound is off': 'শব্দ বন্ধ', 'Language': 'ভাষা',
     'Bangladesh Geography Olympiad Committee': 'বাংলাদেশ জিওগ্রাফি অলিম্পিয়াড কমিটি', 'Address:': 'ঠিকানা:', 'Email:': 'ইমেইল:', 'Phone:': 'ফোন:',
     'Organization': 'সংগঠন', 'About Us': 'আমাদের সম্পর্কে', 'Goals': 'লক্ষ্য', 'Peoples': 'সদস্যবৃন্দ', 'Join Us': 'যোগ দাও', 'FAQs': 'সাধারণ প্রশ্ন', 'General': 'সাধারণ', 'Syllabus & Topic': 'সিলেবাস ও বিষয়',
-    'Follow us': 'আমাদের অনুসরণ করো', 'Cookie settings': 'কুকি সেটিংস', 'We use cookies': 'আমরা কুকি ব্যবহার করি', 'Accept': 'সম্মত আছি', 'Only necessary': 'শুধু প্রয়োজনীয়',
-    'The necessary ones keep you logged in and remember your choices. If you accept, we also count visits with Google Analytics and the Meta Pixel.': 'প্রয়োজনীয় কুকিগুলো তোমাকে লগইন অবস্থায় রাখে আর তোমার পছন্দগুলো মনে রাখে। তুমি সম্মত হলে আমরা Google Analytics আর Meta Pixel দিয়ে সাইটে কতজন আসে তা-ও গুনি।', 'Privacy Policy': 'গোপনীয়তা নীতি', 'Terms of Use': 'ব্যবহারের শর্ত', 'Legal': 'আইনি তথ্য', 'Site Map': 'সাইট ম্যাপ',
+    'Follow us': 'আমাদের অনুসরণ করো', 'Cookie settings': 'কুকি সেটিংস', 'Cookies on this site': 'এই সাইটের কুকি', 'Accept all': 'সব গ্রহণ করি', 'Essential only': 'শুধু প্রয়োজনীয়',
+    'We use essential cookies to keep the site working. With your permission, we would also use optional cookies to understand how the site is used and to improve it.': 'সাইট ঠিকমতো চালাতে আমরা প্রয়োজনীয় কুকি ব্যবহার করি। তোমার অনুমতি পেলে সাইট কীভাবে ব্যবহার হচ্ছে তা বুঝতে আর সাইটকে আরও ভালো করতে বাড়তি কিছু কুকিও ব্যবহার করব।', 'Privacy Policy': 'গোপনীয়তা নীতি', 'Terms of Use': 'ব্যবহারের শর্ত', 'Legal': 'আইনি তথ্য', 'Site Map': 'সাইট ম্যাপ',
     /* home */
     'Register Now!': 'এখনই রেজিস্ট্রেশন করো!', 'Register Now': 'এখনই রেজিস্ট্রেশন করো', 'Learn More': 'আরও জানো', 'Next up': 'সামনে', 'Open my dashboard': 'আমার ড্যাশবোর্ড খোলো', 'Registration is closed': 'রেজিস্ট্রেশন বন্ধ',
     'From your classroom to Team Bangladesh': 'ক্লাসরুম থেকে টিম বাংলাদেশ', 'Register': 'রেজিস্ট্রেশন', 'Create your account on this website. It takes about two minutes.': 'এই ওয়েবসাইটে তোমার অ্যাকাউন্ট খোলো। মিনিট দুয়েক লাগবে।',
@@ -4736,7 +4739,7 @@ function syncChrome(name) {
   $$('[data-admit]').forEach(a => { a.hidden = !offer; }); $('.bar').classList.toggle('has-card', hasCard); $('.bar').classList.toggle('offers-card', offer && !hasCard);
   $$('[data-nav="register"]').forEach(a => { a.hidden = !!u; });
   /* the Notice links show only while there is a notice to read; the site never shows an empty notice board */
-  { const none = !Store.notices().length; $$('[data-nav="notices"], .foot-links a').forEach(a => { if (a.dataset.nav === 'notices' || a.dataset.route === 'notices' || a.getAttribute('href') === '#notices') a.hidden = none; }); }
+  { const none = !Store.notices().length; $$('.foot-links a').forEach(a => { if (a.getAttribute('href') === '#notices') a.hidden = none; }); }   // the menu always has Notice; the footer's link waits for a first notice
   $$('.menu [data-nav="dashboard"]').forEach(a => { a.hidden = !!(u && u.role === 'admin'); });
   fitBar();
 }
@@ -5328,7 +5331,7 @@ PAGES.privacy = () => smallPrint('Privacy Policy', 'What this website keeps abou
   ['Why we keep it', ['To run the olympiad: your registration card and admit card, the online exam, attendance on exam day, results, and emails about notices and selection.']],
   ['Who can see it', ['The organisers of the Bangladesh Geography Olympiad, through their admin accounts.', 'Result lists published on this website show the details the organisers choose to publish, such as a name and school.']],
   ['Where it is kept', ['In an online database run for us by Supabase. Emails are sent through Brevo.']],
-  ['Cookies', ['When you first open this website it asks whether you accept cookies. "Only necessary" keeps just what the site needs to work: staying logged in, and remembering choices such as your language. "Accept" also starts the visitor statistics described below. Your answer is remembered on your device, and "Cookie settings" at the bottom of every page lets you change it.']],
+  ['Cookies', ['When you first open this website it asks whether you accept cookies. "Essential only" keeps just what the site needs to work: staying logged in, and remembering choices such as your language. "Accept all" also starts the visitor statistics described below. Your answer is remembered on your device, and "Cookie settings" at the bottom of every page lets you change it.']],
   ['Visitor statistics', ['Only if you have accepted cookies, this website loads Google Tag Manager and Google Analytics, tools from Google that the organisers use to count visits and see which pages are opened. Google may set cookies in your browser and receives technical details such as your browser, your device and the pages you open.', 'In the same case it also loads the Meta Pixel, a tool from Meta (the company behind Facebook and Instagram) that the organisers use to see how many visits come from their Facebook and Instagram pages. Meta may set cookies in your browser and receives the same kind of technical details.', 'This website does not send your registration details to Google or to Meta. This website shows no adverts.']],
   ['The real Earth view', ['When you open the real Earth from the globe on the home page, your browser fetches satellite pictures from EOX and place names from OpenFreeMap. As with any website, those services see your internet address while they send the pictures.']],
   ['The guide tiger', ['What you type in the tiger\'s question box is matched against his list of guides inside your browser. It is not saved and not sent anywhere.', 'His words are typed out with a small sound made inside your browser. If you turn his voice on with the speaker button on his speech box, short recorded sound files are loaded from this site; the voice was made with elevenlabs.io. He does not use your device\'s reading voice or your microphone, and he is silent while the sound button at the top of the site is off.']],
@@ -6969,7 +6972,7 @@ const Guide = (() => {
       steps: ({ u }) => { const t = u ? trackOf(u) : 'both'; return [{ say: ['রিজিওনাল রাউন্ড হয় সরাসরি কেন্দ্রে, অ্যাডমিট কার্ড নিয়ে। আর ই-রিজিওনাল রাউন্ড হয় অনলাইনে, ঘরে বসেই।', 'The Regional round is in person, with an admit card. The E-Regional round is online, from home.'] }]
         .concat(t === 'venue' ? [{ say: ['তুমি দেবে রিজিওনাল রাউন্ড, সরাসরি কেন্দ্রে।', 'You sit the Regional round, in person.'] }] : t === 'online' ? [{ say: ['তুমি দেবে ই-রিজিওনাল রাউন্ড, অনলাইনে।', 'You take the E-Regional round, online.'] }] : []); } },
     { id: 'notices', chip: ['নোটিশ', 'Notices'], keys: ['notice', 'notices', 'news', 'announcement', 'update', 'notish', 'নোটিশ', 'ঘোষণা'],
-      steps: () => (Store.notices().length ? goTo('notices', CLICK, ['এই যে, সব নোটিশ এখানে।', 'Here you go, all the notices are here.'])() : [{ say: ['এখন কোনো নোটিশ নেই। এলে উপরে নোটিশের বোতামটা দেখতে পাবে।', 'There\'s no notice right now. When one comes, you\'ll see the Notice button at the top.'] }]) },
+      steps: goTo('notices', CLICK, ['এই যে, সব নোটিশ এখানে।', 'Here you go, all the notices are here.']) },
     { id: 'schedule', keys: ['schedule', 'date', 'dates', 'when', 'calendar', 'countdown', 'routine', 'kobe', 'তারিখ', 'কবে', 'সময়সূচি', 'কখন'],
       steps: () => { const ev = Store.nextEvent(); return (ev ? [{ say: [`সামনে আছে: ${ev.label}, ${fmtDate(ev.at)}।`, `Next up: ${ev.label}, on ${fmtDate(ev.at)}.`] }] : []).concat(goTo('countdown', CLICK, ['এই যে, সব তারিখ এখানে।', 'Here you go, all the dates are here.'])()); } },
     { id: 'results', keys: ['result', 'results', 'score', 'marks', 'winner', 'selected', 'ফলাফল', 'রেজাল্ট', 'ফল'],
@@ -7302,8 +7305,9 @@ const Guide = (() => {
 
 /* ---------- cookies: the visitor is asked before the visit counters are started ----------
    The real site carries the organisers' Google tag and Meta Pixel. They are built into the page switched off (window.bgeoTagsOn
-   starts them; see tools/build.py) and are only started for a visitor who has pressed "Accept". "Only necessary" leaves them
-   off. Either answer is remembered on that device (localStorage 'bgeo-cookies': 'yes' or 'no'), and "Cookie settings" in the
+   starts them; see tools/build.py) and are only started for a visitor who has pressed "Accept all". "Essential only" leaves
+   them off. The card's wording follows the usual pattern (essential cookies, then optional ones) and names no products; the
+   Privacy page does. Either answer is remembered on that device (localStorage 'bgeo-cookies': 'yes' or 'no'), and "Cookie settings" in the
    footer asks again. The preview build has no counters, so it never asks.
    What is "necessary" and needs no asking: staying logged in, and remembering choices such as the language. */
 const Cookies = (() => {
@@ -7327,9 +7331,9 @@ const Cookies = (() => {
   function open() {
     if (box || !needed()) return;
     box = document.createElement('section'); box.className = 'cookie'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Cookies');
-    box.innerHTML = `<h2>We use cookies</h2>
-      <div class="cookie-text"><span>The necessary ones keep you logged in and remember your choices. If you accept, we also count visits with Google Analytics and the Meta Pixel.</span> <a href="#privacy">Privacy Policy</a></div>
-      <div class="cookie-acts"><button type="button" class="btn btn-lime" data-yes>Accept</button><button type="button" class="btn cookie-no" data-no>Only necessary</button></div>`;
+    box.innerHTML = `<h2>Cookies on this site</h2>
+      <div class="cookie-text"><span>We use essential cookies to keep the site working. With your permission, we would also use optional cookies to understand how the site is used and to improve it.</span> <a href="#privacy">Privacy Policy</a></div>
+      <div class="cookie-acts"><button type="button" class="btn btn-lime" data-yes>Accept all</button><button type="button" class="btn cookie-no" data-no>Essential only</button></div>`;
     $('#site').appendChild(box); document.body.classList.add('cookie-open');
     $('[data-yes]', box).addEventListener('click', () => decide(true)); $('[data-no]', box).addEventListener('click', () => decide(false));
   }
