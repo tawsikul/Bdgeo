@@ -6870,16 +6870,16 @@ const Guide = (() => {
 
   /* ----- his own words, outside the guides ----- */
   const T = {
-    hello: ['কী খবর, চ্যাম্প? কোথাও আটকে গেছ? বলো, আমি আছি।', 'What is up, champ? Stuck somewhere? Tell me. I have got you.'],
+    hello: ['কী খবর, চ্যাম্প? কোথাও আটকে গেছ? বলো, আমি আছি।', 'What\'s up, champ? Stuck somewhere? Tell me. I\'ve got you.'],
     askMe: ['জিজ্ঞেস করো', 'Ask me'], orTap: ['অথবা আমাকে দুবার ট্যাপ করো', 'or double-tap me'],
-    bye: ['ঠিক আছে, আমি আমার জায়গায় গেলাম। দরকার পড়লে দুবার ট্যাপ কোরো।', 'All right, I am heading back to my spot. Need me? Just double-tap.'],
+    bye: ['ঠিক আছে, আমি আমার জায়গায় গেলাম। দরকার পড়লে দুবার ট্যাপ কোরো।', 'All right, I\'m heading back to my spot. Need me? Just double-tap.'],
     what: ['বলো, কী লাগবে?', 'So, what do you need?'], eg: ['যেমন: রেজিস্ট্রেশন কীভাবে করব?', 'For example: How do I register?'],
     hide: ['বাঘকে লুকিয়ে রাখো', 'Hide the tiger'], close: ['বন্ধ করো', 'Close'], mine: ['আমার ভাষা', 'My language'], send: ['জিজ্ঞেস করো', 'Ask'],
-    miss: ['হুম, এটা আমার খাতায় নেই। অন্যভাবে লিখে দেখো, নয়তো নিচ থেকে একটা বেছে নাও।', 'Hmm, that one is not on my clipboard. Put it another way, or pick one below.'],
+    miss: ['হুম, এটা আমার খাতায় নেই। অন্যভাবে লিখে দেখো, নয়তো নিচ থেকে একটা বেছে নাও।', 'Hmm, that one\'s not on my clipboard. Put it another way, or pick one below.'],
     empty: ['আগে লেখো তো, কী জানতে চাও। নয়তো নিচ থেকে একটা বেছে নাও।', 'Type what you need first. Or just pick one below.'],
     next: ['তারপর', 'Next'], done: ['বুঝেছি', 'Got it'], stop: ['থাক', 'Stop'], take: ['নিয়ে চলো', 'Take me there'], again: ['আবার জিজ্ঞেস করি', 'Ask again'],
-    takeYou: ['চলো, নিয়ে যাচ্ছি।', 'Come on, I will take you there.'],
-    lost: ['এই পাতা থেকে ওটা দেখাতে পারছি না। হোম পাতায় গিয়ে আবার জিজ্ঞেস কোরো।', 'I cannot show that from this page. Ask me again from the home page.'],
+    takeYou: ['চলো, নিয়ে যাচ্ছি।', 'Come on, I\'ll take you there.'],
+    lost: ['এই পাতা থেকে ওটা দেখাতে পারছি না। হোম পাতায় গিয়ে আবার জিজ্ঞেস কোরো।', 'I can\'t show that from this page. Ask me again from the home page.'],
     gone: ['বাঘ সরে গেল। পরের বার সাইট খুললে আবার থাকবে।', 'The tiger has stepped away. He will be back the next time you open the site.'],
     menu: ['আগে উপরের মেনুটা খোলো।', 'First, open the menu up there.'], drop: ['আগে উপরে “{b}” খোলো।', 'First, open “{b}” at the top.'], dash: ['আগে তোমার ড্যাশবোর্ডটা খোলো।', 'First, open your dashboard.'],
     thisBtn: ['এই বোতাম', 'this button'], vox: ['আমার গলা চালু বা বন্ধ করো', 'Turn my voice on or off'], credit: ['কণ্ঠ: elevenlabs.io', 'Voice: elevenlabs.io'], fig: ['গাইড বাঘ। কিছু জানতে চাইলে এন্টার চাপো, অথবা তাকে দুবার ট্যাপ করো।', 'The guide tiger. Press Enter, or double-tap him, to ask how to do something.'],
@@ -6922,7 +6922,7 @@ const Guide = (() => {
   ];
   const PAY = () => [
     { nav: 'dashboard-pay', via: dashTab('dashboard-pay'), say: ['ড্যাশবোর্ডে “{b}” খোলো।', 'Open “{b}” in your dashboard.'] },
-    { at: one('#dash-view form[data-pay]'), say: ['উপরে লেখা নম্বরে ফি পাঠাও। তারপর এই ঘরগুলো পূরণ করে পাঠিয়ে দাও। আয়োজকেরা মিলিয়ে দেখলেই কাজ শেষ।', 'Send the fee to the number shown above. Then fill in these boxes and send them. Once the organisers match it, you are all set.'] },
+    { at: one('#dash-view form[data-pay]'), say: ['উপরে লেখা নম্বরে ফি পাঠাও। তারপর এই ঘরগুলো পূরণ করে পাঠিয়ে দাও। আয়োজকেরা মিলিয়ে দেখলেই কাজ শেষ।', 'Send the fee to the number shown above. Then fill in these boxes and send them. Once the organisers match it, you\'re all set.'] },
   ];
   const goTo = (name, click, after) => () => [{ nav: name, say: click }, { say: after || HERE }];
   const CLICK = ['“{b}”-এ ক্লিক করো।', 'Click “{b}”.'], OPEN = ['“{b}” খোলো।', 'Open “{b}”.'];
@@ -6931,57 +6931,57 @@ const Guide = (() => {
   const mail = () => contactOf().email;
   const GUIDES = [
     { id: 'register', chip: ['রেজিস্ট্রেশন', 'Register'], keys: ['register', 'registration', 'sign up', 'signup', 'join', 'apply', 'enrol', 'enroll', 'create account', 'new account', 'রেজিস্ট্রেশন', 'রেজিস্টার', 'নিবন্ধন', 'অংশ নিতে চাই'],
-      steps: ({ u, s }) => (u ? already(['তোমার অ্যাকাউন্ট তো আছেই, লগইনও করা।', 'You already have an account, and you are logged in.'])
+      steps: ({ u, s }) => (u ? already(['তোমার অ্যাকাউন্ট তো আছেই, লগইনও করা।', 'You already have an account, and you\'re logged in.'])
         : !s.regOpen ? [{ say: ['এখন রেজিস্ট্রেশন বন্ধ আছে। আবার খুললে নোটিশে জানানো হবে।', 'Registration is closed right now. When it opens again, it will be announced in Notices.'] }]
         : [{ nav: 'register', say: ['রেজিস্ট্রেশন? এ তো বাঁ হাতের খেল। “{b}”-এ ক্লিক করো।', 'Registration? Piece of cake. Click “{b}”.'] },
           { at: one('#reg-form'), say: ['ফর্মটা ধীরেসুস্থে পূরণ করো। নাম লিখো সার্টিফিকেটে যেমন আছে, আর ইমেইল দিয়ো যেটা তুমি নিজে খুলতে পারো।', 'Take your time with this form. Write your name as it is on your certificate, and use an email you can open yourself.'] },
-          { at: one('#reg-form button[type=submit]'), say: CLOUD ? ['সব ঘর পূরণ হলে “{b}” চাপো। ইমেইলে একটা লিংক যাবে, সেটায় ট্যাপ করে লগইন করো। ব্যস, তুমি ভেতরে।', 'When every box is filled in, press “{b}”. A link goes to your email. Tap it and log in. That is it, you are in.'] : ['সব ঘর পূরণ হলে “{b}” চাপো। ব্যস, তুমি ভেতরে।', 'When every box is filled in, press “{b}”. That is it, you are in.'] }]) },
+          { at: one('#reg-form button[type=submit]'), say: CLOUD ? ['সব ঘর পূরণ হলে “{b}” চাপো। ইমেইলে একটা লিংক যাবে, সেটায় ট্যাপ করে লগইন করো। ব্যস, তুমি ভেতরে।', 'When every box is filled in, press “{b}”. A link goes to your email. Tap it and log in. That\'s it, you\'re in.'] : ['সব ঘর পূরণ হলে “{b}” চাপো। ব্যস, তুমি ভেতরে।', 'When every box is filled in, press “{b}”. That\'s it, you\'re in.'] }]) },
     { id: 'login', chip: ['লগইন', 'Log in'], keys: ['log in', 'login', 'sign in', 'signin', 'my account', 'dashboard', 'লগইন', 'লগ ইন', 'ড্যাশবোর্ড', 'ঢুকব'],
-      steps: ({ u }) => (u ? already(['তুমি তো লগইন করেই আছ।', 'You are already logged in.']) : LOGIN()) },
+      steps: ({ u }) => (u ? already(['তুমি তো লগইন করেই আছ।', 'You\'re already logged in.']) : LOGIN()) },
     { id: 'forgot', chip: ['পাসওয়ার্ড ভুলে গেছি', 'Forgot password'], keys: ['forgot', 'forget', 'forgotten', 'reset', 'lost password', 'new password', 'change password', 'password', 'vule', 'bhule', 'পাসওয়ার্ড', 'ভুলে'],
-      steps: ({ u }) => (u ? [{ say: ['তুমি এখন লগইন করা আছ। পাসওয়ার্ড বদলাতে আগে লগআউট করো, তারপর লগইন পাতায় পাসওয়ার্ড ভুলে যাওয়ার বোতামটা চাপো।', 'You are logged in right now. To change your password, log out first, then use the forgot-password button on the Log in page.'] }]
+      steps: ({ u }) => (u ? [{ say: ['তুমি এখন লগইন করা আছ। পাসওয়ার্ড বদলাতে আগে লগআউট করো, তারপর লগইন পাতায় পাসওয়ার্ড ভুলে যাওয়ার বোতামটা চাপো।', 'You\'re logged in right now. To change your password, log out first, then use the forgot-password button on the Log in page.'] }]
         : [{ nav: 'login', say: ['উপরে “{b}” বোতামে ক্লিক করো।', 'Click “{b}” up at the top.'] }, { at: one('#forgot'), say: ['ভুলে গেছ? ব্যাপার না, সবারই হয়। “{b}” চাপো, নতুন পাসওয়ার্ড বানানোর লিংক ইমেইলে চলে যাবে।', 'Forgot it? No big deal, it happens to everyone. Press “{b}” and a link to set a new password goes to your email.'] }]) },
     { id: 'admit', chip: ['অ্যাডমিট কার্ড', 'Admit card'], keys: ['admit', 'admit card', 'hall ticket', 'entry card', 'download', 'অ্যাডমিট', 'এডমিট', 'প্রবেশপত্র'],
       steps: ({ u, s }) => {
         if (u && u.role === 'admin') return [{ say: ['এটা অ্যাডমিন অ্যাকাউন্ট। অ্যাডমিট কার্ড শুধু শিক্ষার্থীদের জন্য।', 'This is an admin account. Admit cards are for students.'] }];
-        if (u && cardOpenFor(u) && cardLocked(u)) return [{ say: ['ফি দেওয়া হলেই তোমার অ্যাডমিট কার্ড খুলে যাবে। চলো, কোথায় দিতে হবে দেখাই।', 'Your admit card unlocks once the fee is paid. Come, I will show you where.'] }].concat(PAY());
-        if (u && cardOpenFor(u)) return [{ nav: 'admit-card', take: ['তোমার অ্যাডমিট কার্ড তৈরি আছে। চলো, নিয়ে যাই।', 'Your admit card is ready. Come on, I will take you to it.'] }, { at: one('#ac-get'), say: ['“{b}” চাপলেই কার্ডটা পিডিএফ হয়ে নেমে যাবে।', 'Press “{b}” and it downloads as a PDF.'] }];
+        if (u && cardOpenFor(u) && cardLocked(u)) return [{ say: ['ফি দেওয়া হলেই তোমার অ্যাডমিট কার্ড খুলে যাবে। চলো, কোথায় দিতে হবে দেখাই।', 'Your admit card unlocks once the fee is paid. Come, I\'ll show you where.'] }].concat(PAY());
+        if (u && cardOpenFor(u)) return [{ nav: 'admit-card', take: ['তোমার অ্যাডমিট কার্ড তৈরি আছে। চলো, নিয়ে যাই।', 'Your admit card is ready. Come on, I\'ll take you to it.'] }, { at: one('#ac-get'), say: ['“{b}” চাপলেই কার্ডটা পিডিএফ হয়ে নেমে যাবে।', 'Press “{b}” and it downloads as a PDF.'] }];
         if (u) return [{ say: cardHeld(u) ? ['তোমার অ্যাডমিট কার্ড আপাতত আটকে রাখা হয়েছে। আয়োজকদের সঙ্গে যোগাযোগ করো।', 'Your admit card is on hold for now. Please write to the organisers.']
-          : trackOf(u) === 'online' && !hasNationalCard(u) ? ['তুমি ই-রিজিওনাল রাউন্ড অনলাইনে দেবে, তাই তোমার রিজিওনাল অ্যাডমিট কার্ড লাগবে না।', 'You take the E-Regional round online, so you do not need a Regional admit card.']
-          : !s.cardsOpen ? ['অ্যাডমিট কার্ড এখনো ছাড়া হয়নি। নোটিশে চোখ রেখো।', 'Admit cards are not out yet. Keep an eye on Notices.']
-          : ['এখন শুধু কয়েকটি জেলার অ্যাডমিট কার্ড ছাড়া হয়েছে। তোমারটা এলে নোটিশে জানতে পারবে।', 'Admit cards are out for some districts only for now. You will hear in Notices when yours is.'] }];
-        if (!s.cardsOpen) return [{ say: ['অ্যাডমিট কার্ড এখনো ছাড়া হয়নি। ছাড়লে নোটিশে জানানো হবে।', 'Admit cards are not out yet. When they are, it will be in Notices.'] }];
+          : trackOf(u) === 'online' && !hasNationalCard(u) ? ['তুমি ই-রিজিওনাল রাউন্ড অনলাইনে দেবে, তাই তোমার রিজিওনাল অ্যাডমিট কার্ড লাগবে না।', 'You take the E-Regional round online, so you don\'t need a Regional admit card.']
+          : !s.cardsOpen ? ['অ্যাডমিট কার্ড এখনো ছাড়া হয়নি। নোটিশে চোখ রেখো।', 'Admit cards aren\'t out yet. Keep an eye on Notices.']
+          : ['এখন শুধু কয়েকটি জেলার অ্যাডমিট কার্ড ছাড়া হয়েছে। তোমারটা এলে নোটিশে জানতে পারবে।', 'Admit cards are out for some districts only for now. You\'ll hear in Notices when yours is.'] }];
+        if (!s.cardsOpen) return [{ say: ['অ্যাডমিট কার্ড এখনো ছাড়া হয়নি। ছাড়লে নোটিশে জানানো হবে।', 'Admit cards aren\'t out yet. When they are, it will be in Notices.'] }];
         return [{ nav: 'admit-card', via: admitBtn, say: ['উপরের সবুজ “{b}” বোতামটা চাপো।', 'Press the green “{b}” button.'] },
-          { at: one('#ac-form'), say: ['রেজিস্ট্রেশন নম্বর আর পাসওয়ার্ড লিখে ডাউনলোড বোতাম চাপো। কার্ডটা পিডিএফ হয়ে নেমে যাবে।', 'Type your registration number and password, then press download. It is saved as a PDF.'] }];
+          { at: one('#ac-form'), say: ['রেজিস্ট্রেশন নম্বর আর পাসওয়ার্ড লিখে ডাউনলোড বোতাম চাপো। কার্ডটা পিডিএফ হয়ে নেমে যাবে।', 'Type your registration number and password, then press download. It\'s saved as a PDF.'] }];
       } },
     { id: 'pay', chip: ['ফি দেওয়া', 'Pay the fee'], keys: ['pay', 'payment', 'bkash', 'nagad', 'rocket', 'transaction', 'trx', 'পেমেন্ট', 'বিকাশ', 'নগদ', 'ফি দিব', 'ফি দেব', 'ফি দেওয়া'],
-      steps: ({ u }) => (!Store.fees().on ? [{ say: ['এখন কোনো ফি দিতে হবে না।', 'There is no fee to pay right now.'] }]
+      steps: ({ u }) => (!Store.fees().on ? [{ say: ['এখন কোনো ফি দিতে হবে না।', 'There\'s no fee to pay right now.'] }]
         : !u ? [{ say: ['ফি দিতে হয় ড্যাশবোর্ড থেকে। আগে লগইন করে নাও।', 'You pay from your dashboard. Log in first.'] }].concat(LOGIN())
         : u.role === 'admin' ? [{ say: ['শিক্ষার্থীরা ড্যাশবোর্ড থেকে ফি দেয়। তুমি অ্যাডমিন পোর্টালে পেমেন্টগুলো যাচাই করো।', 'Students pay from their dashboard. You check the payments in the admin portal.'] }] : PAY()) },
     { id: 'cost', keys: ['fee', 'fees', 'how much', 'cost', 'price', 'free', 'money', 'taka', 'koto', 'ফি', 'কত', 'টাকা', 'ফ্রি', 'খরচ'],
-      steps: () => { const f = Store.fees(); return [{ say: f.on && f.regional > 0 ? [`যারা রিজিওনাল রাউন্ড সরাসরি কেন্দ্রে দেবে, তাদের ফি ${taka(f.regional)}। ফি দিতে হয় ড্যাশবোর্ড থেকে।`, `The fee is ${taka(f.regional)} for students who sit the Regional round in person. You pay it from your dashboard.`] : ['এখন কোনো ফি নেই।', 'There is no fee right now.'] }]; } },
+      steps: () => { const f = Store.fees(); return [{ say: f.on && f.regional > 0 ? [`যারা রিজিওনাল রাউন্ড সরাসরি কেন্দ্রে দেবে, তাদের ফি ${taka(f.regional)}। ফি দিতে হয় ড্যাশবোর্ড থেকে।`, `The fee is ${taka(f.regional)} for students who sit the Regional round in person. You pay it from your dashboard.`] : ['এখন কোনো ফি নেই।', 'There\'s no fee right now.'] }]; } },
     { id: 'exam', chip: ['ই-রিজিওনাল পরীক্ষা', 'E-Regional exam'], keys: ['exam', 'e regional', 'eregional', 'online round', 'online exam', 'test', 'porikkha', 'পরীক্ষা', 'অনলাইন'],
-      steps: () => [{ nav: 'eregional', say: ['অনলাইন রাউন্ড হয় এক্সাম পোর্টালে। “{b}”-এ ক্লিক করো।', 'The online round happens in the exam portal. Click “{b}”.'] }, { say: ['এটাই এক্সাম পোর্টাল। পরীক্ষা খুললে এখানে লগইন করে শুরু কোরো। মাথা ঠান্ডা রাখো, বাকিটা তুমি পারবে।', 'This is the exam portal. When the exam opens, log in here and begin. Keep a cool head. You have got this.'] }] },
+      steps: () => [{ nav: 'eregional', say: ['অনলাইন রাউন্ড হয় এক্সাম পোর্টালে। “{b}”-এ ক্লিক করো।', 'The online round happens in the exam portal. Click “{b}”.'] }, { say: ['এটাই এক্সাম পোর্টাল। পরীক্ষা খুললে এখানে লগইন করে শুরু কোরো। মাথা ঠান্ডা রাখো, বাকিটা তুমি পারবে।', 'This is the exam portal. When the exam opens, log in here and begin. Keep a cool head. You\'ve got this.'] }] },
     { id: 'round', keys: ['which round', 'regional', 'venue', 'in person', 'offline', 'where is the exam', 'রিজিওনাল', 'কোন রাউন্ড', 'কেন্দ্র', 'ভেন্যু'],
       steps: ({ u }) => { const t = u ? trackOf(u) : 'both'; return [{ say: ['রিজিওনাল রাউন্ড হয় সরাসরি কেন্দ্রে, অ্যাডমিট কার্ড নিয়ে। আর ই-রিজিওনাল রাউন্ড হয় অনলাইনে, ঘরে বসেই।', 'The Regional round is in person, with an admit card. The E-Regional round is online, from home.'] }]
         .concat(t === 'venue' ? [{ say: ['তুমি দেবে রিজিওনাল রাউন্ড, সরাসরি কেন্দ্রে।', 'You sit the Regional round, in person.'] }] : t === 'online' ? [{ say: ['তুমি দেবে ই-রিজিওনাল রাউন্ড, অনলাইনে।', 'You take the E-Regional round, online.'] }] : []); } },
     { id: 'notices', chip: ['নোটিশ', 'Notices'], keys: ['notice', 'notices', 'news', 'announcement', 'update', 'notish', 'নোটিশ', 'ঘোষণা'],
-      steps: () => (Store.notices().length ? goTo('notices', CLICK, ['এই যে, সব নোটিশ এখানে।', 'Here you go, all the notices are here.'])() : [{ say: ['এখন কোনো নোটিশ নেই। এলে উপরে নোটিশের বোতামটা দেখতে পাবে।', 'There is no notice right now. When one comes, you will see the Notice button at the top.'] }]) },
+      steps: () => (Store.notices().length ? goTo('notices', CLICK, ['এই যে, সব নোটিশ এখানে।', 'Here you go, all the notices are here.'])() : [{ say: ['এখন কোনো নোটিশ নেই। এলে উপরে নোটিশের বোতামটা দেখতে পাবে।', 'There\'s no notice right now. When one comes, you\'ll see the Notice button at the top.'] }]) },
     { id: 'schedule', keys: ['schedule', 'date', 'dates', 'when', 'calendar', 'countdown', 'routine', 'kobe', 'তারিখ', 'কবে', 'সময়সূচি', 'কখন'],
       steps: () => { const ev = Store.nextEvent(); return (ev ? [{ say: [`সামনে আছে: ${ev.label}, ${fmtDate(ev.at)}।`, `Next up: ${ev.label}, on ${fmtDate(ev.at)}.`] }] : []).concat(goTo('countdown', CLICK, ['এই যে, সব তারিখ এখানে।', 'Here you go, all the dates are here.'])()); } },
     { id: 'results', keys: ['result', 'results', 'score', 'marks', 'winner', 'selected', 'ফলাফল', 'রেজাল্ট', 'ফল'],
-      steps: goTo('results', CLICK, ['ফল প্রকাশ হলে এখানেই পাবে।', 'When results are out, you will find them right here.']) },
+      steps: goTo('results', CLICK, ['ফল প্রকাশ হলে এখানেই পাবে।', 'When results are out, you\'ll find them right here.']) },
     { id: 'who', chip: ['কারা অংশ নিতে পারে?', 'Who can join?'], keys: ['who can', 'eligible', 'eligibility', 'which class', 'can i join', 'can i take part', 'age', 'কারা', 'কোন শ্রেণি', 'কোন ক্লাস', 'অংশ নিতে পারব', 'যোগ্যতা'],
       steps: () => { const nth = { 6: 'ষষ্ঠ', 7: 'সপ্তম', 8: 'অষ্টম', 9: 'নবম', 10: 'দশম', 11: 'একাদশ', 12: 'দ্বাদশ' }, lo = CLASSES[0], hi = CLASSES[CLASSES.length - 1]; return [{ say: [`${nth[lo] || lo} থেকে ${nth[hi] || hi} শ্রেণির শিক্ষার্থীরা রেজিস্ট্রেশন করতে পারে।`, `Students from class ${lo} to ${hi} can register.`] }]; } },
     { id: 'regno', keys: ['registration number', 'reg number', 'reg no', 'my number', 'id number', 'roll', 'রেজিস্ট্রেশন নম্বর', 'রোল', 'আইডি'],
       steps: () => [{ say: ['তোমার রেজিস্ট্রেশন নম্বরটা আছে স্বাগত ইমেইলে আর রেজিস্ট্রেশন কার্ডে। দেখতে এমন: 2027010001।', 'Your registration number is in your welcome email and on your registration card. It looks like 2027010001.'], v: ['তোমার রেজিস্ট্রেশন নম্বরটা আছে স্বাগত ইমেইলে আর রেজিস্ট্রেশন কার্ডে।', 'Your registration number is in your welcome email and on your registration card.'] }] },
     { id: 'nomail', keys: ['no email', 'not get email', 'did not get', 'didnt get', 'confirmation', 'confirm', 'verify', 'verification', 'spam', 'link not', 'ইমেইল আসেনি', 'ইমেইল পাইনি', 'লিংক আসেনি', 'কনফার্ম'],
-      steps: () => [{ say: [`ইমেইল আসেনি? আগে স্প্যাম ফোল্ডারটা দেখো। কয়েক মিনিট পরেও না এলে আয়োজকদের লেখো: ${mail()}`, `No email yet? Check your spam folder first. If it still is not there after a few minutes, write to the organisers at ${mail()}.`], v: ['ইমেইল আসেনি? আগে স্প্যাম ফোল্ডারটা দেখো। কয়েক মিনিট পরেও না এলে আয়োজকদের লেখো।', 'No email yet? Check your spam folder first. If it is still not there after a few minutes, write to the organisers.'] }] },
+      steps: () => [{ say: [`ইমেইল আসেনি? আগে স্প্যাম ফোল্ডারটা দেখো। কয়েক মিনিট পরেও না এলে আয়োজকদের লেখো: ${mail()}`, `No email yet? Check your spam folder first. If it still is not there after a few minutes, write to the organisers at ${mail()}.`], v: ['ইমেইল আসেনি? আগে স্প্যাম ফোল্ডারটা দেখো। কয়েক মিনিট পরেও না এলে আয়োজকদের লেখো।', 'No email yet? Check your spam folder first. If it\'s still not there after a few minutes, write to the organisers.'] }] },
     { id: 'details', keys: ['change my', 'edit my', 'update my', 'my details', 'wrong name', 'correct my', 'profile', 'তথ্য বদল', 'তথ্য ঠিক', 'নাম ভুল', 'প্রোফাইল'],
       steps: ({ u }) => (!u ? [{ say: ['তথ্য বদলাতে হলে আগে লগইন করো।', 'To change your details, log in first.'] }].concat(LOGIN())
         : [{ nav: 'dashboard-me', via: dashTab('dashboard-me'), say: ['ড্যাশবোর্ডে “{b}” খোলো।', 'Open “{b}” in your dashboard.'] }, { say: ['এখান থেকেই তোমার তথ্য ঠিক করে নিতে পারবে।', 'You can fix your details right here.'] }]) },
     { id: 'logout', keys: ['log out', 'logout', 'sign out', 'signout', 'লগআউট', 'লগ আউট', 'বের হব'],
-      steps: ({ u }) => (!u ? [{ say: ['তুমি তো এখনো লগইনই করোনি।', 'You have not logged in yet.'] }]
+      steps: ({ u }) => (!u ? [{ say: ['তুমি তো এখনো লগইনই করোনি।', 'You haven\'t logged in yet.'] }]
         : [{ nav: 'dashboard', say: ['আগে তোমার ড্যাশবোর্ডে চলো। “{b}” চাপো।', 'First, to your dashboard. Press “{b}”.'] }, { at: one('#logout'), say: ['এই বোতামটা চাপলেই লগআউট।', 'Press this button to log out.'] }]) },
     { id: 'study', keys: ['study', 'resource', 'resources', 'book', 'books', 'material', 'materials', 'prepare', 'preparation', 'পড়া', 'প্রস্তুতি', 'বই', 'রিসোর্স'],
       steps: ({ u }) => (u ? [{ nav: 'dashboard-resources', via: dashTab('dashboard-resources'), say: ['ড্যাশবোর্ডে “{b}” খোলো।', 'Open “{b}” in your dashboard.'] }, { say: ['পড়ার সব রিসোর্স এখানে।', 'All your study resources are here.'] }]
@@ -6999,7 +6999,7 @@ const Guide = (() => {
     { id: 'sound', keys: ['sound', 'voice', 'mute', 'quiet', 'silent', 'volume', 'শব্দ', 'আওয়াজ', 'চুপ'],
       steps: () => (vis($('#sound-btn')) ? [{ at: one('#sound-btn'), say: ['এই বোতাম সাইটের সব শব্দ চালু-বন্ধ করে। আমার গলা শুনতে চাইলে আমার কথার বাক্সের স্পিকার বোতামটা চাপো।', 'This button turns all the site sounds on or off. To hear my voice, tap the speaker button on my speech box.'] }] : [{ say: ['শব্দের বোতামটা আছে মূল সাইটের একদম উপরে।', 'The sound button is at the very top of the main site.'] }]) },
     { id: 'me', keys: ['who are you', 'your name', 'what can you do', 'what do you do', 'help', 'তুমি কে', 'তোমার নাম', 'কী করতে পারো', 'সাহায্য'],
-      steps: () => [{ say: ['আমি এই সাইটের গাইড। রেজিস্ট্রেশন থেকে অ্যাডমিট কার্ড, সব আমার খাতায় আছে। আটকে গেলে শুধু জিজ্ঞেস কোরো।', 'I am the guide around here. From registration to admit cards, it is all on my clipboard. If you get stuck, just ask.'] }] },
+      steps: () => [{ say: ['আমি এই সাইটের গাইড। রেজিস্ট্রেশন থেকে অ্যাডমিট কার্ড, সব আমার খাতায় আছে। আটকে গেলে শুধু জিজ্ঞেস কোরো।', 'I\'m the guide around here. From registration to admit cards, it\'s all on my clipboard. If you get stuck, just ask.'] }] },
     { id: 'hi', keys: ['hello', 'hi', 'hey', 'salam', 'assalamu', 'হ্যালো', 'হাই', 'সালাম', 'আসসালামু'],
       steps: () => [{ say: ['কী খবর? বলো, কী লাগবে।', 'Hey. Tell me what you need.'] }] },
     { id: 'thanks', keys: ['thanks', 'thank you', 'thank', 'dhonnobad', 'ধন্যবাদ', 'থ্যাংকস'],
@@ -7025,7 +7025,7 @@ const Guide = (() => {
      voice on: then he says the line aloud in his recorded voice (the files in media/voice, made with elevenlabs.io) and the
      words keep pace with it. A line that has no recording is typed with blips as before. All of it is silent while the
      site's own sound is off; turning his voice on turns that on too. ----- */
-  const VOICED = new Set([]);   // the lines that have a recording; the build fills this in from media/voice
+  const VOICED = new Set(["00c83d32", "01090ff1", "018762e6", "06f2026c", "0734f6bc", "07d52198", "0a7b74e2", "0a953929", "0e1311c6", "0e39b533", "0e72c59b", "0f5b7224", "11a33d23", "132f9ea0", "139b3280", "14410722", "152e3716", "1a56bdaf", "1ab92938", "1c0765e8", "23561b62", "2790bc97", "27bc6dc1", "28b9d791", "2902c9a3", "29f80967", "2aa13beb", "2bba3db0", "2d9ba92e", "30d5b39a", "3373ea70", "34a00eb9", "359c9255", "36afa671", "3926e8b4", "3a534840", "3a70ca4f", "3abee87b", "3c81fa2d", "3da74e3d", "3ea7b665", "40dc0654", "444d1187", "458000b0", "47ab9783", "47c0ea53", "4a48be86", "504f5371", "5355c5ce", "535e2813", "54e5f5d6", "55d1f2cd", "5636511e", "588cea26", "5b602953", "60752b0d", "639c72b5", "6a3ea58a", "6d1f7ec5", "6dcde4b0", "6dece4f9", "6fea3f21", "73d83d96", "75f53b2a", "79b4c67d", "7c2c7a17", "7c3b2463", "7e475473", "7f6c9d74", "88711c7e", "89e2aa51", "8b0497a1", "8e837035", "934a8c75", "98b194ab", "9bde308c", "9c0ad1a4", "9e0f33ec", "9e942820", "9ecbf120", "9f68c5d2", "a4619d1c", "a6a4ca56", "a6f6c0a7", "aa2b5fe1", "aa2f3ba2", "aad722fa", "ab890950", "ac847636", "ad19e3c4", "aecf0bfe", "b238ca24", "b2fb5936", "b43e7b3a", "b7951388", "b7f1705b", "ba174c56", "bbafe018", "bcd4bb6b", "bd066e65", "bd146173", "be811acb", "c038f462", "c2fe65c1", "c35e6a56", "c420e7d5", "c5967563", "c803b16e", "cd36c9da", "cda84e1d", "d393ecd7", "d3b837fc", "d4bcdf03", "d4db0b56", "d912ef43", "daac7b54", "db58a257", "dc79fd4b", "dd7868a3", "e1d64715", "e217a6f0", "e6297440", "e699308d", "e86a2c54", "eb9e46f0", "ec554d28", "ec926f33", "f0bb97e1", "f0e94eb5", "f395869c", "f42c715f", "f4e462c7", "f694c2f0", "f6ba4b49", "f7f4e1e7", "f864f4ff", "fa8c4cee", "faa98ad2"]);   // the lines that have a recording; the build fills this in from media/voice
   let voiceOn = false, typeT = 0, sayN = 0;
   try { voiceOn = localStorage.getItem('bgeo-tg-voice') === '1'; } catch (e) { /* storage may be blocked */ }
   /* a recording's name: a short code worked out from the words he says */
@@ -7059,6 +7059,7 @@ const Guide = (() => {
     const nod = ms => { root.classList.add('tg-talk'); talkT = setTimeout(() => root.classList.remove('tg-talk'), ms); };
     root.lastSaid = text;   // this and `spoke` below are read by the site's tests
     const id = voiceOn && Sound.on ? lineId(aloud(raw || text)) : '';
+    if (id && !VOICED.has(id)) (root.unvoiced = root.unvoiced || []).push(raw || text);   // also for the tests: a line he had no recording for
     if (!id || !VOICED.has(id)) { typeOut(el, 0); nod(Math.max(900, text.length * 30)); return; }
     /* his recording may take a moment to arrive; the words wait for it, but not for long */
     let begun = false;
