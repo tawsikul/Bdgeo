@@ -1004,7 +1004,7 @@ html.ev-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.fs-stars,.fs-shoot{animation:none}.fs-shoot{display:none}.fs-sky{transition:none;opacity:1}.fs-mount{transform:none;animation:none}}
 
 /* ---------- the guide tiger: he rests in the bottom left corner, and walks to a button to point at it ---------- */
-.tg{--tw:108px}
+.tg{--tw:104px}
 .tg-who{position:fixed;left:0;bottom:0;z-index:60;width:var(--tw);transform:translate3d(var(--x,8px),calc((var(--b,0px) + var(--tab-h)) * -1),0);pointer-events:none}
 .tg-walk .tg-who{transition:transform .55s var(--ease-io)}
 /* the figure: full size while he has something to say; at rest he sits small in the corner, anchored to the bottom left */
@@ -1023,11 +1023,11 @@ html.ev-open{overflow:hidden}
 @keyframes tgSpeak{from{transform:rotate(-.9deg)}to{transform:rotate(1deg) translateY(-1.5%)}}
 
 .tg-bub,.tg-ask{position:absolute;background:#fff;color:#0b3d8f;border-radius:18px;filter:drop-shadow(0 4px 9px rgba(2,12,36,.38));pointer-events:auto;animation:tgPop .2s var(--ease) both}
-.tg-bub{left:calc(100% + 14px);bottom:58%;width:max-content;max-width:var(--bw,280px);padding:11px 14px 12px;font:600 .98rem/1.4 var(--body);transform-origin:0 100%}
+.tg-bub{left:calc(100% + 14px);bottom:70%;width:max-content;max-width:var(--bw,280px);padding:11px 14px 12px;font:600 .98rem/1.4 var(--body);transform-origin:0 100%}
 .tg-bub::after{content:"";position:absolute;left:-13px;bottom:8px;width:26px;height:20px;background:#fff;clip-path:polygon(0 100%,100% 0,100% 78%)}
 .tg[data-side="l"] .tg-bub{left:auto;right:calc(100% + 14px);transform-origin:100% 100%}
 .tg[data-side="l"] .tg-bub::after{left:auto;right:-13px;clip-path:polygon(100% 100%,0 0,0 78%)}
-.tg[data-v="down"] .tg-bub{bottom:auto;top:8%}
+.tg[data-v="down"] .tg-bub{bottom:auto;top:6%}
 .tg[data-v="down"] .tg-bub::after{bottom:auto;top:9px;clip-path:polygon(0 0,100% 22%,100% 100%)}
 .tg[data-v="down"][data-side="l"] .tg-bub::after{clip-path:polygon(100% 0,0 22%,0 100%)}
 .tg-say{margin:0;text-wrap:pretty}
@@ -1053,13 +1053,22 @@ html.ev-open{overflow:hidden}
 /* the glow on the button he is pointing at; the rest of the page dims a little, the way a game's tutorial does */
 .tg-ring{position:fixed;left:0;top:0;z-index:57;pointer-events:none;border-radius:14px;box-shadow:0 0 0 3px #9ad96f,0 0 18px 4px rgba(154,217,111,.6);animation:tgGlow 1s ease-in-out infinite alternate}
 .tg-ring::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 200vmax rgba(2,12,36,.36)}
+/* his words are typed in a letter at a time; the line keeps its full size from the start, so the voice box never jumps */
+.tg-c{opacity:0}.tg-c.on{opacity:1}
+.tg-say{cursor:default}
+/* the speaker button on the voice box: his recorded voice on or off */
+.tg-vox{float:right;display:grid;place-items:center;width:34px;height:34px;margin:-5px -7px 2px 8px;padding:0;border:0;border-radius:50%;background:rgba(11,61,143,.09);color:#0b3d8f;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg-vox[aria-pressed="true"]{background:#0b3d8f;color:#fff}
+.tg-vox:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.tg-vox svg{display:block}
+.tg-credit{margin:8px 0 0;font-size:.72rem;color:rgba(4,33,79,.6);text-align:right}
 /* a small arrow in his orange, on the side of the button where he stands */
 .tg-ring::after{content:"";position:absolute;left:50%;margin-left:-9px;border:9px solid transparent;display:none;animation:tgNudge .55s ease-in-out infinite alternate}
 .tg-ring[data-from="below"]::after{display:block;top:calc(100% + 5px);border-top-width:0;border-bottom:11px solid #f59a23;--n:5px}
 .tg-ring[data-from="above"]::after{display:block;bottom:calc(100% + 5px);border-bottom-width:0;border-top:11px solid #f59a23;--n:-5px}
 @keyframes tgNudge{from{transform:translateY(0)}to{transform:translateY(var(--n,5px))}}
 @keyframes tgGlow{from{box-shadow:0 0 0 3px #9ad96f,0 0 6px 0 rgba(154,217,111,.35)}to{box-shadow:0 0 0 3px #9ad96f,0 0 24px 9px rgba(154,217,111,.8)}}
-@media(max-width:739px){.tg{--tw:80px}.tg-bub{font-size:.95rem;padding:10px 12px 11px}}
+@media(max-width:739px){.tg{--tw:78px}.tg-bub{font-size:.95rem;padding:10px 12px 11px}}
 @media(hover:hover){.tg-btn:hover{background:#052057}.tg-chips button:hover{border-color:#0b3d8f;background:#fff}.tg-go:hover{background:#86cf58}}
 @media(prefers-reduced-motion:reduce){.tg-fig,.tg-lean{transition:none}.tg-img,.tg-talk .tg-img,.tg-ring,.tg-ring::after,.tg-bub,.tg-ask{animation:none}.tg-walk .tg-who{transition:none}}
 @media print{.tg{display:none !important}}
@@ -2572,73 +2581,6 @@ const Sound = (() => {
   }
   /* a bird: two or three quick whistles that slide up and fall */
   function bird(now, at, f, n = 2, g = 0.045) { for (let i = 0; i < n; i++) { tone(now, { f: f * (1 + i * 0.06), f2: f * 1.32, t: 0.075, g, at: at + i * 0.1, attack: 0.012 }); } }
-  /* ----- the guide tiger's voice. It is not speech and it is not the device's reading voice: it is made here, a low,
-     unhurried murmur with one soft syllable for each syllable of what he is saying (the first sentence or so), so every line
-     has its own rhythm and a question rises at the end. A buzzing tone at a grown man's pitch goes through two moving
-     filters, which is what turns a throat's buzz into "ah", "oh" or "oo"; a slow flutter under it gives the big-cat purr. ----- */
-  const VOWEL = { a: [690, 1120], o: [500, 860], u: [350, 780], e: [470, 1600], i: [330, 1850] };
-  const BN_SIGN = { 'া': 'a', 'ি': 'i', 'ী': 'i', 'ু': 'u', 'ূ': 'u', 'ৃ': 'i', 'ে': 'e', 'ৈ': 'o', 'ো': 'o', 'ৌ': 'o' };
-  const BN_VOWEL = { 'অ': 'o', 'আ': 'a', 'ই': 'i', 'ঈ': 'i', 'উ': 'u', 'ঊ': 'u', 'ঋ': 'i', 'এ': 'e', 'ঐ': 'o', 'ও': 'o', 'ঔ': 'o' };
-  /* the syllables of a line, near enough for a murmur: [{ v: vowel, gap: pause before it in seconds, last, ask }] */
-  function syllables(text) {
-    const out = [], MAX = 12; let pause = 0, done = false, ask = false;
-    for (const raw of String(text || '').replace(/“[^”]*”/g, ' ').split(/\s+/)) {
-      if (done) break;
-      const word = raw.replace(/[^a-zA-Zঀ-৿]/g, ''), tail = (raw.match(/[.!?।,;:]+$/) || [''])[0], vs = [];
-      if (/[ঀ-৿]/.test(word)) {
-        const ch = Array.from(word); let bare = false;
-        for (let i = 0; i < ch.length; i++) {
-          const c = ch[i];
-          if (BN_VOWEL[c]) { vs.push(BN_VOWEL[c]); bare = false; }
-          else if (BN_SIGN[c]) { if (vs.length) vs[vs.length - 1] = BN_SIGN[c]; else vs.push(BN_SIGN[c]); bare = false; }
-          else if (/[ক-হৎড়-য়]/.test(c)) { if (ch[i + 1] === '্') { i++; continue; } vs.push('o'); bare = true; }   // a letter joined to the next one has no vowel of its own
-        }
-        if (bare && vs.length > 1) vs.pop();   // the vowel that is written but not said at the end of a word
-      } else if (word) {
-        const groups = word.toLowerCase().match(/[aeiouy]+/g) || ['o'];
-        if (groups.length > 1 && /[^aeiouy]e$/i.test(word)) groups.pop();   // a silent e
-        groups.forEach(g => vs.push(g[0] === 'y' ? 'i' : g[0]));
-      }
-      vs.forEach((v, i) => out.push({ v, gap: i ? 0 : out.length ? 0.05 + pause : 0 })); if (vs.length) pause = 0;
-      if (/[,;:]/.test(tail)) pause = 0.15;
-      if (/[.!?।]/.test(tail)) { ask = /\?/.test(tail); if (out.length >= 5) done = true; else pause = 0.2; }
-      if (out.length >= MAX) { out.length = MAX; done = true; }
-    }
-    if (out.length) { out[out.length - 1].last = true; out[out.length - 1].ask = ask; }
-    return out;
-  }
-  let speaking = null;
-  /* plays the murmur for a line, starting at `now`; returns the voice's parts and how long it lasts */
-  function murmur(now, text) {
-    const syl = syllables(text); if (!syl.length) return null;
-    const t0 = now + 0.03, BASE = 104, osc = ctx.createOscillator(), f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter(), chest = ctx.createBiquadFilter(), g2 = ctx.createGain(), gc = ctx.createGain(),
-      env = ctx.createGain(), trem = ctx.createGain(), purr = ctx.createOscillator(), depth = ctx.createGain(), soft = ctx.createBiquadFilter(), lvl = ctx.createGain(), parts = [osc, f1, f2, chest, g2, gc, env, trem, purr, depth, soft, lvl];
-    osc.type = 'sawtooth'; f1.type = f2.type = 'bandpass'; f1.Q.value = 4.5; f2.Q.value = 6; chest.type = 'lowpass'; chest.frequency.value = 240; g2.gain.value = 0.55; gc.gain.value = 0.5;
-    soft.type = 'lowpass'; soft.frequency.value = 2300; purr.type = 'sine'; purr.frequency.value = 27; depth.gain.value = 0.16; trem.gain.value = 0.84; lvl.gain.value = 0.42;
-    osc.connect(f1); osc.connect(f2); osc.connect(chest); f1.connect(env); f2.connect(g2); g2.connect(env); chest.connect(gc); gc.connect(env); env.connect(trem); purr.connect(depth); depth.connect(trem.gain); trem.connect(soft); soft.connect(lvl); lvl.connect(out);
-    const lilt = [0, 0.05, -0.03, 0.06, -0.02, 0.03, -0.04]; let t = t0;
-    env.gain.setValueAtTime(FLOOR, t0); osc.frequency.setValueAtTime(BASE, t0); f1.frequency.setValueAtTime(VOWEL[syl[0].v][0], t0); f2.frequency.setValueAtTime(VOWEL[syl[0].v][1], t0);
-    syl.forEach((sy, k) => {
-      if (sy.gap) { env.gain.exponentialRampToValueAtTime(0.004, t + Math.min(0.04, sy.gap)); t += sy.gap; env.gain.setValueAtTime(0.004, t); }
-      const d = (sy.v === 'a' ? 0.215 : 0.19) + (sy.last ? 0.11 : 0), next = syl[k + 1], pk = k === 0 ? 1 : 0.78 + 0.16 * ((k * 5) % 3) / 2;
-      const f = BASE * (1 - 0.13 * k / Math.max(1, syl.length - 1)) * (1 + lilt[k % lilt.length]), [a, b] = VOWEL[sy.v];
-      osc.frequency.linearRampToValueAtTime(f, t + 0.04); f1.frequency.linearRampToValueAtTime(a, t + 0.045); f2.frequency.linearRampToValueAtTime(b, t + 0.045);
-      if (sy.last) osc.frequency.linearRampToValueAtTime(f * (sy.ask ? 1.24 : 0.86), t + d);
-      env.gain.exponentialRampToValueAtTime(pk, t + 0.04); env.gain.exponentialRampToValueAtTime(pk * 0.6, t + d * 0.68);
-      env.gain.exponentialRampToValueAtTime(sy.last ? FLOOR : next && next.gap ? 0.03 : pk * 0.28, t + d);   // syllables inside a word run together; a word ends softly
-      t += d;
-    });
-    osc.onended = () => parts.forEach(n => { try { n.disconnect(); } catch (e) { /* already gone */ } });
-    osc.start(t0); purr.start(t0); osc.stop(t + 0.03); purr.stop(t + 0.03);
-    return { osc, purr, lvl, secs: t - now };
-  }
-  /* the tiger says a line: returns how many seconds his voice lasts (0 when sound is off or has not been started by a tap) */
-  function say(text) {
-    if (!on || !ctx) return 0;
-    try { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); shh(); const v = murmur(ctx.currentTime + 0.005, text); if (!v) return 0; speaking = v; v.osc.addEventListener('ended', () => { if (speaking === v) speaking = null; }); return v.secs; } catch (e) { return 0; }
-  }
-  /* he stops mid-line */
-  function shh() { const v = speaking; speaking = null; if (!v || !ctx) return; try { const now = ctx.currentTime; v.lvl.gain.setValueAtTime(v.lvl.gain.value, now); v.lvl.gain.exponentialRampToValueAtTime(FLOOR, now + 0.06); v.osc.stop(now + 0.08); v.purr.stop(now + 0.08); } catch (e) { /* it had ended already */ } }
   const lib = {
     /* a pebble: a soft click with a little body under it */
     tap(now) { air(now, { t: 0.045, f: 1700, q: 1.4, g: 0.22, peak: 0 }); tone(now, { f: 480, f2: 300, t: 0.06, g: 0.07, attack: 0.003 }); },
@@ -2652,6 +2594,9 @@ const Sound = (() => {
     /* wrong: low and falling, with an octave on top so a phone's small speaker can play it */
     bad(now) { tone(now, { f: 233, f2: 150, t: 0.24, g: 0.18, type: 'triangle', attack: 0.004 }); tone(now, { f: 466, f2: 300, t: 0.2, g: 0.07, attack: 0.004 }); },
     tick(now) { air(now, { t: 0.03, f: 3200, q: 4, g: 0.16, peak: 0 }); },
+    /* the guide tiger's words being typed out, as in a video game: one low, soft blip, never quite the same pitch twice,
+       with a quiet octave on top so a phone's small speaker can play it */
+    type(now) { const f = 372 + 44 * Math.random(); tone(now, { f, f2: f * 0.86, t: 0.05, g: 0.085, type: 'triangle', attack: 0.003 }); tone(now, { f: f * 2, f2: f * 1.72, t: 0.04, g: 0.03, attack: 0.003 }); },
     win(now) { [523, 659, 784].forEach((f, i) => tone(now, { f, t: 0.26, g: 0.16, at: i * 0.1, attack: 0.004 })); bell(now, { f: 1047, t: 0.7, g: 0.18, depth: 500, at: 0.3 }); },
     /* The opening flight when its recorded sound (media/journey.mp3) has not loaded: the same idea made here, plainer.
        Deep wind as a camera's microphone hears it: loud and knocking when the camera crosses from place to place at full
@@ -2672,14 +2617,11 @@ const Sound = (() => {
     },
     /* a tsunami: a deep surge that swells, breaks and hisses away */
     wave(now) { air(now, { t: 1.05, f: 180, fm: 1300, f2: 300, q: 0.9, g: 0.2, type: 'lowpass', peak: 0.45 }); air(now, { t: 0.7, f: 2400, f2: 5200, q: 0.9, g: 0.06, at: 0.38, peak: 0.25 }); tone(now, { f: 58, f2: 40, t: 0.9, g: 0.16, peak: 0.3 }); },
-    /* the guide tiger's greeting in his two languages, here so the checking tool can measure his voice */
-    tigerBn(now) { murmur(now, 'হ্যালো! ছোট্ট বন্ধু, তোমার কি কোনো সাহায্য লাগবে?'); },
-    tigerEn(now) { murmur(now, 'Hello, little friend! Do you need any help?'); },
     /* the landing: two soft bells, a fifth apart */
     land(now) { bell(now, { f: 659, t: 0.8, g: 0.2 }); bell(now, { f: 988, t: 1.05, g: 0.17, at: 0.16 }); },
   };
   function play(name) { if (!on || !ctx || !lib[name]) return; try { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); lib[name](ctx.currentTime + 0.005); } catch (e) { /* never let a sound break the page */ } }
-  function toggle() { on = !on; if (!on) { hush(); shh(); } try { localStorage.setItem('bgeo-sound', on ? 'on' : 'off'); } catch (e) {} if (on && ensure()) play('pick'); return on; }
+  function toggle() { on = !on; if (!on) { hush(); quiet(); } try { localStorage.setItem('bgeo-sound', on ? 'on' : 'off'); } catch (e) {} if (on && ensure()) play('pick'); return on; }
   /* a recorded sound (the wind of the opening). `data` is the file's bytes, fetched ahead of time; it is unpacked and
      started here, skipping however long the unpacking took so it stays in step with the picture. */
   async function clip(data, g = 0.7) {
@@ -2692,6 +2634,28 @@ const Sound = (() => {
       src.start(0, late); playing = { src, a }; return true;
     } catch (e) { return false; }
   }
+  /* The guide tiger's recorded lines: small sound files, fetched the first time he says each one and kept for the rest of the
+     visit. `wanted` is asked again once the file is ready: if he has moved on by then, it is not played. Gives back how many
+     seconds the line lasts, or 0 when it could not be played (sound off, no file, no connection). */
+  const lines = new Map(); let speaking = null;
+  async function line(url, wanted, g = 0.85) {
+    if (!on || !ctx) return 0;
+    try {
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      let buf = lines.get(url);
+      if (!buf) {
+        const res = await fetch(url); if (!res.ok) return 0; const data = await res.arrayBuffer();
+        buf = await new Promise((ok, no) => { const p = ctx.decodeAudioData(data, ok, no); if (p && p.catch) p.catch(no); });
+        if (lines.size > 40) lines.clear(); lines.set(url, buf);
+      }
+      if (!on || (wanted && !wanted())) return 0;
+      quiet(); const src = ctx.createBufferSource(), a = ctx.createGain(), me = { src, a }; src.buffer = buf; a.gain.setValueAtTime(g, ctx.currentTime); src.connect(a); a.connect(out);
+      src.onended = () => { src.disconnect(); a.disconnect(); if (speaking === me) speaking = null; };
+      src.start(); speaking = me; return buf.duration;
+    } catch (e) { return 0; }
+  }
+  /* he stops mid-line */
+  function quiet() { const v = speaking; speaking = null; if (!v || !ctx) return; try { const now = ctx.currentTime; v.a.gain.setValueAtTime(v.a.gain.value, now); v.a.gain.exponentialRampToValueAtTime(FLOOR, now + 0.06); v.src.stop(now + 0.08); } catch (e) { /* it had ended already */ } }
   /* fade the recorded sound away, for when the opening is skipped */
   function hush() { if (!playing || !ctx) return; try { const now = ctx.currentTime, { src, a } = playing; a.gain.setValueAtTime(a.gain.value, now); a.gain.exponentialRampToValueAtTime(FLOOR, now + 0.25); src.stop(now + 0.27); } catch (e) {} playing = null; }
   /* for checking a sound without ears: draws it into memory and returns the samples */
@@ -2700,8 +2664,8 @@ const Sound = (() => {
     try { ctx = off; out = chain(off); noiseBuf = null; lib[name](0.005); } finally { [ctx, out, noiseBuf] = live; }
     return (await off.startRendering()).getChannelData(0);
   }
-  if (window.__bgeoTest) window.__bgeoTest.sound = { render, names: Object.keys(lib), syllables };
-  return { play, clip, hush, say, shh, toggle, unlock: ensure, ready: () => !!ctx && ctx.state === 'running', get on() { return on; } };
+  if (window.__bgeoTest) window.__bgeoTest.sound = { render, names: Object.keys(lib) };
+  return { play, clip, hush, line, quiet, toggle, unlock: ensure, ready: () => !!ctx && ctx.state === 'running', get on() { return on; } };
 })();
 
 /* fees */
@@ -4714,6 +4678,7 @@ function buildShell() {
   const sb = $('#sound-btn');
   const paintSound = () => { sb.innerHTML = icon(Sound.on ? 'sound' : 'mute'); sb.setAttribute('aria-pressed', Sound.on ? 'true' : 'false'); sb.title = Sound.on ? 'Sound is on' : 'Sound is off'; };
   paintSound(); sb.addEventListener('click', () => { Sound.toggle(); paintSound(); });
+  document.addEventListener('bgeo-sound', paintSound);   // the guide tiger's voice button can turn the site's sound on
   $('#menu-btn').addEventListener('click', () => ($('#menu').hidden ? openMenu() : closeMenu()));
   $$('[data-admit]').forEach(b => b.addEventListener('click', e => { closeMenu(); admitTap(e.currentTarget); }));
   /* drop-downs open on a tap and close on a second tap, a tap elsewhere, or Escape */
@@ -5363,7 +5328,7 @@ PAGES.privacy = () => smallPrint('Privacy Policy', 'What this website keeps abou
   ['Where it is kept', ['In an online database run for us by Supabase. Emails are sent through Brevo.']],
   ['Visitor statistics', ['This website loads Google Tag Manager and Google Analytics, tools from Google that the organisers use to count visits and see which pages are opened. Google may set cookies in your browser and receives technical details such as your browser, your device and the pages you open.', 'It also loads the Meta Pixel, a tool from Meta (the company behind Facebook and Instagram) that the organisers use to see how many visits come from their Facebook and Instagram pages. Meta may set cookies in your browser and receives the same kind of technical details.', 'This website does not send your registration details to Google or to Meta. This website shows no adverts.']],
   ['The real Earth view', ['When you open the real Earth from the globe on the home page, your browser fetches satellite pictures from EOX and place names from OpenFreeMap. As with any website, those services see your internet address while they send the pictures.']],
-  ['The guide tiger', ['What you type in the tiger\'s question box is matched against his list of guides inside your browser. It is not saved and not sent anywhere.', 'His voice is a sound made inside your browser by the site itself. It does not use your device\'s reading voice or your microphone, and it follows the sound button at the top of the site.']],
+  ['The guide tiger', ['What you type in the tiger\'s question box is matched against his list of guides inside your browser. It is not saved and not sent anywhere.', 'His words are typed out with a small sound made inside your browser. If you turn his voice on with the speaker button on his speech box, short recorded sound files are loaded from this site; the voice was made with elevenlabs.io. He does not use your device\'s reading voice or your microphone, and he is silent while the sound button at the top of the site is off.']],
   ['Your choices', [`To see, correct or delete your details, write to <a href="mailto:${ORG.email}">${ORG.email}</a> from the email you registered with.`, 'If you are under 18, ask a parent or guardian before you register.']],
 ]);
 PAGES.terms = () => smallPrint('Terms of Use', 'The rules for using this website.', [
@@ -6879,8 +6844,9 @@ ADMIN['admin-site'] = main => {
 };
 
 /* ---------- the guide: a tiger who rests in a corner of the site and helps people who are stuck ----------
-   He is the organisers' own figure (media/tiger.webp, cut out of their design sheet): a grown-up tiger from the waist up, in
-   glasses and a work shirt, holding a clipboard. He speaks in a white voice box beside his head, as on the sheet.
+   He is the organisers' own figure (media/tiger2.webp): a grown-up tiger in glasses and a work shirt, one hand in his pocket
+   and a clipboard in the other. The picture is their design sheet's tiger with the arm it was missing drawn back in. He
+   speaks in a white voice box beside his head, as on the sheet.
 
    Resting: he sits small in the bottom left corner with his clipboard, whole and in view, and says nothing by himself. He is
    never drawn large over the page. He does not move with the scrolling. A scroll, a mouse or a touch gets his attention: he
@@ -6894,8 +6860,8 @@ ADMIN['admin-site'] = main => {
    He talks like what he is: a calm, grown-up tiger who has seen every form there is. Short, sure, kind, a little dry.
    His language is his own, apart from the site's: Bangla unless the visitor switches him to English in his question box. Every
    line is written twice, [Bangla, English]. In a line, “{b}” stands for the words on the button he is pointing at.
-   His voice is his own too (Sound.say): a low, unhurried murmur made in the browser, never the device's reading voice. He is
-   silent when the site's sound is off. */
+   His words are typed into the voice box like a video game's, with a soft typing sound. The speaker button on the voice box
+   turns on his real voice: recorded lines (media/voice), never the device's reading voice. See "how he speaks" below. */
 const Guide = (() => {
   let root, who, fig, bub, ring, ask, mode = 'rest', tour = null, off = false, shown = false, flip = false, duck = false, tl = 'bn';
   let at = { x: 8, b: 0 }, lastAct = 0, lastClick = 0, lookT = 0, talkT = 0, walkT = 0, clickT = 0, hideT = 0, alertT = 0;
@@ -6904,19 +6870,19 @@ const Guide = (() => {
 
   /* ----- his own words, outside the guides ----- */
   const T = {
-    hello: ['হ্যালো! ছোট্ট বন্ধু, তোমার কি কোনো সাহায্য লাগবে?', 'Hello, little friend! Do you need any help?'],
+    hello: ['কী খবর, চ্যাম্প? কোথাও আটকে গেছ? বলো, আমি আছি।', 'What is up, champ? Stuck somewhere? Tell me. I have got you.'],
     askMe: ['জিজ্ঞেস করো', 'Ask me'], orTap: ['অথবা আমাকে দুবার ট্যাপ করো', 'or double-tap me'],
-    bye: ['ঠিক আছে, আমি আমার জায়গায় ফিরছি। দরকার হলে আমাকে দুবার ট্যাপ কোরো, আমি এখানেই আছি।', 'All right, I am going back to my spot. Need me again? Double-tap me. I am right here.'],
-    what: ['বলো, কী দরকার?', 'Go on, what do you need?'], eg: ['যেমন: রেজিস্ট্রেশন কীভাবে করব?', 'For example: How do I register?'],
+    bye: ['ঠিক আছে, আমি আমার জায়গায় গেলাম। দরকার পড়লে দুবার ট্যাপ কোরো।', 'All right, I am heading back to my spot. Need me? Just double-tap.'],
+    what: ['বলো, কী লাগবে?', 'So, what do you need?'], eg: ['যেমন: রেজিস্ট্রেশন কীভাবে করব?', 'For example: How do I register?'],
     hide: ['বাঘকে লুকিয়ে রাখো', 'Hide the tiger'], close: ['বন্ধ করো', 'Close'], mine: ['আমার ভাষা', 'My language'], send: ['জিজ্ঞেস করো', 'Ask'],
-    miss: ['হুম। এটা আমার খাতায় নেই। নিচ থেকে একটা বেছে নাও, নয়তো অন্যভাবে লিখে দেখো।', 'Hmm. That one is not on my clipboard. Pick one below, or put it another way.'],
-    empty: ['আগে লিখে ফেলো কী জানতে চাও। নয়তো নিচ থেকে একটা বেছে নাও।', 'Tell me what you need first. Or just pick one below.'],
+    miss: ['হুম, এটা আমার খাতায় নেই। অন্যভাবে লিখে দেখো, নয়তো নিচ থেকে একটা বেছে নাও।', 'Hmm, that one is not on my clipboard. Put it another way, or pick one below.'],
+    empty: ['আগে লেখো তো, কী জানতে চাও। নয়তো নিচ থেকে একটা বেছে নাও।', 'Type what you need first. Or just pick one below.'],
     next: ['তারপর', 'Next'], done: ['বুঝেছি', 'Got it'], stop: ['থাক', 'Stop'], take: ['নিয়ে চলো', 'Take me there'], again: ['আবার জিজ্ঞেস করি', 'Ask again'],
-    takeYou: ['চলো, আমি নিয়ে যাচ্ছি।', 'Come along, I will take you there.'],
+    takeYou: ['চলো, নিয়ে যাচ্ছি।', 'Come on, I will take you there.'],
     lost: ['এই পাতা থেকে ওটা দেখাতে পারছি না। হোম পাতায় গিয়ে আবার জিজ্ঞেস কোরো।', 'I cannot show that from this page. Ask me again from the home page.'],
     gone: ['বাঘ সরে গেল। পরের বার সাইট খুললে আবার থাকবে।', 'The tiger has stepped away. He will be back the next time you open the site.'],
     menu: ['আগে উপরের মেনুটা খোলো।', 'First, open the menu up there.'], drop: ['আগে উপরে “{b}” খোলো।', 'First, open “{b}” at the top.'], dash: ['আগে তোমার ড্যাশবোর্ডটা খোলো।', 'First, open your dashboard.'],
-    thisBtn: ['এই বোতাম', 'this button'], fig: ['গাইড বাঘ। কিছু জানতে চাইলে এন্টার চাপো, অথবা তাকে দুবার ট্যাপ করো।', 'The guide tiger. Press Enter, or double-tap him, to ask how to do something.'],
+    thisBtn: ['এই বোতাম', 'this button'], vox: ['আমার গলা চালু বা বন্ধ করো', 'Turn my voice on or off'], credit: ['কণ্ঠ: elevenlabs.io', 'Voice: elevenlabs.io'], fig: ['গাইড বাঘ। কিছু জানতে চাইলে এন্টার চাপো, অথবা তাকে দুবার ট্যাপ করো।', 'The guide tiger. Press Enter, or double-tap him, to ask how to do something.'],
   };
 
   /* ----- small helpers ----- */
@@ -6965,16 +6931,16 @@ const Guide = (() => {
   const mail = () => contactOf().email;
   const GUIDES = [
     { id: 'register', chip: ['রেজিস্ট্রেশন', 'Register'], keys: ['register', 'registration', 'sign up', 'signup', 'join', 'apply', 'enrol', 'enroll', 'create account', 'new account', 'রেজিস্ট্রেশন', 'রেজিস্টার', 'নিবন্ধন', 'অংশ নিতে চাই'],
-      steps: ({ u, s }) => (u ? already(['তোমার অ্যাকাউন্ট আগে থেকেই আছে, লগইনও করা আছে।', 'You already have an account, and you are logged in.'])
+      steps: ({ u, s }) => (u ? already(['তোমার অ্যাকাউন্ট তো আছেই, লগইনও করা।', 'You already have an account, and you are logged in.'])
         : !s.regOpen ? [{ say: ['এখন রেজিস্ট্রেশন বন্ধ আছে। আবার খুললে নোটিশে জানানো হবে।', 'Registration is closed right now. When it opens again, it will be announced in Notices.'] }]
-        : [{ nav: 'register', say: ['রেজিস্ট্রেশন? সহজ কাজ। “{b}”-এ ক্লিক করো।', 'Registration? Easy. Click “{b}”.'] },
-          { at: one('#reg-form'), say: ['ফর্মটা ধীরেসুস্থে পূরণ করো, তাড়া নেই। নাম লিখো সার্টিফিকেটে যেমন আছে, আর এমন ইমেইল দিয়ো যেটা তুমি নিজে খুলতে পারো।', 'Take your time with this form. There is no rush. Write your name as it is on your certificate, and use an email you can open yourself.'] },
-          { at: one('#reg-form button[type=submit]'), say: CLOUD ? ['সব ঘর পূরণ হলে “{b}” চাপো। তোমার ইমেইলে একটা লিংক যাবে। সেটায় ট্যাপ করে লগইন করো, কাজ শেষ।', 'When every box is filled in, press “{b}”. A link goes to your email. Tap it, log in, and you are done.'] : ['সব ঘর পূরণ হলে “{b}” চাপো। কাজ শেষ।', 'When every box is filled in, press “{b}”. Done.'] }]) },
+        : [{ nav: 'register', say: ['রেজিস্ট্রেশন? এ তো বাঁ হাতের খেল। “{b}”-এ ক্লিক করো।', 'Registration? Piece of cake. Click “{b}”.'] },
+          { at: one('#reg-form'), say: ['ফর্মটা ধীরেসুস্থে পূরণ করো। নাম লিখো সার্টিফিকেটে যেমন আছে, আর ইমেইল দিয়ো যেটা তুমি নিজে খুলতে পারো।', 'Take your time with this form. Write your name as it is on your certificate, and use an email you can open yourself.'] },
+          { at: one('#reg-form button[type=submit]'), say: CLOUD ? ['সব ঘর পূরণ হলে “{b}” চাপো। ইমেইলে একটা লিংক যাবে, সেটায় ট্যাপ করে লগইন করো। ব্যস, তুমি ভেতরে।', 'When every box is filled in, press “{b}”. A link goes to your email. Tap it and log in. That is it, you are in.'] : ['সব ঘর পূরণ হলে “{b}” চাপো। ব্যস, তুমি ভেতরে।', 'When every box is filled in, press “{b}”. That is it, you are in.'] }]) },
     { id: 'login', chip: ['লগইন', 'Log in'], keys: ['log in', 'login', 'sign in', 'signin', 'my account', 'dashboard', 'লগইন', 'লগ ইন', 'ড্যাশবোর্ড', 'ঢুকব'],
       steps: ({ u }) => (u ? already(['তুমি তো লগইন করেই আছ।', 'You are already logged in.']) : LOGIN()) },
     { id: 'forgot', chip: ['পাসওয়ার্ড ভুলে গেছি', 'Forgot password'], keys: ['forgot', 'forget', 'forgotten', 'reset', 'lost password', 'new password', 'change password', 'password', 'vule', 'bhule', 'পাসওয়ার্ড', 'ভুলে'],
-      steps: ({ u }) => (u ? [{ say: ['তুমি এখন লগইন করা আছ। পাসওয়ার্ড বদলাতে চাইলে আগে লগআউট করো, তারপর লগইন পাতায় পাসওয়ার্ড ভুলে যাওয়ার বোতামটা চাপো।', 'You are logged in right now. To change your password, log out first, then use the forgot-password button on the Log in page.'] }]
-        : [{ nav: 'login', say: ['উপরে “{b}” বোতামে ক্লিক করো।', 'Click “{b}” up at the top.'] }, { at: one('#forgot'), say: ['চিন্তার কিছু নেই, সবারই হয়। “{b}” চাপো, নতুন পাসওয়ার্ড বানানোর লিংক তোমার ইমেইলে চলে যাবে।', 'Nothing to worry about, it happens to everyone. Press “{b}” and a link to set a new password goes to your email.'] }]) },
+      steps: ({ u }) => (u ? [{ say: ['তুমি এখন লগইন করা আছ। পাসওয়ার্ড বদলাতে আগে লগআউট করো, তারপর লগইন পাতায় পাসওয়ার্ড ভুলে যাওয়ার বোতামটা চাপো।', 'You are logged in right now. To change your password, log out first, then use the forgot-password button on the Log in page.'] }]
+        : [{ nav: 'login', say: ['উপরে “{b}” বোতামে ক্লিক করো।', 'Click “{b}” up at the top.'] }, { at: one('#forgot'), say: ['ভুলে গেছ? ব্যাপার না, সবারই হয়। “{b}” চাপো, নতুন পাসওয়ার্ড বানানোর লিংক ইমেইলে চলে যাবে।', 'Forgot it? No big deal, it happens to everyone. Press “{b}” and a link to set a new password goes to your email.'] }]) },
     { id: 'admit', chip: ['অ্যাডমিট কার্ড', 'Admit card'], keys: ['admit', 'admit card', 'hall ticket', 'entry card', 'download', 'অ্যাডমিট', 'এডমিট', 'প্রবেশপত্র'],
       steps: ({ u, s }) => {
         if (u && u.role === 'admin') return [{ say: ['এটা অ্যাডমিন অ্যাকাউন্ট। অ্যাডমিট কার্ড শুধু শিক্ষার্থীদের জন্য।', 'This is an admin account. Admit cards are for students.'] }];
@@ -6995,7 +6961,7 @@ const Guide = (() => {
     { id: 'cost', keys: ['fee', 'fees', 'how much', 'cost', 'price', 'free', 'money', 'taka', 'koto', 'ফি', 'কত', 'টাকা', 'ফ্রি', 'খরচ'],
       steps: () => { const f = Store.fees(); return [{ say: f.on && f.regional > 0 ? [`যারা রিজিওনাল রাউন্ড সরাসরি কেন্দ্রে দেবে, তাদের ফি ${taka(f.regional)}। ফি দিতে হয় ড্যাশবোর্ড থেকে।`, `The fee is ${taka(f.regional)} for students who sit the Regional round in person. You pay it from your dashboard.`] : ['এখন কোনো ফি নেই।', 'There is no fee right now.'] }]; } },
     { id: 'exam', chip: ['ই-রিজিওনাল পরীক্ষা', 'E-Regional exam'], keys: ['exam', 'e regional', 'eregional', 'online round', 'online exam', 'test', 'porikkha', 'পরীক্ষা', 'অনলাইন'],
-      steps: () => [{ nav: 'eregional', say: ['অনলাইন রাউন্ড হয় এক্সাম পোর্টালে। “{b}”-এ ক্লিক করো।', 'The online round happens in the exam portal. Click “{b}”.'] }, { say: ['এটাই এক্সাম পোর্টাল। পরীক্ষা খুললে এখানে লগইন করে শুরু কোরো। মাথা ঠান্ডা রেখো, ভালো হবে।', 'This is the exam portal. When the exam opens, log in here and begin. Keep a cool head and you will do well.'] }] },
+      steps: () => [{ nav: 'eregional', say: ['অনলাইন রাউন্ড হয় এক্সাম পোর্টালে। “{b}”-এ ক্লিক করো।', 'The online round happens in the exam portal. Click “{b}”.'] }, { say: ['এটাই এক্সাম পোর্টাল। পরীক্ষা খুললে এখানে লগইন করে শুরু কোরো। মাথা ঠান্ডা রাখো, বাকিটা তুমি পারবে।', 'This is the exam portal. When the exam opens, log in here and begin. Keep a cool head. You have got this.'] }] },
     { id: 'round', keys: ['which round', 'regional', 'venue', 'in person', 'offline', 'where is the exam', 'রিজিওনাল', 'কোন রাউন্ড', 'কেন্দ্র', 'ভেন্যু'],
       steps: ({ u }) => { const t = u ? trackOf(u) : 'both'; return [{ say: ['রিজিওনাল রাউন্ড হয় সরাসরি কেন্দ্রে, অ্যাডমিট কার্ড নিয়ে। আর ই-রিজিওনাল রাউন্ড হয় অনলাইনে, ঘরে বসেই।', 'The Regional round is in person, with an admit card. The E-Regional round is online, from home.'] }]
         .concat(t === 'venue' ? [{ say: ['তুমি দেবে রিজিওনাল রাউন্ড, সরাসরি কেন্দ্রে।', 'You sit the Regional round, in person.'] }] : t === 'online' ? [{ say: ['তুমি দেবে ই-রিজিওনাল রাউন্ড, অনলাইনে।', 'You take the E-Regional round, online.'] }] : []); } },
@@ -7008,9 +6974,9 @@ const Guide = (() => {
     { id: 'who', chip: ['কারা অংশ নিতে পারে?', 'Who can join?'], keys: ['who can', 'eligible', 'eligibility', 'which class', 'can i join', 'can i take part', 'age', 'কারা', 'কোন শ্রেণি', 'কোন ক্লাস', 'অংশ নিতে পারব', 'যোগ্যতা'],
       steps: () => { const nth = { 6: 'ষষ্ঠ', 7: 'সপ্তম', 8: 'অষ্টম', 9: 'নবম', 10: 'দশম', 11: 'একাদশ', 12: 'দ্বাদশ' }, lo = CLASSES[0], hi = CLASSES[CLASSES.length - 1]; return [{ say: [`${nth[lo] || lo} থেকে ${nth[hi] || hi} শ্রেণির শিক্ষার্থীরা রেজিস্ট্রেশন করতে পারে।`, `Students from class ${lo} to ${hi} can register.`] }]; } },
     { id: 'regno', keys: ['registration number', 'reg number', 'reg no', 'my number', 'id number', 'roll', 'রেজিস্ট্রেশন নম্বর', 'রোল', 'আইডি'],
-      steps: () => [{ say: ['তোমার রেজিস্ট্রেশন নম্বরটা আছে স্বাগত ইমেইলে আর রেজিস্ট্রেশন কার্ডে। দেখতে এমন: 2027010001।', 'Your registration number is in your welcome email and on your registration card. It looks like 2027010001.'] }] },
+      steps: () => [{ say: ['তোমার রেজিস্ট্রেশন নম্বরটা আছে স্বাগত ইমেইলে আর রেজিস্ট্রেশন কার্ডে। দেখতে এমন: 2027010001।', 'Your registration number is in your welcome email and on your registration card. It looks like 2027010001.'], v: ['তোমার রেজিস্ট্রেশন নম্বরটা আছে স্বাগত ইমেইলে আর রেজিস্ট্রেশন কার্ডে।', 'Your registration number is in your welcome email and on your registration card.'] }] },
     { id: 'nomail', keys: ['no email', 'not get email', 'did not get', 'didnt get', 'confirmation', 'confirm', 'verify', 'verification', 'spam', 'link not', 'ইমেইল আসেনি', 'ইমেইল পাইনি', 'লিংক আসেনি', 'কনফার্ম'],
-      steps: () => [{ say: [`ইমেইল আসেনি? আগে স্প্যাম ফোল্ডারটা দেখো। কয়েক মিনিট পরেও না এলে আয়োজকদের লেখো: ${mail()}`, `No email yet? Check your spam folder first. If it still is not there after a few minutes, write to the organisers at ${mail()}.`] }] },
+      steps: () => [{ say: [`ইমেইল আসেনি? আগে স্প্যাম ফোল্ডারটা দেখো। কয়েক মিনিট পরেও না এলে আয়োজকদের লেখো: ${mail()}`, `No email yet? Check your spam folder first. If it still is not there after a few minutes, write to the organisers at ${mail()}.`], v: ['ইমেইল আসেনি? আগে স্প্যাম ফোল্ডারটা দেখো। কয়েক মিনিট পরেও না এলে আয়োজকদের লেখো।', 'No email yet? Check your spam folder first. If it is still not there after a few minutes, write to the organisers.'] }] },
     { id: 'details', keys: ['change my', 'edit my', 'update my', 'my details', 'wrong name', 'correct my', 'profile', 'তথ্য বদল', 'তথ্য ঠিক', 'নাম ভুল', 'প্রোফাইল'],
       steps: ({ u }) => (!u ? [{ say: ['তথ্য বদলাতে হলে আগে লগইন করো।', 'To change your details, log in first.'] }].concat(LOGIN())
         : [{ nav: 'dashboard-me', via: dashTab('dashboard-me'), say: ['ড্যাশবোর্ডে “{b}” খোলো।', 'Open “{b}” in your dashboard.'] }, { say: ['এখান থেকেই তোমার তথ্য ঠিক করে নিতে পারবে।', 'You can fix your details right here.'] }]) },
@@ -7023,7 +6989,7 @@ const Guide = (() => {
     { id: 'syllabus', keys: ['syllabus', 'topic', 'topics', 'chapter', 'what to study', 'what comes', 'সিলেবাস', 'কী পড়ব', 'কী আসবে'],
       steps: goTo('syllabus', OPEN, ['এই যে, প্রশ্ন আসবে এসব বিষয় থেকেই।', 'Here you go. The questions come from these topics.']) },
     { id: 'contact', chip: ['যোগাযোগ', 'Contact'], keys: ['contact', 'phone', 'call', 'address', 'support', 'organiser', 'organizer', 'complain', 'problem', 'jogajog', 'যোগাযোগ', 'ফোন', 'সমস্যা'],
-      steps: () => [{ nav: 'contact', say: OPEN }, { say: [`আয়োজকদের লিখতে পারো এই ঠিকানায়: ${mail()}`, `You can write to the organisers at ${mail()}.`] }] },
+      steps: () => [{ nav: 'contact', say: OPEN }, { say: [`আয়োজকদের লিখতে পারো এই ঠিকানায়: ${mail()}`, `You can write to the organisers at ${mail()}.`], v: ['আয়োজকদের লিখতে পারো এই ঠিকানায়।', 'You can write to the organisers at this address.'] }] },
     { id: 'about', keys: ['what is', 'bgeo', 'bdgeo', 'about', 'অলিম্পিয়াড কী', 'বিজিও', 'কী এটা'],
       steps: () => [{ say: ['বিজিও হলো ভূগোল নিয়ে কৌতূহলী শিক্ষার্থীদের বার্ষিক প্রতিযোগিতা।', 'BGeO is a yearly contest for students who are curious about geography.'] }, { nav: 'about', say: ['আরও জানতে “{b}” খোলো।', 'To know more, open “{b}”.'] }, { say: HERE }] },
     { id: 'team', keys: ['team', 'committee', 'partner', 'partners', 'sponsor', 'who runs', 'who organises', 'কারা আয়োজন', 'আয়োজক', 'কমিটি'],
@@ -7031,13 +6997,13 @@ const Guide = (() => {
     { id: 'lang', keys: ['language', 'bangla', 'bengali', 'english', 'translate', 'ভাষা', 'বাংলা', 'ইংরেজি', 'ইংলিশ'],
       steps: () => [{ at: langSwitch, say: ['এই বোতাম দিয়ে সাইটের ভাষা বদলানো যায়: ইংরেজি বা বাংলা। আর আমার ভাষা বদলাতে চাইলে আমার প্রশ্নের বাক্সে দেখো।', 'This switch changes the site between English and Bangla. To change my own language, look in my question box.'] }] },
     { id: 'sound', keys: ['sound', 'voice', 'mute', 'quiet', 'silent', 'volume', 'শব্দ', 'আওয়াজ', 'চুপ'],
-      steps: () => (vis($('#sound-btn')) ? [{ at: one('#sound-btn'), say: ['এই বোতাম দিয়ে সাইটের শব্দ আর আমার গলা চালু-বন্ধ করা যায়।', 'This button turns the site sounds, and my voice, on or off.'] }] : [{ say: ['শব্দের বোতামটা আছে মূল সাইটের একদম উপরে।', 'The sound button is at the very top of the main site.'] }]) },
+      steps: () => (vis($('#sound-btn')) ? [{ at: one('#sound-btn'), say: ['এই বোতাম সাইটের সব শব্দ চালু-বন্ধ করে। আমার গলা শুনতে চাইলে আমার কথার বাক্সের স্পিকার বোতামটা চাপো।', 'This button turns all the site sounds on or off. To hear my voice, tap the speaker button on my speech box.'] }] : [{ say: ['শব্দের বোতামটা আছে মূল সাইটের একদম উপরে।', 'The sound button is at the very top of the main site.'] }]) },
     { id: 'me', keys: ['who are you', 'your name', 'what can you do', 'what do you do', 'help', 'তুমি কে', 'তোমার নাম', 'কী করতে পারো', 'সাহায্য'],
-      steps: () => [{ say: ['আমি এই সাইটের গাইড। রেজিস্ট্রেশন, লগইন, অ্যাডমিট কার্ড, ফি, সবই আমার খাতায় আছে। কোথাও আটকে গেলে জিজ্ঞেস কোরো, দেখিয়ে দেব।', 'I am the guide around here. Registration, logging in, admit cards, fees: it is all on my clipboard. If you get stuck, ask me and I will show you.'] }] },
+      steps: () => [{ say: ['আমি এই সাইটের গাইড। রেজিস্ট্রেশন থেকে অ্যাডমিট কার্ড, সব আমার খাতায় আছে। আটকে গেলে শুধু জিজ্ঞেস কোরো।', 'I am the guide around here. From registration to admit cards, it is all on my clipboard. If you get stuck, just ask.'] }] },
     { id: 'hi', keys: ['hello', 'hi', 'hey', 'salam', 'assalamu', 'হ্যালো', 'হাই', 'সালাম', 'আসসালামু'],
-      steps: () => [{ say: ['হ্যালো। বলো, কী সাহায্য করতে পারি?', 'Hello there. What can I do for you?'] }] },
+      steps: () => [{ say: ['কী খবর? বলো, কী লাগবে।', 'Hey. Tell me what you need.'] }] },
     { id: 'thanks', keys: ['thanks', 'thank you', 'thank', 'dhonnobad', 'ধন্যবাদ', 'থ্যাংকস'],
-      steps: () => [{ say: ['এ তো আমার কাজই। ভালো থেকো, মন দিয়ে পড়ো।', 'Just doing my job. Take care, and study well.'] }] },
+      steps: () => [{ say: ['ধন্যবাদ পরে, আগে প্রস্তুতি। যাও, ফাটিয়ে দাও।', 'Thank me later. Prepare first. Now go and smash it.'] }] },
   ];
   const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9ঀ-৿ ]+/g, ' ').replace(/\s+/g, ' ').trim();
   /* the answer whose words fit the question best; a slip of one letter in a long word still counts */
@@ -7054,13 +7020,58 @@ const Guide = (() => {
     return best;
   }
 
-  /* ----- his voice: his own low murmur, made by the site's sound code (never the device's reading voice). While it lasts he
-     nods along. With the sound off the words are still in the voice box. ----- */
-  function hush() { clearTimeout(talkT); if (root) root.classList.remove('tg-talk'); Sound.shh(); }
-  function speak(text) {
-    hush(); if (!text) return;
-    const secs = Sound.say(text); root.lastSaid = text; if (secs) root.spoke = (root.spoke || 0) + 1;   // the two notes on `root` are for the site's tests
-    root.classList.add('tg-talk'); talkT = setTimeout(() => root.classList.remove('tg-talk'), Math.max(900, secs * 1000));
+  /* ----- how he speaks. His words are typed into the voice box a letter at a time, as in a video game. With his voice off,
+     which is how he starts, the typing makes a low blip every few letters. The speaker button on the voice box turns his
+     voice on: then he says the line aloud in his recorded voice (the files in media/voice, made with elevenlabs.io) and the
+     words keep pace with it. A line that has no recording is typed with blips as before. All of it is silent while the
+     site's own sound is off; turning his voice on turns that on too. ----- */
+  const VOICED = new Set([]);   // the lines that have a recording; the build fills this in from media/voice
+  let voiceOn = false, typeT = 0, sayN = 0;
+  try { voiceOn = localStorage.getItem('bgeo-tg-voice') === '1'; } catch (e) { /* storage may be blocked */ }
+  /* a recording's name: a short code worked out from the words he says */
+  const lineId = t => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193); } return ('0000000' + (h >>> 0).toString(16)).slice(-8); };
+  /* what he says aloud for a line: the same words, with "this" where the voice box shows a button's own name */
+  const aloud = t => (tl === 'bn' ? t.replace(/“\{b\}”-এ/g, 'এখানে').replace(/“\{b\}” বোতামে/g, 'এই বোতামে').replace(/“\{b\}” বোতামটা/g, 'বোতামটা').replace(/“\{b\}”/g, 'এটা') : t.replace(/“\{b\}” button/g, 'button').replace(/“\{b\}”/g, 'this'));
+  /* a line cut into pieces to type: a Bangla letter stays with the letters joined under it and its vowel signs */
+  const PIECE = /[\u0980-\u09FF]\u09BC?[\u200C\u200D]?(?:\u09CD[\u200C\u200D]?[\u0995-\u09B9\u09CE\u09DC-\u09DF\u09F0\u09F1]\u09BC?)*\u09CD?[\u0981-\u0983\u09BE-\u09CC\u09D7]*|[\s\S]/gu;
+  /* put a line into an element with every piece still unseen, ready to be typed out; the element keeps its full size */
+  function setLine(el, text) {
+    el.textContent = ''; el.dataset.line = text || '';
+    (String(text || '').match(PIECE) || []).forEach(c => { const sp = document.createElement('span'); sp.className = 'tg-c'; sp.textContent = c; el.appendChild(sp); });
+  }
+  /* secs: how long his recorded voice takes over the line; 0 when there is none, and then the typing blips */
+  function typeOut(el, secs) {
+    clearInterval(typeT); const cs = $$('.tg-c', el), n = cs.length; if (!n) return;
+    if (reducedMotion()) { cs.forEach(c => c.classList.add('on')); return; }
+    const each = secs ? Math.max(14, Math.min(70, secs * 920 / n)) : 30, t0 = performance.now(); let i = 0;
+    typeT = setInterval(() => {
+      const upto = Math.min(n, Math.floor((performance.now() - t0) / each) + 1);
+      for (; i < upto; i++) { cs[i].classList.add('on'); if (!secs && i % 3 === 0 && /\S/.test(cs[i].textContent)) Sound.play('type'); }
+      if (i >= n) clearInterval(typeT);
+    }, 30);
+  }
+  const typeAll = el => { clearInterval(typeT); $$('.tg-c', el).forEach(c => c.classList.add('on')); };
+  function hush() { clearInterval(typeT); clearTimeout(talkT); sayN++; if (root) root.classList.remove('tg-talk'); Sound.quiet(); }
+  /* he says the line that is in `el`. raw: the line as it is written in this file, before a button's name was put into it */
+  function speak(el, raw) {
+    hush(); if (!el) return; const n = sayN, text = el.dataset.line || '';
+    $$('.tg-c.on', el).forEach(c => c.classList.remove('on'));   // said again: typed again from the start
+    const nod = ms => { root.classList.add('tg-talk'); talkT = setTimeout(() => root.classList.remove('tg-talk'), ms); };
+    root.lastSaid = text;   // this and `spoke` below are read by the site's tests
+    const id = voiceOn && Sound.on ? lineId(aloud(raw || text)) : '';
+    if (!id || !VOICED.has(id)) { typeOut(el, 0); nod(Math.max(900, text.length * 30)); return; }
+    /* his recording may take a moment to arrive; the words wait for it, but not for long */
+    let begun = false;
+    const begin = secs => { if (begun || n !== sayN) return; begun = true; if (secs) root.spoke = (root.spoke || 0) + 1; typeOut(el, secs); nod(Math.max(900, (secs || text.length * 0.03) * 1000)); };
+    const wait = setTimeout(() => begin(0), 1500);
+    Sound.line(`${ROOT}media/voice/${id}.mp3`, () => n === sayN && !begun).then(secs => { clearTimeout(wait); begin(secs); });
+  }
+  /* the speaker button on the voice box: only there when there are recordings to play */
+  const voxBtn = () => (VOICED.size ? `<button type="button" class="tg-vox" data-vox aria-pressed="${voiceOn && Sound.on ? 'true' : 'false'}" aria-label="${L(T.vox)}" title="${L(T.vox)}">${icon(voiceOn && Sound.on ? 'sound' : 'mute', 18)}</button>` : '');
+  function setVoice(want) {
+    voiceOn = want; try { localStorage.setItem('bgeo-tg-voice', want ? '1' : '0'); } catch (e) { /* kept until the page is closed */ }
+    if (want) { Sound.unlock(); if (!Sound.on) { Sound.toggle(); document.dispatchEvent(new Event('bgeo-sound')); } }
+    const b = $('.tg-vox', bub); if (b) b.outerHTML = voxBtn();
   }
 
   /* ----- where he stands, and where he looks ----- */
@@ -7096,20 +7107,20 @@ const Guide = (() => {
     root.dataset.side = side; flip = side === 'l'; root.classList.toggle('tg-flip', flip);   // he faces his words
     who.style.setProperty('--bw', Math.max(150, Math.min(380, side === 'r' ? right : left)) + 'px');
     const top = vh - at.b - tabH() - th, h = bub.offsetHeight, w = bub.offsetWidth, x0 = side === 'r' ? at.x + tw + 14 : at.x - 14 - w;
-    const up = { t: top + th * 0.42 - h, b: top + th * 0.42 }, down = { t: top + th * 0.08, b: top + th * 0.08 + h };
+    const up = { t: top + th * 0.3 - h, b: top + th * 0.3 }, down = { t: top + th * 0.06, b: top + th * 0.06 + h };
     const bad = o => (avoid && x0 < avoid.right && x0 + w > avoid.left && o.t < avoid.bottom + 6 && o.b > avoid.top - 6 ? 1 : 0) + (o.t >= barH() + 6 && o.b <= vh - 4 ? 0 : 2);   // off the screen is worse than over the button
     root.dataset.v = bad(down) < bad(up) ? 'down' : 'up';
     return side;
   }
   function bubble(text, buttons) {
     clearTimeout(hideT);
-    bub.innerHTML = `<p class="tg-say" lang="${tl}"></p><div class="tg-acts">${buttons || ''}</div>`; $('.tg-say', bub).textContent = text;
+    bub.innerHTML = `${voxBtn()}<p class="tg-say" lang="${tl}"></p><div class="tg-acts">${buttons || ''}</div>`; setLine($('.tg-say', bub), text);
     bub.hidden = false; pose(); layBubble();
   }
   const noBubble = () => { clearTimeout(hideT); bub.hidden = true; pose(); };
   /* something he says from his corner, which goes away by itself */
-  function remark(text, buttons, ms) { bubble(text, buttons); goHome(true); layBubble(); speak(text); hideT = setTimeout(() => { if (mode === 'rest') { noBubble(); goHome(true); } }, ms || 8000); }
-  /* his greeting, from the organisers' design */
+  function remark(text, buttons, ms) { bubble(text, buttons); bub.dataset.raw = text; goHome(true); layBubble(); speak($('.tg-say', bub), text); hideT = setTimeout(() => { if (mode === 'rest') { noBubble(); goHome(true); } }, ms || 8000); }
+  /* his greeting */
   const hello = () => { wake(); remark(L(T.hello), `<button type="button" class="tg-btn" data-ask>${L(T.askMe)}</button><span class="tg-tip">${L(T.orTap)}</span>`, 9000); };
 
   /* ----- the question box ----- */
@@ -7117,22 +7128,23 @@ const Guide = (() => {
     $('label', ask).textContent = L(T.what); const q = $('#tg-q', ask); q.placeholder = L(T.eg); q.lang = tl; $('.tg-go', ask).setAttribute('aria-label', L(T.send));
     $('.tg-chips', ask).innerHTML = GUIDES.filter(g => g.chip && (g.id !== 'pay' || Store.fees().on) && (g.id !== 'notices' || Store.notices().length)).map(g => `<button type="button" data-g="${g.id}">${L(g.chip)}</button>`).join('');
     $('[data-hide]', ask).textContent = L(T.hide); $('[data-close]', ask).textContent = L(T.close); $('.tg-lang > span', ask).textContent = L(T.mine);
+    const cr = $('.tg-credit', ask); cr.hidden = !VOICED.size; cr.textContent = L(T.credit);
     $$('.tg-lang [data-tl]', ask).forEach(b => b.setAttribute('aria-pressed', b.dataset.tl === tl ? 'true' : 'false'));
     fig.setAttribute('aria-label', L(T.fig)); root.lang = tl;
   }
   function openAsk(msg) {
     if (mode === 'tour') endTour('quiet');
     mode = 'ask'; root.dataset.mode = 'ask'; wake(); noBubble(); hush(); look(); paintAsk();
-    $('.tg-miss', ask).textContent = msg || ''; ask.hidden = false; goHome(true); Sound.play('open');
+    setLine($('.tg-miss', ask), msg || ''); typeAll($('.tg-miss', ask)); ask.hidden = false; goHome(true); Sound.play('open');
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) $('#tg-q', ask).focus({ preventScroll: true });
   }
   function closeAsk() { ask.hidden = true; if (mode === 'ask') { mode = 'rest'; root.dataset.mode = 'rest'; goHome(true); } }
   function answer(q) {
     const g = match(q);
-    if (!g) { const m = L(norm(q) ? T.miss : T.empty); $('.tg-miss', ask).textContent = m; speak(m); return; }
+    if (!g) { const m = L(norm(q) ? T.miss : T.empty), el = $('.tg-miss', ask); setLine(el, m); speak(el, m); return; }
     $('#tg-q', ask).value = ''; closeAsk(); run(g);
   }
-  function setTongue(l) { tl = l === 'en' ? 'en' : 'bn'; try { localStorage.setItem('bgeo-tg-lang', tl); } catch (e) { /* kept until the page is closed */ } hush(); paintAsk(); $('.tg-miss', ask).textContent = ''; }
+  function setTongue(l) { tl = l === 'en' ? 'en' : 'bn'; try { localStorage.setItem('bgeo-tg-lang', tl); } catch (e) { /* kept until the page is closed */ } hush(); paintAsk(); setLine($('.tg-miss', ask), ''); }
 
   /* ----- answering: a sentence or two, or a short walk to the right button ----- */
   function run(g) {
@@ -7155,16 +7167,16 @@ const Guide = (() => {
   }
   /* say this step's words and go and point at its button. found: what the step's finder gave (a button, or a button to open first) */
   function showStep(found) {
-    const st = tour.steps[tour.i], last = tour.i === tour.steps.length - 1; let el = null, say = L(st.say), act = null, label = L(last ? T.done : T.next);
+    const st = tour.steps[tour.i], last = tour.i === tour.steps.length - 1; let el = null, say = L(st.say), raw = L(st.v || st.say), act = null, label = L(last ? T.done : T.next);
     if (st.nav) {
       el = found.el;
-      if (el) { act = () => el.click(); if (found.pre) say = L(found.pre); else if (!say) say = L(st.take); }
-      else { say = L(st.take || T.takeYou); label = L(T.take); act = () => go(st.nav); }
-    } else if (st.at) { el = found.el; if (found.pre) { say = L(found.pre); act = () => el.click(); label = L(T.next); } }
+      if (el) { act = () => el.click(); if (found.pre) say = raw = L(found.pre); else if (!say) say = raw = L(st.take); }
+      else { say = raw = L(st.take || T.takeYou); label = L(T.take); act = () => go(st.nav); }
+    } else if (st.at) { el = found.el; if (found.pre) { say = raw = L(found.pre); act = () => el.click(); label = L(T.next); } }
     say = fill(say, el);
     tour.el = el; tour.act = act; tour.fresh = false; tour.box = null; tour.shown++;
     if (!el) goHome(true);   // nothing to point at: he says it from his corner
-    if (tour.said !== say) { tour.said = say; bubble(say, `<button type="button" class="tg-btn" data-next>${label}</button><button type="button" class="tg-x" data-stop>${L(T.stop)}</button>`); speak(say); }
+    if (tour.said !== say) { tour.said = say; bubble(say, `<button type="button" class="tg-btn" data-next>${label}</button><button type="button" class="tg-x" data-stop>${L(T.stop)}</button>`); bub.dataset.raw = raw; speak($('.tg-say', bub), raw); }
     aim(true);
   }
   /* keep the glow on the button, and stand next to it; a small arrow on the glow points at the button from his side */
@@ -7231,9 +7243,10 @@ const Guide = (() => {
           <div class="tg-chips"></div>
           <div class="tg-lang"><span></span><div class="tg-seg" role="group"><button type="button" data-tl="bn" lang="bn">${Lang.FLAG.bn}বাংলা</button><button type="button" data-tl="en" lang="en">${Lang.FLAG.en}English</button></div></div>
           <div class="tg-foot"><button type="button" class="tg-x" data-hide></button><button type="button" class="tg-x" data-close></button></div>
+          <p class="tg-credit" hidden></p>
         </form>
         <div class="tg-bub" role="status" hidden></div>
-        <button type="button" class="tg-fig"><span class="tg-lean"><span class="tg-flipper"><img class="tg-img" src="${ROOT}media/tiger.webp" width="620" height="714" alt="" decoding="async" draggable="false"></span></span></button>
+        <button type="button" class="tg-fig"><span class="tg-lean"><span class="tg-flipper"><img class="tg-img" src="${ROOT}media/tiger2.webp" width="560" height="729" alt="" decoding="async" draggable="false"></span></span></button>
       </div>`;
     document.body.appendChild(root);
     root.guideFor = q => { const g = match(q); return g ? g.id : ''; };   // which answer a question leads to (the site's tests read this)
@@ -7242,12 +7255,14 @@ const Guide = (() => {
     /* one tap: hello. Two quick taps, or Enter: the question box. While he is showing something, a tap makes him say it again. */
     fig.addEventListener('click', e => {
       wake(); const now = Date.now();
-      if (mode === 'tour') { if (tour.said) speak(tour.said); return; }
+      if (mode === 'tour') { if (tour.said && !bub.hidden) speak($('.tg-say', bub), bub.dataset.raw); return; }
       if (e.detail === 0 || now - lastClick < 430) { clearTimeout(clickT); lastClick = 0; if (mode === 'ask') closeAsk(); else openAsk(); return; }
       lastClick = now; clearTimeout(clickT); clickT = setTimeout(() => { if (mode === 'rest') { Sound.play('pick'); hello(); } }, 440);
     });
     bub.addEventListener('click', e => {
       e.stopPropagation();   // a press on his buttons is not a press "somewhere else", which would close a menu he has just opened
+      if (e.target.closest('[data-vox]')) { setVoice(!(voiceOn && Sound.on)); return speak($('.tg-say', bub), bub.dataset.raw); }   // his voice on or off; he starts the line again either way
+      if (e.target.closest('.tg-say')) return typeAll($('.tg-say', bub));   // a tap on the words shows them all at once
       if (e.target.closest('[data-ask]')) return openAsk();
       if (e.target.closest('[data-stop]')) { Sound.play('tap'); return endTour('bye'); }
       if (e.target.closest('[data-next]') && tour) { Sound.play('tap'); if (tour.act) tour.act(); else { step(); if (tour) tick(); } }
