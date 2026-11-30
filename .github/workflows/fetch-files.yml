@@ -1,0 +1,34 @@
+# Downloads the files listed in fetch/list.txt (one per line: "<name> <address>") and saves them in the branch "fetched".
+# It brings the guide tiger's recorded voice lines and picture into this repository, because the place the site is built in
+# cannot download them itself. It only runs when fetch/list.txt changes. Added with the owner's approval; safe to delete.
+name: Fetch listed files
+on:
+  push:
+    branches: [main]
+    paths: ['fetch/list.txt']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: |
+          mkdir -p /tmp/out
+          while read -r name url; do
+            [ -z "$name" ] && continue
+            case "$name" in *[!A-Za-z0-9._-]*) echo "skipped: bad name"; continue;; esac
+            if curl -fsSL --retry 2 --max-time 180 -o "/tmp/out/$name" "$url"; then echo "ok $name $(stat -c %s "/tmp/out/$name")"; else echo "FAILED $name"; fi
+          done < fetch/list.txt > /tmp/log.txt 2>&1 || true
+          cp /tmp/log.txt /tmp/out/log.txt; cat /tmp/log.txt
+      - name: Save to the fetched branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan fetched
+          git rm -rfq .
+          cp /tmp/out/* .
+          git add -A
+          git commit -qm "Fetched files"
+          git push -f origin fetched
