@@ -1028,25 +1028,32 @@ html.ev-open{overflow:hidden}
 @keyframes tgNod{from{transform:rotate(-1.1deg)}to{transform:rotate(2.6deg) translateY(.6%)}}
 @keyframes tgTalkArm{from{transform:rotate(2deg)}to{transform:rotate(7deg)}}
 @keyframes tgTalkFore{from{transform:rotate(6deg)}to{transform:rotate(24deg)}}
+/* His raised arm is its own drawing (a hanging arm turned upside down never looks right): the upper arm, and the forearm with the
+   open paw, which waves from the elbow. It reaches past his frame, so its box is wider. While it shows, the hanging arm is hidden. */
+.tg-w{left:-44.37%;width:144.37%;opacity:0;transform-origin:45.63% 31.48%}
+.tg-wf{transform-origin:27.3% 45.07%}
 /* showing a button that is above him: the hand goes up and stays up, moving a little; afterwards it is lowered */
 .tg-flipper{transition:translate .4s var(--ease)}
-.tg-point .tg-flipper{translate:calc(var(--face) * 16%) 0}   /* a small step from the edge, so the raised hand has room */
-.tg-point .tg-arm{animation:tgPointArm .5s var(--ease) forwards}
-.tg-point .tg-fore{animation:tgPointFore .5s var(--ease) forwards,tgPointPulse 1.1s ease-in-out .5s infinite alternate}
-@keyframes tgPointArm{to{transform:rotate(20deg)}}
-@keyframes tgPointFore{to{transform:rotate(150deg)}}
-@keyframes tgPointPulse{from{transform:rotate(150deg)}to{transform:rotate(139deg)}}
-.tg-lower .tg-arm{animation:tgLowerArm .42s var(--ease)}
-.tg-lower .tg-fore{animation:tgLowerFore .42s var(--ease)}
-@keyframes tgLowerArm{from{transform:rotate(20deg)}to{transform:rotate(0)}}
-@keyframes tgLowerFore{from{transform:rotate(145deg)}to{transform:rotate(0)}}
-/* his greeting: the hand comes up, waves three times and goes down; he takes a small step from the edge so the hand has room */
+.tg-point .tg-flipper{translate:calc(var(--face) * 40%) 0}   /* a step to the side, so the raised hand has room and ends up under the button */
+.tg-point .tg-arm{animation:tgArmHide .2s var(--ease) forwards}
+.tg-point .tg-w{animation:tgWShow .28s var(--ease) forwards}
+.tg-point .tg-wf{animation:tgPointF 1.15s ease-in-out .28s infinite alternate}
+@keyframes tgArmHide{from{opacity:1;transform:rotate(0)}to{opacity:0;transform:rotate(24deg)}}
+@keyframes tgWShow{from{opacity:0;transform:rotate(-22deg)}to{opacity:1;transform:rotate(0)}}
+@keyframes tgPointF{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+.tg-lower .tg-arm{animation:tgArmShow .32s var(--ease)}
+.tg-lower .tg-w{animation:tgWHide .32s var(--ease) forwards}
+@keyframes tgArmShow{from{opacity:0;transform:rotate(24deg)}to{opacity:1;transform:rotate(0)}}
+@keyframes tgWHide{from{opacity:1;transform:rotate(0)}to{opacity:0;transform:rotate(-22deg)}}
+/* his greeting: the hand comes up, waves three times and goes down; he takes a step from the edge so the hand has room */
 .tg-wave .tg-arm{animation:tgWaveArm 2.1s var(--ease) both}
-.tg-wave .tg-fore{animation:tgWaveFore 2.1s var(--ease) both}
+.tg-wave .tg-w{animation:tgWaveW 2.1s var(--ease) both}
+.tg-wave .tg-wf{animation:tgWaveF 2.1s ease-in-out both}
 .tg-wave .tg-flipper{animation:tgStep 2.1s var(--ease)}
-@keyframes tgWaveArm{0%,100%{transform:rotate(0)}16%,84%{transform:rotate(13deg)}}
-@keyframes tgWaveFore{0%,100%{transform:rotate(0)}16%{transform:rotate(160deg)}28%{transform:rotate(143deg)}40%{transform:rotate(165deg)}52%{transform:rotate(143deg)}64%{transform:rotate(165deg)}76%{transform:rotate(147deg)}84%{transform:rotate(157deg)}}
-@keyframes tgStep{0%,100%{translate:0 0}16%,84%{translate:calc(var(--face) * 16%) 0}}
+@keyframes tgWaveArm{0%,100%{opacity:1;transform:rotate(0)}9%,91%{opacity:0;transform:rotate(24deg)}}
+@keyframes tgWaveW{0%,3%,97%,100%{opacity:0;transform:rotate(-22deg)}13%,87%{opacity:1;transform:rotate(0)}}
+@keyframes tgWaveF{0%,13%,87%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}37%{transform:rotate(7deg)}49%{transform:rotate(-8deg)}61%{transform:rotate(7deg)}73%{transform:rotate(-8deg)}}
+@keyframes tgStep{0%,100%{translate:0 0}14%,86%{translate:calc(var(--face) * 40%) 0}}
 @keyframes tgBreathe{0%,100%{transform:scaleY(1) rotate(-.45deg)}50%{transform:scaleY(1.014) rotate(.45deg)}}
 @keyframes tgSpeak{from{transform:rotate(-.9deg)}to{transform:rotate(1deg) translateY(-1.5%)}}
 
@@ -1119,7 +1126,7 @@ body.has-cookies .foot-legal [data-cookies]{display:inline}
 @media(max-width:739px){.tg{--tw:78px}.tg-bub{font-size:.95rem;padding:10px 12px 11px}}
 @media(hover:hover){.tg-btn:hover{background:#052057}.tg-chips button:hover{border-color:#0b3d8f;background:#fff}.tg-go:hover{background:#86cf58}}
 @media(prefers-reduced-motion:reduce){.tg-fig,.tg-lean{transition:none}.tg-img,.tg-talk .tg-img,.tg-halo,.tg-ring::after,.tg-bub,.tg-ask,.tg-hop .tg-lean,.tg-walk .tg-lean{animation:none}.tg-walk .tg-who{transition:none}}
-@media(prefers-reduced-motion:reduce){.tg-pup,.tg-head,.tg-arm,.tg-fore,.tg-lids,.tg-flipper{animation:none !important}.tg-head{transition:none}.tg-pup{transition:none}.tg-flipper{transition:none}}
+@media(prefers-reduced-motion:reduce){.tg-pup,.tg-head,.tg-arm,.tg-fore,.tg-lids,.tg-flipper,.tg-w,.tg-wf{animation:none !important}.tg-point .tg-arm{opacity:0}.tg-point .tg-w{opacity:1}.tg-head{transition:none}.tg-pup{transition:none}.tg-flipper{transition:none}}
 @media print{.tg{display:none !important}}
 /* ---------- the language switch: two flags side by side, the chosen one filled in ---------- */
 .lang-sw{display:inline-flex;flex:none;padding:3px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
@@ -6965,7 +6972,8 @@ ADMIN['admin-site'] = main => {
 
 /* ---------- the guide: a tiger who rests in a corner of the site and helps people who are stuck ----------
    He is the organisers' own figure, now in a lungi with a gamcha over his shoulder (media/tiger3-*.webp: body, upper arm, forearm,
-   gamcha, head and eyelids, cut from one picture by work/tiger/cut3.py so that he can move). Earlier: a grown-up tiger in glasses and a work shirt, one hand in his pocket
+   gamcha, head and eyelids, cut from one picture by work/tiger/cut3.py so that he can move; and wup, wfore: his arm raised in a wave,
+   drawn in a second picture and cut by work/tiger/cut_wave.py, shown in place of the hanging arm when he greets or shows a button). Earlier: a grown-up tiger in glasses and a work shirt, one hand in his pocket
    and a clipboard in the other. The picture is their design sheet's tiger with the arm it was missing drawn back in. He
    speaks in a white voice box beside his head, as on the sheet.
 
@@ -7382,7 +7390,7 @@ const Guide = (() => {
           <p class="tg-credit" hidden></p>
         </form>
         <div class="tg-bub" role="status" hidden></div>
-        <button type="button" class="tg-fig"><span class="tg-lean"><span class="tg-flipper"><span class="tg-img tg-pup"><img class="tg-body" src="${ROOT}media/tiger3-body.webp" width="586" height="883" alt="" draggable="false"><span class="tg-l tg-arm"><img src="${ROOT}media/tiger3-arm.webp" width="586" height="883" alt="" draggable="false"><span class="tg-l tg-fore"><img src="${ROOT}media/tiger3-fore.webp" width="586" height="883" alt="" draggable="false"></span></span><img class="tg-l" src="${ROOT}media/tiger3-gamcha.webp" width="586" height="883" alt="" draggable="false"><span class="tg-l tg-head"><img src="${ROOT}media/tiger3-head.webp" width="586" height="883" alt="" draggable="false"><img class="tg-l tg-lids" src="${ROOT}media/tiger3-lids.webp" width="586" height="883" alt="" draggable="false"></span></span></span></span></button>
+        <button type="button" class="tg-fig"><span class="tg-lean"><span class="tg-flipper"><span class="tg-img tg-pup"><img class="tg-body" src="${ROOT}media/tiger3-body.webp" width="586" height="883" alt="" draggable="false"><span class="tg-l tg-arm"><img src="${ROOT}media/tiger3-arm.webp" width="586" height="883" alt="" draggable="false"><span class="tg-l tg-fore"><img src="${ROOT}media/tiger3-fore.webp" width="586" height="883" alt="" draggable="false"></span></span><span class="tg-l tg-w"><img src="${ROOT}media/tiger3-wup.webp" width="846" height="883" alt="" draggable="false"><span class="tg-l tg-wf"><img src="${ROOT}media/tiger3-wfore.webp" width="846" height="883" alt="" draggable="false"></span></span><img class="tg-l" src="${ROOT}media/tiger3-gamcha.webp" width="586" height="883" alt="" draggable="false"><span class="tg-l tg-head"><img src="${ROOT}media/tiger3-head.webp" width="586" height="883" alt="" draggable="false"><img class="tg-l tg-lids" src="${ROOT}media/tiger3-lids.webp" width="586" height="883" alt="" draggable="false"></span></span></span></span></button>
       </div>`;
     document.body.appendChild(root);
     root.guideFor = q => { const g = match(q); return g ? g.id : ''; };   // which answer a question leads to (the site's tests read this)
