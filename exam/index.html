@@ -1001,6 +1001,52 @@ html.ev-open{overflow:hidden}
 .tg-img{display:block;width:100%;height:auto;transform-origin:50% 100%;filter:drop-shadow(0 5px 7px rgba(2,12,36,.34));animation:tgBreathe 4.2s ease-in-out infinite;-webkit-user-drag:none}
 .tg-doze .tg-img{animation-duration:6s}
 .tg-talk .tg-img{animation:tgSpeak .38s ease-in-out infinite alternate}
+/* He is a puppet of six pieces that share one frame (work/tiger/cut3.py): body, upper arm, forearm with the hand, the gamcha
+   (drawn again over the arm), head, eyelids. Each joint turns about its own point; only transform and opacity ever change. */
+.tg-pup{position:relative;opacity:0;transition:opacity .2s var(--ease)}
+.tg-pup.ready{opacity:1}
+.tg-pup img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
+.tg-l{position:absolute;inset:0;display:block}
+.tg{--face:1}.tg-flip{--face:-1}
+.tg-talk .tg-pup{animation:tgBreathe 4.2s ease-in-out infinite}   /* talking is done with the head and the hand now, not by shaking all of him */
+.tg-head{transform-origin:51.37% 24.69%;rotate:calc(var(--tilt,0) * var(--face) * 1.5deg);transition:rotate .35s var(--ease);animation:tgHead 7.6s ease-in-out infinite}
+.tg-arm{transform-origin:18.09% 31.26%;animation:tgArm 5.4s ease-in-out infinite}
+.tg-fore{transform-origin:11.6% 53.23%;animation:tgFore 5.4s ease-in-out infinite}
+.tg-lids{opacity:0;animation:tgBlink 4.7s steps(1,end) infinite}
+@keyframes tgHead{0%,100%{transform:rotate(0)}22%{transform:rotate(-1.7deg)}48%{transform:rotate(.4deg)}74%{transform:rotate(1.9deg)}}
+@keyframes tgArm{0%,100%{transform:rotate(0)}50%{transform:rotate(2.2deg)}}
+@keyframes tgFore{0%,100%{transform:rotate(0)}55%{transform:rotate(3.2deg)}}
+@keyframes tgBlink{0%,94.4%{opacity:0}94.5%,97.4%{opacity:1}97.5%,100%{opacity:0}}
+/* dozing: his head sinks and his eyes close */
+.tg-doze .tg-head{animation:tgDoze 6s ease-in-out infinite}
+.tg-doze .tg-lids{animation:none;opacity:1}
+@keyframes tgDoze{0%,100%{transform:rotate(4deg) translateY(.8%)}50%{transform:rotate(5.6deg) translateY(1.5%)}}
+/* talking: he nods along and his free hand moves with the words */
+.tg-talk .tg-head{animation:tgNod .42s ease-in-out infinite alternate}
+.tg-talk .tg-arm{animation:tgTalkArm 1.5s ease-in-out infinite alternate}
+.tg-talk .tg-fore{animation:tgTalkFore .78s ease-in-out infinite alternate}
+@keyframes tgNod{from{transform:rotate(-1.1deg)}to{transform:rotate(2.6deg) translateY(.6%)}}
+@keyframes tgTalkArm{from{transform:rotate(2deg)}to{transform:rotate(7deg)}}
+@keyframes tgTalkFore{from{transform:rotate(6deg)}to{transform:rotate(24deg)}}
+/* showing a button that is above him: the hand goes up and stays up, moving a little; afterwards it is lowered */
+.tg-flipper{transition:translate .4s var(--ease)}
+.tg-point .tg-flipper{translate:calc(var(--face) * 16%) 0}   /* a small step from the edge, so the raised hand has room */
+.tg-point .tg-arm{animation:tgPointArm .5s var(--ease) forwards}
+.tg-point .tg-fore{animation:tgPointFore .5s var(--ease) forwards,tgPointPulse 1.1s ease-in-out .5s infinite alternate}
+@keyframes tgPointArm{to{transform:rotate(20deg)}}
+@keyframes tgPointFore{to{transform:rotate(150deg)}}
+@keyframes tgPointPulse{from{transform:rotate(150deg)}to{transform:rotate(139deg)}}
+.tg-lower .tg-arm{animation:tgLowerArm .42s var(--ease)}
+.tg-lower .tg-fore{animation:tgLowerFore .42s var(--ease)}
+@keyframes tgLowerArm{from{transform:rotate(20deg)}to{transform:rotate(0)}}
+@keyframes tgLowerFore{from{transform:rotate(145deg)}to{transform:rotate(0)}}
+/* his greeting: the hand comes up, waves three times and goes down; he takes a small step from the edge so the hand has room */
+.tg-wave .tg-arm{animation:tgWaveArm 2.1s var(--ease) both}
+.tg-wave .tg-fore{animation:tgWaveFore 2.1s var(--ease) both}
+.tg-wave .tg-flipper{animation:tgStep 2.1s var(--ease)}
+@keyframes tgWaveArm{0%,100%{transform:rotate(0)}16%,84%{transform:rotate(13deg)}}
+@keyframes tgWaveFore{0%,100%{transform:rotate(0)}16%{transform:rotate(160deg)}28%{transform:rotate(143deg)}40%{transform:rotate(165deg)}52%{transform:rotate(143deg)}64%{transform:rotate(165deg)}76%{transform:rotate(147deg)}84%{transform:rotate(157deg)}}
+@keyframes tgStep{0%,100%{translate:0 0}16%,84%{translate:calc(var(--face) * 16%) 0}}
 @keyframes tgBreathe{0%,100%{transform:scaleY(1) rotate(-.45deg)}50%{transform:scaleY(1.014) rotate(.45deg)}}
 @keyframes tgSpeak{from{transform:rotate(-.9deg)}to{transform:rotate(1deg) translateY(-1.5%)}}
 
@@ -1073,6 +1119,7 @@ body.has-cookies .foot-legal [data-cookies]{display:inline}
 @media(max-width:739px){.tg{--tw:78px}.tg-bub{font-size:.95rem;padding:10px 12px 11px}}
 @media(hover:hover){.tg-btn:hover{background:#052057}.tg-chips button:hover{border-color:#0b3d8f;background:#fff}.tg-go:hover{background:#86cf58}}
 @media(prefers-reduced-motion:reduce){.tg-fig,.tg-lean{transition:none}.tg-img,.tg-talk .tg-img,.tg-halo,.tg-ring::after,.tg-bub,.tg-ask,.tg-hop .tg-lean,.tg-walk .tg-lean{animation:none}.tg-walk .tg-who{transition:none}}
+@media(prefers-reduced-motion:reduce){.tg-pup,.tg-head,.tg-arm,.tg-fore,.tg-lids,.tg-flipper{animation:none !important}.tg-head{transition:none}.tg-pup{transition:none}.tg-flipper{transition:none}}
 @media print{.tg{display:none !important}}
 /* ---------- the language switch: two flags side by side, the chosen one filled in ---------- */
 .lang-sw{display:inline-flex;flex:none;padding:3px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
@@ -6917,7 +6964,8 @@ ADMIN['admin-site'] = main => {
 };
 
 /* ---------- the guide: a tiger who rests in a corner of the site and helps people who are stuck ----------
-   He is the organisers' own figure (media/tiger2.webp): a grown-up tiger in glasses and a work shirt, one hand in his pocket
+   He is the organisers' own figure, now in a lungi with a gamcha over his shoulder (media/tiger3-*.webp: body, upper arm, forearm,
+   gamcha, head and eyelids, cut from one picture by work/tiger/cut3.py so that he can move). Earlier: a grown-up tiger in glasses and a work shirt, one hand in his pocket
    and a clipboard in the other. The picture is their design sheet's tiger with the arm it was missing drawn back in. He
    speaks in a white voice box beside his head, as on the sheet.
 
@@ -7159,7 +7207,7 @@ const Guide = (() => {
      words. While the question box is open he stays above the on-screen keyboard. His place does not follow the scrolling, so
      there is nothing to lag behind it. */
   const resting = () => mode === 'rest' && bub.hidden;
-  const pose = () => { const r = resting(); root.classList.toggle('tg-rest', r); if (r && !flip) { flip = true; root.classList.add('tg-flip'); } };   // in his corner he faces the page
+  const pose = () => { const r = resting(); root.classList.toggle('tg-rest', r); if (mode !== 'tour') point(false); if (r && !flip) { flip = true; root.classList.add('tg-flip'); } };   // in his corner he faces the page
   function homeSpot() {
     const right = m => document.documentElement.clientWidth - fig.offsetWidth - m;   // his box is as wide when he is small: he shrinks towards this corner
     if (mode === 'ask') { const vv = window.visualViewport; return { x: right(8), b: vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0 }; }
@@ -7198,7 +7246,17 @@ const Guide = (() => {
   function remark(text, buttons, ms) { bubble(text, buttons); bub.dataset.raw = text; goHome(true); layBubble(); speak($('.tg-say', bub), text); hideT = setTimeout(() => { if (mode === 'rest') { noBubble(); goHome(true); } }, ms || 8000); }
   /* his greeting */
   const hop = () => { root.classList.remove('tg-hop'); void root.offsetWidth; root.classList.add('tg-hop'); setTimeout(() => root.classList.remove('tg-hop'), 600); };
-  const hello = () => { wake(); hop(); remark(L(T.hello), `<button type="button" class="tg-btn" data-ask>${L(T.askMe)}</button><span class="tg-tip">${L(T.orTap)}</span>`, 9000); };
+  /* he raises his free hand and waves it; then it comes down again */
+  let waveT = 0;
+  const wave = () => { if (reducedMotion()) return; root.classList.remove('tg-wave'); void root.offsetWidth; root.classList.add('tg-wave'); clearTimeout(waveT); waveT = setTimeout(() => root.classList.remove('tg-wave'), 2150); };
+  /* during a guide, with the button above him, his free hand is up, showing it; it is lowered, not dropped, when he is done */
+  let lowerT = 0;
+  const point = on => {
+    if (!root || on === root.classList.contains('tg-point')) return;
+    root.classList.toggle('tg-point', on); clearTimeout(lowerT); root.classList.remove('tg-lower');
+    if (!on && !reducedMotion()) { root.classList.add('tg-lower'); lowerT = setTimeout(() => root.classList.remove('tg-lower'), 430); }
+  };
+  const hello = () => { wake(); hop(); wave(); remark(L(T.hello), `<button type="button" class="tg-btn" data-ask>${L(T.askMe)}</button><span class="tg-tip">${L(T.orTap)}</span>`, 9000); };
 
   /* ----- the question box ----- */
   function paintAsk() {
@@ -7279,6 +7337,7 @@ const Guide = (() => {
     if (vw - (x + tw) - 22 < 190 && x - 22 < 190) x = cx < vw / 2 ? 8 : vw - tw - 8;   // on a narrow screen he keeps to one edge, so his words have room beside him
     place(x, vh - top - th - tabH(), true);
     ring.dataset.from = top >= r.bottom ? 'below' : top + th <= r.top ? 'above' : '';
+    point(top >= r.bottom);
     layBubble(r);
     fig.style.setProperty('--tilt', (Math.max(-1, Math.min(1, (cx - (x + tw / 2)) / 200)) * 3).toFixed(2));   // he leans towards the button
   }
@@ -7323,7 +7382,7 @@ const Guide = (() => {
           <p class="tg-credit" hidden></p>
         </form>
         <div class="tg-bub" role="status" hidden></div>
-        <button type="button" class="tg-fig"><span class="tg-lean"><span class="tg-flipper"><img class="tg-img" src="${ROOT}media/tiger2.webp" width="560" height="729" alt="" decoding="async" draggable="false"></span></span></button>
+        <button type="button" class="tg-fig"><span class="tg-lean"><span class="tg-flipper"><span class="tg-img tg-pup"><img class="tg-body" src="${ROOT}media/tiger3-body.webp" width="586" height="883" alt="" draggable="false"><span class="tg-l tg-arm"><img src="${ROOT}media/tiger3-arm.webp" width="586" height="883" alt="" draggable="false"><span class="tg-l tg-fore"><img src="${ROOT}media/tiger3-fore.webp" width="586" height="883" alt="" draggable="false"></span></span><img class="tg-l" src="${ROOT}media/tiger3-gamcha.webp" width="586" height="883" alt="" draggable="false"><span class="tg-l tg-head"><img src="${ROOT}media/tiger3-head.webp" width="586" height="883" alt="" draggable="false"><img class="tg-l tg-lids" src="${ROOT}media/tiger3-lids.webp" width="586" height="883" alt="" draggable="false"></span></span></span></span></button>
       </div>`;
     document.body.appendChild(root);
     root.guideFor = q => { const g = match(q); return g ? g.id : ''; };   // which answer a question leads to (the site's tests read this)
@@ -7360,6 +7419,7 @@ const Guide = (() => {
     const rest = ms => { clearTimeout(lookT); lookT = setTimeout(() => { if (mode !== 'tour') look(); }, ms); };
     document.addEventListener('pointermove', e => { if (!shown || mode === 'tour' || e.pointerType !== 'mouse') return; pt = e; later(() => { wake(); look(pt.clientX); rest(2600); }); }, { passive: true });
     document.addEventListener('pointerdown', e => { if (!shown || mode === 'tour' || e.pointerType === 'mouse') return; wake(); look(e.clientX); rest(2400); }, { passive: true, capture: true });
+    { const pup = $('.tg-pup', root), ims = $$('img', pup); Promise.all(ims.map(im => im.complete ? 0 : new Promise(done => { im.addEventListener('load', done, { once: true }); im.addEventListener('error', done, { once: true }); }))).then(() => pup.classList.add('ready')); }   // his pieces are shown together, never one by one
     window.addEventListener('scroll', () => { if (!shown) return; later(() => { if (mode === 'tour') { if (tour && tour.el) aim(); return; } if (root.classList.contains('tg-doze') || Date.now() - lastAct > 1500) { perk(); look(); } wake(); }); }, { passive: true });
     const refit = () => { if (!shown) return; if (mode === 'tour') { if (tour) { tour.box = null; if (tour.el) aim(); } } else goHome(); if (!bub.hidden) layBubble(tour && tour.el ? tour.el.getBoundingClientRect() : null); };
     window.addEventListener('resize', refit); if (window.visualViewport) window.visualViewport.addEventListener('resize', refit);
