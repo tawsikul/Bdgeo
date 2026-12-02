@@ -1248,57 +1248,36 @@ a.news{text-decoration:none}
 .mini-cd-row i{font-style:normal;font-size:.8rem;color:var(--ink-soft)}
 
 
-/* ---------- Explore the Earth: a night sky, a planet of dots, and the labs floating over it ---------- */
-.xp{position:relative;clip-path:inset(0);margin-top:calc(var(--bar-h,0px) * -1);padding-top:var(--bar-h,0px)}
-.xp > .wrap{position:relative;z-index:1}
-.xp-sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(1100px 700px at 80% 6%,rgba(47,109,184,.38),transparent 62%),radial-gradient(900px 620px at 6% 96%,rgba(101,198,91,.12),transparent 60%),linear-gradient(#020a1f,#04163a 55%,#031235)}
-.xp-sky i,.xp-sky b{position:absolute;inset:-420px;background-repeat:repeat}
-.xp-sky i{background-size:420px 420px;opacity:.85;background-image:radial-gradient(1.3px 1.3px at 7% 12%,#fff 50%,transparent 52%),radial-gradient(1px 1px at 23% 64%,#cfe4ff 50%,transparent 52%),radial-gradient(1.6px 1.6px at 41% 31%,#fff 50%,transparent 52%),radial-gradient(1px 1px at 58% 82%,#fff 50%,transparent 52%),radial-gradient(1.2px 1.2px at 71% 18%,#bfe9ff 50%,transparent 52%),radial-gradient(1px 1px at 86% 55%,#fff 50%,transparent 52%),radial-gradient(1.4px 1.4px at 94% 91%,#fff 50%,transparent 52%),radial-gradient(1px 1px at 33% 95%,#dfeaff 50%,transparent 52%);animation:xp-drift 240s linear infinite}
-.xp-sky b{background-size:290px 290px;opacity:.5;background-image:radial-gradient(1px 1px at 12% 40%,#fff 50%,transparent 52%),radial-gradient(1px 1px at 47% 9%,#fff 50%,transparent 52%),radial-gradient(1.2px 1.2px at 66% 71%,#d7ecff 50%,transparent 52%),radial-gradient(1px 1px at 89% 27%,#fff 50%,transparent 52%),radial-gradient(1px 1px at 28% 78%,#fff 50%,transparent 52%);animation:xp-drift 150s linear infinite reverse,xp-twinkle 5s ease-in-out infinite alternate}
-@keyframes xp-drift{to{transform:translate3d(420px,210px,0)}}
-@keyframes xp-twinkle{from{opacity:.25}to{opacity:.6}}
-.xp-hero{position:relative;display:grid;gap:10px;align-items:center;min-height:calc(100svh - 150px);padding:clamp(10px,3vw,28px) 0 clamp(18px,4vw,40px)}
-@media(min-width:900px){.xp-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:28px}.xp-globe{order:2}}
-.xp-globe{position:relative;aspect-ratio:1;width:min(100%,58svh,640px);margin-inline:auto;transform:translate3d(0,calc(var(--hp,0) * 46px),0) scale(calc(1 - var(--hp,0) * .12));opacity:calc(1 - var(--hp,0) * .75)}
-.xp-globe::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle at 38% 34%,rgba(47,109,184,.34),rgba(4,33,79,.5) 58%,rgba(2,10,31,0) 71%);box-shadow:0 0 90px 10px rgba(93,201,214,.16)}
-.xp-globe canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;-webkit-tap-highlight-color:transparent}
-.xp-globe canvas.grab{cursor:grabbing}
-.xp-say{display:grid;gap:14px;justify-items:start;text-align:left}
-.xp-say h1{font-size:clamp(2.7rem,8.4vw,5.4rem);line-height:.96;letter-spacing:-.025em;color:#fff}
-.xp-lede{font-size:clamp(1.05rem,2.3vw,1.3rem);line-height:1.5;color:#cfe0f7;max-width:34ch}
-.xp-hint{font-size:.92rem;color:#9fb8dc}
-.xp-speed{display:grid;gap:8px;padding:22px 20px;border-radius:var(--r-lg);background:rgba(3,22,60,.62);border:1px solid rgba(255,255,255,.14);color:#e9f2ff}
-.xp-speed > p{color:#b9cdea}
-.xp-speed-row{display:grid;gap:10px;margin-top:8px}
-@media(min-width:760px){.xp-speed-row{grid-template-columns:repeat(3,1fr)}}
-.xp-speed-row div{display:grid;gap:2px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
-.xp-speed-row b{font:800 clamp(1.7rem,5vw,2.5rem)/1.05 var(--display);color:var(--lime);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.xp-speed-row span{font-weight:600}
-.xp-speed-row small{color:#9fb8dc}
-/* the centre of the Earth glows, and its heart beats */
-.xp .lab svg{filter:drop-shadow(0 0 26px rgba(255,150,60,.28));overflow:visible}
-.xp .lab svg circle:last-child{transform-box:fill-box;transform-origin:center;animation:xp-core 3.2s ease-in-out infinite}
-@keyframes xp-core{50%{transform:scale(1.07);filter:brightness(1.18)}}
-/* the rail of dots, on wide screens only */
-.xp-rail{display:none}
-@media(min-width:1240px) and (pointer:fine){
-  .xp-rail{position:fixed;z-index:3;right:14px;top:50%;transform:translateY(-50%);display:grid;gap:4px;justify-items:end}
-  .xp-rail button{display:flex;align-items:center;gap:8px;flex-direction:row-reverse;padding:5px 4px;border:0;background:none;color:#cfe0f7;font:600 .82rem/1 var(--body,inherit);cursor:pointer}
-  .xp-rail i{width:9px;height:9px;border-radius:50%;border:2px solid rgba(255,255,255,.55);transition:transform .2s var(--ease),background-color .2s var(--ease),border-color .2s var(--ease)}
-  .xp-rail span{opacity:0;transform:translateX(6px);transition:opacity .2s var(--ease),transform .2s var(--ease);padding:4px 8px;border-radius:8px;background:rgba(3,22,60,.85)}
-  .xp-rail button:hover span,.xp-rail button:focus-visible span,.xp-rail button.on span{opacity:1;transform:none}
-  .xp-rail button.on i{background:var(--lime);border-color:var(--lime);transform:scale(1.25)}
+
+/* ---------- Explore the Earth: one picture that stays while the page scrolls, then the quiz ---------- */
+.xp{position:relative;background:#01040d;margin-top:-1px}
+.xj{position:relative;height:calc(var(--n,7) * 118vh)}
+.xj-pin{position:sticky;top:var(--bar-h);height:calc(100vh - var(--bar-h));height:calc(100svh - var(--bar-h));overflow:hidden;background:radial-gradient(900px 600px at 76% 30%,#0b2a5c,#01040d 70%);color:#fff}
+.xj-pin canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.xj.nogl canvas{display:none}
+.xj-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(1,4,13,.88),rgba(1,4,13,.62) 32%,rgba(1,4,13,0) 62%)}
+.xj-cap{position:absolute;left:max(22px,calc((100% - 1160px) / 2));top:50%;width:min(520px,46%);margin-top:-8.5em;opacity:0;pointer-events:none;will-change:opacity,transform}
+.xj-cap.on{pointer-events:auto}
+.xj-cap h1,.xj-cap h2{font-size:clamp(2.7rem,7vw,5.6rem);line-height:.94;letter-spacing:-.03em;color:#fff;text-shadow:0 2px 30px rgba(0,0,0,.55)}
+.xj-cap p{margin-top:16px;font-size:clamp(1.02rem,1.55vw,1.22rem);line-height:1.56;color:#d6e4f9;max-width:37ch;text-shadow:0 1px 16px rgba(0,0,0,.85)}
+.xj-cap > div{margin-top:18px}
+.xj-chips{display:flex;flex-wrap:wrap;gap:8px}
+.xj-chips span{padding:7px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(2,10,30,.6);font-size:.9rem;font-weight:600;color:#eaf2ff}
+.xj-cue{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--lime)!important;animation:xj-nod 1.8s var(--ease) infinite}
+@keyframes xj-nod{50%{transform:translateY(7px)}}
+.xj-hud{position:absolute;top:18px;right:max(20px,calc((100% - 1160px) / 2));display:grid;justify-items:end;gap:2px;font:600 .82rem/1.25 var(--body,inherit);color:#a9c4ea;text-align:right;text-shadow:0 1px 10px rgba(0,0,0,.9)}
+.xj-hud b{font:800 clamp(1.25rem,2.4vw,1.9rem)/1 var(--display);color:#fff;font-variant-numeric:tabular-nums}
+.xj-hud i{font-style:normal}
+.xj-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--lime);transform-origin:left;transform:scaleX(var(--p,0))}
+@media(max-width:820px),(orientation:portrait){
+  .xj-shade{background:linear-gradient(rgba(1,4,13,0) 40%,rgba(1,4,13,.72) 62%,rgba(1,4,13,.92))}
+  .xj-cap{left:18px;right:18px;width:auto;top:auto;bottom:96px;margin-top:0}
+  .xj-cap h1,.xj-cap h2{font-size:clamp(2.2rem,11.5vw,3.4rem)}
+  .xj-cap p{margin-top:10px;font-size:1rem;line-height:1.5}
+  .xj-cap > div{margin-top:12px}
+  .xj-chips span{font-size:.82rem;padding:5px 10px}
+  .xj-hud{top:12px;right:14px}
 }
-@media(prefers-reduced-motion:reduce){.xp-sky i,.xp-sky b,.xp .lab svg circle:last-child{animation:none}.xp-globe{transform:none;opacity:1}}
-/* the labs are panes of dark glass over the sky */
-.xp .sheet{background:rgba(5,22,58,.72);border:1px solid rgba(255,255,255,.14);color:#eaf2ff;box-shadow:0 30px 60px -40px rgba(0,0,0,.9)}
-@media(min-width:900px) and (pointer:fine){.xp .sheet,.xp-speed{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}}
-.xp .sheet h2{color:#fff}
-.xp .sheet .muted{color:#a9c0e2}
-.xp .tabs button{background:rgba(255,255,255,.09);color:#eaf2ff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
-.xp .tabs button[aria-pressed="true"]{background:var(--lime);color:#06203f;box-shadow:none}
-.xp .fact b{color:#fff}
-.xp .fact em{color:var(--lagoon)}
-.xp .fact p{color:#d5e3f7}
-@media(min-width:900px){.xp-globe{width:min(100%,66svh,680px)}}
+.xp-after{position:relative;padding:clamp(34px,7vw,84px) 0 clamp(40px,7vw,90px);background-color:#01040d;background-image:radial-gradient(1.3px 1.3px at 9% 14%,#fff 50%,transparent 52%),radial-gradient(1px 1px at 27% 66%,#cfe4ff 50%,transparent 52%),radial-gradient(1.5px 1.5px at 44% 33%,#fff 50%,transparent 52%),radial-gradient(1px 1px at 61% 84%,#fff 50%,transparent 52%),radial-gradient(1.2px 1.2px at 74% 20%,#bfe9ff 50%,transparent 52%),radial-gradient(1px 1px at 88% 57%,#fff 50%,transparent 52%);background-size:430px 430px}
+@media(prefers-reduced-motion:reduce){.xj-cue{animation:none}}
 
