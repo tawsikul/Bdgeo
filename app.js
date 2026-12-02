@@ -3750,7 +3750,7 @@ if (PATHS) {
    One table (seo.json), used twice. tools/seo_pages.py writes it into each page's own file, so a search engine that opens
    /about/ reads the About page's own title, description and address before any script runs. And here the same words are put
    in the head each time the visitor moves to another page without loading the site again. */
-const SEO = {"origin":"https://geographyolympiad.org","site":"Bangladesh Geography Olympiad","pages":{"home":{"label":"Home","h1":"Bangladesh Geography Olympiad","title":"Bangladesh Geography Olympiad (BdGeO) | Official Website","desc":"Official website of the 1st Bangladesh Geography Olympiad 2027. Register online, follow notices and key dates, download your admit card and check results."},"about":{"label":"About the olympiad","h1":"About the olympiad","title":"About the Olympiad | Bangladesh Geography Olympiad","desc":"The Bangladesh Geography Olympiad is a yearly contest for students curious about geography, geology and the other Earth sciences. See how it works."},"syllabus":{"label":"Syllabus and topics","h1":"Syllabus and topics","title":"Syllabus and Topics | Bangladesh Geography Olympiad","desc":"What the Bangladesh Geography Olympiad questions are about: the syllabus and its topics."},"team":{"label":"Team and partners","h1":"Team and partners","title":"Team and Partners | Bangladesh Geography Olympiad","desc":"The people and organisations behind the Bangladesh Geography Olympiad."},"faq":{"label":"Questions and answers","h1":"Questions and answers","title":"Questions and Answers | Bangladesh Geography Olympiad","desc":"Quick answers to the questions students ask most about the Bangladesh Geography Olympiad."},"contact":{"label":"Contact","h1":"Contact","title":"Contact | Bangladesh Geography Olympiad","desc":"Reach the organisers of the Bangladesh Geography Olympiad with questions about registration, rounds or results."},"register":{"label":"Registration","h1":"1st Bangladesh Geography Olympiad 2027: Registration","title":"Registration | Bangladesh Geography Olympiad 2027","desc":"Register for the 1st Bangladesh Geography Olympiad 2027. Fill in the online registration form to take part."},"login":{"label":"Log in","h1":"Log in","title":"Log In | Bangladesh Geography Olympiad","desc":"Log in to your Bangladesh Geography Olympiad account to see your admit card, the E-Regional exam and your notices."},"admit-card":{"label":"Download admit card","h1":"Download admit card","title":"Download Admit Card | Bangladesh Geography Olympiad","desc":"Download your Bangladesh Geography Olympiad admit card as a PDF with your registration number and password."},"notices":{"label":"Notice","h1":"Notices","title":"Notices | Bangladesh Geography Olympiad","desc":"Dates, venues, results and every other announcement from the organisers of the Bangladesh Geography Olympiad."},"news":{"label":"News","h1":"News","title":"News | Bangladesh Geography Olympiad","desc":"News, stories and updates from the Bangladesh Geography Olympiad and Team Bangladesh."},"countdown":{"label":"Schedule","h1":"Schedule and key dates","title":"Schedule and Key Dates | Bangladesh Geography Olympiad","desc":"Key dates of the Bangladesh Geography Olympiad, with a countdown to the next round."},"results":{"label":"Results","h1":"Results","title":"Results | Bangladesh Geography Olympiad","desc":"Results of the Bangladesh Geography Olympiad. Pick a round, then search for your name."},"explore":{"label":"Explore the Earth","h1":"Explore the Earth","title":"Explore the Earth | Bangladesh Geography Olympiad","desc":"Explore the Earth with small labs, quick facts and a quiz from the Bangladesh Geography Olympiad."},"privacy":{"label":"Privacy Policy","h1":"Privacy Policy","title":"Privacy Policy | Bangladesh Geography Olympiad","desc":"What the Bangladesh Geography Olympiad website keeps about you, and why."},"terms":{"label":"Terms of Use","h1":"Terms of Use","title":"Terms of Use | Bangladesh Geography Olympiad","desc":"The rules for using the Bangladesh Geography Olympiad website."},"legal":{"label":"Legal","h1":"Legal","title":"Legal | Bangladesh Geography Olympiad","desc":"Who runs the Bangladesh Geography Olympiad website and who owns what is on it."},"sitemap":{"label":"Site Map","h1":"Site Map","title":"Site Map | Bangladesh Geography Olympiad","desc":"Every page on the Bangladesh Geography Olympiad website."}}};
+const SEO = {"origin":"https://geographyolympiad.org","site":"Bangladesh Geography Olympiad","pages":{"home":{"label":"Home","h1":"Bangladesh Geography Olympiad","title":"Bangladesh Geography Olympiad (BdGeO) | Official Website","desc":"Official website of the 1st Bangladesh Geography Olympiad 2027. Register online, follow notices and key dates, download your admit card and check results."},"about":{"label":"About the olympiad","h1":"About the olympiad","title":"About the Olympiad | Bangladesh Geography Olympiad","desc":"The Bangladesh Geography Olympiad is a yearly contest for students curious about geography, geology and the other Earth sciences. See how it works."},"syllabus":{"label":"Syllabus and topics","h1":"Syllabus and topics","title":"Syllabus and Topics | Bangladesh Geography Olympiad","desc":"What the Bangladesh Geography Olympiad questions are about: the syllabus and its topics."},"team":{"label":"Team and partners","h1":"Team and partners","title":"Team and Partners | Bangladesh Geography Olympiad","desc":"The people and organisations behind the Bangladesh Geography Olympiad."},"faq":{"label":"Questions and answers","h1":"Questions and answers","title":"Questions and Answers | Bangladesh Geography Olympiad","desc":"Quick answers to the questions students ask most about the Bangladesh Geography Olympiad."},"contact":{"label":"Contact","h1":"Contact","title":"Contact | Bangladesh Geography Olympiad","desc":"Reach the organisers of the Bangladesh Geography Olympiad with questions about registration, rounds or results."},"register":{"label":"Registration","h1":"1st Bangladesh Geography Olympiad 2027: Registration","title":"Registration | Bangladesh Geography Olympiad 2027","desc":"Register for the 1st Bangladesh Geography Olympiad 2027. Fill in the online registration form to take part."},"login":{"label":"Log in","h1":"Log in","title":"Log In | Bangladesh Geography Olympiad","desc":"Log in to your Bangladesh Geography Olympiad account to see your admit card, the E-Regional exam and your notices."},"admit-card":{"label":"Download admit card","h1":"Download admit card","title":"Download Admit Card | Bangladesh Geography Olympiad","desc":"Download your Bangladesh Geography Olympiad admit card as a PDF with your registration number and password."},"notices":{"label":"Notice","h1":"Notices","title":"Notices | Bangladesh Geography Olympiad","desc":"Dates, venues, results and every other announcement from the organisers of the Bangladesh Geography Olympiad."},"news":{"label":"News","h1":"News","title":"News | Bangladesh Geography Olympiad","desc":"News, stories and updates from the Bangladesh Geography Olympiad and Team Bangladesh."},"countdown":{"label":"Schedule","h1":"Schedule and key dates","title":"Schedule and Key Dates | Bangladesh Geography Olympiad","desc":"Key dates of the Bangladesh Geography Olympiad, with a countdown to the next round."},"results":{"label":"Results","h1":"Results","title":"Results | Bangladesh Geography Olympiad","desc":"Results of the Bangladesh Geography Olympiad. Pick a round, then search for your name."},"explore":{"label":"Explore the Earth","h1":"Explore the Earth","title":"Explore the Earth | Bangladesh Geography Olympiad","desc":"Fall from deep space to the centre of the Earth as you scroll, then take a geography quiz with about two thousand questions, from the Bangladesh Geography Olympiad."},"privacy":{"label":"Privacy Policy","h1":"Privacy Policy","title":"Privacy Policy | Bangladesh Geography Olympiad","desc":"What the Bangladesh Geography Olympiad website keeps about you, and why."},"terms":{"label":"Terms of Use","h1":"Terms of Use","title":"Terms of Use | Bangladesh Geography Olympiad","desc":"The rules for using the Bangladesh Geography Olympiad website."},"legal":{"label":"Legal","h1":"Legal","title":"Legal | Bangladesh Geography Olympiad","desc":"Who runs the Bangladesh Geography Olympiad website and who owns what is on it."},"sitemap":{"label":"Site Map","h1":"Site Map","title":"Site Map | Bangladesh Geography Olympiad","desc":"Every page on the Bangladesh Geography Olympiad website."}}};
 /* Sets one tag in the head. The address tags (canonical, og:url) are made here when the page's file left them out: the News page's
    file does, because the same file answers for every story (/news/?id=...), and a fixed address written in it would make a
    shared story point at the list instead of at itself. */
@@ -3812,6 +3812,251 @@ function render() {
 const QUIET_WAIT = '<div class="wrap quiet-wait" role="status" aria-busy="true"><span class="sr-only">Loading</span><i></i><i></i><i></i></div>';
 const pageHead = (title, lead) => `<header class="pagehead"><h1>${esc(title)}</h1>${lead ? `<p>${esc(lead)}</p>` : ''}</header>`;
 const sampleChip = r => (r && r.sample ? '<span class="chip chip-sample">Sample</span>' : '');
+
+/* ---------- the quiz bank ----------
+   Besides the questions written by hand (QUIZ_POOL), the quiz makes questions out of tables of plain facts: every member country
+   of the United Nations with its capital and continent, which countries are landlocked or island countries, the 64 districts of
+   Bangladesh with their divisions, and well-known rivers, mountains, deserts and lakes with their continents. One fact gives
+   several questions (asked forwards, backwards, and as "which of these"), and the wrong options are drawn fresh each time.
+   A capital that is disputed, shared or about to move is marked ! and never asked; a country that lies on two continents is
+   marked ~ and is never asked about its continent. Flags: L landlocked, C on the Caspian only (left out of coast questions),
+   I island country, X neither clearly an island country nor clearly not. */
+const GEO = (() => {
+  const CN = { AF: 'Africa', AS: 'Asia', EU: 'Europe', NA: 'North America', SA: 'South America', OC: 'Oceania' };
+  const C = `Algeria|Algiers|AF
+Angola|Luanda|AF
+Benin|!Porto-Novo|AF
+Botswana|Gaborone|AF|L
+Burkina Faso|Ouagadougou|AF|L
+Burundi|!Gitega|AF|L
+Cabo Verde|Praia|AF|I
+Cameroon|Yaoundé|AF
+Central African Republic|Bangui|AF|L
+Chad|N'Djamena|AF|L
+Comoros|Moroni|AF|I
+Republic of the Congo|Brazzaville|AF
+DR Congo|Kinshasa|AF
+Côte d'Ivoire|!Yamoussoukro|AF
+Djibouti|Djibouti|AF
+Egypt|Cairo|AF
+Equatorial Guinea|!Malabo|AF|X
+Eritrea|Asmara|AF
+Eswatini|!Mbabane|AF|L
+Ethiopia|Addis Ababa|AF|L
+Gabon|Libreville|AF
+Gambia|Banjul|AF
+Ghana|Accra|AF
+Guinea|Conakry|AF
+Guinea-Bissau|Bissau|AF
+Kenya|Nairobi|AF
+Lesotho|Maseru|AF|L
+Liberia|Monrovia|AF
+Libya|Tripoli|AF
+Madagascar|Antananarivo|AF|I
+Malawi|Lilongwe|AF|L
+Mali|Bamako|AF|L
+Mauritania|Nouakchott|AF
+Mauritius|Port Louis|AF|I
+Morocco|Rabat|AF
+Mozambique|Maputo|AF
+Namibia|Windhoek|AF
+Niger|Niamey|AF|L
+Nigeria|Abuja|AF
+Rwanda|Kigali|AF|L
+São Tomé and Príncipe|São Tomé|AF|I
+Senegal|Dakar|AF
+Seychelles|Victoria|AF|I
+Sierra Leone|Freetown|AF
+Somalia|Mogadishu|AF
+South Africa|!Pretoria|AF
+South Sudan|Juba|AF|L
+Sudan|Khartoum|AF
+Tanzania|Dodoma|AF
+Togo|Lomé|AF
+Tunisia|Tunis|AF
+Uganda|Kampala|AF|L
+Zambia|Lusaka|AF|L
+Zimbabwe|Harare|AF|L
+Afghanistan|Kabul|AS|L
+Armenia|Yerevan|~AS|L
+Azerbaijan|Baku|~AS|LC
+Bahrain|Manama|AS|I
+Bangladesh|Dhaka|AS
+Bhutan|Thimphu|AS|L
+Brunei|Bandar Seri Begawan|AS|X
+Cambodia|Phnom Penh|AS
+China|Beijing|AS
+Cyprus|Nicosia|~AS|I
+Georgia|Tbilisi|~AS
+India|New Delhi|AS
+Indonesia|!Jakarta|AS|I
+Iran|Tehran|AS
+Iraq|Baghdad|AS
+Israel|!Jerusalem|AS
+Japan|Tokyo|AS|I
+Jordan|Amman|AS
+Kazakhstan|Astana|AS|LC
+Kuwait|Kuwait City|AS
+Kyrgyzstan|Bishkek|AS|L
+Laos|Vientiane|AS|L
+Lebanon|Beirut|AS
+Malaysia|Kuala Lumpur|AS|X
+Maldives|Malé|AS|I
+Mongolia|Ulaanbaatar|AS|L
+Myanmar|Naypyidaw|AS
+Nepal|Kathmandu|AS|L
+North Korea|Pyongyang|AS
+Oman|Muscat|AS
+Pakistan|Islamabad|AS
+Palestine|!Ramallah|AS
+Philippines|Manila|AS|I
+Qatar|Doha|AS
+Saudi Arabia|Riyadh|AS
+Singapore|Singapore|AS|I
+South Korea|Seoul|AS
+Sri Lanka|!Sri Jayawardenepura Kotte|AS|I
+Syria|Damascus|AS
+Tajikistan|Dushanbe|AS|L
+Thailand|Bangkok|AS
+Timor-Leste|Dili|AS|I
+Turkey|Ankara|~AS
+Turkmenistan|Ashgabat|AS|LC
+United Arab Emirates|Abu Dhabi|AS
+Uzbekistan|Tashkent|AS|L
+Vietnam|Hanoi|AS
+Yemen|!Sana'a|AS
+Albania|Tirana|EU
+Andorra|Andorra la Vella|EU|L
+Austria|Vienna|EU|L
+Belarus|Minsk|EU|L
+Belgium|Brussels|EU
+Bosnia and Herzegovina|Sarajevo|EU
+Bulgaria|Sofia|EU
+Croatia|Zagreb|EU
+Czechia|Prague|EU|L
+Denmark|Copenhagen|EU|X
+Estonia|Tallinn|EU
+Finland|Helsinki|EU
+France|Paris|EU
+Germany|Berlin|EU
+Greece|Athens|EU
+Hungary|Budapest|EU|L
+Iceland|Reykjavík|EU|I
+Ireland|Dublin|EU|I
+Italy|Rome|EU
+Latvia|Riga|EU
+Liechtenstein|Vaduz|EU|L
+Lithuania|Vilnius|EU
+Luxembourg|Luxembourg|EU|L
+Malta|Valletta|EU|I
+Moldova|Chișinău|EU|L
+Monaco|Monaco|EU
+Montenegro|Podgorica|EU
+Netherlands|!Amsterdam|EU
+North Macedonia|Skopje|EU|L
+Norway|Oslo|EU
+Poland|Warsaw|EU
+Portugal|Lisbon|EU
+Romania|Bucharest|EU
+Russia|Moscow|~EU
+San Marino|San Marino|EU|L
+Serbia|Belgrade|EU|L
+Slovakia|Bratislava|EU|L
+Slovenia|Ljubljana|EU
+Spain|Madrid|EU
+Sweden|Stockholm|EU
+Switzerland|Bern|EU|L
+Ukraine|Kyiv|EU
+United Kingdom|London|EU|I
+Antigua and Barbuda|St John's|NA|I
+Bahamas|Nassau|NA|I
+Barbados|Bridgetown|NA|I
+Belize|Belmopan|NA
+Canada|Ottawa|NA
+Costa Rica|San José|NA
+Cuba|Havana|NA|I
+Dominica|Roseau|NA|I
+Dominican Republic|Santo Domingo|NA|I
+El Salvador|San Salvador|NA
+Grenada|St George's|NA|I
+Guatemala|Guatemala City|NA
+Haiti|Port-au-Prince|NA|I
+Honduras|Tegucigalpa|NA
+Jamaica|Kingston|NA|I
+Mexico|Mexico City|NA
+Nicaragua|Managua|NA
+Panama|Panama City|NA
+Saint Kitts and Nevis|Basseterre|NA|I
+Saint Lucia|Castries|NA|I
+Saint Vincent and the Grenadines|Kingstown|NA|I
+Trinidad and Tobago|Port of Spain|NA|I
+United States|Washington, D.C.|NA
+Argentina|Buenos Aires|SA
+Bolivia|!Sucre|SA|L
+Brazil|Brasília|SA
+Chile|Santiago|SA
+Colombia|Bogotá|SA
+Ecuador|Quito|SA
+Guyana|Georgetown|SA
+Paraguay|Asunción|SA|L
+Peru|Lima|SA
+Suriname|Paramaribo|SA
+Uruguay|Montevideo|SA
+Venezuela|Caracas|SA
+Australia|Canberra|OC|X
+Fiji|Suva|OC|I
+Kiribati|!Tarawa|OC|I
+Marshall Islands|Majuro|OC|I
+Micronesia|Palikir|OC|I
+Nauru|!Yaren|OC|I
+New Zealand|Wellington|OC|I
+Palau|Ngerulmud|OC|I
+Papua New Guinea|Port Moresby|OC|I
+Samoa|Apia|OC|I
+Solomon Islands|Honiara|OC|I
+Tonga|Nuku'alofa|OC|I
+Tuvalu|Funafuti|OC|I
+Vanuatu|Port Vila|OC|I`.split('\n').map(l => { const [name, cap, cont, f = ''] = l.split('|'); return { name, cap: cap.replace('!', ''), capQ: cap[0] !== '!', cont: cont.replace('~', ''), contQ: cont[0] !== '~', land: f.includes('L'), casp: f.includes('C'), isle: f.includes('I'), mixed: f.includes('X') }; });
+  /* natural features: name, kind, continent. The name is written the way it reads in a sentence. */
+  const F = `the Nile|river|AF;the Congo|river|AF;the Niger|river|AF;the Zambezi|river|AF;the Limpopo|river|AF;the Orange River|river|AF;the Amazon|river|SA;the Paraná|river|SA;the Orinoco|river|SA;the São Francisco|river|SA;the Mississippi|river|NA;the Colorado|river|NA;the Yukon|river|NA;the Mackenzie|river|NA;the Yangtze|river|AS;the Yellow River|river|AS;the Mekong|river|AS;the Ganges|river|AS;the Indus|river|AS;the Brahmaputra|river|AS;the Irrawaddy|river|AS;the Euphrates|river|AS;the Lena|river|AS;the Ob|river|AS;the Yenisei|river|AS;the Amur|river|AS;the Volga|river|EU;the Danube|river|EU;the Rhine|river|EU;the Dnieper|river|EU;the Loire|river|EU;the Thames|river|EU;the Seine|river|EU;the Murray|river|OC;the Darling|river|OC;Mount Everest|mountain|AS;K2|mountain|AS;Kangchenjunga|mountain|AS;Mount Fuji|mountain|AS;Aconcagua|mountain|SA;Chimborazo|mountain|SA;Cotopaxi|mountain|SA;Denali|mountain|NA;Mount Logan|mountain|NA;Popocatépetl|mountain|NA;Mount Rainier|mountain|NA;Kilimanjaro|mountain|AF;Mount Kenya|mountain|AF;Toubkal|mountain|AF;Mont Blanc|mountain|EU;the Matterhorn|mountain|EU;Mount Etna|mountain|EU;Mount Vesuvius|mountain|EU;Mount Elbrus|mountain|EU;Mount Kosciuszko|mountain|OC;Aoraki (Mount Cook)|mountain|OC;the Sahara|desert|AF;the Kalahari|desert|AF;the Namib|desert|AF;the Gobi|desert|AS;the Thar Desert|desert|AS;the Taklamakan|desert|AS;the Arabian Desert|desert|AS;the Karakum|desert|AS;the Atacama|desert|SA;the Patagonian Desert|desert|SA;the Mojave|desert|NA;the Sonoran Desert|desert|NA;the Great Victoria Desert|desert|OC;the Simpson Desert|desert|OC;Lake Victoria|lake|AF;Lake Tanganyika|lake|AF;Lake Malawi|lake|AF;Lake Chad|lake|AF;Lake Turkana|lake|AF;Lake Baikal|lake|AS;Tonlé Sap|lake|AS;Lake Superior|lake|NA;Lake Michigan|lake|NA;Lake Huron|lake|NA;Lake Erie|lake|NA;Lake Ontario|lake|NA;Great Bear Lake|lake|NA;Great Slave Lake|lake|NA;Lake Winnipeg|lake|NA;Lake Titicaca|lake|SA;Lake Maracaibo|lake|SA;Lake Ladoga|lake|EU;Lake Geneva|lake|EU;Lake Balaton|lake|EU;Lake Eyre|lake|OC`.split(';').map(x => { const [name, kind, cont] = x.split('|'); return { name, kind, cont }; });
+  const cap1 = s => s[0].toUpperCase() + s.slice(1), pick = a => a[Math.floor(Math.random() * a.length)];
+  /* three different wrong answers from a list, none of them equal to the right one */
+  const wrong = (list, right, n = 3) => { const pool = [...new Set(list)].filter(x => x !== right), out = []; while (out.length < n && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]); return out; };
+  const make = (q, right, wrongs) => { if (wrongs.length < 3) return null; const options = wrongs.slice(0, 3), at = Math.floor(Math.random() * 4); options.splice(at, 0, right); return { q, options, answer: at }; };
+  const alike = (a, b) => { a = a.toLowerCase(); b = b.toLowerCase(); return a.includes(b.slice(0, 4)) || b.includes(a.slice(0, 4)); };
+  const capC = C.filter(c => c.capQ && c.cap !== c.name), contC = C.filter(c => c.contQ), coastC = C.filter(c => !c.casp), isleC = C.filter(c => !c.mixed), conts = Object.keys(CN);
+  const DIV = Object.keys(DISTRICTS), DIST = DIV.flatMap(v => DISTRICTS[v].filter(d => d !== v).map(d => ({ d, v })));
+  /* every kind of question: the facts it can be asked about, and how one fact becomes a question */
+  const KINDS = [
+    [capC, c => make(`What is the capital of ${c.name}?`, c.cap, wrong(capC.filter(x => x.cont === c.cont).map(x => x.cap), c.cap))],
+    [capC.filter(c => !alike(c.cap, c.name)), c => make(`${c.cap} is the capital of which country?`, c.name, wrong(capC.filter(x => x.cont === c.cont).map(x => x.name), c.name))],
+    [contC, c => make(`On which continent is ${c.name}?`, CN[c.cont], wrong(Object.values(CN), CN[c.cont]))],
+    [contC, c => make(`Which of these countries is in ${CN[c.cont]}?`, c.name, wrong(contC.filter(x => x.cont !== c.cont).map(x => x.name), c.name))],
+    [contC, c => { const other = pick(conts.filter(k => k !== c.cont)); return make(`Which of these countries is NOT in ${CN[other]}?`, c.name, wrong(contC.filter(x => x.cont === other).map(x => x.name), c.name)); }],
+    [capC.filter(c => c.contQ), c => make(`Which of these capital cities is in ${CN[c.cont]}?`, c.cap, wrong(capC.filter(x => x.contQ && x.cont !== c.cont).map(x => x.cap), c.cap))],
+    [capC.filter(c => c.contQ), c => make(`${c.cap} is a capital city on which continent?`, CN[c.cont], wrong(Object.values(CN), CN[c.cont]))],
+    [coastC.filter(c => c.land), c => make('Which of these countries is landlocked (it has no sea coast)?', c.name, wrong(coastC.filter(x => !x.land).map(x => x.name), c.name))],
+    [coastC.filter(c => !c.land), c => make('Which of these countries has a sea coast?', c.name, wrong(coastC.filter(x => x.land).map(x => x.name), c.name))],
+    [isleC.filter(c => c.isle), c => make('Which of these is an island country?', c.name, wrong(isleC.filter(x => !x.isle).map(x => x.name), c.name))],
+    [isleC.filter(c => !c.isle), c => make('Which of these is NOT an island country?', c.name, wrong(isleC.filter(x => x.isle).map(x => x.name), c.name))],
+    [DIST, x => make(`Which division of Bangladesh is ${x.d} district in?`, x.v, wrong(DIV, x.v))],
+    [DIST, x => make(`Which of these districts is in ${x.v} division?`, x.d, wrong(DIST.filter(y => y.v !== x.v).map(y => y.d), x.d))],
+    [F, f => make(f.kind === 'river' ? `On which continent does ${f.name} flow?` : `On which continent is ${f.name}?`, CN[f.cont], wrong(Object.values(CN), CN[f.cont]))],
+    [F, f => make(`Which of these ${f.kind}s is in ${CN[f.cont]}?`, cap1(f.name), wrong(F.filter(x => x.kind === f.kind && x.cont !== f.cont).map(x => cap1(x.name)), cap1(f.name)))],
+  ];
+  const total = KINDS.reduce((n, k) => n + k[0].length, 0);
+  /* n questions, no fact asked twice in one hand, spread over the kinds in proportion to how many facts each has */
+  function deal(n) {
+    const out = [], seen = new Set(); let tries = 0;
+    while (out.length < n && tries++ < 200) {
+      let i = Math.floor(Math.random() * total), k = 0; while (i >= KINDS[k][0].length) { i -= KINDS[k][0].length; k++; }
+      const item = KINDS[k][0][i], key = item.name || item.d; if (seen.has(key)) continue;
+      const q = KINDS[k][1](item); if (q) { seen.add(key); out.push(q); }
+    }
+    return out;
+  }
+  return { total, deal, countries: C.length };
+})();
 
 /* ---------- public pages ---------- */
 /* photos, PDFs and videos attached to a notice */
@@ -4087,193 +4332,34 @@ PAGES.resources = () => {
   };
 };
 
-/* ---------- explore the Earth ---------- */
-const LAYERS = [
-  { name: 'Crust', range: '5 to 70 km thick', r: 150, fill: '#8c6b4f', text: 'The thin, solid skin we live on. It is only 5 to 10 km thick under the oceans and up to about 70 km under the highest mountains.' },
-  { name: 'Mantle', range: 'About 2,900 km thick', r: 141, fill: '#e8743b', text: 'Hot rock that flows very slowly over millions of years. It makes up about 84% of the Earth\'s volume, and its movement drives the tectonic plates.' },
-  { name: 'Outer core', range: 'About 2,200 km thick', r: 84, fill: '#f5b233', text: 'Liquid iron and nickel. As it swirls it creates the Earth\'s magnetic field, which is why a compass points north.' },
-  { name: 'Inner core', range: 'About 1,220 km in radius', r: 40, fill: '#ffe9a0', text: 'A solid ball of iron and nickel. It is about as hot as the surface of the Sun, but the huge pressure keeps it solid.' },
+/* ---------- explore the Earth ----------
+   The page is one long fall towards the planet (earthJourney, 05b-explore.js) and then the quiz. */
+const XJ_SCENES = [
+  ['Deep space', 'h1', 'Explore the Earth', 'Scroll, and fall towards the only planet we know has life on it.', []],
+  ['The day side', 'h2', 'A blue marble', 'Water covers about 71% of it. The whole planet is 12,742 km across and turns once every 24 hours.', ['71% water', '12,742 km wide', '1,670 km/h at the Equator']],
+  ['The edge of the air', 'h2', 'The thin blue line', 'All the air we breathe is that glowing line. On a globe the size of an apple it would be about as thick as the skin, and all our weather happens in its lowest 12 km.', ['Troposphere: 0 to 12 km', 'Stratosphere: 12 to 50 km', 'Mesosphere: 50 to 85 km', 'Thermosphere: 85 to 600 km']],
+  ['The night side', 'h2', 'Lights of the night', 'Near the poles, particles from the Sun strike the upper air and make it glow green and violet. In the north it is the aurora borealis, in the south the aurora australis.', []],
+  ['Over Bangladesh', 'h2', 'Home', 'Bangladesh, at 23.7° N, 90.4° E, lies on the largest river delta on Earth, built by the Ganges (Padma), the Brahmaputra (Jamuna) and the Meghna.', ['The largest delta on Earth', 'The Tropic of Cancer crosses it', '64 districts']],
+  ['Inside the Earth', 'h2', 'Cut it open', 'Under your feet: a thin crust, a mantle of slowly flowing rock, an outer core of liquid iron, and a solid inner core about as hot as the surface of the Sun.', ['Crust: 5 to 70 km', 'Mantle: about 2,900 km', 'Outer core: about 2,200 km', 'Inner core: about 1,220 km radius']],
+  ['Back in orbit', 'h2', 'Now prove it', `${(GEO.total + QUIZ_POOL.length).toLocaleString('en-US')} questions are waiting below.`, []],
 ];
-const SKY = [
-  { name: 'Exosphere', range: 'Above 600 km', color: '#081a44', ink: '#fff', text: 'The thin outer edge of the atmosphere. It slowly fades into space.' },
-  { name: 'Thermosphere', range: '85 to 600 km', color: '#173a86', ink: '#fff', text: 'Auroras glow here, and the International Space Station orbits at about 400 km.' },
-  { name: 'Mesosphere', range: '50 to 85 km', color: '#2f6db8', ink: '#fff', text: 'The coldest layer. Most meteors burn up here and show as shooting stars.' },
-  { name: 'Stratosphere', range: '12 to 50 km', color: '#7fc0e8', ink: '#04214f', text: 'Home of the ozone layer, which blocks most of the Sun\'s harmful ultraviolet rays.' },
-  { name: 'Troposphere', range: '0 to about 12 km', color: '#bfe6f2', ink: '#04214f', text: 'Where we live and where almost all weather happens. Even Mount Everest, at 8.8 km, is inside it.' },
-];
-const EXTREMES = [
-  ['8,848.86 m', 'Highest mountain', 'Mount Everest, on the border of Nepal and China.'],
-  ['about 10,900 m', 'Deepest point in the ocean', 'Challenger Deep in the Mariana Trench, Pacific Ocean.'],
-  ['One third', 'of the Earth\'s surface', 'is covered by the Pacific, the largest ocean.'],
-  ['9.2 million km²', 'Largest hot desert', 'The Sahara in northern Africa.'],
-  ['979 m', 'Tallest waterfall', 'Angel Falls in Venezuela.'],
-  ['Sundarbans', 'Largest mangrove forest', 'Shared by Bangladesh and India, and home of the Bengal tiger.'],
-  ['Bengal Delta', 'Largest river delta', 'Built by the Ganges, Brahmaputra and Meghna. Most of Bangladesh sits on it.'],
-  ['Bay of Bengal', 'Largest bay', 'The sea to the south of Bangladesh.'],
-  ['about 120 km', 'Cox\'s Bazar beach', 'One of the longest natural sea beaches in the world.'],
-];
-/* short facts for the shuffle card: [topic, fact] */
-const FACTS = [
-  ['Bangladesh', 'Bangladesh has 8 divisions and 64 districts.'],
-  ['Bangladesh', 'The Tropic of Cancer crosses Bangladesh, so around 21 June the midday Sun is almost directly overhead.'],
-  ['Bangladesh', 'The Ganges is called the Padma once it enters Bangladesh, and the Brahmaputra is called the Jamuna.'],
-  ['Bangladesh', 'The Padma, the Jamuna and the Meghna join together before they reach the Bay of Bengal.'],
-  ['Bangladesh', 'The Sundarbans is the largest mangrove forest in the world and a UNESCO World Heritage Site.'],
-  ['Bangladesh', 'St. Martin\'s is the only coral island of Bangladesh.'],
-  ['Bangladesh', 'Kaptai Lake in Rangamati is the largest man-made lake in Bangladesh. It formed behind a dam on the Karnaphuli River.'],
-  ['Bangladesh', 'Chalan Beel, in the north-west, is the largest beel (wetland) in Bangladesh.'],
-  ['Bangladesh', 'Around 700 rivers and their branches flow across Bangladesh.'],
-  ['Bangladesh', 'Most of Bangladesh\'s rain falls during the monsoon, roughly from June to October.'],
-  ['Bangladesh', 'Bangladesh Standard Time is six hours ahead of Greenwich (UTC+6).'],
-  ['Planet Earth', 'The Earth is about 4.5 billion years old.'],
-  ['Planet Earth', 'The Earth\'s axis is tilted by about 23.4 degrees. That tilt is the reason we have seasons.'],
-  ['Planet Earth', 'The distance around the Earth at the Equator is about 40,075 km.'],
-  ['Planet Earth', 'About 71% of the Earth\'s surface is covered by water, and about 97% of that water is salty.'],
-  ['Planet Earth', 'The pull of the Moon is the main cause of the tides.'],
-  ['Rocks and plates', 'The Himalayas formed where the Indian Plate pushes into the Eurasian Plate. They are still rising by a few millimetres each year.'],
-  ['Rocks and plates', 'About three quarters of the world\'s active volcanoes sit around the Pacific Ring of Fire.'],
-  ['Rocks and plates', 'Around 300 million years ago the continents were joined in one supercontinent called Pangaea.'],
-  ['Rocks and plates', 'The Mid-Atlantic Ridge is a mountain chain on the sea floor where two plates move apart.'],
-  ['Rocks and plates', 'Sedimentary rocks, such as sandstone and limestone, form from layers of sediment pressed together.'],
-  ['Rocks and plates', 'On the earthquake magnitude scale, each whole number means about 32 times more energy.'],
-  ['Rivers and seas', 'The Nile, at about 6,650 km, is usually listed as the longest river. The Amazon carries the most water.'],
-  ['Rivers and seas', 'Lake Baikal in Russia is the deepest lake in the world, at about 1,640 m.'],
-  ['Rivers and seas', 'The Caspian Sea is the largest lake in the world by area.'],
-  ['Rivers and seas', 'The shore of the Dead Sea is the lowest land on Earth, more than 400 m below sea level.'],
-  ['Rivers and seas', 'A delta forms where a river slows down at the sea and drops the sediment it carries.'],
-  ['Rivers and seas', 'An oxbow lake forms when a river cuts through the narrow neck of a meander.'],
-  ['Rivers and seas', 'The Gulf Stream is a warm ocean current. It keeps north-west Europe milder than other places at the same latitude.'],
-  ['Weather and climate', 'Mawsynram in Meghalaya, just north of Bangladesh, is one of the wettest places on Earth, with nearly 12,000 mm of rain a year.'],
-  ['Weather and climate', 'Isobars are lines on a weather map that join places with the same air pressure.'],
-  ['Weather and climate', 'Because the Earth spins, winds bend to the right in the northern hemisphere and to the left in the southern. This is the Coriolis effect.'],
-  ['Weather and climate', 'Cyclones, hurricanes and typhoons are the same kind of storm. The name depends on the ocean where it forms.'],
-  ['Weather and climate', 'Antarctica is the largest desert in the world, because it gets very little rain or snow.'],
-  ['Weather and climate', 'The Atacama Desert in Chile is the driest desert outside the polar regions.'],
-  ['Maps', 'On a 1:50,000 map, 1 cm on the paper stands for 500 m on the ground.'],
-  ['Maps', 'Contour lines close together show a steep slope. Lines far apart show gentle ground.'],
-  ['Maps', 'The Prime Meridian, 0° longitude, passes through Greenwich in London.'],
-  ['Maps', 'The International Date Line roughly follows the 180° line of longitude across the Pacific Ocean.'],
-  ['Maps', 'The Earth turns 15° of longitude every hour, which is why time zones are about 15° wide.'],
-  ['World', 'Asia is the largest continent and Australia is the smallest.'],
-  ['World', 'Russia is the largest country by area and spans 11 time zones.'],
-  ['World', 'Greenland is the largest island in the world.'],
-  ['World', 'The Amazon in South America is the largest tropical rainforest on Earth.'],
-];
-const PLATES = [
-  { name: 'Moving apart', sub: 'Divergent boundary', kind: 'apart', text: 'Two plates pull away from each other. Magma rises into the gap, cools and makes new crust. The Mid-Atlantic Ridge was built this way.' },
-  { name: 'Pushing together', sub: 'Convergent boundary', kind: 'together', text: 'Two plates collide. One may slide under the other and melt, feeding volcanoes, or both crumple upward into mountains. The Himalayas are still growing like this.' },
-  { name: 'Sliding past', sub: 'Transform boundary', kind: 'past', text: 'Two plates grind past each other sideways. They stick, strain builds up, and it is released suddenly as an earthquake. The San Andreas Fault in California is the best-known example.' },
-];
-const CLIMATES = [
-  { name: 'Tropical', sub: 'Hot all year', color: '#2f9e5b', text: 'Warm in every month, with heavy rain for at least part of the year. Found near the Equator. Much of Bangladesh has a tropical monsoon climate.' },
-  { name: 'Dry', sub: 'Deserts and steppe', color: '#d9a441', text: 'More water evaporates than falls as rain. This zone covers hot deserts such as the Sahara and the Thar, and the dry grasslands around them.' },
-  { name: 'Temperate', sub: 'Mild winters', color: '#5aa9d6', text: 'Warm or hot summers and mild winters. Found around the Mediterranean Sea, across western Europe and in eastern China.' },
-  { name: 'Continental', sub: 'Cold winters', color: '#7a6fc4', text: 'Warm summers and long, snowy winters, deep inside the northern continents. Much of Russia and Canada has this climate.' },
-  { name: 'Polar', sub: 'Cold all year', color: '#8fb3c9', text: 'Even the warmest month stays below 10 °C. Tundra and ice caps: Antarctica, Greenland and the Arctic coast.' },
-];
-const MAPSKILLS = [
-  { name: 'Latitude and longitude', sub: 'Finding a place', text: 'Latitude says how far north or south of the Equator a place is, from 0° to 90°. Longitude says how far east or west of the Prime Meridian it is, from 0° to 180°. Dhaka is near 23.8° N, 90.4° E.' },
-  { name: 'Scale', sub: 'Map to ground', text: 'The scale tells you how much smaller the map is than the real ground. On a 1:50,000 map, 1 cm stands for 500 m. Worked example: 4 cm on that map is 4 × 500 m = 2 km on the ground.' },
-  { name: 'Contour lines', sub: 'Reading height', text: 'Each contour line joins places at the same height above sea level. Lines close together mean a steep slope. Lines far apart mean gentle ground. Closed rings that get smaller show a hilltop.' },
-  { name: 'Time zones', sub: 'Longitude and time', text: 'The Earth turns 360° in 24 hours, which is 15° every hour. So for every 15° you travel east, local time is one hour ahead. Bangladesh, near 90° E, is 90 ÷ 15 = 6 hours ahead of Greenwich.' },
-];
-const GLANCE = [
-  ['8', 'divisions'], ['64', 'districts'], ['about 148,000 km²', 'total area'], ['UTC+6', 'standard time'],
-  ['Padma, Jamuna, Meghna', 'the three great rivers'], ['June to October', 'the monsoon'],
-];
-/* a tiny drawing of two plates and which way they move */
-function plateSvg(kind) {
-  const arrow = (x1, x2, y) => `<path d="M${x1} ${y}H${x2}M${x2} ${y}l${x2 > x1 ? -9 : 9} -7M${x2} ${y}l${x2 > x1 ? -9 : 9} 7" fill="none" stroke="#04214f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const gap = kind === 'apart' ? 22 : 0, dy = kind === 'past' ? 12 : 0;
-  return `<svg viewBox="0 0 300 150" role="img" aria-label="${kind === 'apart' ? 'Two plates moving apart' : kind === 'together' ? 'Two plates pushing together' : 'Two plates sliding past each other'}">
-    <rect x="0" y="0" width="300" height="150" rx="16" fill="#e6effd"/>
-    ${kind === 'apart' ? '<path d="M150 150V70" stroke="#e8743b" stroke-width="20" stroke-linecap="round"/>' : ''}
-    <rect x="${14 - 0}" y="${48 - dy}" width="${132 - gap}" height="54" rx="10" fill="#8c6b4f"/><rect x="${154 + gap}" y="${48 + dy}" width="${132 - gap}" height="54" rx="10" fill="#a98463"/>
-    ${kind === 'together' ? '<path d="M118 48l32 -30l32 30z" fill="#6f5540"/>' : ''}
-    ${kind === 'apart' ? arrow(96, 44, 75) + arrow(204, 256, 75) : kind === 'together' ? arrow(40, 96, 75) + arrow(260, 204, 75) : arrow(44, 108, 75 - dy) + arrow(256, 192, 75 + dy)}
-  </svg>`;
-}
-/* a lab with a row of tabs and one explanation shown at a time */
-const tabLab = (id, items) => `<div class="stack"><div class="tabs" role="group">${items.map((x, i) => `<button type="button" data-tl="${id}:${i}" aria-pressed="false">${x.name}</button>`).join('')}</div><div class="tl-fig" id="${id}-fig"></div><div class="fact" id="${id}-fact" aria-live="polite"></div></div>`;
 PAGES.explore = () => ({
-  html: `<div class="xp"><div class="xp-sky" aria-hidden="true"><i></i><b></b></div><nav class="xp-rail" id="xp-rail" aria-label="Parts of this page"></nav><div class="wrap stack-lg">
-    <header class="xp-hero">
-      <div class="xp-globe"><canvas id="xp-dots" role="img" aria-label="The Earth, drawn in dots, turning slowly. A ring marks Bangladesh."></canvas></div>
-      <div class="xp-say"><p class="onsea">One planet, a few thousand dots</p><h1>Explore the Earth</h1>
-        <p class="xp-lede">Small labs, quick facts and a quiz. Tap, shuffle and answer your way around the planet.</p>
-        <div class="btnrow"><button type="button" class="btn btn-lime" id="xp-start">Start exploring ${icon('down', 18)}</button><button type="button" class="btn btn-quiet" id="xp-burst">Scatter the planet</button></div>
-        <p class="xp-hint">Drag the planet to spin it. Tap it and it flies apart, then finds itself again.</p></div>
-    </header>
-    <section class="xp-speed" aria-labelledby="xp-speed-h"><h2 id="xp-speed-h">You have not been sitting still</h2><p>Since you opened this page, the planet has carried you:</p>
-      <div class="xp-speed-row"><div><b id="xp-spin">0</b><span>km with the Earth's spin</span><small>about 1,530 km/h at Dhaka's latitude</small></div>
-        <div><b id="xp-orbit">0</b><span>km around the Sun</span><small>about 107,000 km/h</small></div>
-        <div><b id="xp-gal">0</b><span>km around the Milky Way</span><small>about 790,000 km/h</small></div></div></section>
-    <section class="shuffle" id="xp-facts" data-xp="Facts"><div><h2>Shuffle a fact</h2><p>${FACTS.length} quick facts. Tap shuffle for a new one.</p></div>
-      <div class="deck"><div class="deck-card" id="fact-card"><span class="chip" id="fact-topic"></span><p id="fact-text" aria-live="polite"></p><small id="fact-count"></small></div></div>
-      <div><button type="button" class="btn btn-lime" id="fact-go">${icon('shuffle', 20)} Shuffle</button></div>
-    </section>
-    <section class="sheet" id="xp-core" data-xp="Inside the Earth"><h2>Journey to the centre of the Earth</h2><p class="muted" style="margin:6px 0 14px">Tap a layer to see what it is made of.</p>
-      <div class="lab">
-        <svg viewBox="0 0 320 320" role="img" aria-label="Cross-section of the Earth showing crust, mantle, outer core and inner core">${LAYERS.map((l, i) => `<circle cx="160" cy="160" r="${l.r}" fill="${l.fill}" data-layer="${i}"/>`).join('')}</svg>
-        <div class="stack"><div class="tabs" role="group" aria-label="Earth layers">${LAYERS.map((l, i) => `<button type="button" data-layer="${i}" aria-pressed="false">${l.name}</button>`).join('')}</div><div class="fact" id="layer-fact" aria-live="polite"></div></div>
-      </div>
-    </section>
-    <section class="sheet" id="xp-air" data-xp="Atmosphere"><h2>Climb the atmosphere</h2><p class="muted" style="margin:6px 0 14px">Tap a layer to send the balloon up.</p>
-      <div class="sky"><div class="sky-col" id="sky-col">${SKY.map((s, i) => `<button type="button" data-sky="${i}" style="background:${s.color};color:${s.ink}">${s.name}<small>${s.range}</small></button>`).join('')}<span class="probe"></span></div>
-        <div class="fact" id="sky-fact" aria-live="polite"></div></div>
-    </section>
-    <section class="sheet" id="xp-plates" data-xp="Plates"><h2>How the plates move</h2><p class="muted" style="margin:6px 0 14px">The Earth's crust is broken into plates. There are three ways two plates can meet.</p>${tabLab('plates', PLATES)}</section>
-    <section class="sheet" id="xp-climate" data-xp="Climate"><h2>Climate zones</h2><p class="muted" style="margin:6px 0 14px">Geographers sort the world's climates into five main groups.</p>${tabLab('climate', CLIMATES)}</section>
-    <section class="sheet" id="xp-maps" data-xp="Map skills"><h2>Map skills</h2><p class="muted" style="margin:6px 0 14px">Four ideas every olympiad paper tests.</p>${tabLab('maps', MAPSKILLS)}</section>
-    <section class="reel-wrap" id="xp-records" data-xp="Records"><div class="between" style="margin-bottom:12px"><h2>Records of the planet</h2><div class="btnrow"><button type="button" class="iconbtn" id="reel-prev" aria-label="Previous record">${icon('back')}</button><button type="button" class="iconbtn" id="reel-next" aria-label="Next record">${icon('next')}</button></div></div>
-      <div class="reel" id="reel" tabindex="0" aria-label="Records of the planet">${EXTREMES.map(x => `<article><b>${x[0]}</b><span>${x[1]}</span><p>${x[2]}</p></article>`).join('')}</div>
-    </section>
-    <section id="xp-bd" data-xp="Bangladesh"><h2>Bangladesh at a glance</h2><div class="glance">${GLANCE.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div></section>
-    <section class="qf" id="xp-quiz" data-xp="Quiz"><div class="qf-top"><div><h2>Quick fire</h2><p>Five questions each round, from a bank of ${QUIZ_POOL.length}. No question repeats until you have seen them all. No timer, no login.</p></div><span class="qf-score" id="qf-score"></span></div><div id="qf"></div></section>
-  </div></div>`,
+  html: `<div class="xp">
+    <div class="xj" id="xj"><div class="xj-pin">
+      <canvas id="xj-gl" role="img" aria-label="The Earth seen from space. As the page scrolls, the camera falls towards it, passes the night side and Bangladesh, and the planet opens to show its core."></canvas>
+      <div class="xj-shade" aria-hidden="true"></div>
+      ${XJ_SCENES.map(([name, tag, head, text, chips], i) => `<section class="xj-cap" data-name="${name}"><${tag}>${head}</${tag}><p>${text}</p>${chips.length ? `<div class="xj-chips">${chips.map(c => `<span>${c}</span>`).join('')}</div>` : ''}${i === 0 ? `<p class="xj-cue">${icon('down', 20)} Scroll</p>` : i === XJ_SCENES.length - 1 ? `<div><button type="button" class="btn btn-lime" id="xj-quiz">Take the quiz ${icon('down', 18)}</button></div>` : ''}</section>`).join('')}
+      <div class="xj-hud" aria-hidden="true"><span id="xj-name"></span><b><i id="xj-alt">0</i> km</b><small>above the surface</small></div>
+      <div class="xj-bar" aria-hidden="true"></div>
+    </div></div>
+    <div class="xp-after"><div class="wrap">
+      <section class="qf" id="xp-quiz"><div class="qf-top"><div><h2>Quick fire</h2><p>Five questions each round, from a bank of ${(GEO.total + QUIZ_POOL.length).toLocaleString('en-US')}: countries, capitals, continents, coasts, islands, rivers, mountains, deserts, lakes and the districts of Bangladesh. No timer, no login.</p></div><span class="qf-score" id="qf-score"></span></div><div id="qf"></div></section>
+    </div></div>
+  </div>`,
   mount(v) {
-    exploreFx(v);
-    const lf = $('#layer-fact', v), pickLayer = (i, quiet) => {
-      $$('circle', v).forEach(c => c.classList.toggle('on', +c.dataset.layer === i));
-      $$('.tabs [data-layer]', v).forEach(b => b.setAttribute('aria-pressed', +b.dataset.layer === i ? 'true' : 'false'));
-      const l = LAYERS[i]; lf.innerHTML = `<b>${l.name}</b><em>${l.range}</em><p>${esc(l.text)}</p>`; if (!quiet) Sound.play('pick');
-    };
-    const col = $('#sky-col', v), sf = $('#sky-fact', v), pickSky = (i, quiet) => {
-      const b = $(`[data-sky="${i}"]`, col), s = SKY[i];
-      col.style.setProperty('--y', (b.offsetTop + b.offsetHeight / 2 - 13) + 'px');
-      sf.innerHTML = `<b>${s.name}</b><em>${s.range}</em><p>${esc(s.text)}</p>`; if (!quiet) Sound.play('move');
-    };
-    const LABS = { plates: PLATES, climate: CLIMATES, maps: MAPSKILLS };
-    const pickTab = (id, i, quiet) => {
-      const x = LABS[id][i];
-      $$(`[data-tl^="${id}:"]`, v).forEach(b => b.setAttribute('aria-pressed', b.dataset.tl === `${id}:${i}` ? 'true' : 'false'));
-      $(`#${id}-fig`, v).innerHTML = x.kind ? plateSvg(x.kind) : x.color ? `<span class="swatch" style="background:${x.color}"></span>` : '';
-      $(`#${id}-fact`, v).innerHTML = `<b>${esc(x.name)}</b><em>${esc(x.sub)}</em><p>${esc(x.text)}</p>`; if (!quiet) Sound.play('pick');
-    };
-    v.addEventListener('click', e => {
-      const l = e.target.closest('[data-layer]'); if (l) return pickLayer(+l.dataset.layer);
-      const s = e.target.closest('[data-sky]'); if (s) return pickSky(+s.dataset.sky);
-      const t = e.target.closest('[data-tl]'); if (t) { const [id, i] = t.dataset.tl.split(':'); return pickTab(id, +i); }
-    });
-    pickLayer(1, true); pickSky(4, true); Object.keys(LABS).forEach(id => pickTab(id, 0, true));
-    const reel = $('#reel', v), stepReel = dir => { const a = $('article', reel); reel.scrollBy({ left: dir * (a.offsetWidth + 14), behavior: reducedMotion() ? 'auto' : 'smooth' }); Sound.play('tap'); };
-    $('#reel-prev', v).onclick = () => stepReel(-1); $('#reel-next', v).onclick = () => stepReel(1);
-    reel.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); stepReel(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); stepReel(-1); } });
-    /* shuffle a fact: every fact comes up once before any repeats */
-    const card = $('#fact-card', v); let pile = [], seen = 0, flipT = 0;
-    const setFact = () => {
-      if (!pile.length) { pile = FACTS.map((_, i) => i).sort(() => Math.random() - 0.5); seen = 0; }
-      const f = FACTS[pile.pop()]; seen++;
-      $('#fact-topic', v).textContent = f[0]; $('#fact-text', v).textContent = f[1]; $('#fact-count', v).textContent = `Fact ${seen} of ${FACTS.length}`;
-    };
-    setFact();
-    $('#fact-go', v).onclick = () => {
-      Sound.play('move');
-      if (reducedMotion()) return setFact();
-      clearTimeout(flipT); card.classList.remove('flip'); void card.offsetWidth; card.classList.add('flip');
-      flipT = setTimeout(setFact, 210);
-    };
-    onLeave(() => clearTimeout(flipT));
+    earthJourney(v);
+    $('#xj-quiz', v).onclick = () => { $('#xp-quiz', v).scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); Sound.play('tap'); };
+    $('#qf', v).bank = GEO.total + QUIZ_POOL.length; $('#qf', v).sample = n => GEO.deal(n);   // for the tests
     /* quick fire */
     const box = $('#qf', v), tally = $('#qf-score', v); let qs = [], at = 0, score = 0, marks = [];
     const steps = () => `<div class="qf-steps" aria-hidden="true">${qs.map((_, i) => `<i class="${marks[i] === true ? 'ok' : marks[i] === false ? 'no' : i === at ? 'now' : ''}"></i>`).join('')}</div>`;
@@ -4282,14 +4368,14 @@ PAGES.explore = () => ({
     const deal = () => {
       let pack = []; try { pack = JSON.parse(sessionStorage.getItem('bgeo-qf') || '[]'); } catch (e) { pack = []; }
       pack = Array.isArray(pack) ? pack.filter(i => Number.isInteger(i) && i >= 0 && i < QUIZ_POOL.length) : [];
-      const hand = pack.splice(0, 5);
-      if (hand.length < 5) {
+      const hand = pack.splice(0, 2);
+      if (hand.length < 2) {
         pack = QUIZ_POOL.map((_, i) => i).filter(i => !hand.includes(i));
         for (let i = pack.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pack[i], pack[j]] = [pack[j], pack[i]]; }
-        hand.push(...pack.splice(0, 5 - hand.length));
+        hand.push(...pack.splice(0, 2 - hand.length));
       }
       try { sessionStorage.setItem('bgeo-qf', JSON.stringify(pack)); } catch (e) { /* the pack simply starts again next time */ }
-      return hand.map(i => QUIZ_POOL[i]);
+      const five = hand.map(i => QUIZ_POOL[i]).concat(GEO.deal(3)); for (let i = five.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [five[i], five[j]] = [five[j], five[i]]; } return five;
     };
     const start = () => { qs = deal(); at = 0; score = 0; marks = []; show(); };
     const show = () => {
@@ -4400,114 +4486,158 @@ PAGES.sitemap = () => {
     <section class="sheet"><div class="sitemap">${groups.map(([h, links]) => `<div><h2>${h}</h2>${links.map(([to, label]) => `<a href="#${to}">${label}</a>`).join('')}</div>`).join('')}</div></section></div>` };
 };
 
-/* The Earth as a spiral of points (made by tools/make_dots.py from media/earthmap.jpg): two bits a point, 0 sea, 1 green land, 2 dry land, 3 ice. */
-const EARTH_DOTS_N = 30000, EARTH_DOTS = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAADDAAAEAQAADBAMMAAwQDBAAMAAwwwLDAIMEAwAADAAMEAAwjDACAMEAwwADAAMMAAwDADAAMMMwwADAAAMMAwwwDAAIAAAwAPAAAMAPwAAPAAE8EAwAMADAsxKwAwPAAAMFDwAADAA4AAAwAXAAA8wAQAgPAAAMADwA4ABw8MCAAArAAQsICDA4DDAgAOCgwLIDgsHORAALADgEACyw4AAgsPOzAMLIAgsOCRA8LDghMODQ4LIggsKKCBILDgiEOCwd44DjeKWCAILJgieCGwGo7CiiceCAaLkjiuSGKJ4rDmSOSFTFIoghuiVKJIqIYSviKKJIXSiiuZJS50ghiumKKJ4WLuRuZFCJoYnhuiZGZYoDmSuSKBJoZrphSJJxJoYmhtiJZJookkWeOKJJ4UGphdZ5p4YFmRueKKJoUnVpeJJ1IkUmhQWZ1JYoHlRfWJBJUUGVRdZlZYUEhScSJFJUUElRWZFxJkkmRQSpFJUUVhSeWJJJUUEVRZVFpYUEmRQSlFJUUEiSWZV5JU0ERQSZFJIUERScaVF5UUEVRRZFRIEEURQaVJFUkERRQZVVFUkkRQWVJFIUEFQQZVJlU0EVRRVFBEUUURQZVJFUUEBRQZlVkUUERQRVFBEUEFQQSVFhU0EVRQVFBFUEEQQZVFBUkEBQQZVFhUEERQUVBBEUEVQQQZBhUEERQYVFBBUEEUQYVFBUUEhQUVFBhUEERQYFBBAUEVQQQVFhYEEhQZVFBQYEEUQUVFBQUEhQQWFFhYEERQVFBBAYEFUQUVBRYEEFQZVFBhUEFkQUFBBQUEVQgVVBRUEEBQWFBBAoUFkQUFCRUEEFQaVFBRUEFUQVFCBQUEFUQVFCRUEFBQlVBBRUEFUQUVCRUEEFAlVVCQUEFUQVVCBQUFFQkVVCRUEFRQlVBBRUIFUQUVCRUUEWQkVVCRUEFUQlVBBRUJFUkVVCRUEFRQkVRBRUIFUglVCRVEJGQkVWCRUEFUQkVCBRUJGUglVCRUEEWQkVRCRUIGUQlVCRVEJGQklWCRUEFQQkVCCRYJGUQlVCRUEJWQkVBCRUIGUQkVCSVIJGQklVCRUIFEQkZCBRYJGgglVCSUEJGQgVCCRUIKUQkVCSVIJGgglFCRUEJUQgZCCRYJGkglWCCUEJGgkVBCRUIKEgkVCCVIJGgklWCRkIJEQgZCCRYJGkglVCCUIJGgkRSCRUIKEgkVCCVIJKgglWCRkIJEgkZCCRYJKkgkVCBUIJGgkhSCRkIKEgkaCCVIJKgglWCCUIJEggZCCBYJKUgkWCCUIJKgkRSBSoIGEQkWBCVUJKggkWBBUIJEggpBBRoJCUglWCSUIJGggVSASYIKIgUaCBVYJCQgkWCBUIJEggJCARoJKkgkaCCUYJGggkSCRUEJEgkaBAVoJGgghWCBUIJEggISCRYIGogEmCBUYJGggQSCBUIJEgkKCAFkICgg1aCBUIJAggISCRoJGkgkqCAUYJGggESCBkIFEgkKSBRoICgQlaCBVIFBggIRCRoIGQg0KCAVoIGgQFCDBlIFEgkKSBRoICQgkKCBRIEBggJRDRoIFQgkKBABoICggFCCBlMFFgkZSBRoIBQgkKBASIECQgICDBpIFQgkKCASoECQgECCChEFFggZSBSoIFQgkKCBSIACQgYCCRZIFAgkZCASoIGQgUCCBiIJFggZCCVoIJQgkFCBSIACQgYCCRZIFBggpCCQoIFQgUiCCiIJFggpDCUoIJEggFCCRIACAQoCCRqIFBggoCCUoEJQgkBCCSIBBgQoDCQoIJEQgJCCQIAGQQYCCRmIFCQgoDCUoIFEggBCCSIBBgwYDCRoIJIggIDCQIIGQQUCCSaIBBggYDCQoIBIggBCBQIBGggoDCRoIFJggZDBUIIGQQkDCBaIBBggoCCQoMBEgQRCCkEBCgQoCCRkIJKQgJDBQIICUgkCCBUMBSgQoDCSkEBIggRCBlMFCgQljCBkIJCgQICCSIIBAQUDCBlMFSgQoCCSoEBQggACAmMJCgQlSCAUIJSgQIBCSIICAgkDBBmMJSgQlDCCkMBUggEBCiIJGQgkCDAkMJagQICCSEICUwkCCAiMNCQglDCCkMBYggEBDiMJBQgkDCAkIJKggEDCDEICYQkCBBiMNCgQkDCAkIBIQgACCjIJBYQUCCAkMJKQQEDCCEICIQkCBCiEJCQgljCAkMBIQgICCTMICYQlDCCkMJKQQECDCEECIgkBCCjMICQQljCBkMBIQgYCCSMICYgkBCCkIJKQQEiDCEICIwkBCCSMICQwkhCCkIFIQg4CCSIICYgkCBCgMIKQQVjCCEICIgkhCCSIICQgkhCCkIJIQgghCSIIGYwkBCCQMIKQQ0hBCEMOIQk5CCSMIGQQkhCCgMIIQgshDSIIGYwkRCCQIIKQQ0iDCEEKIgk1SCTEIKQgghCDgMIIQg4hDSEIOYgkxCCQEIKQQwhACEIKIgk1iCSEIOQgghCDQIIIQg4hDSIIKYQkxCCREIKQQghADAIKIwQxhCCEIGQQghCDQIIIQg0hDCEIKYQkxCCCEIKQQghADAIKMgQ5hCCEIOQQghCCCEIIQgkhACEIKIQU5CCCEIKQQwhCDBIOIgg1hCCEICQQkhCDCEIIQg4hACEIKIQgxCCCEIKQQghCDCIIIQg5hDDEIGAQUlCDCEIIQgohACFIKIQgxBCCEIKQQAhBDCIIIQg5hDCEIKAQ0lCCDEIIQgohADHIJIQghBCCEIKAQAhADCIIIQg1hADEIKMQwpCDCEIIQgohADGIIIQwlBDCEIKAQEhBCDIIIQQpxADEIKMQAhBCCEMIAwohADHIIIQAlBDCEINAQgxACCIIIQAphADEIIIQAhBCCEIIQgIhCCHIIIQA5BDCEIOIQghACSEIIQAohDDEIIMQAhBCCEMMEgIxCCGIIIQA1BDCEIJMQghACiEIIQAohDCEIIMQAxBCCEMIIgEhCCGEIIQAoBCCEIIIQghADCEMMQAJhCSEIIIQAkBCCEMIIgkhCCGEIIQAoBCSEIIIQggACCEMMYgIhCSEEIIQAkBCCEIIIQghADGEIIQAoBCCEEIIQggACDEMIYgEgCSEEIIQAoBCCEIIIgghATCENIQAogDDAEIIQkgACDEMIYQ0hASAEJIQAoACCEIIIggxADCENIQAIwCCEEIIQggACSEIIcQkhASAENMQAoACCAMIIggxADCEMIQAIgACAEIMQkgECiAIIMggxASAENMQA4gCCEIIIQghASSEIIQAIgACAEJMQkgECSAMIMggxACAEIIQAogACEAMMQgxASSAIIAQUhACAEJMQkwACSAMIYQgxACAEIIQAogACAAIMQkxASSAMIAgkhACAEJIQghgCSAAMcQkxASAAMIQQkgASAAIMQkxACWAEIAgUxADAEIIQwwgDiAAIMQkxACAAMIQQkgACAAIIQkxgCWAAIAgkhADAAIIQwggASAAIIQkxACAAEIAgkhCDAAIIAgxgCSAAIAgkhADAAIIQQghAiAAIIQkxACFAAIAgkhCDAAIIAgxgCSAAIAQkhADAAIIQAghASEAIIAgxACGAAIAQkgCDAAIIAEhgACAAIAQkhADEAIIQAgiBCAAIIAkxACCAAIAQkhCDAAIIAEhgACAAIAAkhACGAIIQAgiCCAAIIAEhACCAAIAQkhCCAAIIAAhhACAAIAAEhACGAIIAAghCCAAIIAEhACCAAIAAkhBCFAIIAAhhCCAAIAAEhACGAIIAAghBCEAIIAEhACCAAIAAkhACCAIIAAhiCCAAIAAEhACCAIIAAghACEAIIAAhBBCAAIAAkhACCAEIAAgRACAAIAAEhACBAIIAAggACFAIYAAhBACAAIAAkhACBAIIAAghACEAIAAAhACBAIIAAggACBAEYAAgBABABIAAkhACFAIIAAggACABEAAARBCBAEIAAggCCFAIIABgBACEAIAAkhACBAIIAAggDCABIAAAQBCBABIAAggASGAIIAAgBDCACIAAQhACBAIIAEggCCABIUAAgBCBAJIAAgQASFBIIAAgACCABIAAQQASBAIIAEQQACABIUAAgBCBEJIAAgQARBBIIAAgACCABEAAgQACBEIIAEgQABEBIEAAQBCBAJIAAQQARBBIEAEQACBABEAAUQACBEIEQEQQABABIUAEQBCBAJEAAQQARBBIIAEQAABACEUAkQACBAIEQEQQARABIEAEQABBAJEAAQQABBFIEAEQAABABEUAkQABBEIEAEQQABABIEAEQACBABEQAgQABBBIEAEQAABABEUAkQABBEIEAEQQARABIEAEQABBABEQAwQARBEIEQEQAABABEEAkQABBAAEAEQQABABIEAEQABBABEAAgQARBEIEQEQAABABEEAkRABBAAEAEgQABABIEAEQABAABEAAgQARBBAEQEgAABABEEAkRABBAAEAEgQARABIEQEQACAABEEAgRARFBAEQEgAABABEEAkRACAAAEAEgQARABAEQEQACAABEEAgRAREBAEAEgAABABEAAkQACAAAEAEgQAREBAAQEQACAABEEAgRAREBAEAEgAAQABEAQEQAAAAAEAEgQAREBAAAEQACAABEAAgRASAAAEAEgAAQEBEAQEQACAAAEAEgRAREBAAAEQACQABEAAAQASAAAEAEgAAREBEAQEQACAAAEAEgRARABAAAEQACQEBEAAAQASAAAEAEgAAREBEAAEQACAABEQEARASABAAAEQACREBEAAARASAAAEAEQAAREBEAAEQACAACEQEARASAAAAAERACREBEAAARASAABEQEAAAREBIAAEQACAABEQEARASEAAAQEQAAREBEAAAQASEACEQEABARABEAAERABBABEQEARASEABAQEQAARABEAAAQASAABEQEABARAAIAAEQAABABIQEAQASAACAQEVAARABEAAAQASBABEQEABARAAFAQEQAABABAQEAQASAABAQERBAREBEAAAQAQBABIQEBBAREBJAQERAABABAAEAQASAABAQERBAREBIAAEQAQBABEQEABARABJAQERAABABIQEAQAQAABEQEgBARABIAAIRAQFABAAEBBARABFAQERAABABIQEAQAQAABEQEQBARABIAAIRAQBABIQEBBARABBAQERAABEBIQEAQAQABBEAERBARABEAAERAQFABIQEBBARABBEQEhAABEBIAEFQAQEBBEAEhBAREBAAAERAQFABIQEBAARACBEAERAABEBEAEFQAQAABEAEhAAREBAAAERAQFABIQEJAARACBEAEhAABEBAAEFQAQAABUQEhAARABAAAEQAQFEBEAEFAARACBEAEhAABABAAEEQAQABBEAEpAARABAAAEQAQBEBAAEFAARACBUQERAABABAAEEQAQAABEQEaAARACAUAEgAQFEBAAEFAARACBEAERAABABAAEEQAQAABEAEVAARACAEAEgAQFEBAAEFAARECBEAERAARABAAIEQAQAABEAEFAARACAEAEQAQFEBAAEEAARAABUAERAAhEBAEIEQAQAABEAEFAARACAEAEQAQFEBAAIEAASAABEAERAAhEBAEIEgAQEEBEAEFAARABAEAEQAQFEBAAIEAARAABEAEBAAREBAEIERAQEABEAIFBARAAAEAERAQRABAAIERASAABEQEBAARABAEEERAQEABEAIEBASAAAEAERAQRABAAIEQARAABUAEBAARABAEAEQAQAABEAIEQASAAAEAEAAQhABAAEEQARAABEAEBAARABAEAERAQAABEAEEQARAAAEAEAAQRABAAAEQARAABEAIBAARABAEAEQAQQABEAEEQASAAAEAEAAQSABAAAEQASAABEAEAAASABAEAEAAQwABEAAEQASAAAEAEAAgRABAAAEQARAABEQEAQAQABAEAEAAQQABEAAEQAREAAEAEBAgSABAAAEQARgABEQAAgARABAEAEAAgQABEQAEQARAAAEAEBgQRABAAAEQAQgABEQAQQARABAUAEAAQQABIAAEQARAAAEAEBgARABAAAEQAggABEQAAQARABAUAEBAQhABIAAEQAQAABEAESQASABAAAEQAQgABEQAAQARABAEAEBAASABEAAERAQAACEAERQARACAgAERAQiABIAAAQARABAEAESAAyABEAAEQAQAACEAEAQARABAQAESAAyABEAAAQAQEBAIAESAARABEQAERAQAABEAEAgARACAQAESABiABIAAAQAQICBEAESAASACEgAESAQCADEAEAgAQIBAAAESABSABIAAAQAQIBBEAECAASABEgAESABCADEAEAgAQICQAAESABiABEgAAQARKBBEAECAASIBAQAESABCACEAEAQAQICAAAEiAASEBEgAAQASKBCEAEBAASIBAAAEiABCADEAEBQARIBAEAEiAAiIBAgAAQASKACEAEBAASIBAAAEiAACACAgECQARIBAIAEiAASIBQQAAgARKACEAECAASIBAAAEiAACABAgECQASIAAIAESAASIBAAAAgARKACAgECAASIBEAAEiAACACAgECgARIACIAESAASIBAAAAgAQKACAgECAASIAEIAESAACABAgEBgARIACIgECAASIBAAAAgAQKACAgECAASIAEIgESAACABAgEBgAQIADIgECAASIAIAAARAQKACAgECAAWIAGIgECAACABAgEBgAQIADIgECAASIAIEAASAQKABAgECAASIABIgECAACABEgABSAQIACIgECAASIAEMAESAQKABAgEBCASIADIgECAACABIgAASAQIABIgECAASIAAIAICAQKABEgABCASIABIgECAACABIgAASAQIABIgECCASIAAIAMCAQKABIgABCARIACIgECAACABEsAISAQIABIgABCARIAAIAICAQKABIgABCARIABIgACAACIBAoAICAQIABIgARCASIAAIAECAAKABEgAFSARIABIgACAACIBAoAMCAQIABIgAhCARIAAIAECAAKABAgAMiAQIABIgABAABIBAoAECAAIABIgARCAQIAAIAECAAKEBAgAIiAAIABIgACAABIBAoAECAAIABIgAJSAQIAAIAECAAKIBAgAIiAAIABIgABAAAIBAoAECAAIABIgAMyAQIAAIAECAAKIBAgAIiAAIABIgABAAgIBAoAECAAIIBIgAEiAAIAAIAICAAJIBAgAEiAAIABIgABAAgIBAoAICAAIIBIgAIiAAIAAIAICAAIIBAgAIiAAIABIgAAgAQIAAoAICAAIIBEgAIiAAIAAIAECAAkIBAgAIiAAIEBIgAAgAQIAAoAICAAIIBAgAIiAAIAAIAECAAUIAAgAIiAAIIBEgAAgAgIAAoAICAAkIBAgAIiAAIAAEAECAAgIAAgAIiAAYIBAgAAgAgIAAoAECAAkIAAgAEiAAIAAEgECgAgIAAgAIiAAUIBAgAAgAgIAAoAICAAgIAAgAIiAAIAAAgICgAgIAAgAEiAAkIAAgAAgAgIAAkAICAAgIAAgAIhAAEAAAgECgAQIAAgAIiAAgIAAgAAgAgEAAgQICAAhIAAgAIgAAEABAgACQAgAAAgAERAAgIAAgAAgAQAAAQgECAAiIAAgAEgAAEACAgACgAgAAAgAICAAgIAAgAAgAQAAAQgABAAhAAAgAIAAAAACAgACgAgAAAQgEBAAhEAAgAAAAQAABAgACAAhAAAgAIAAAAACAAACAAgAAAQgAAAAhAAAgAAAAQAABAAACAAgAAAgAEBAAAACAAACAAgAACAAABAAgAAAgAAAAAAACAABCAAgAAAQAAAAAAACAAACAAgAACAAABAAgAAAQAAAAAAACAAACAAgAACQAAAAAAACAAABAAQAACAAACAAgAAAQAAAAAAACAAABAAgAACAAAAAAAACAAABAAAAACAAACAAgAAAQAEAAAAACAAABAAQAACAAABAAAACAAABAAAAACAABBAAQAAAAAEAAAAACAABBAAAAACAAABAAAACAAAAAAAAACAABBAAQAAAAAIAAAAACAAAAAAAAACAABAAAAAAAAAEAAAAACAAAAAAAAAAAAIAAAAAAAAAAAAAAACAABAAAAAAAAAEAAAAABAAAAAAAAAAAAIAAAAAAAAAEAAAAACAABAAAAAAAAAEAAAAABAAAAAAAAAAAAJAAAAAAAAAEAAAAABAAABAAAAAAAAIAAEAAAAAAEAAAAAAAAIAAAAAAAAAIAAAAAAAAABAAAAAAAAIAAAAAAAAAAAAAAAAAAIAAAAAAAAAIAAEAAAAAABAAAAAAAAIAAAAAAAAAEAAEAAAAAEAAAEAAAAAIAAAAAAAAAAAAAAAAAAIAAAAAAAAAIAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAAUAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAQAAIAAAAAAAAAAAAgAAAAAAAAAAAAAAAIAAAAAAAAAAAAQAAgAAAAAAAAAAAAAAAgAAAAAAAAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAgAAAAAAAAAwAAQAAAAAAAAAAAAAAAQAAAAAAAAAQAAAAAAAAgAAAAAAAAAQAAAAAAAAAAAAAAAAAAgAAAAAAAAAQAAAAAAAAgAAAAAAAAAgAAAAAAAAAAAAAAAAAAgAAAAAAAAAwAAAAAAAAAAAAAAAAAAgAAAAAAAAAAABAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAgAAAAAAAAAAABAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAEAAAAABAAAAAAAAAAAAAAAAQAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAQAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAwAAADAADAAAAAAAMAAAwAAAAAMAAwwAADAMMPAwAADAAMAEwwMDDDMMDAwwADDAMMMAwIDDDMMEMwwwDDAMMPAwAzDDAMMMwwwDDDMMMAwwzDDDMMMAw8zDDMMMMwwzzDDMMPAwwzzDDPMM8w/zDDPMMM8w/zDDPMM8w8zzDPMM88w/zDDPMM88wzzD3PMM8w//zDPMM88w/zzD/MM888/zD/MMv8w//zD/MM88w/zzzPMP8w//zD/PMP8w//zDP8P/8w//D//MP/w//zD//PP/w//zz/8P/z///D//PP/w//zD//P//8//P///P/8///D//PP/w//////P/////////////////////////////////z////////////////9////////////////////////////////////////////////";
-
-/* ---------- Explore the Earth: the planet made of dots ----------
-   Thousands of dots fly in from the dark and settle into the Earth, which then turns slowly. Drag it to spin it; tap it and
-   it scatters and gathers again. A ring marks Bangladesh, and a small satellite goes round. It is drawn on one canvas with plain
-   squares, the cheapest thing a browser can draw. A phone gets fewer dots and a smaller canvas; a slow device gets fewer still;
-   nothing is drawn while the planet is off the screen or the tab is hidden; and with "reduce motion" it stands still. */
-function dotGlobe(canvas) {
-  const ctx = canvas.getContext('2d'), none = { stop() {}, burst() {} }; if (!ctx) return none;
-  const small = window.matchMedia('(pointer:coarse)').matches || window.innerWidth < 760, weak = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 3;
-  const landStep = small ? (weak ? 4 : 3) : 1, seaStep = small ? 24 : 6, still = reducedMotion(), dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
-  /* the same spiral of points the build walked over the map */
-  let bin; try { bin = atob(EARTH_DOTS); } catch (e) { return none; }
-  const N = EARTH_DOTS_N, GA = Math.PI * (3 - Math.sqrt(5)), lists = [[], [], [], []]; let nl = 0, ns = 0;
-  for (let i = 0; i < N; i++) {
-    const c = (bin.charCodeAt(i >> 2) >> ((i & 3) * 2)) & 3;
-    if (c ? (nl++ % landStep) : (ns++ % seaStep)) continue;
-    const y = 1 - 2 * (i + 0.5) / N, r = Math.sqrt(1 - y * y), ph = i * GA; lists[c].push(Math.sin(ph) * r, y, Math.cos(ph) * r);
+/* ---------- Explore the Earth: a fall from deep space to the centre of the planet ----------
+   One picture fills the screen and stays there while the page scrolls: the Earth, drawn for every pixel by a small program that
+   runs on the graphics chip (WebGL). Scrolling moves the camera through seven scenes: far out in space, the day side, the thin
+   line of air, the night side with its aurora, Bangladesh, the planet cut open to its core, and away again.
+   Kept light on purpose: nothing is downloaded but the Earth map the home page already uses; a phone draws fewer pixels and
+   hw as many frames; if frames come slowly the picture is drawn smaller still; nothing is drawn once it has scrolled away or
+   the tab is hidden; and with "reduce motion" it only moves when the page is scrolled. Without WebGL the words stand on a
+   plain night sky. */
+const XJ_FRAG = `precision highp float;
+uniform vec2 uRes; uniform float uT, uRot, uCut, uAur, uMark, uAtm, uTex, uLow; uniform vec3 uCam, uSun; uniform vec2 uShift; uniform sampler2D uMap;
+float h31(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float fbm(vec3 p){ float a = vn(p) * 0.55 + vn(p * 2.1 + 7.3) * 0.3; if (uLow < 0.5) a += vn(p * 4.3 + 3.1) * 0.15; else a *= 1.17; return a; }
+vec3 sky(vec3 d){
+  vec3 g = d * 150.0, id = floor(g), f = fract(g) - 0.5; float h = h31(id);
+  float s = smoothstep(0.986, 1.0, h) * smoothstep(0.42, 0.0, length(f)) * (0.72 + 0.28 * sin(uT * 2.2 + h * 90.0));
+  vec3 c = vec3(s) * mix(vec3(0.75, 0.87, 1.0), vec3(1.0, 0.9, 0.78), fract(h * 37.0)) * 1.5;
+  float band = exp(-pow(dot(d, normalize(vec3(0.35, 0.9, 0.25))) * 3.2, 2.0));
+  c += vec3(0.32, 0.4, 0.7) * band * vn(d * 5.0 + 11.0) * 0.1;
+  float sd = max(dot(d, uSun), 0.0);
+  return c + vec3(1.0, 0.95, 0.86) * (pow(sd, 2600.0) * 7.0 + pow(sd, 90.0) * 0.35 + pow(sd, 9.0) * 0.07);
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y) * 2.0, v0 = uv; uv -= uShift;
+  float cy = cos(uCam.y), sy = sin(uCam.y), cp = cos(uCam.z), sp = sin(uCam.z);
+  vec3 ro = uCam.x * vec3(sy * cp, sp, cy * cp), f = normalize(-ro), r = normalize(cross(f, vec3(0, 1, 0))), u = cross(r, f);
+  vec3 rd = normalize(f * 2.4142 + uv.x * r + uv.y * u);
+  float b = dot(ro, rd), c = dot(ro, ro) - 1.0, h = b * b - c; vec3 col = sky(rd);
+  /* the glow of the air beyond the edge of the planet */
+  if (b < 0.0) { float dca = sqrt(max(dot(ro, ro) - b * b, 0.0)); vec3 pc = normalize(ro - rd * b);
+    col += vec3(0.28, 0.58, 1.0) * exp(-max(dca - 1.0, 0.0) * 30.0) * (0.12 + smoothstep(-0.35, 0.3, dot(pc, uSun))) * 0.85 * uAtm * step(1.0, dca); }
+  if (h > 0.0) {
+    float t = -b - sqrt(h);
+    if (t > 0.0) {
+      vec3 p = ro + rd * t; bool solid = true;
+      /* the slice taken out of it, on the side that faces the camera */
+      if (uCut > 0.002) {
+        float yc = uCam.y + 0.42, hw = uCut * 0.82, a = atan(p.x, p.z) - yc; a = mod(a + 3.14159265, 6.2831853) - 3.14159265;
+        if (abs(a) < hw) {
+          solid = false; float best = 1e9; vec3 q = vec3(0.0); float side = 1.0;
+          for (int k = 0; k < 2; k++) {
+            float A = yc + (k == 0 ? -hw : hw); vec3 n = vec3(cos(A), 0.0, -sin(A)); float dn = dot(rd, n);
+            if (abs(dn) > 1e-4) { float tt = -dot(ro, n) / dn; vec3 qq = ro + rd * tt;
+              if (tt > t && tt < best && dot(qq, qq) < 1.0 && qq.x * sin(A) + qq.z * cos(A) > 0.0) { best = tt; q = qq; side = k == 0 ? 1.0 : 0.82; } }
+          }
+          if (best < 1e8) {
+            float rr = length(q), flow = vn(q * 6.0 + vec3(0.0, uT * 0.12, uT * 0.05));
+            vec3 ic = rr < 0.191 ? mix(vec3(1.0, 0.99, 0.9), vec3(1.0, 0.9, 0.55), rr / 0.191)
+                    : rr < 0.546 ? mix(vec3(1.0, 0.8, 0.25), vec3(0.98, 0.5, 0.1), (rr - 0.191) / 0.355) * (0.82 + 0.36 * vn(q * 11.0 + uT * 0.5))
+                    : rr < 0.985 ? mix(vec3(0.86, 0.26, 0.06), vec3(0.42, 0.1, 0.05), (rr - 0.546) / 0.439) * (0.7 + 0.6 * flow)
+                    : vec3(0.3, 0.22, 0.16);
+            float edge = min(min(abs(rr - 0.191), abs(rr - 0.546)), abs(rr - 0.985));
+            col = ic * (0.45 + 0.55 * smoothstep(0.0, 0.007, edge)) * side;
+          }
+        }
+      }
+      if (solid) {
+        float cr = cos(uRot), sr = sin(uRot); vec3 pe = vec3(p.x * cr - p.z * sr, p.y, p.z * cr + p.x * sr);
+        vec2 tuv = vec2(atan(pe.x, pe.z) / 6.2831853 + 0.5, asin(clamp(pe.y, -1.0, 1.0)) / 3.14159265 + 0.5);
+        vec3 alb = mix(vec3(0.05, 0.16, 0.34), texture2D(uMap, tuv).rgb, uTex);
+        float ocean = smoothstep(0.1, 0.22, alb.b - alb.r), nl = dot(p, uSun), day = smoothstep(-0.14, 0.2, nl);
+        vec3 s = alb * (0.03 + 1.22 * day * (0.2 + 0.8 * max(nl, 0.0)));
+        s += vec3(1.0, 0.93, 0.8) * pow(max(dot(p, normalize(uSun - rd)), 0.0), 80.0) * ocean * day * 0.8;
+        float cl = smoothstep(0.5, 0.72, fbm(pe * 4.4 + vec3(uT * 0.01, 0.0, uT * 0.004))) * 0.86;
+        s = mix(s, vec3(0.04 + 1.02 * day * (0.25 + 0.75 * max(nl, 0.0))), cl);
+        float fres = pow(1.0 - max(dot(p, -rd), 0.0), 2.7);
+        s += vec3(0.24, 0.55, 1.0) * fres * (0.2 + day) * 0.95 * uAtm + vec3(1.0, 0.42, 0.14) * fres * smoothstep(0.3, 0.0, abs(nl)) * 0.55;
+        if (uAur > 0.002) { float ml = abs(dot(pe, normalize(vec3(0.12, 1.0, -0.06)))) + (vn(pe * 5.5 + vec3(0.0, uT * 0.12, 0.0)) - 0.5) * 0.05;
+          float ring = exp(-pow((ml - 0.93) / 0.011, 2.0)), veil = exp(-pow((ml - 0.925) / 0.035, 2.0)), cur = 0.35 + 0.65 * vn(pe * 16.0 + vec3(uT * 0.5, 0.0, uT * 0.2));
+          s += (vec3(0.1, 1.0, 0.42) * (ring * 1.9 + veil * 0.3) + vec3(0.55, 0.22, 0.95) * veil * 0.28) * cur * (1.0 - day) * uAur; }
+        if (uMark > 0.002) { vec3 bd = vec3(0.91564, 0.40195, -0.00639); float ang = acos(clamp(dot(pe, bd), -1.0, 1.0)), pu = fract(uT * 0.5);
+          float m = smoothstep(0.014, 0.0, abs(ang - (0.022 + pu * 0.1))) * (1.0 - pu) + smoothstep(0.02, 0.012, ang);
+          s = mix(s, vec3(0.62, 0.9, 0.44), clamp(m, 0.0, 1.0) * uMark); }
+        col = s;
+      }
+    }
   }
-  const M = lists.reduce((n, l) => n + l.length / 3, 0), P = new Float32Array(M * 3), Rn = new Float32Array(M * 3), D = new Float32Array(M), start = [0];
-  { let k = 0; lists.forEach(l => { P.set(l, k * 3); k += l.length / 3; start.push(k); }); }
-  for (let i = 0; i < M; i++) {   // where each dot comes from, and how early it sets off
-    const u = Math.random() * 2 - 1, a = Math.random() * 6.2832, q = Math.sqrt(1 - u * u), far = 1.4 + Math.random() * 2.4;
-    Rn[i * 3] = Math.cos(a) * q * far; Rn[i * 3 + 1] = u * far; Rn[i * 3 + 2] = Math.sin(a) * q * far; D[i] = Math.random();
+  col *= 1.0 - 0.16 * dot(v0, v0) * 0.3; col += (h31(vec3(gl_FragCoord.xy, fract(uT) * 60.0)) - 0.5) * 0.018;
+  gl_FragColor = vec4(col, 1.0);
+}`;
+/* the seven scenes: [distance from the centre in Earth radii, camera angle round the planet from the Sun's side, camera height
+   (both in degrees), where the planet's centre sits on a wide screen (x, y) and on a tall one (x, y), in half-screens of the
+   narrow side, held over Bangladesh, cut open, aurora, marker, strength of the air's glow] */
+const XJ_KEYS = [
+  [6.2, 118, 8, 0.62, 0.02, 0, 0.34, 0, 0, 0, 0, 1],
+  [3.25, 32, 14, 0.62, 0.02, 0, 0.36, 0, 0, 0, 0, 1],
+  [1.42, 82, 6, 0.3, -2.42, 0, -1.9, 0, 0, 0, 0, 1.9],
+  [2.75, 172, 47, 0.6, 0.02, 0, 0.36, 0, 0, 1, 0, 1.2],
+  [1.95, 16, 23.7, 0.98, 0.02, 0, 0.4, 1, 0, 0, 1, 1],
+  [3.1, 30, 13, 0.62, 0.02, 0, 0.34, 0, 1, 0, 0, 1],
+  [5.2, 44, 8, 0.5, 0.02, 0, 0.3, 0, 0, 0, 0, 1],
+];
+function earthJourney(v) {
+  const wrap = $('#xj', v), pin = $('.xj-pin', v), canvas = $('#xj-gl', v), caps = $$('.xj-cap', v), alt = $('#xj-alt', v), name = $('#xj-name', v), N = XJ_KEYS.length;
+  const still = reducedMotion(), small = window.matchMedia('(pointer:coarse)').matches || window.innerWidth < 760, rad = d => d * Math.PI / 180;
+  wrap.style.setProperty('--n', N);
+  /* where the scroll has got to, as a scene number with a fraction; each scene rests a little before the camera moves on */
+  const progress = () => { const r = wrap.getBoundingClientRect(), room = r.height - pin.offsetHeight; return Math.max(0, Math.min(1, room > 0 ? -r.top / room : 0)) * (N - 1); };
+  const ease = x => { x = Math.max(0, Math.min(1, (x - 0.16) / 0.68)); return x * x * x * (x * (x * 6 - 15) + 10); };
+  const at = p => { const i = Math.min(N - 2, Math.floor(p)), f = ease(p - i), a = XJ_KEYS[i], b = XJ_KEYS[i + 1]; return a.map((x, k) => x + (b[k] - x) * f); };
+  let lastCap = '', lastAlt = '';
+  function words(p, k) {
+    const sig = p.toFixed(2); if (sig !== lastCap) { lastCap = sig;
+      caps.forEach((c, i) => { const d = p - i, o = Math.max(0, 1 - Math.abs(d) / 0.42); c.style.opacity = o.toFixed(3); c.style.transform = `translate3d(0,${(-d * 46).toFixed(1)}px,0)`; c.classList.toggle('on', o > 0.5); });
+      pin.style.setProperty('--p', (p / (N - 1)).toFixed(4)); name.textContent = caps[Math.round(p)].dataset.name; }
+    const km = Math.round((k[0] - 1) * 6371 / 10) * 10, s = km.toLocaleString('en-US'); if (s !== lastAlt) { lastAlt = s; alt.textContent = s; }
   }
-  const FRONT = ['rgba(120,178,255,.5)', '#8fe27a', '#f3dea0', '#ffffff'], BACK = 'rgba(150,190,255,.13)';
-  const rad = d => d * Math.PI / 180, BD = [Math.cos(rad(23.7)) * Math.sin(rad(90.4)), Math.sin(rad(23.7)), Math.cos(rad(23.7)) * Math.cos(rad(90.4))];
-  const AUTO = 0.11; let ang = rad(-128), tilt = 0.3, spin = still ? 0 : AUTO, s = still ? 0 : 1, stride = 1, last = 0, on = false, raf = 0, cost = 0, frames = 0, sat = [];
-  const size = () => { const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr); if (w && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; } };
+  let gl = null; try { gl = canvas.getContext('webgl', { antialias: false, alpha: false }) || canvas.getContext('experimental-webgl'); } catch (e) { gl = null; }
+  const plain = () => { wrap.classList.add('nogl'); const onS = () => words(progress(), at(progress())); window.addEventListener('scroll', onS, { passive: true }); onS(); onLeave(() => window.removeEventListener('scroll', onS)); };
+  if (!gl) return plain();
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
+  const vs = sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }'), fs = sh(gl.FRAGMENT_SHADER, XJ_FRAG), prog = gl.createProgram();
+  if (!vs || !fs) return plain();
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return plain();
+  gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = {}; ['uRes', 'uT', 'uRot', 'uCut', 'uAur', 'uMark', 'uAtm', 'uTex', 'uLow', 'uCam', 'uSun', 'uShift', 'uMap'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
+  { const s = [0.18, 0.22, 1], l = Math.hypot(...s); gl.uniform3f(U.uSun, s[0] / l, s[1] / l, s[2] / l); gl.uniform1f(U.uLow, small ? 1 : 0); gl.uniform1i(U.uMap, 0); }
+  /* the map: the same picture the home page's globe uses. Until it arrives the planet is plain sea and cloud. */
+  let texOn = 0, texAt = 0; const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([12, 40, 86, 255]));
+  const img = new Image(); img.onload = () => { try { gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    texOn = 1; texAt = performance.now(); canvas.dataset.map = '1'; kick(); } catch (e) { /* a picture the browser will not hand to WebGL (the preview opened as a file): the planet stays plain */ } };
+  img.src = ROOT + 'media/earthmap.jpg';
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  /* how many pixels are drawn: fewer on a phone, and fewer still on a device that cannot keep up */
+  const top = Math.min(window.devicePixelRatio || 1, small ? 1 : 1.5); let scale = small ? top * 0.8 : top, slow = 0, fast = 0;
+  const size = () => { const w = Math.max(2, Math.round(canvas.clientWidth * scale)), h = Math.max(2, Math.round(canvas.clientHeight * scale)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); } };
+  const t0 = performance.now(); let on = false, raf = 0, last = 0, skip = false, dead = false;
   function draw(now) {
-    const w = canvas.width, h = canvas.height, R = Math.min(w, h) * 0.39, cx = w / 2, cy = h / 2, ca = Math.cos(ang), sa = Math.sin(ang), ct = Math.cos(tilt), st = Math.sin(tilt), px = dpr * (small ? 1.7 : 1.55);
-    ctx.clearRect(0, 0, w, h);
-    /* a thin shell of air */
-    ctx.beginPath(); ctx.arc(cx, cy, R * 1.012, 0, 6.2832); ctx.strokeStyle = `rgba(93,201,214,${0.28 * (1 - s)})`; ctx.lineWidth = dpr * 1.2; ctx.stroke();
-    for (let pass = 0; pass < 2; pass++) for (let c = 0; c < 4; c++) {
-      ctx.fillStyle = pass ? FRONT[c] : BACK;
-      for (let i = start[c]; i < start[c + 1]; i += stride) {
-        const k = i * 3; let x = P[k], y = P[k + 1], z = P[k + 2];
-        if (s > 0.002) { let e = s * (1 + D[i]) - D[i]; if (e > 0) { e *= e; x += Rn[k] * e; y += Rn[k + 1] * e; z += Rn[k + 2] * e; } }
-        const z1 = -x * sa + z * ca, z2 = y * st + z1 * ct; if ((z2 > 0) !== !!pass) continue;
-        const d = pass ? px * (0.72 + 0.55 * z2) : px * 0.7; ctx.fillRect(cx + (x * ca + z * sa) * R - d / 2, cy - (y * ct - z1 * st) * R - d / 2, d, d);
-      }
-    }
-    if (s < 0.06) {
-      /* Bangladesh: a ring that breathes, and its name */
-      const z1 = -BD[0] * sa + BD[2] * ca, z2 = BD[1] * st + z1 * ct;
-      if (z2 > 0.12) {
-        const bx = cx + (BD[0] * ca + BD[2] * sa) * R, by = cy - (BD[1] * ct - z1 * st) * R, beat = still ? 0.5 : (now % 1800) / 1800, fade = Math.min(1, (z2 - 0.12) * 5);
-        ctx.strokeStyle = `rgba(154,217,111,${(1 - beat) * fade})`; ctx.lineWidth = dpr * 1.5; ctx.beginPath(); ctx.arc(bx, by, dpr * (4 + beat * 13), 0, 6.2832); ctx.stroke();
-        ctx.fillStyle = `rgba(154,217,111,${fade})`; ctx.beginPath(); ctx.arc(bx, by, dpr * 3, 0, 6.2832); ctx.fill();
-        ctx.font = `700 ${Math.round(dpr * (small ? 11 : 13))}px Inter, system-ui, sans-serif`; ctx.fillStyle = `rgba(255,255,255,${fade})`; ctx.fillText('Bangladesh', bx + dpr * 10, by - dpr * 8);
-      }
-      /* a satellite on a tilted ring, with a short tail */
-      if (!still) {
-        const u = now / 1000 * 0.8, inc = rad(51.6), ox = Math.cos(u) * 1.24, oy = Math.sin(u) * Math.sin(inc) * 1.24, oz = Math.sin(u) * Math.cos(inc) * 1.24, y2 = oy * ct - oz * st, z2s = oy * st + oz * ct;
-        sat.push(z2s < 0 && ox * ox + y2 * y2 < 1 ? null : [cx + ox * R, cy - y2 * R]); if (sat.length > 14) sat.shift();
-        sat.forEach((p, i) => { if (!p) return; ctx.fillStyle = `rgba(255,255,255,${(i + 1) / sat.length * (i === sat.length - 1 ? 1 : 0.35)})`; const d = dpr * (i === sat.length - 1 ? 3 : 1.6); ctx.fillRect(p[0] - d / 2, p[1] - d / 2, d, d); });
-      }
-    }
+    size(); const p = progress(), k = at(p), tall = canvas.height > canvas.width * 1.05, time = still ? 0 : (now - t0) / 1000;
+    const free = 62 + time * 2.4, lon = free + ((((90.4 - free) % 360) + 540) % 360 - 180) * k[7], yaw = rad(k[1]) + (still ? 0 : Math.sin(time * 0.1) * 0.03);
+    gl.uniform2f(U.uRes, canvas.width, canvas.height); gl.uniform1f(U.uT, time); gl.uniform3f(U.uCam, k[0] * (tall ? 1.12 : 1), yaw, rad(k[2])); gl.uniform1f(U.uRot, yaw - rad(lon));
+    gl.uniform2f(U.uShift, tall ? k[5] : k[3], tall ? k[6] : k[4]); gl.uniform1f(U.uCut, k[8]); gl.uniform1f(U.uAur, k[9]); gl.uniform1f(U.uMark, k[10]); gl.uniform1f(U.uAtm, k[11]);
+    gl.uniform1f(U.uTex, texOn ? Math.min(1, (now - texAt) / 700) : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); words(p, k); canvas.dataset.frames = (+canvas.dataset.frames || 0) + 1;
   }
   function frame(now) {
-    raf = 0; if (!on) return;
-    const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
-    ang += spin * dt; if (!drag) spin += (AUTO - spin) * (1 - Math.exp(-dt * 0.9)); s += (0 - s) * (1 - Math.exp(-dt * 1.9)); if (s < 0.0015) s = 0;
-    const t = performance.now(); draw(now); cost += performance.now() - t;
-    if (++frames === 50) { if (cost / 50 > 11 && stride < 4) stride *= 2; cost = 0; frames = 0; }   // a device that cannot keep up draws every other dot
-    raf = requestAnimationFrame(frame);
+    raf = 0; if (!on || dead) return; raf = requestAnimationFrame(frame);
+    if (small) { skip = !skip; if (skip) return; }                                    // a phone draws every other frame
+    const gap = now - (last || now); last = now; draw(now);
+    const want = small ? 34 : 17; if (gap > want * 1.6) { fast = 0; if (++slow > 8 && scale > 0.42) { scale *= 0.84; slow = 0; } } else if (gap < want * 1.15) { slow = 0; if (++fast > 240 && scale < (small ? top * 0.8 : top)) { scale = Math.min(top, scale * 1.1); fast = 0; } }
   }
-  const wake = () => { if (still) { size(); draw(0); return; } if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } };
-  const io = new IntersectionObserver(es => { on = es[0].isIntersecting && !document.hidden; wake(); }); io.observe(canvas);
-  const vis = () => { on = !document.hidden && canvas.getBoundingClientRect().bottom > 0 && canvas.getBoundingClientRect().top < window.innerHeight; wake(); };
-  document.addEventListener('visibilitychange', vis);
-  const ro = new ResizeObserver(() => { size(); if (still) draw(0); }); ro.observe(canvas); size();
-  /* drag to spin (and to tip it, with a mouse); a tap scatters it */
-  let drag = null;
-  const burst = () => { if (still) return; s = Math.max(s, 0.84); Sound.play('move'); };
-  const down = e => { drag = { x: e.clientX, y: e.clientY, a: ang, t: tilt, far: 0, px: e.clientX, at: performance.now(), v: 0 }; spin = 0; try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* older browsers */ } canvas.classList.add('grab'); };
-  const move = e => {
-    if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y, t = performance.now(), k = 2.4 / Math.max(240, canvas.clientWidth);
-    drag.far = Math.max(drag.far, Math.abs(dx), Math.abs(dy)); ang = drag.a + dx * k; if (e.pointerType === 'mouse') tilt = Math.max(-0.75, Math.min(0.95, drag.t + dy * k));
-    if (t > drag.at) drag.v = (e.clientX - drag.px) * k / ((t - drag.at) / 1000); drag.px = e.clientX; drag.at = t; if (still) draw(0);
-  };
-  const up = e => { if (!drag) return; const d = drag; drag = null; canvas.classList.remove('grab'); if (e.type === 'pointerup' && d.far < 7) burst(); else if (!still) spin = Math.max(-5, Math.min(5, d.v || 0)); };
-  canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.dots = M;   // for the tests
-  return { burst, stop() { on = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', vis); } };
-}
-/* the rest of what moves on the Explore page: the distance counters, the section rail, and the hero drifting away under the scroll */
-function exploreFx(v) {
-  const globe = dotGlobe($('#xp-dots', v)), still = reducedMotion();
-  $('#xp-burst', v).onclick = () => globe.burst();
-  $('#xp-start', v).onclick = () => { $('#xp-facts', v).scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); Sound.play('tap'); };
-  /* how far the visitor has been carried since the page opened: with the Earth's spin (at Dhaka's latitude), round the Sun, round the galaxy */
-  const t0 = performance.now(), cells = [['#xp-spin', 0.4255, 1], ['#xp-orbit', 29.78, 0], ['#xp-gal', 220, 0]].map(([sel, kms, dec]) => [$(sel, v), kms, dec]), fmt = (n, dec) => n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
-  const count = () => { if (document.hidden) return; const secs = (performance.now() - t0) / 1000; cells.forEach(([el, kms, dec]) => { el.textContent = fmt(secs * kms, dec); }); };
-  count(); const iv = setInterval(count, still ? 1000 : 100);
-  /* a rail of dots down the side of a wide screen: where you are on the page, and a way to jump */
-  const parts = $$('[data-xp]', v), rail = $('#xp-rail', v);
-  rail.innerHTML = parts.map((p, i) => `<button type="button" data-to="${i}" aria-label="Go to ${esc(p.dataset.xp)}"><i></i><span>${esc(p.dataset.xp)}</span></button>`).join('');
-  rail.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (b) { parts[+b.dataset.to].scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); Sound.play('tap'); } });
-  const spy = new IntersectionObserver(es => { es.forEach(en => { if (en.isIntersecting) { const i = parts.indexOf(en.target); $$('button', rail).forEach((b, k) => b.classList.toggle('on', k === i)); } }); }, { rootMargin: '-45% 0px -50% 0px' });
-  parts.forEach(p => spy.observe(p));
-  /* the planet sinks back and dims as the page scrolls past it */
-  const hero = $('.xp-hero', v); let queued = false;
-  const onScroll = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; const p = Math.max(0, Math.min(1, (window.scrollY || 0) / Math.max(1, hero.offsetHeight))); hero.style.setProperty('--hp', p.toFixed(3)); }); };
-  if (!still) { window.addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
-  onLeave(() => { globe.stop(); clearInterval(iv); spy.disconnect(); window.removeEventListener('scroll', onScroll); });
+  const kick = () => { if (dead) return; if (still) { requestAnimationFrame(draw); return; } if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } };
+  const io = new IntersectionObserver(es => { on = es[0].isIntersecting && !document.hidden; kick(); }); io.observe(pin);
+  const vis = () => { const r = pin.getBoundingClientRect(); on = !document.hidden && r.bottom > 0 && r.top < window.innerHeight; kick(); };
+  const onScroll = () => { if (still) kick(); };
+  document.addEventListener('visibilitychange', vis); window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', kick);
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; wrap.classList.add('nogl'); });
+  kick();
+  onLeave(() => { dead = true; cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener('visibilitychange', vis); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', kick); const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); });
 }
 
 /* ---------- log in, register, my account ---------- */
