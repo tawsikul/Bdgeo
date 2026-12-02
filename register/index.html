@@ -1229,10 +1229,60 @@ body.typing .north{opacity:0;visibility:hidden}
 @media(hover:hover) and (pointer:fine){html{scrollbar-color:#3d6fb5 #04214f}}
 .menu,.dd-menu,dialog.dlg,.tg-ask,.cookie{overscroll-behavior:contain}
 
+/* the access list in the admin portal: a level picker beside each name */
+.rowi .acts select{min-height:38px;padding:0 10px;border:1px solid #c8d6e8;border-radius:10px;background:#fff;font:inherit;font-size:.95rem;color:var(--ink)}
+@media(pointer:coarse){.rowi .acts select{min-height:44px}}
+
+/* ---------- a news story on its own page ---------- */
+a.news{text-decoration:none}
+.story{max-width:820px;margin-inline:auto;display:grid;gap:18px}
+.story-meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;color:var(--ink-soft);font-size:.96rem;margin:0}
+.story-meta .textlink{display:inline-flex;align-items:center;gap:6px}
+.story-pic{margin:0;border-radius:14px;overflow:hidden;background:var(--foam)}
+.story-pic img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain}
+.story-body{white-space:pre-line;font-size:1.06rem;line-height:1.7;max-width:68ch;overflow-wrap:anywhere}
+.share{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:10px}
+.share h2{font-size:1.02rem;margin:0}
+.share .btnrow{gap:8px}
+.story-more{max-width:1100px;margin:28px auto 0}
+.story-more h2{color:var(--ink)}
+/* ---------- the student's progress: Registration, Regional, National, TST ---------- */
+.progress{margin-bottom:16px}
+.pg-steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:0}
+.pg-step{position:relative;display:grid;grid-template-columns:36px 1fr;gap:12px;padding-bottom:16px;align-items:start}
+.pg-step:last-child{padding-bottom:0}
+.pg-step::before{content:"";position:absolute;left:17px;top:36px;bottom:0;width:2px;background:var(--line)}
+.pg-step:last-child::before{display:none}
+.pg-done::before{background:#3aa655}
+.pg-dot{width:36px;height:36px;border-radius:50%;display:grid;place-content:center;font:800 .95rem/1 var(--display);background:#eef2f8;color:var(--ink-soft);border:2px solid var(--line);position:relative;z-index:1}
+.pg-step b{display:block;font-size:1.04rem;font-weight:700;line-height:1.3;color:var(--ink)}
+.pg-word{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;font-size:.84rem;font-weight:700;background:#eef2f8;color:var(--ink-soft)}
+.pg-step small{display:block;margin-top:4px;color:var(--ink-soft);font-size:.9rem;line-height:1.4}
+.pg-done .pg-dot{background:#3aa655;border-color:#3aa655;color:#fff}
+.pg-done .pg-word{background:#dcf5d4;color:#1c6522}
+.pg-out .pg-dot{background:#d23a2b;border-color:#d23a2b;color:#fff}
+.pg-out .pg-word{background:#ffe3df;color:#8f1d12}
+.pg-now .pg-dot{background:#fff;border-color:var(--ocean);color:var(--ocean);box-shadow:0 0 0 4px rgba(11,61,143,.14)}
+.pg-now .pg-word{background:#e1ecfb;color:var(--ocean)}
+.pg-ahead b,.pg-shut b{color:var(--ink-soft)}
+.pg-shut .pg-dot{border-style:dashed}
+@media(min-width:760px){
+  .pg-steps{grid-template-columns:repeat(4,1fr)}
+  .pg-step{grid-template-columns:1fr;gap:10px;padding:0 14px 0 0}
+  .pg-step::before{left:36px;right:0;top:17px;bottom:auto;width:auto;height:2px}
+}
+/* a small countdown inside a panel */
+.mini-cd{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--foam);display:grid;gap:8px}
+.mini-cd small{font-weight:700;color:var(--ink-soft)}
+.mini-cd-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:420px}
+.mini-cd-row span{display:grid;gap:2px;justify-items:center;padding:10px 4px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.mini-cd-row b{font:800 clamp(1.4rem,5vw,1.9rem)/1 var(--display);color:var(--ocean);font-variant-numeric:tabular-nums}
+.mini-cd-row i{font-style:normal;font-size:.8rem;color:var(--ink-soft)}
+
 </style>
 </head>
 <body>
-<noscript><div style="max-width:720px;margin:0 auto;padding:40px 20px;color:#fff;font:16px/1.6 system-ui,sans-serif"><h1 style="font-size:28px;line-height:1.25;margin:0 0 12px">1st Bangladesh Geography Olympiad 2027: Registration</h1><p>Register for the 1st Bangladesh Geography Olympiad 2027. Fill in the online registration form to take part.</p><p>This website needs JavaScript to show its pages. Please turn it on in your browser.</p><nav aria-label="Pages"><ul><li><a href="/" style="color:#fff">Home</a></li><li><a href="/about/" style="color:#fff">About the olympiad</a></li><li><a href="/syllabus/" style="color:#fff">Syllabus and topics</a></li><li><a href="/register/" style="color:#fff">Registration</a></li><li><a href="/login/" style="color:#fff">Log in</a></li><li><a href="/admit-card/" style="color:#fff">Download admit card</a></li><li><a href="/notices/" style="color:#fff">Notice</a></li><li><a href="/countdown/" style="color:#fff">Schedule</a></li><li><a href="/results/" style="color:#fff">Results</a></li><li><a href="/explore/" style="color:#fff">Explore the Earth</a></li><li><a href="/team/" style="color:#fff">Team and partners</a></li><li><a href="/faq/" style="color:#fff">Questions and answers</a></li><li><a href="/contact/" style="color:#fff">Contact</a></li><li><a href="/privacy/" style="color:#fff">Privacy Policy</a></li><li><a href="/terms/" style="color:#fff">Terms of Use</a></li><li><a href="/legal/" style="color:#fff">Legal</a></li><li><a href="/sitemap/" style="color:#fff">Site Map</a></li></ul></nav><p>Contact: <a href="mailto:support@geographyolympiad.org" style="color:#fff">support@geographyolympiad.org</a></p></div></noscript>
+<noscript><div style="max-width:720px;margin:0 auto;padding:40px 20px;color:#fff;font:16px/1.6 system-ui,sans-serif"><h1 style="font-size:28px;line-height:1.25;margin:0 0 12px">1st Bangladesh Geography Olympiad 2027: Registration</h1><p>Register for the 1st Bangladesh Geography Olympiad 2027. Fill in the online registration form to take part.</p><p>This website needs JavaScript to show its pages. Please turn it on in your browser.</p><nav aria-label="Pages"><ul><li><a href="/" style="color:#fff">Home</a></li><li><a href="/about/" style="color:#fff">About the olympiad</a></li><li><a href="/syllabus/" style="color:#fff">Syllabus and topics</a></li><li><a href="/register/" style="color:#fff">Registration</a></li><li><a href="/login/" style="color:#fff">Log in</a></li><li><a href="/admit-card/" style="color:#fff">Download admit card</a></li><li><a href="/notices/" style="color:#fff">Notice</a></li><li><a href="/news/" style="color:#fff">News</a></li><li><a href="/countdown/" style="color:#fff">Schedule</a></li><li><a href="/results/" style="color:#fff">Results</a></li><li><a href="/explore/" style="color:#fff">Explore the Earth</a></li><li><a href="/team/" style="color:#fff">Team and partners</a></li><li><a href="/faq/" style="color:#fff">Questions and answers</a></li><li><a href="/contact/" style="color:#fff">Contact</a></li><li><a href="/privacy/" style="color:#fff">Privacy Policy</a></li><li><a href="/terms/" style="color:#fff">Terms of Use</a></li><li><a href="/legal/" style="color:#fff">Legal</a></li><li><a href="/sitemap/" style="color:#fff">Site Map</a></li></ul></nav><p>Contact: <a href="mailto:support@geographyolympiad.org" style="color:#fff">support@geographyolympiad.org</a></p></div></noscript>
 <div class="sea" aria-hidden="true"></div>
 <div id="site"></div>
 <div id="dash" hidden></div>
@@ -2843,7 +2893,7 @@ const Lang = (() => {
     'National round': 'ন্যাশনাল রাউন্ড', 'The best students from every region meet for the final.': 'প্রতিটি অঞ্চলের সেরা শিক্ষার্থীরা চূড়ান্ত পর্বে মুখোমুখি হবে।',
     'Team Bangladesh': 'টিম বাংলাদেশ', 'Top performers train to represent the country at international olympiads.': 'সেরারা আন্তর্জাতিক অলিম্পিয়াডে দেশের প্রতিনিধিত্ব করার প্রশিক্ষণ পাবে।',
     'Tropic of Cancer, 23.4° N': 'কর্কটক্রান্তি রেখা, ২৩.৪° উত্তর', 'This line of latitude runs right across the middle of Bangladesh.': 'এই অক্ষরেখাটি বাংলাদেশের ঠিক মাঝখান দিয়ে গেছে।',
-    'Latest notices': 'সর্বশেষ নোটিশ', 'All notices': 'সব নোটিশ', 'News': 'খবর', 'Show older news': 'আগের খবর দেখো', 'Learn and take part': 'শেখো আর অংশ নাও',
+    'Latest notices': 'সর্বশেষ নোটিশ', 'All news': 'সব খবর', 'Stories and updates from the olympiad.': 'অলিম্পিয়াডের খবর ও আপডেট।', 'Share this news': 'খবরটি শেয়ার করো', 'Share': 'শেয়ার', 'Copy link': 'লিংক কপি করো', 'More news': 'আরও খবর', 'Link copied': 'লিংক কপি হয়েছে', 'All notices': 'সব নোটিশ', 'News': 'খবর', 'Show older news': 'আগের খবর দেখো', 'Learn and take part': 'শেখো আর অংশ নাও',
     'Participant dashboard': 'অংশগ্রহণকারীর ড্যাশবোর্ড', 'Registered students log in here for their admit card, study resources and notices.': 'রেজিস্ট্রেশন করা শিক্ষার্থীরা এখানে লগইন করে অ্যাডমিট কার্ড, পড়ার রিসোর্স আর নোটিশ পাবে।',
     'Log in': 'লগইন', 'Open to everyone: quick facts, small labs and a five-question quiz.': 'সবার জন্য খোলা: মজার তথ্য, ছোট ছোট ল্যাব আর পাঁচ প্রশ্নের কুইজ।', 'Start exploring': 'ঘুরে দেখা শুরু করো',
     'E-Regional round': 'ই-রিজিওনাল রাউন্ড', 'The online round, taken from home in the exam portal.': 'অনলাইন রাউন্ড, ঘরে বসেই এক্সাম পোর্টালে দেওয়া যায়।', 'Open the exam portal': 'এক্সাম পোর্টাল খোলো',
@@ -3159,7 +3209,7 @@ function seed() {
     regNo: '', createdAt: dAt(-Math.ceil(Math.random() * 9), 14), pass: hashPw('geo12345'), selected: [], sample: true, ...extra,
   });
   const users = [
-    { id: uid('u'), role: 'admin', name: 'Sample Admin', email: SAMPLE_LOGIN.admin[0], pass: hashPw(SAMPLE_LOGIN.admin[1]), sample: true, createdAt: dAt(-20) },
+    { id: uid('u'), role: 'admin', level: 'main', name: 'Sample Admin', email: SAMPLE_LOGIN.admin[0], pass: hashPw(SAMPLE_LOGIN.admin[1]), sample: true, createdAt: dAt(-20) },
     P('Sample Student', 9, 'Dhaka', 'Sample High School, Dhaka', SAMPLE_LOGIN.student[0]),
     P('Ayaan Rahman', 10, 'Chattogram', 'Sample Collegiate School, Chattogram', 'ayaan@example.com'),
     P('Nusrat Jahan', 7, 'Rajshahi', 'Sample Girls\' School, Rajshahi', 'nusrat@example.com'),
@@ -3271,7 +3321,8 @@ const Store = (() => {
     return m;
   };
   const ok = r => { if (r.error) throw new Error(friendly(r.error)); return r.data; };
-  const mapUser = p => ({ id: p.id, role: p.role, name: p.name, email: p.email, phone: p.phone, institution: p.institution, klass: p.klass, category: p.category, region: p.region, district: p.district || '', regNo: p.reg_no, createdAt: p.created_at, selected: p.selected || [],
+  /* an admin account has a level: 'main' (everything), 'manager' (no payments, cannot change participants) or 'gate' (attendance only) */
+  const mapUser = p => ({ id: p.id, role: p.role, level: p.role === 'admin' ? (p.admin_level || 'gate') : '', name: p.name, email: p.email, phone: p.phone, institution: p.institution, klass: p.klass, category: p.category, region: p.region, district: p.district || '', regNo: p.reg_no, createdAt: p.created_at, selected: p.selected || [],
     dob: p.dob || '', gender: p.gender || '', medium: p.medium || '', guardianName: p.guardian_name || '', guardianPhone: p.guardian_phone || '', address: p.address || '' });
   const mapAttempt = a => ({ id: a.id, examId: a.exam_id, userId: a.user_id, startedAt: a.started_at, deadline: a.deadline, submittedAt: a.submitted_at, answers: a.answers || [], score: a.score, secs: a.secs });
   const mapMsg = m => ({ id: m.id, userId: m.user_id, title: m.title, body: m.body, kind: m.kind, at: m.at });
@@ -3293,6 +3344,16 @@ const Store = (() => {
       if (d.length < 1000) return out;
     }
   }
+  /* the rows a database function gives back, a thousand at a time */
+  async function rpcAll(name, cols) {
+    const out = [];
+    for (let from = 0; ; from += 1000) {
+      const b = sb.rpc(name), paged = typeof b.range === 'function'; let q = b;
+      if (paged) { cols.forEach(c => { q = q.order(c); }); q = q.range(from, from + 999); }
+      const d = ok(await q) || []; out.push(...d);
+      if (!paged || d.length < 1000) return out;
+    }
+  }
   /* read everything this visitor is allowed to see; the database's own rules do the filtering */
   async function refresh() {
     const sess = ok(await sb.auth.getSession()).session, authed = !!sess;
@@ -3308,7 +3369,14 @@ const Store = (() => {
       try { fresh.cardRules = (await fetchAll('card_rules', ['user_id'])).map(r => ({ userId: r.user_id, rule: r.rule, note: r.note || '', at: r.at })); rulesReady = true; } catch (e) { rulesReady = false; }
       try { fresh.added = (await fetchAll('admin_added', ['user_id'])).map(r => r.user_id); } catch (e) { fresh.added = []; }   // only admins can read this list
       try { const cm = await sb.from('card_mails').select('tries,sent_at').eq('user_id', sess.user.id).maybeSingle(); cardMail = cm.error ? false : (cm.data || { tries: 0, sent_at: null }); } catch (e) { cardMail = false; }
-      fresh.users = users.map(mapUser); fresh.attempts = attempts.map(mapAttempt); fresh.messages = messages.map(mapMsg); fresh.emails = emails.map(mapMail); qs = q; keys = k;
+      fresh.users = users.map(mapUser);
+      /* Admins below the main level are shown less by the database. The attendance staff cannot read the participants at all:
+         they get only what is printed on an admit card. And neither they nor a manager can read payments: they get only
+         whether a fee is paid, because a card is not valid until it is. */
+      const mine = users.find(u => u.id === sess.user.id), lvl = mine && mine.role === 'admin' ? (mine.admin_level || 'gate') : '';
+      if (lvl === 'gate') { try { fresh.users = fresh.users.concat((await rpcAll('staff_people', ['id'])).map(p => mapUser({ email: '', phone: '', ...p, role: 'participant' }))); } catch (e) { /* the list stays empty */ } }
+      if (lvl && lvl !== 'main') { try { fresh.payments = (await rpcAll('staff_paid', ['user_id', 'round'])).map((f, i) => ({ id: 'flag-' + i, userId: f.user_id, round: f.round, amount: 0, method: '', sender: '', trx: '', info: {}, status: f.status, note: '', at: '', checkedAt: null })); } catch (e) { /* no flags */ } }
+      fresh.attempts = attempts.map(mapAttempt); fresh.messages = messages.map(mapMsg); fresh.emails = emails.map(mapMail); qs = q; keys = k;
     }
     fresh.exams = exams.map(e => {
       const q = qs.find(x => x.exam_id === e.id), k = keys.find(x => x.exam_id === e.id);
@@ -3474,6 +3542,20 @@ const Store = (() => {
     events: () => db.events.slice().sort((a, b) => new Date(a.at) - new Date(b.at)),
     nextEvent() { const now = Date.now(); return this.events().find(e => new Date(e.at).getTime() > now) || null; },
     participants: () => db.users.filter(u => u.role === 'participant').sort(byDateDesc('createdAt')),
+    /* the level of the admin who is logged in: 'main', 'manager', 'gate', or '' for anybody else */
+    level() { const u = me(); return u && u.role === 'admin' ? (u.level || (CLOUD ? 'gate' : 'main')) : ''; },
+    staff: () => db.users.filter(u => u.role === 'admin').sort((a, b) => ({ main: 0, manager: 1, gate: 2 }[a.level || 'main'] - { main: 0, manager: 1, gate: 2 }[b.level || 'main']) || String(a.name).localeCompare(String(b.name))),
+    /* a main admin gives an account access to the portal ('manager' or 'gate'), changes it, or takes it away ('').
+       Main access is never given here, and nobody changes their own. The database checks all of this again. */
+    async setStaffLevel(id, level) {
+      const u = db.users.find(x => x.id === id), mine = me(); if (!u) throw new Error('No such account.');
+      if (!mine || this.level() !== 'main') throw new Error('Only a main admin can change portal access.');
+      if (u.id === mine.id) throw new Error('You cannot change your own access.');
+      if (u.role === 'admin' && (u.level || 'main') === 'main') throw new Error('The access of a main admin cannot be changed here.');
+      if (level && level !== 'manager' && level !== 'gate') throw new Error('Unknown access level.');
+      if (CLOUD) ok(await sb.rpc('set_staff_level', { p_user: id, p_level: level || null }));
+      u.role = level ? 'admin' : 'participant'; u.level = level || ''; save();
+    },
     /* The E-Regional round is the only online exam. If more than one is published, the one that counts is the one open now,
        else the next to open, else the last one held. */
     eRegional() {
@@ -4912,11 +4994,11 @@ const cleanRoute = s => { try { s = decodeURIComponent(s); } catch (e) { /* use 
 /* the address of a page ends in a slash (/about/): that is the form the web server itself answers with, so no link inside
    the site is ever sent on to a second address */
 const urlOf = name => (!PATHS ? '#' + name : name === 'home' ? '/' : '/' + name + '/');
-const routeName = () => (PATHS ? cleanRoute(location.pathname.replace(/^\/+|\/+$/g, '').replace(/^(index|404)\.html$/, '')) : (location.hash || '').replace(/^#/, '')) || 'home';
+const routeName = () => (PATHS ? cleanRoute(location.pathname.replace(/^\/+|\/+$/g, '').replace(/^(index|404)\.html$/, '')) : (location.hash || '').replace(/^#/, '').split('?')[0]) || 'home';
 /* set by boot(): what happens when the address changes (the page turn, then the new page) */
 let onRoute = () => render();
 function go(name) {
-  if (routeName() === name) return render();
+  if (routeName() === name && !(PATHS ? location.search : (location.hash || '').includes('?'))) return render();   // a page already open is drawn again; one open with an item chosen (a news story) goes back to the page itself
   if (!PATHS) { location.hash = name; return; }
   history.pushState(null, '', urlOf(name)); onRoute();
 }
@@ -4946,22 +5028,37 @@ if (PATHS) {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest && e.target.closest('a[data-route], a[href^="#"]'); if (!a || a.target === '_blank') return;
     const h = a.getAttribute('href') || '', name = h[0] === '#' ? cleanRoute(h.slice(1)) : a.dataset.route; if (!name) return;
-    e.preventDefault(); if (routeName() !== name) go(name);
+    e.preventDefault(); if (routeName() !== name || location.search) go(name);
   });
 }
 /* ---------- what search engines and shared links are told about each public page ----------
    One table (seo.json), used twice. tools/seo_pages.py writes it into each page's own file, so a search engine that opens
    /about/ reads the About page's own title, description and address before any script runs. And here the same words are put
    in the head each time the visitor moves to another page without loading the site again. */
-const SEO = {"origin":"https://geographyolympiad.org","site":"Bangladesh Geography Olympiad","pages":{"home":{"label":"Home","h1":"Bangladesh Geography Olympiad","title":"Bangladesh Geography Olympiad (BdGeO) | Official Website","desc":"Official website of the 1st Bangladesh Geography Olympiad 2027. Register online, follow notices and key dates, download your admit card and check results."},"about":{"label":"About the olympiad","h1":"About the olympiad","title":"About the Olympiad | Bangladesh Geography Olympiad","desc":"The Bangladesh Geography Olympiad is a yearly contest for students curious about geography, geology and the other Earth sciences. See how it works."},"syllabus":{"label":"Syllabus and topics","h1":"Syllabus and topics","title":"Syllabus and Topics | Bangladesh Geography Olympiad","desc":"What the Bangladesh Geography Olympiad questions are about: the syllabus and its topics."},"team":{"label":"Team and partners","h1":"Team and partners","title":"Team and Partners | Bangladesh Geography Olympiad","desc":"The people and organisations behind the Bangladesh Geography Olympiad."},"faq":{"label":"Questions and answers","h1":"Questions and answers","title":"Questions and Answers | Bangladesh Geography Olympiad","desc":"Quick answers to the questions students ask most about the Bangladesh Geography Olympiad."},"contact":{"label":"Contact","h1":"Contact","title":"Contact | Bangladesh Geography Olympiad","desc":"Reach the organisers of the Bangladesh Geography Olympiad with questions about registration, rounds or results."},"register":{"label":"Registration","h1":"1st Bangladesh Geography Olympiad 2027: Registration","title":"Registration | Bangladesh Geography Olympiad 2027","desc":"Register for the 1st Bangladesh Geography Olympiad 2027. Fill in the online registration form to take part."},"login":{"label":"Log in","h1":"Log in","title":"Log In | Bangladesh Geography Olympiad","desc":"Log in to your Bangladesh Geography Olympiad account to see your admit card, the E-Regional exam and your notices."},"admit-card":{"label":"Download admit card","h1":"Download admit card","title":"Download Admit Card | Bangladesh Geography Olympiad","desc":"Download your Bangladesh Geography Olympiad admit card as a PDF with your registration number and password."},"notices":{"label":"Notice","h1":"Notices","title":"Notices | Bangladesh Geography Olympiad","desc":"Dates, venues, results and every other announcement from the organisers of the Bangladesh Geography Olympiad."},"countdown":{"label":"Schedule","h1":"Schedule and key dates","title":"Schedule and Key Dates | Bangladesh Geography Olympiad","desc":"Key dates of the Bangladesh Geography Olympiad, with a countdown to the next round."},"results":{"label":"Results","h1":"Results","title":"Results | Bangladesh Geography Olympiad","desc":"Results of the Bangladesh Geography Olympiad. Pick a round, then search for your name."},"explore":{"label":"Explore the Earth","h1":"Explore the Earth","title":"Explore the Earth | Bangladesh Geography Olympiad","desc":"Explore the Earth with small labs, quick facts and a quiz from the Bangladesh Geography Olympiad."},"privacy":{"label":"Privacy Policy","h1":"Privacy Policy","title":"Privacy Policy | Bangladesh Geography Olympiad","desc":"What the Bangladesh Geography Olympiad website keeps about you, and why."},"terms":{"label":"Terms of Use","h1":"Terms of Use","title":"Terms of Use | Bangladesh Geography Olympiad","desc":"The rules for using the Bangladesh Geography Olympiad website."},"legal":{"label":"Legal","h1":"Legal","title":"Legal | Bangladesh Geography Olympiad","desc":"Who runs the Bangladesh Geography Olympiad website and who owns what is on it."},"sitemap":{"label":"Site Map","h1":"Site Map","title":"Site Map | Bangladesh Geography Olympiad","desc":"Every page on the Bangladesh Geography Olympiad website."}}};
+const SEO = {"origin":"https://geographyolympiad.org","site":"Bangladesh Geography Olympiad","pages":{"home":{"label":"Home","h1":"Bangladesh Geography Olympiad","title":"Bangladesh Geography Olympiad (BdGeO) | Official Website","desc":"Official website of the 1st Bangladesh Geography Olympiad 2027. Register online, follow notices and key dates, download your admit card and check results."},"about":{"label":"About the olympiad","h1":"About the olympiad","title":"About the Olympiad | Bangladesh Geography Olympiad","desc":"The Bangladesh Geography Olympiad is a yearly contest for students curious about geography, geology and the other Earth sciences. See how it works."},"syllabus":{"label":"Syllabus and topics","h1":"Syllabus and topics","title":"Syllabus and Topics | Bangladesh Geography Olympiad","desc":"What the Bangladesh Geography Olympiad questions are about: the syllabus and its topics."},"team":{"label":"Team and partners","h1":"Team and partners","title":"Team and Partners | Bangladesh Geography Olympiad","desc":"The people and organisations behind the Bangladesh Geography Olympiad."},"faq":{"label":"Questions and answers","h1":"Questions and answers","title":"Questions and Answers | Bangladesh Geography Olympiad","desc":"Quick answers to the questions students ask most about the Bangladesh Geography Olympiad."},"contact":{"label":"Contact","h1":"Contact","title":"Contact | Bangladesh Geography Olympiad","desc":"Reach the organisers of the Bangladesh Geography Olympiad with questions about registration, rounds or results."},"register":{"label":"Registration","h1":"1st Bangladesh Geography Olympiad 2027: Registration","title":"Registration | Bangladesh Geography Olympiad 2027","desc":"Register for the 1st Bangladesh Geography Olympiad 2027. Fill in the online registration form to take part."},"login":{"label":"Log in","h1":"Log in","title":"Log In | Bangladesh Geography Olympiad","desc":"Log in to your Bangladesh Geography Olympiad account to see your admit card, the E-Regional exam and your notices."},"admit-card":{"label":"Download admit card","h1":"Download admit card","title":"Download Admit Card | Bangladesh Geography Olympiad","desc":"Download your Bangladesh Geography Olympiad admit card as a PDF with your registration number and password."},"notices":{"label":"Notice","h1":"Notices","title":"Notices | Bangladesh Geography Olympiad","desc":"Dates, venues, results and every other announcement from the organisers of the Bangladesh Geography Olympiad."},"news":{"label":"News","h1":"News","title":"News | Bangladesh Geography Olympiad","desc":"News, stories and updates from the Bangladesh Geography Olympiad and Team Bangladesh."},"countdown":{"label":"Schedule","h1":"Schedule and key dates","title":"Schedule and Key Dates | Bangladesh Geography Olympiad","desc":"Key dates of the Bangladesh Geography Olympiad, with a countdown to the next round."},"results":{"label":"Results","h1":"Results","title":"Results | Bangladesh Geography Olympiad","desc":"Results of the Bangladesh Geography Olympiad. Pick a round, then search for your name."},"explore":{"label":"Explore the Earth","h1":"Explore the Earth","title":"Explore the Earth | Bangladesh Geography Olympiad","desc":"Explore the Earth with small labs, quick facts and a quiz from the Bangladesh Geography Olympiad."},"privacy":{"label":"Privacy Policy","h1":"Privacy Policy","title":"Privacy Policy | Bangladesh Geography Olympiad","desc":"What the Bangladesh Geography Olympiad website keeps about you, and why."},"terms":{"label":"Terms of Use","h1":"Terms of Use","title":"Terms of Use | Bangladesh Geography Olympiad","desc":"The rules for using the Bangladesh Geography Olympiad website."},"legal":{"label":"Legal","h1":"Legal","title":"Legal | Bangladesh Geography Olympiad","desc":"Who runs the Bangladesh Geography Olympiad website and who owns what is on it."},"sitemap":{"label":"Site Map","h1":"Site Map","title":"Site Map | Bangladesh Geography Olympiad","desc":"Every page on the Bangladesh Geography Olympiad website."}}};
+/* Sets one tag in the head. The address tags (canonical, og:url) are made here when the page's file left them out: the News page's
+   file does, because the same file answers for every story (/news/?id=...), and a fixed address written in it would make a
+   shared story point at the list instead of at itself. */
+const HEAD_MAKE = { 'link[rel="canonical"]': ['link', 'rel', 'canonical'], 'meta[property="og:url"]': ['meta', 'property', 'og:url'] };
+function headSet(sel, attr, v) {
+  let el = document.head.querySelector(sel); if (!v) return;
+  if (!el && HEAD_MAKE[sel] && SEO.origin && PATHS) { const [tag, a, val] = HEAD_MAKE[sel]; el = document.createElement(tag); el.setAttribute(a, val); document.head.appendChild(el); }
+  if (el) el.setAttribute(attr, v);
+}
 function seoApply(name) {
   const p = isDashRoute(name) ? null : SEO.pages[name], label = (NAV.find(n => n[0] === name) || [])[1];
   document.title = p ? p.title : label && name !== 'home' ? `${label} | Bangladesh Geography Olympiad` : 'Bangladesh Geography Olympiad';
-  const set = (sel, attr, v) => { const el = document.head.querySelector(sel); if (el) el.setAttribute(attr, v); };
+  const set = headSet;
   const url = SEO.origin + (name === 'home' ? '/' : '/' + name + '/');
   if (!p) { if (SEO.origin) set('link[rel="canonical"]', 'href', url); return; }   // a private page: only its own address
   set('meta[name="description"]', 'content', p.desc); set('link[rel="canonical"]', 'href', url);
   set('meta[property="og:title"]', 'content', p.title); set('meta[property="og:description"]', 'content', p.desc); set('meta[property="og:url"]', 'content', url);
+}
+/* a page that shows one item (a news story) names that item, and its own address, in the head */
+function seoOne(o) {
+  const set = headSet;
+  document.title = o.title; set('meta[name="description"]', 'content', o.desc); set('link[rel="canonical"]', 'href', o.url);
+  set('meta[property="og:title"]', 'content', o.title); set('meta[property="og:description"]', 'content', o.desc); set('meta[property="og:url"]', 'content', o.url);
 }
 function render() {
   const name = routeName();
@@ -4992,6 +5089,7 @@ function render() {
   arriveOnScroll(holder);
   syncChrome(isDashRoute(name) ? (DASH_ALIAS[name] || name) : PAGES[name] ? name : 'home');
   seoApply(isDashRoute(name) || PAGES[name] ? name : 'home');
+  if (page.seo) seoOne(page.seo);
   window.scrollTo(0, 0);
   setTimeout(mailMyCard, 600);
 }
@@ -5025,16 +5123,65 @@ function noticeRow(n) {
     <details><summary>Read notice</summary><p>${esc(n.body)}</p>${filesHtml(rest)}</details>
   </div></article>`;
 }
-/* news on the home page: a card with its picture; tapping it opens the full story */
+/* ---------- news ----------
+   Every story has a page of its own, with its own address (/news/?id=...), so it can be shared. The card on the home page and on
+   the News page is a link to that address. */
+const newsHref = id => (PATHS ? '/news/' : '#news') + (id ? '?id=' + encodeURIComponent(id) : '');
+const newsUrl = id => (SEO.origin || location.origin) + '/news/' + (id ? '?id=' + encodeURIComponent(id) : '');
+const newsIdNow = () => { try { return new URLSearchParams(PATHS ? location.search : ((location.hash || '').split('?')[1] || '')).get('id') || ''; } catch (e) { return ''; } };
+function openNews(id) { if (PATHS) { history.pushState(null, '', newsHref(id)); onRoute(); } else location.hash = newsHref(id).slice(1); }
 function newsCard(n, hidden) {
   const pic = firstPhoto(n.files), text = String(n.body || '').replace(/\s+/g, ' ').trim();
-  return `<button type="button" class="news" data-news="${esc(n.id)}"${hidden ? ' hidden' : ''}>${pic ? `<span class="news-pic"><img src="${esc(pic.url)}" alt="" loading="lazy"></span>` : `<span class="news-pic none" aria-hidden="true">${icon('globe', 44)}</span>`}
-    <span class="news-body"><small>${fmtDate(n.date)}${n.sample ? ', sample' : ''}</small><b>${esc(n.title)}</b>${text ? `<span class="news-snip">${esc(text.length > 150 ? text.slice(0, 147).trimEnd() + '…' : text)}</span>` : ''}</span></button>`;
+  return `<a class="news" href="${esc(newsHref(n.id))}" data-news="${esc(n.id)}"${hidden ? ' hidden' : ''}>${pic ? `<span class="news-pic"><img src="${esc(pic.url)}" alt="" loading="lazy"></span>` : `<span class="news-pic none" aria-hidden="true">${icon('globe', 44)}</span>`}
+    <span class="news-body"><small>${fmtDate(n.date)}${n.sample ? ', sample' : ''}</small><b>${esc(n.title)}</b>${text ? `<span class="news-snip">${esc(text.length > 150 ? text.slice(0, 147).trimEnd() + '…' : text)}</span>` : ''}</span></a>`;
 }
-function newsDialog(n) {
-  openDialog({ title: n.title, html: `<p class="muted">${fmtDate(n.date)}</p>${n.body ? `<p style="white-space:pre-line">${esc(n.body)}</p>` : ''}${filesHtml(n.files)}
-    <div class="dlg-actions">${safeUrl(n.link) ? `<a class="btn btn-quiet btn-sm" href="${esc(n.link)}" target="_blank" rel="noopener">${icon('link', 18)} Read more</a>` : ''}<button type="button" class="btn btn-ocean btn-sm" data-close>Close</button></div>` });
+/* a tap on a card, or on "All news", turns the page without loading the site again (a new tab still gets the real address) */
+const newsClicks = v => v.addEventListener('click', e => {
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest('a[data-news]'); if (a) { e.preventDefault(); openNews(a.dataset.news); }
+});
+/* where a story can be sent: each opens that service's own share window with the story's address */
+const SHARE = [
+  ['Facebook', u => 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(u)],
+  ['WhatsApp', (u, t) => 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + u)],
+  ['X', (u, t) => 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(t) + '&url=' + encodeURIComponent(u)],
+  ['Telegram', (u, t) => 'https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(t)],
+  ['LinkedIn', u => 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(u)],
+];
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* older browsers: the long way */ }
+  try { const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); const done = document.execCommand('copy'); t.remove(); return done; } catch (e) { return false; }
 }
+PAGES.news = () => {
+  const all = Store.news(), id = newsIdNow(), n = id ? all.find(x => String(x.id) === id) : null;
+  /* no story chosen (or one that is gone): every story, newest first. With nothing posted the page is left empty. */
+  if (!n) return { html: `<div class="wrap">${pageHead('News', 'Stories and updates from the olympiad.')}${all.length ? `<div class="newsgrid" id="newsgrid">${all.map(x => newsCard(x)).join('')}</div>` : ''}</div>`, mount: newsClicks };
+  const pic = firstPhoto(n.files), rest = (n.files || []).filter(f => f !== pic), url = newsUrl(n.id), more = all.filter(x => x.id !== n.id).slice(0, 3);
+  const text = String(n.body || '').replace(/\s+/g, ' ').trim();
+  return {
+    seo: { title: `${n.title} | Bangladesh Geography Olympiad`, desc: text ? (text.length > 160 ? text.slice(0, 157).trimEnd() + '…' : text) : n.title, url },
+    html: `<div class="wrap">${pageHead(n.title, '')}
+      <article class="sheet story">
+        <p class="story-meta"><a class="textlink" href="${esc(newsHref(''))}" data-news="">${icon('back', 16)} All news</a><time datetime="${esc(n.date)}">${fmtDate(n.date)}</time>${sampleChip(n)}</p>
+        ${pic ? `<figure class="story-pic"><img src="${esc(pic.url)}" alt=""></figure>` : ''}
+        ${n.body ? `<div class="story-body">${esc(n.body)}</div>` : ''}
+        ${filesHtml(rest)}
+        ${safeUrl(n.link) ? `<p><a class="btn btn-quiet btn-sm" href="${esc(n.link)}" target="_blank" rel="noopener">${icon('link', 18)} Read more</a></p>` : ''}
+        <div class="share"><h2>Share this news</h2><div class="btnrow">
+          <button type="button" class="btn btn-ocean btn-sm" data-share hidden>${icon('upright', 18)} Share</button>
+          ${SHARE.map(([label, make]) => `<a class="btn btn-quiet btn-sm" href="${esc(make(url, n.title))}" target="_blank" rel="noopener" data-to="${label}">${label}</a>`).join('')}
+          <button type="button" class="btn btn-quiet btn-sm" data-copy>${icon('link', 18)} Copy link</button></div></div>
+      </article>
+      ${more.length ? `<section class="story-more"><h2>More news</h2><div class="newsgrid">${more.map(x => newsCard(x)).join('')}</div></section>` : ''}
+    </div>`,
+    mount(v) {
+      newsClicks(v);
+      /* a phone's own share sheet, where the browser has one: it lists every app on the phone */
+      const sh = $('[data-share]', v); if (navigator.share) { sh.hidden = false; sh.onclick = () => { navigator.share({ title: n.title, text: n.title, url }).catch(() => { /* the visitor closed the sheet */ }); }; }
+      $('[data-copy]', v).onclick = async () => { if (await copyText(url)) toast('Link copied', 'good'); else toast('Could not copy. The link is ' + url, 'bad'); };
+    },
+  };
+};
 const STEPS = [
   ['Register', 'Create your account on this website. It takes about two minutes.'],
   ['Regional round', 'Dhaka district sits it in person, with an admit card. Everyone else takes the E-Regional round online.'],
@@ -5089,7 +5236,7 @@ PAGES.home = () => {
       ${notices.length ? `<div class="between"><h2>Latest notices</h2><a class="btn btn-quiet btn-sm" href="#notices">All notices ${icon('next', 16)}</a></div>
       <div class="sheet" style="margin-top:22px">${notices.map(noticeRow).join('')}</div>` : ''}
       ${news.length ? `<div class="${notices.length ? 'sub' : ''}">
-        <h2>News</h2>
+        <div class="between"><h2>News</h2><a class="btn btn-quiet btn-sm" href="#news">All news ${icon('next', 16)}</a></div>
         <div class="newsgrid" id="newsgrid">${news.map((n, i) => newsCard(n, i >= 6)).join('')}</div>
         ${news.length > 6 ? '<div style="margin-top:16px"><button type="button" class="btn btn-quiet btn-sm" id="news-more">Show older news</button></div>' : ''}
       </div>` : ''}
@@ -5119,7 +5266,7 @@ PAGES.home = () => {
       onLeave(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); });
       const ng = $('#newsgrid', v);
       if (ng) {
-        ng.addEventListener('click', e => { const b = e.target.closest('[data-news]'); if (b) { const n = Store.get('news', b.dataset.news); if (n) newsDialog(n); } });
+        newsClicks(ng);
         const more = $('#news-more', v); if (more) more.onclick = () => { $$('[data-news][hidden]', ng).forEach(b => { b.hidden = false; }); more.remove(); };
       }
       if (ev) { const els = $$('[data-mini]', v), t = setInterval(() => { const left = shortSpan(new Date(ev.at) - Date.now()); els.forEach(el => { el.textContent = left; }); }, 1000); onLeave(() => clearInterval(t)); }
@@ -5523,7 +5670,7 @@ PAGES.legal = () => smallPrint('Legal', 'Who runs this website and who owns what
 ]);
 PAGES.sitemap = () => {
   const groups = [['Olympiad', [['home', 'Home'], ['about', 'About the olympiad'], ['syllabus', 'Syllabus and topics'], ['team', 'Team and partners'], ['faq', 'Questions and answers'], ['contact', 'Contact']]],
-    ['Take part', [['register', 'Registration'], ['login', 'Log in'], ['admit-card', 'Download admit card'], ['dashboard', 'Participant dashboard'], ['eregional', 'E-Regional exam'], ['notices', 'Notice'], ['countdown', 'Schedule'], ['results', 'Results']]],
+    ['Take part', [['register', 'Registration'], ['login', 'Log in'], ['admit-card', 'Download admit card'], ['dashboard', 'Participant dashboard'], ['eregional', 'E-Regional exam'], ['notices', 'Notice'], ['news', 'News'], ['countdown', 'Schedule'], ['results', 'Results']]],
     ['Learn', [['explore', 'Explore the Earth'], ['dashboard-resources', 'Study resources']]],
     ['Small print', [['privacy', 'Privacy Policy'], ['terms', 'Terms of Use'], ['legal', 'Legal']]]];
   return { html: `<div class="wrap">${pageHead('Site Map', 'Every page on this website.')}
@@ -5902,6 +6049,37 @@ async function mailMyCard() {
 /* ---------- the participant dashboard: its own space, apart from the public site ---------- */
 const initials = name => String(name || '').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'G';
 const DASH = {};
+/* ---------- the student's way through the olympiad: Registration, Regional, National, TST ----------
+   A step is passed when the organisers select the student for the next one. When the organisers close a round (Results page of
+   the admin portal), a student who was not selected sees "Not passed" on it, in red. Steps after the one a student is on wait. */
+const PROGRESS = [['reg', 'Registration'], ['regional', 'Regional round'], ['national', 'National round'], ['tst', 'TST']];
+function progressOf(u) {
+  const sel = new Set((u.selected || []).map(x => x.round)), closed = Store.db.settings.roundsDone || {};
+  const tb = sel.has('Team Bangladesh'), camp = tb || sel.has('Training camp'), nat = camp || sel.has('National round');
+  const passed = { reg: true, regional: nat, national: camp, tst: tb }; let open = true, out = false;
+  return PROGRESS.map(([k, label]) => { const state = !open ? (out ? 'shut' : 'ahead') : passed[k] ? 'done' : closed[k] ? 'out' : 'now'; if (state !== 'done') open = false; if (state === 'out') out = true; return { k, label, state }; });
+}
+function progressHtml(u) {
+  const track = trackOf(u), steps = progressOf(u);
+  const say = {
+    reg: { done: `Registered on ${fmtDate(u.createdAt)}` },
+    regional: { now: track === 'online' ? 'Your round is the E-Regional exam, online' : track === 'venue' ? 'Your round is in person, with your admit card' : 'This is your next round', done: 'You are through to the National round', ahead: '' },
+    national: { now: 'You are in. This is your next round', done: 'You are through to the TST', ahead: 'After the Regional round' },
+    tst: { now: 'The Team Selection Test. This is your next round', done: 'You are on Team Bangladesh', ahead: 'After the National round' },
+  };
+  const word = { done: 'Passed', out: 'Not passed', now: 'In progress', ahead: 'Not yet', shut: 'Not reached' };
+  return `<section class="sheet progress" aria-labelledby="pg-h"><h2 id="pg-h">My progress</h2><ol class="pg-steps">${steps.map((x, i) => `<li class="pg-step pg-${x.state}"><span class="pg-dot" aria-hidden="true">${x.state === 'done' ? icon('check', 18) : x.state === 'out' ? icon('close', 18) : i + 1}</span>
+      <div><b>${x.label}</b><span class="pg-word">${x.k === 'reg' ? 'Done' : word[x.state]}</span><small>${esc((say[x.k] || {})[x.state] || '')}</small></div></li>`).join('')}</ol></section>`;
+}
+/* a small countdown inside a panel: days, hours, minutes, seconds until a moment */
+const miniCd = (label, at) => `<div class="mini-cd" data-until="${esc(at)}"><small>${label}</small><div class="mini-cd-row" role="timer" aria-label="${label}">${['days', 'hours', 'minutes', 'seconds'].map(k => `<span><b data-k="${k}">00</b><i>${k}</i></span>`).join('')}</div></div>`;
+function runMiniCds(v) {
+  $$('.mini-cd', v).forEach(box => {
+    const until = new Date(box.dataset.until).getTime(), cells = ['d', 'h', 'm', 's'].map((k, i) => $$('b', box)[i]);
+    const tick = () => { const left = until - Date.now(); if (left <= 0) { clearInterval(iv); render(); return; } const t = span(left); [t.d, t.h, t.m, t.s].forEach((n, i) => { const w = pad2(n); if (cells[i].textContent !== w) cells[i].textContent = w; }); };
+    const iv = setInterval(tick, 1000); onLeave(() => clearInterval(iv)); tick();
+  });
+}
 DASH.dashboard = () => {
   const u = Store.me();
   if (u.role === 'admin') return simplePage('Admin account', 'You are logged in as an admin. The admin portal is where you manage the olympiad. The Exams and Resources tabs above show what students see.', '#admin', 'Open the admin portal');
@@ -5911,7 +6089,8 @@ DASH.dashboard = () => {
   const track = trackOf(u), held = cardHeld(u), freed = cardFreed(u), showCards = !held && (freed || s.cardsOpen);
   /* the online exam, for the students who take it */
   const exText = !ex ? 'The online round has not been scheduled yet. Watch Notices for the date.' : exDone ? `You handed in the exam on ${fmtDateTime(exDone.submittedAt)}. Your score is ${exDone.score} of ${ex.questions.length}.` : exState === 'live' ? `The exam is open until ${fmtDateTime(ex.closesAt)}. You get ${plural(ex.minutes, 'minute')} once you press Start.` : exState === 'soon' ? `The exam opens on ${fmtDateTime(ex.opensAt)}, Bangladesh time.` : 'The exam is closed.';
-  const exPanel = big => `<section class="sheet${big ? ' ex-main' : ''}"><h2>E-Regional round</h2>${big ? `<p style="margin-top:8px">You are registered from <b>${esc(u.district)}</b>, so your Regional round is the <b>E-Regional exam</b>. You take it online, in the exam portal, from home.</p>` : ''}
+  const exPanel = big => `<section class="sheet${big ? ' ex-main' : ''}"><h2>E-Regional round</h2>${big ? `<p style="margin-top:8px">You are registered from <b>${esc(u.district)}</b>, so your Regional round is the <b>E-Regional exam</b>. You take it online, in the exam portal, from home. There is no admit card for this round.</p>` : ''}
+            ${big && ex && !exDone && exState === 'soon' ? miniCd('The exam starts in', ex.opensAt) : big && ex && !exDone && exState === 'live' ? miniCd('The exam closes in', ex.closesAt) : ''}
             <p class="muted" style="margin-top:8px">${exText}</p>
             <div style="margin-top:12px"><a class="btn ${exState === 'live' && !exDone ? 'btn-ocean' : big ? 'btn-ocean' : 'btn-quiet'}${big ? '' : ' btn-sm'}" href="#eregional">Open the exam portal ${icon('next', 16)}</a></div></section>`;
   const venuePanel = `<section class="sheet"><h2>Regional round</h2><p class="muted" style="margin-top:8px">Students of ${esc(cardDistrictWords())} sit the Regional round in person, at the venue. Bring your admit card. You do not take the online E-Regional exam.</p><div style="margin-top:12px"><a class="btn btn-quiet btn-sm" href="#countdown">See the schedule ${icon('next', 16)}</a></div></section>`;
@@ -5934,6 +6113,7 @@ DASH.dashboard = () => {
           : `<a href="#eregional"><small>E-Regional round</small><b>${!ex ? 'Not scheduled yet' : exDone ? 'Handed in' : exState === 'live' ? 'Open now' : exState === 'soon' ? 'Opens ' + fmtDate(ex.opensAt) : 'Closed'}</b><span>${exDone ? `Your score: ${exDone.score} of ${ex.questions.length}` : 'The online exam, in its own portal'}</span></a>`}
         <a href="#dashboard-resources"><small>Resources</small><b>${plural(Store.all('resources').length, 'item')}</b><span>Notes, papers and reading</span></a>
       </div></div>
+      ${progressHtml(u)}
       <div class="acct-grid">
         <div class="acct-main">
           ${track === 'online' && !national && !regional && !held ? exPanel(true) : `<section class="sheet"><h2>${national && regional ? 'Admit cards' : 'Admit card'}</h2>
@@ -5965,6 +6145,7 @@ DASH.dashboard = () => {
         busy($('button', pd), async () => { await Store.updateMe({ name: u.name, phone: u.phone, institution: u.institution, klass: u.klass, region: divisionOf(dist) || u.region, district: dist }); toast('District saved', 'good'); render(); });
       });
       show('card', 'regional', `BGeO-admit-card-${u.regNo}`); show('card-nat', 'national', `BGeO-national-admit-card-${u.regNo}`);
+      runMiniCds(v);
     },
   };
 };
@@ -6220,21 +6401,29 @@ function examResult(ex, at, st) {
 /* ---------- admin portal: its own screen, only for admin accounts ---------- */
 const ADMIN_TABS = [
   ['admin', 'Overview', 'compass'], ['admin-people', 'Participants', 'people'], ['admin-attend', 'Attendance', 'check'], ['admin-pay', 'Payments', 'wallet'], ['admin-notices', 'Notices', 'page'], ['admin-news', 'News', 'list'], ['admin-resources', 'Resources', 'book'],
-  ['admin-home', 'Home page', 'image'], ['admin-dates', 'Dates', 'calendar'], ['admin-exams', 'E-Regional exam', 'edit'], ['admin-results', 'Results', 'trophy'], ['admin-emails', 'Emails', 'mail'], ['admin-site', 'Site', 'gear'],
+  ['admin-home', 'Home page', 'image'], ['admin-dates', 'Dates', 'calendar'], ['admin-exams', 'E-Regional exam', 'edit'], ['admin-results', 'Results', 'trophy'], ['admin-emails', 'Emails', 'mail'], ['admin-site', 'Site', 'gear'], ['admin-access', 'Portal access', 'lock'],
 ];
 /* how the sections are grouped in the side menu */
 const ADMIN_GROUPS = [
   ['Olympiad', ['admin', 'admin-people', 'admin-attend', 'admin-pay', 'admin-exams', 'admin-results']],
   ['Website', ['admin-notices', 'admin-news', 'admin-resources', 'admin-home', 'admin-dates']],
-  ['Settings', ['admin-emails', 'admin-site']],
+  ['Settings', ['admin-emails', 'admin-site', 'admin-access']],
 ];
+/* Three levels of admin, and what each may open. The database enforces the same limits; this only decides what is shown.
+     main    : everything
+     manager : everything except payments and portal access; sees the participants but cannot add, change or remove them,
+               their selection or their admit cards
+     gate    : the Attendance page only */
+const LEVEL_NAME = { main: 'Main admin', manager: 'Manager', gate: 'Attendance' };
+const adminTabs = () => { const l = Store.level(); return ADMIN_TABS.map(t => t[0]).filter(id => (l === 'main' ? true : l === 'manager' ? id !== 'admin-pay' && id !== 'admin-access' : id === 'admin-attend')); };
+const isMain = () => Store.level() === 'main';
 const ADMIN = {};
 function renderAdmin(name) {
   const root = $('#admin'), u = Store.me();
   document.title = 'Admin portal | Bangladesh Geography Olympiad';
   if (!u || u.role !== 'admin') return adminGate(root, u);
   adminIntro();
-  const tab = ADMIN_TABS.some(t => t[0] === name) ? name : 'admin';
+  const open = adminTabs(), tab = open.includes(name) ? name : open[0];   // a page this level may not open shows the first one it may
   /* a web-app layout: every section in a menu down the left side, the page beside it.
      On a computer the menu can be folded to icons only; on a phone or a small tablet it slides in from the left. */
   let mini = false; try { mini = localStorage.getItem('bgeo-adm-mini') === '1'; } catch (e) { /* storage may be blocked */ }
@@ -6243,7 +6432,7 @@ function renderAdmin(name) {
     <aside class="adm-side" id="adm-side" aria-label="Admin menu">
       <a class="adm-brand" href="#admin" aria-label="Admin portal, overview"><img src="${LOGO_FULL}" alt="" width="560" height="263" draggable="false"><span>Admin portal</span></a>
       <button type="button" class="adm-fold" id="adm-fold" aria-label="${mini ? 'Open the menu out' : 'Fold the menu to icons'}" title="${mini ? 'Open the menu out' : 'Fold the menu'}">${icon('back', 18)}</button>
-      <nav class="adm-nav" aria-label="Admin sections">${ADMIN_GROUPS.map(([title, ids]) => `<div class="adm-group"><p>${title}</p>${ids.map(id => { const t = ADMIN_TABS.find(x => x[0] === id); return `<a href="#${t[0]}" title="${t[1]}"${t[0] === tab ? ' aria-current="page"' : ''}>${icon(t[2], 22)}<span>${t[1]}</span></a>`; }).join('')}</div>`).join('')}</nav>
+      <nav class="adm-nav" aria-label="Admin sections">${ADMIN_GROUPS.map(([title, all]) => [title, all.filter(id => open.includes(id))]).filter(g => g[1].length).map(([title, ids]) => `<div class="adm-group"><p>${title}</p>${ids.map(id => { const t = ADMIN_TABS.find(x => x[0] === id); return `<a href="#${t[0]}" title="${t[1]}"${t[0] === tab ? ' aria-current="page"' : ''}>${icon(t[2], 22)}<span>${t[1]}</span></a>`; }).join('')}</div>`).join('')}</nav>
     </aside>
     <div class="adm-shade" id="adm-shade" hidden></div>
     <div class="adm-body">
@@ -6331,18 +6520,19 @@ function selectDialog(ids, after) {
     try { n = await Store.select(ids, v.round, v.note, withCard ? (CLOUD ? async u => Store.uploadCard(await cardBlob(u, 'national'), u, 'national') : async () => 'preview') : null); } catch (e) { return toast(e.message, 'bad'); } toast(n ? `${plural(n, 'student')} marked as selected. A notice is in each account.` : 'Those students were already selected for that round.', n ? 'good' : ''); after(); if (n) sendAndTell(); });
 }
 function personDialog(p, after) {
+  const full = isMain();   // a manager looks, and may mark present; only a main admin changes anything about a student
   const tries = Store.all('attempts').filter(a => a.userId === p.id && a.submittedAt);
   const d = openDialog({ title: p.name, html: `
     <dl class="kv"><dt>Registration no.</dt><dd>${esc(p.regNo)}</dd><dt>Email</dt><dd>${esc(p.email)}</dd><dt>Contact number</dt><dd>${esc(p.phone || 'Not given')}</dd>${p.guardianPhone ? `<dt>Parent's contact</dt><dd>${esc(p.guardianPhone)}</dd>` : ''}<dt>Institution</dt><dd>${esc(p.institution)}</dd><dt>Version</dt><dd>${esc(versionName(p.medium) || 'Not given')}</dd>
       <dt>Class</dt><dd>Class ${esc(p.klass)} (${esc(p.category)})</dd><dt>Division</dt><dd>${esc(p.region || 'Not given')}</dd><dt>District</dt><dd>${esc(p.district || 'Not chosen yet')}</dd><dt>Date of birth</dt><dd>${esc(fmtDay(p.dob) || 'Not given')}</dd><dt>Registered</dt><dd>${fmtDateTime(p.createdAt)}</dd>
       <dt>Selected for</dt><dd>${(p.selected || []).map(s => esc(s.round)).join(', ') || 'Nothing yet'}</dd>
       <dt>Login</dt><dd id="pd-login"></dd>
-      <dt>Fees</dt><dd id="pd-fee"></dd>
+      ${full ? '<dt>Fees</dt><dd id="pd-fee"></dd>' : ''}
       <dt>Admit card</dt><dd id="pd-rule"></dd>
       <dt>Attendance</dt><dd id="pd-att"></dd>
       <dt>E-Regional exam</dt><dd>${tries.map(a => { const ex = Store.get('exams', a.examId); return ex ? `${esc(ex.title)}: ${a.score}/${ex.questions.length}` : ''; }).filter(Boolean).join('<br>') || 'None finished'}</dd></dl>
     <div class="cardprev" id="pd-card"></div>
-    <div class="dlg-actions"><button type="button" class="btn btn-danger btn-sm" data-rm>Remove participant</button><button type="button" class="btn btn-quiet btn-sm" data-ed>Edit details</button><button type="button" class="btn btn-quiet btn-sm" data-att>Mark present</button>${(p.selected || []).length ? '<button type="button" class="btn btn-quiet btn-sm" data-unsel>Clear selection</button>' : ''}<button type="button" class="btn btn-ocean btn-sm" data-sel>Mark as selected</button></div>` });
+    <div class="dlg-actions">${full ? '<button type="button" class="btn btn-danger btn-sm" data-rm>Remove participant</button><button type="button" class="btn btn-quiet btn-sm" data-ed>Edit details</button>' : ''}<button type="button" class="btn btn-quiet btn-sm" data-att>Mark present</button>${full && (p.selected || []).length ? '<button type="button" class="btn btn-quiet btn-sm" data-unsel>Clear selection</button>' : ''}${full ? '<button type="button" class="btn btn-ocean btn-sm" data-sel>Mark as selected</button>' : ''}</div>` });
   const pdCard = $('#pd-card', d), paintCards = () => { pdCard.innerHTML = ''; if (hasNationalCard(p)) pdCard.appendChild(drawCard(p, 'national')); pdCard.appendChild(drawCard(p, 'regional')); };
   paintCards(); cardReady().then(() => { if (pdCard.isConnected) paintCards(); });
   const att = $('#pd-att', d), drawAtt = () => { const rows = Store.all('attendance').filter(a => a.userId === p.id).sort((a, b) => new Date(a.at) - new Date(b.at)); att.innerHTML = rows.map(a => `${esc(a.session)} (${fmtDateTime(a.at)})`).join('<br>') || 'Not marked present yet'; };
@@ -6351,7 +6541,8 @@ function personDialog(p, after) {
     const v = await formDialog({ title: `Mark ${p.name} present`, submit: 'Mark present', values: { session: attendSession || (Store.nextEvent() || {}).label || ROUNDS[0] }, fields: [{ key: 'session', label: 'For which round or session', required: true, help: 'Use the same name as on the Attendance tab.' }] });
     if (v) busy(null, async () => { const r = await Store.markPresent(p.id, v.session.trim()); toast(r === 'new' ? `${p.name} marked present` : `${p.name} was already marked present`, r === 'new' ? 'good' : ''); drawAtt(); });
   };
-  const feeBox = $('#pd-fee', d), drawFee = () => {
+  const feeBox = $('#pd-fee', d) || document.createElement('dd'), drawFee = () => {
+    if (!full) return;
     const rs = ['regional', 'national'].filter(r => Store.feeFor(p, r) > 0 || Store.payment(p, r));
     feeBox.innerHTML = rs.map(r => { const st = Store.payState(p, r), pay = Store.payment(p, r); return `${roundName(r)}: ${st === 'paid' ? `paid ${taka(pay.amount)} (${esc(pay.method)})` : st === 'pending' ? 'payment waiting to be checked' : `not paid (${taka(Store.feeFor(p, r))})`}${st !== 'paid' ? ` <button type="button" class="textlink" data-paid="${r}">Mark as paid</button>` : ''}`; }).join('<br>') || (Store.fees().on ? 'Nothing to pay' : 'Fees are switched off');
   };
@@ -6366,7 +6557,7 @@ function personDialog(p, after) {
     loginBox.innerHTML = Store.addedByAdmin(p)
       ? `Made by an admin. Logs in with <b>${esc(p.email)}</b> or the registration number. <span class="btnrow" style="margin-top:8px"><button type="button" class="btn btn-quiet btn-sm" id="pd-login-edit">${icon('edit', 16)} Change email or password</button></span>`
       : `Made by the student. Logs in with <b>${esc(p.email)}</b> or the registration number. Only the student can change this email and password.`;
-    const b = $('#pd-login-edit', loginBox); if (!b) return;
+    const b = $('#pd-login-edit', loginBox); if (!b) return; if (!full) { b.closest('.btnrow').remove(); return; }
     b.onclick = async () => {
       const v = await formDialog({ title: `Login of ${p.name}`, submit: 'Save', intro: 'Passwords are kept scrambled, so the current one cannot be shown. Type a new one to replace it, or leave it empty to keep it.',
         fields: [{ key: 'email', label: 'Email', type: 'email', required: true }, { key: 'password', label: 'New password', placeholder: 'Leave empty to keep the current one' }], values: { email: p.email },
@@ -6379,11 +6570,11 @@ function personDialog(p, after) {
   const cardBoxEl = $('#pd-rule', d), drawCardRule = () => {
     const rule = Store.cardRule(p), auto = cardOpenFor(p) ? (cardLocked(p) ? 'locked until the fee is paid' : 'can be downloaded') : trackOf(p) === 'online' && !hasNationalCard(p) ? 'none, this student takes the E-Regional exam online' : !Store.db.settings.cardsOpen ? 'not released yet' : 'not open for this district';
     cardBoxEl.innerHTML = `<b>${rule === 'release' ? 'Released by an admin' : rule === 'hold' ? 'On hold' : 'Automatic'}</b>${rule ? (Store.cardRuleNote(p) ? `: ${esc(Store.cardRuleNote(p))}` : '') : ` (${auto})`}
-      <span class="btnrow" style="margin-top:8px">${rule !== 'release' ? '<button type="button" class="btn btn-lime btn-sm" data-rule="release">Release admit card</button>' : ''}${rule !== 'hold' ? '<button type="button" class="btn btn-quiet btn-sm" data-rule="hold">Seize admit card</button>' : ''}${rule ? '<button type="button" class="btn btn-quiet btn-sm" data-rule="">Back to automatic</button>' : ''}</span>${Store.cardRulesReady ? '' : '<small class="muted" style="display:block;margin-top:6px">This database is missing the newest update, so this cannot be saved yet.</small>'}`;
+      <span class="btnrow" style="margin-top:8px"${full ? '' : ' hidden'}>${rule !== 'release' ? '<button type="button" class="btn btn-lime btn-sm" data-rule="release">Release admit card</button>' : ''}${rule !== 'hold' ? '<button type="button" class="btn btn-quiet btn-sm" data-rule="hold">Seize admit card</button>' : ''}${rule ? '<button type="button" class="btn btn-quiet btn-sm" data-rule="">Back to automatic</button>' : ''}</span>${Store.cardRulesReady ? '' : '<small class="muted" style="display:block;margin-top:6px">This database is missing the newest update, so this cannot be saved yet.</small>'}`;
   };
   drawCardRule();
   cardBoxEl.addEventListener('click', async e => {
-    const b = e.target.closest('[data-rule]'); if (!b) return; const rule = b.dataset.rule; let note = '';
+    const b = e.target.closest('[data-rule]'); if (!b || !full) return; const rule = b.dataset.rule; let note = '';
     if (rule) {
       const v = await formDialog({ title: rule === 'release' ? `Release the admit card of ${p.name}` : `Seize the admit card of ${p.name}`, submit: rule === 'release' ? 'Release' : 'Seize',
         intro: rule === 'release' ? 'The student can download the admit card at once, even without a payment and even if cards are not released for everyone. Use it when the fee was paid to you by hand.' : 'The student can no longer see or download the admit card, and is told it is on hold.',
@@ -6392,6 +6583,7 @@ function personDialog(p, after) {
     }
     busy(null, async () => { try { await Store.setCardRule(p.id, rule, note); toast(rule === 'release' ? 'Admit card released' : rule === 'hold' ? 'Admit card seized' : 'Back to automatic', 'good'); } catch (x) { toast(x.message, 'bad'); } drawCardRule(); drawFee(); after(); });
   });
+  if (!full) return;   // everything below changes the student
   $('[data-sel]', d).onclick = () => { d.close(); selectDialog([p.id], after); };
   $('[data-ed]', d).onclick = async () => {
     const v = await formDialog({ title: 'Edit ' + p.name, submit: 'Save changes', values: p, mount: linkDistrict, fields: [{ key: 'name', label: 'Full name', required: true }, { key: 'phone', label: 'Mobile number', type: 'tel' }, { key: 'institution', label: 'School or college', required: true },
@@ -6433,8 +6625,9 @@ async function addParticipantDialog(after) {
   if (made) { after(); openDialog({ title: 'Participant added', html: `<p><b>${esc(made.name)}</b> now has an account.</p><dl class="kv"><dt>Registration number</dt><dd>${esc(made.regNo)}</dd><dt>Email</dt><dd>${esc(made.email)}</dd>${v ? `<dt>Password</dt><dd>${esc(v.password)}</dd>` : ''}</dl><p class="note">Give these to the student. They log in with the email or the registration number, and the password.</p><div class="dlg-actions"><button type="button" class="btn btn-ocean btn-sm" data-close>Done</button></div>` }); }
 }
 ADMIN['admin-people'] = main => {
+  const full = isMain();   // a manager sees the list and each student's details, and nothing on this page changes anything for them
   const picked = new Set(); const f = { q: '', cat: '', region: '', district: '', sel: '' };
-  main.innerHTML = `<section class="panel"><div class="panel-head"><h2>Participants</h2><span class="btnrow"><button type="button" class="btn btn-ocean btn-sm" id="p-add">${icon('plus', 18)} Add a participant</button><button type="button" class="btn btn-quiet btn-sm" id="p-csv">${icon('download', 18)} Export list</button></span></div>
+  main.innerHTML = `<section class="panel"><div class="panel-head"><h2>Participants</h2><span class="btnrow">${full ? `<button type="button" class="btn btn-ocean btn-sm" id="p-add">${icon('plus', 18)} Add a participant</button>` : ''}<button type="button" class="btn btn-quiet btn-sm" id="p-csv">${icon('download', 18)} Export list</button></span></div>
       <div class="filters">
         <div class="field"><label for="p-q">Search</label><input id="p-q" type="search" placeholder="Name, email, school or registration no."></div>
         <div class="field"><label for="p-cat">Category</label><select id="p-cat"><option value="">All</option>${['Junior', 'Secondary', 'Higher secondary'].map(c => `<option>${c}</option>`).join('')}</select></div>
@@ -6442,7 +6635,7 @@ ADMIN['admin-people'] = main => {
         <div class="field"><label for="p-dist">District</label><select id="p-dist"><option value="">All</option><option value="-">Not chosen yet</option>${ALL_DISTRICTS.map(c => `<option>${esc(c)}</option>`).join('')}</select></div>
         <div class="field"><label for="p-sel">Status</label><select id="p-sel"><option value="">All</option><option value="yes">Selected</option><option value="no">Not selected</option></select></div>
       </div>
-      <label class="check" for="p-all"><input type="checkbox" id="p-all"><span id="p-count"></span></label>
+      <label class="check" for="p-all"${full ? '' : ' hidden'}><input type="checkbox" id="p-all"><span id="p-count"></span></label>
       <div id="p-list"></div></section>
     <div class="bulk" id="p-bulk" hidden><b id="p-n"></b><div class="btnrow"><button type="button" class="btn btn-quiet btn-sm" id="p-none">Clear</button><button type="button" class="btn btn-lime btn-sm" id="p-mark">Mark as selected</button></div></div>`;
   const list = $('#p-list', main), bulk = $('#p-bulk', main);
@@ -6454,7 +6647,7 @@ ADMIN['admin-people'] = main => {
     const rows = shown(); [...picked].forEach(id => { if (!Store.get('users', id)) picked.delete(id); });
     $('#p-count', main).textContent = `Tick all ${rows.length} shown`;
     $('#p-all', main).checked = rows.length > 0 && rows.every(p => picked.has(p.id));
-    list.innerHTML = rows.map(p => `<div class="rowi"><input type="checkbox" class="pcheck" data-pick="${p.id}" aria-label="Tick ${esc(p.name)}"${picked.has(p.id) ? ' checked' : ''}>
+    list.innerHTML = rows.map(p => `<div class="rowi">${full ? `<input type="checkbox" class="pcheck" data-pick="${p.id}" aria-label="Tick ${esc(p.name)}"${picked.has(p.id) ? ' checked' : ''}>` : ''}
       <button type="button" class="plink grow" data-open="${p.id}"><h3>${esc(p.name)} ${sampleChip(p)}</h3><p>${esc(p.regNo)}, Class ${esc(p.klass)} (${esc(p.category)}), ${esc(placeOf(p))}</p><p>${esc(p.institution)}</p>
       <span class="notice-meta">${(p.selected || []).map(s => `<span class="chip chip-live">Selected: ${esc(s.round)}</span>`).join('')}</span></button></div>`).join('') || '<p class="empty">No participants match these filters.</p>';
     bulk.hidden = picked.size === 0; $('#p-n', main).textContent = `${picked.size} ticked`;
@@ -6469,11 +6662,12 @@ ADMIN['admin-people'] = main => {
   main.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o) personDialog(Store.get('users', o.dataset.open), draw); });
   $('#p-none', main).onclick = () => { picked.clear(); draw(); };
   $('#p-mark', main).onclick = () => selectDialog([...picked], () => { picked.clear(); draw(); });
-  $('#p-add', main).onclick = () => addParticipantDialog(draw);
+  if (full) $('#p-add', main).onclick = () => addParticipantDialog(draw);
   $('#p-csv', main).onclick = () => {
     const q = s => `"${String(s ?? '').replace(/^(?=[=+\-@\t\r])(?![+-]?[\d ]+$)/, "'").replace(/"/g, '""')}"`;   // a cell starting like a formula gets an apostrophe, so a spreadsheet shows it as text
-    const lines = [['Registration no', 'Name', 'Email', 'Contact number', 'Institution', 'Class', 'Version', 'Category', 'Region', 'District', 'Date of birth', 'Parent contact', 'Registered', 'Selected for', 'Regional fee', 'National fee', 'Admit card'].map(q).join(',')]
-      .concat(shown().map(p => [p.regNo, p.name, p.email, p.phone, p.institution, p.klass, versionName(p.medium), p.category, p.region, p.district || '', p.dob || '', p.guardianPhone || '', fmtDateTime(p.createdAt), (p.selected || []).map(s => s.round).join('; '), feeWord(p, 'regional'), feeWord(p, 'national'), Store.cardRule(p) === 'release' ? 'Released' : Store.cardRule(p) === 'hold' ? 'On hold' : 'Automatic'].map(q).join(',')));
+    const cut = row => (full ? row : row.slice(0, 14));   // the fee and admit card columns are for main admins
+    const lines = [cut(['Registration no', 'Name', 'Email', 'Contact number', 'Institution', 'Class', 'Version', 'Category', 'Region', 'District', 'Date of birth', 'Parent contact', 'Registered', 'Selected for', 'Regional fee', 'National fee', 'Admit card']).map(q).join(',')]
+      .concat(shown().map(p => cut([p.regNo, p.name, p.email, p.phone, p.institution, p.klass, versionName(p.medium), p.category, p.region, p.district || '', p.dob || '', p.guardianPhone || '', fmtDateTime(p.createdAt), (p.selected || []).map(s => s.round).join('; '), feeWord(p, 'regional'), feeWord(p, 'national'), Store.cardRule(p) === 'release' ? 'Released' : Store.cardRule(p) === 'hold' ? 'On hold' : 'Automatic']).map(q).join(',')));
     saveAndTell('bgeo-participants.csv', new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' }));
   };
   draw();
@@ -6567,13 +6761,17 @@ async function scanDialog(session, after) {
   const d = openDialog({ title: 'Scan cards', html: `<p class="muted">Attendance for <b>${esc(session)}</b>. Hold the QR code on a card in front of the camera, or upload a picture of the card.</p>
     <div class="scanbox"><video playsinline muted></video></div>
     <div class="scanres" id="sc-res" aria-live="assertive"><p>Starting the camera…</p></div>
+    <div class="cardprev" id="sc-card"></div>
     <div><button type="button" class="btn btn-quiet btn-sm" id="sc-up">${icon('image', 18)} Upload a card picture</button><input type="file" id="sc-file" accept="image/*" hidden></div>
     <form class="form" id="sc-form" novalidate><div class="field"><label for="sc-num">Or type the registration number</label><input id="sc-num" placeholder="2027010007" autocomplete="off" inputmode="numeric"></div>
     <div class="dlg-actions"><button type="button" class="btn btn-quiet btn-sm" data-close>Done</button><button type="submit" class="btn btn-ocean btn-sm">Mark present</button></div></form>` });
   const video = $('video', d), res = $('#sc-res', d), file = $('#sc-file', d); let stream = null, alive = true, last = '', lastAt = 0, readerP = null;
   const reader = () => (readerP = readerP || makeQrReader());
   const show = (kind, title, sub) => { res.className = 'scanres ' + kind; res.innerHTML = `<h3>${esc(title)}</h3>${sub ? `<p>${esc(sub)}</p>` : ''}`; };
+  /* the admit card of the student just read, so the person at the door can compare it with the card in the student's hand */
+  const cardBox = $('#sc-card', d), showCard = u => { cardBox.innerHTML = ''; if (!u) return; const kind = isNational(session) && hasNationalCard(u) ? 'national' : 'regional'; cardReady().then(() => { if (cardBox.isConnected) { cardBox.innerHTML = ''; cardBox.appendChild(drawCard(u, kind)); } }); };
   const mark = async u => {
+    showCard(u);
     if (!u) { show('bad', 'Not a BGeO card', 'This code or number does not match any registered student.'); Sound.play('bad'); return; }
     try {
       const r = await Store.markPresent(u.id, session), held = Store.cardRule(u) === 'hold', owes = held || (Store.cardRule(u) !== 'release' && Store.feeLocked(u, isNational(session) ? 'national' : 'regional'));
@@ -6609,6 +6807,7 @@ async function scanDialog(session, after) {
 }
 let attendSession = '';
 ADMIN['admin-attend'] = main => {
+  const mine = Store.me(), all = Store.level() !== 'gate';   // attendance staff can take back only the marks they made themselves
   const known = () => [...new Set(Store.events().map(e => e.label).concat(Store.all('attendance').map(a => a.session)))];
   if (!attendSession) attendSession = (Store.nextEvent() || {}).label || known()[0] || 'Regional round';
   const draw = () => {
@@ -6619,7 +6818,7 @@ ADMIN['admin-attend'] = main => {
       <div class="field"><label for="at-session">Taking attendance for</label><input id="at-session" list="at-known" value="${esc(attendSession)}"><datalist id="at-known">${known().map(k => `<option value="${esc(k)}"></option>`).join('')}</datalist><small>Pick a round, or type your own name for this session.</small></div>
       <div class="btnrow"><button type="button" class="btn btn-ocean" id="at-scan">${icon('check', 20)} Scan cards</button>${CLOUD ? '<button type="button" class="btn btn-quiet btn-sm" id="at-refresh">Load the latest</button>' : ''}<button type="button" class="btn btn-quiet btn-sm" id="at-csv">${icon('download', 18)} Export list</button></div>
       <form class="field" id="at-form" novalidate><label for="at-num">Mark by registration number</label><div class="inrow"><input id="at-num" placeholder="2027010007" autocomplete="off" inputmode="numeric"><button type="submit" class="btn btn-quiet btn-sm">Mark present</button></div><small>For a student who has no card with them. The last digits are enough: 7 finds 2027010007.</small></form>
-      <div>${rows.map(x => `<div class="rowi"><span class="tick on">${icon('check', 18)}</span><div class="grow"><h3>${esc(x.u.name)}</h3><p>${esc(x.u.regNo)}, Class ${esc(x.u.klass)}, ${esc(x.u.institution)}</p><p>${fmtDateTime(x.a.at)}</p></div><div class="acts"><button type="button" class="mini del" data-undo="${x.u.id}" aria-label="Remove ${esc(x.u.name)} from the present list">${icon('close', 18)}</button></div></div>`).join('') || '<p class="empty">Nobody is marked present for this session yet.</p>'}</div></section>`;
+      <div>${rows.map(x => `<div class="rowi"><span class="tick on">${icon('check', 18)}</span><div class="grow"><h3>${esc(x.u.name)}</h3><p>${esc(x.u.regNo)}, Class ${esc(x.u.klass)}, ${esc(x.u.institution)}</p><p>${fmtDateTime(x.a.at)}</p></div>${all || x.a.by === mine.id ? `<div class="acts"><button type="button" class="mini del" data-undo="${x.u.id}" aria-label="Remove ${esc(x.u.name)} from the present list">${icon('close', 18)}</button></div>` : ''}</div>`).join('') || '<p class="empty">Nobody is marked present for this session yet.</p>'}</div></section>`;
     $('#at-session', main).addEventListener('change', e => { const v = e.target.value.trim(); if (!v || v === attendSession) return; attendSession = v; setTimeout(draw, 0); });
     $('#at-scan', main).onclick = () => scanDialog(attendSession, draw);
     $('#at-form', main).addEventListener('submit', e => {
@@ -6638,6 +6837,38 @@ ADMIN['admin-attend'] = main => {
     const b = e.target.closest('[data-undo]'); if (!b) return; const u = Store.get('users', b.dataset.undo);
     if (u && await confirmDialog(`Remove ${u.name} from the present list?`, 'Remove', true)) busy(null, async () => { await Store.unmark(u.id, attendSession); draw(); });
   });
+  draw();
+};
+
+/* ---------- portal access: who may open this portal, and how far (main admins only) ---------- */
+ADMIN['admin-access'] = main => {
+  const draw = () => {
+    const staff = Store.staff(), me = Store.me();
+    main.innerHTML = `<section class="panel"><div class="panel-head"><h2>Portal access</h2><b>${staff.length} with access</b></div>
+      <p class="muted">Who can open this admin portal, and how much each of them can do.</p>
+      <dl class="kv"><dt>Main admin</dt><dd>Everything, including payments. Main admins are set by the site developer, not here.</dd>
+        <dt>Manager</dt><dd>Notices, news, dates, resources, the exam, results, emails, site settings and attendance. Sees the participants, but cannot add or change them, their selection or their admit cards. No payments.</dd>
+        <dt>Attendance</dt><dd>Only the Attendance page: scans admit cards, sees the card, and marks students present.</dd></dl>
+      <div>${staff.map(u => { const l = u.level || 'main'; return `<div class="rowi"><div class="grow"><h3>${esc(u.name)}${u.id === me.id ? ' (you)' : ''}</h3><p>${esc(u.email)}</p></div>${l === 'main' ? `<span class="chip chip-live">${LEVEL_NAME.main}</span>`
+        : `<div class="acts"><select data-level="${u.id}" aria-label="Access of ${esc(u.name)}"><option value="manager"${l === 'manager' ? ' selected' : ''}>${LEVEL_NAME.manager}</option><option value="gate"${l === 'gate' ? ' selected' : ''}>${LEVEL_NAME.gate}</option></select><button type="button" class="btn btn-quiet btn-sm" data-drop="${u.id}">Remove access</button></div>`}</div>`; }).join('')}</div></section>
+    <section class="panel"><h2>Give access</h2><p class="muted">The person first makes an ordinary account on this website, with the Registration form. Then type the email of that account, or its registration number, here.</p>
+      <form class="form" id="ac-form" novalidate><div class="form-2"><div class="field"><label for="ac-who">Email or registration number</label><input id="ac-who" name="who" autocomplete="off"></div>
+        <div class="field"><label for="ac-level">Access</label><select id="ac-level" name="level"><option value="gate">${LEVEL_NAME.gate}</option><option value="manager">${LEVEL_NAME.manager}</option></select></div></div>
+        <p class="err" role="alert" hidden></p><div><button class="btn btn-ocean btn-sm" type="submit">Give access</button></div></form></section>`;
+    const set = (u, level, done) => busy(null, async () => { try { await Store.setStaffLevel(u.id, level); toast(done, 'good'); } catch (x) { toast(x.message, 'bad'); } draw(); });
+    main.querySelectorAll('[data-level]').forEach(sel => sel.addEventListener('change', () => { const u = Store.get('users', sel.dataset.level); if (u) set(u, sel.value, `${u.name} now has ${LEVEL_NAME[sel.value]} access`); }));
+    main.querySelectorAll('[data-drop]').forEach(b => { b.onclick = async () => { const u = Store.get('users', b.dataset.drop); if (u && await confirmDialog(`Take away ${u.name}'s access to the admin portal? The account becomes an ordinary account again.`, 'Remove access', true)) set(u, '', `${u.name} no longer has access`); }; });
+    $('#ac-form', main).addEventListener('submit', async e => {
+      e.preventDefault(); const f = e.target, err = $('.err', f), who = f.elements.who.value.trim(), level = f.elements.level.value;
+      const fail = m => { err.textContent = m; err.hidden = false; Sound.play('bad'); };
+      if (!who) return fail('Type the email or the registration number of the account.');
+      const u = Store.all('users').find(x => String(x.email || '').toLowerCase() === who.toLowerCase()) || (/^[\d\s]+$/.test(who) ? findByNumber(who) : null);
+      if (!u) return fail('No account has that email or registration number. The person has to register on this website first.');
+      if (u.role === 'admin') return fail(`${u.name} already has access. Change it in the list above.`);
+      err.hidden = true;
+      if (await confirmDialog(`Give ${u.name} (${u.email}) ${LEVEL_NAME[level]} access to the admin portal?`, 'Give access')) set(u, level, `${u.name} now has ${LEVEL_NAME[level]} access`);
+    });
+  };
   draw();
 };
 
@@ -6891,33 +7122,68 @@ ADMIN['admin-exams'] = main => {
 };
 
 /* ---------- results ---------- */
+/* Results. A list is typed by registration number: the name, school and region come from the student's own account. A manager
+   types numbers only, and is shown numbers only until the list is published, so the marks go in without knowing whose they are.
+   A main admin can also type a name (for someone with no account) and sees names all along. */
+function resultRows(text, numbersOnly) {
+  const rows = [], bad = [];
+  text.split('\n').map(l => l.split('|').map(x => x.trim())).filter(c => c[0]).forEach((c, i) => {
+    const isNum = /^[\d\s-]+$/.test(c[0]), p = isNum ? findByNumber(c[0]) : null;
+    if (p) rows.push({ rank: rows.length + 1, userId: p.id, name: p.name, institution: p.institution || '', region: p.region || '', score: c[1] || '', award: c[2] || '' });
+    else if (isNum || numbersOnly) bad.push(c[0]);
+    else rows.push({ rank: rows.length + 1, name: c[0], institution: c[1] || '', region: c[2] || '', score: c[3] || '', award: c[4] || '' });
+  });
+  return { rows, bad };
+}
+function resultsDialog(s) {
+  const blind = !isMain() && !s.published, reg = r => { const p = r.userId && Store.get('users', r.userId); return p ? p.regNo : ''; };
+  openDialog({ title: s.title, wide: true, html: `<p class="muted">${esc(s.round)}, ${plural(s.rows.length, 'student')}. ${s.published ? 'Published on the Results page.' : blind ? 'Hidden. The names show here once the list is published.' : 'Hidden from the Results page.'}</p>
+    <div class="tablewrap"><table style="min-width:0"><thead><tr><th>Rank</th><th>Registration no.</th>${blind ? '' : '<th>Name</th><th>Region</th>'}<th class="num">Score</th><th>Award</th></tr></thead><tbody>${s.rows.map(r => `<tr><td><span class="rank r${esc(r.rank)}">${esc(r.rank)}</span></td><td>${esc(reg(r) || (blind ? 'Typed by name' : ''))}</td>${blind ? '' : `<td>${esc(r.name)}<br><small class="muted">${esc(r.institution || '')}</small></td><td>${esc(r.region || '')}</td>`}<td class="num">${esc(r.score ?? '')}</td><td>${esc(r.award || '')}</td></tr>`).join('')}</tbody></table></div>
+    <div class="dlg-actions"><button type="button" class="btn btn-ocean btn-sm" data-close>Close</button></div>` });
+}
+/* the three rounds a main admin can close; closing one shows "Not passed" to the students who were not selected for the next */
+const ROUND_ENDS = [['regional', 'Regional round', 'the National round'], ['national', 'National round', 'the Training camp (the TST)'], ['tst', 'TST', 'Team Bangladesh']];
 ADMIN['admin-results'] = main => {
   const el = document.createElement('section'); el.className = 'panel'; main.appendChild(el);
+  const full = isMain();
   const draw = () => {
     const sets = Store.all('results').slice().sort((a, b) => new Date(b.at) - new Date(a.at));
     el.innerHTML = `<div class="panel-head"><h2>Results</h2><button type="button" class="btn btn-ocean btn-sm" data-add>${icon('plus', 18)} Add results</button></div>
-      <p class="muted">Build a result list from an online exam, or type one in for a round held on paper. Only published lists show on the public Results page.</p>
+      <p class="muted">Build a result list from an online exam, or type one in by registration number for a round held on paper. Only published lists show on the public Results page.</p>
       <div>${sets.map(s => `<div class="rowi"><div class="grow"><h3>${esc(s.title)} <span class="chip ${s.published ? 'chip-live' : 'chip-done'}">${s.published ? 'Published' : 'Hidden'}</span> ${sampleChip(s)}</h3><p>${esc(s.round)}, ${plural(s.rows.length, 'student')}</p></div>
-        <div class="acts"><button type="button" class="btn btn-quiet btn-sm" data-pub="${s.id}">${s.published ? 'Hide' : 'Publish'}</button><button type="button" class="mini del" data-del="${s.id}" aria-label="Delete">${icon('trash', 18)}</button></div></div>`).join('') || '<p class="empty">No result lists yet.</p>'}</div>`;
+        <div class="acts"><button type="button" class="btn btn-quiet btn-sm" data-view="${s.id}">View</button><button type="button" class="btn btn-quiet btn-sm" data-pub="${s.id}">${s.published ? 'Hide' : 'Publish'}</button><button type="button" class="mini del" data-del="${s.id}" aria-label="Delete">${icon('trash', 18)}</button></div></div>`).join('') || '<p class="empty">No result lists yet.</p>'}</div>`;
   };
   el.addEventListener('click', async e => {
+    const view = e.target.closest('[data-view]'); if (view) return resultsDialog(Store.get('results', view.dataset.view));
     const pub = e.target.closest('[data-pub]'); if (pub) { const s = Store.get('results', pub.dataset.pub); return busy(pub, async () => { await Store.patch('results', s.id, { published: !s.published }); toast(s.published ? 'Published on the Results page' : 'Hidden from the Results page', 'good'); draw(); }); }
     const del = e.target.closest('[data-del]'); if (del) { if (await confirmDialog('Delete this result list?', 'Delete', true)) busy(null, async () => { await Store.del('results', del.dataset.del); draw(); }); return; }
     if (!e.target.closest('[data-add]')) return;
-    const exams = Store.all('exams');
+    const exams = Store.all('exams'); let rows = null;
     const v = await formDialog({ title: 'Add results', submit: 'Add results', fields: [
       { key: 'title', label: 'Title', required: true, placeholder: 'For example: Regional round, Dhaka' }, { key: 'round', label: 'Round', type: 'select', options: ROUNDS },
       { key: 'source', label: 'Where the list comes from', type: 'select', options: [['manual', 'I will type the list'], ...exams.map(x => ['exam:' + x.id, 'From the online exam: ' + x.title])] },
-      { key: 'list', label: 'Typed list', type: 'textarea', rows: 6, placeholder: 'Name | School | Region | Score | Award', help: 'One student per line, best first. Only needed when you type the list yourself.' },
-      { key: 'published', label: 'Publish straight away', type: 'checkbox' }] });
-    if (!v) return;
-    let rows;
-    if (v.source.startsWith('exam:')) { const ex = Store.get('exams', v.source.slice(5)); let board; try { board = await Store.loadBoard(ex.id); } catch (er) { return toast(er.message, 'bad'); } rows = board.map(r => ({ rank: r.rank, userId: r.user.id, name: r.user.name, institution: r.user.institution, region: r.user.region, score: `${r.attempt.score}/${ex.questions.length}`, award: '' })); }
-    else rows = v.list.split('\n').map(l => l.split('|').map(x => x.trim())).filter(c => c[0]).map((c, i) => ({ rank: i + 1, name: c[0], institution: c[1] || '', region: c[2] || '', score: c[3] || '', award: c[4] || '' }));
-    if (!rows.length) return toast('That list is empty, so nothing was added.', 'bad');
+      { key: 'list', label: 'Typed list', type: 'textarea', rows: 6, placeholder: 'Registration number | Score | Award', help: 'One student per line, best first. Start each line with the registration number: the name, school and region are filled in from the student\'s account.' + (full ? ' For someone with no account, write instead: Name | School | Region | Score | Award.' : ' Names are not typed here; they show once the list is published.') },
+      { key: 'published', label: 'Publish straight away', type: 'checkbox' }],
+      check: async vals => {
+        if (vals.source.startsWith('exam:')) { const ex = Store.get('exams', vals.source.slice(5)); let board; try { board = await Store.loadBoard(ex.id); } catch (er) { return er.message; } rows = board.map(r => ({ rank: r.rank, userId: r.user.id, name: r.user.name, institution: r.user.institution, region: r.user.region, score: `${r.attempt.score}/${ex.questions.length}`, award: '' })); }
+        else { const got = resultRows(vals.list, !full); if (got.bad.length) return (got.bad.every(b => /^[\d\s-]+$/.test(b)) ? 'No student has the registration number ' : 'Start each line with a registration number. These lines do not: ') + got.bad.slice(0, 5).join(', ') + (got.bad.length > 5 ? ` and ${got.bad.length - 5} more` : '') + '.'; rows = got.rows; }
+        return rows.length ? '' : 'That list is empty, so nothing can be added.';
+      } });
+    if (!v || !rows) return;
     busy(null, async () => { await Store.add('results', { title: v.title, round: v.round, published: v.published, at: nowIso(), rows }); toast('Results added', 'good'); draw(); });
   });
   draw();
+  if (!full) return;
+  /* closing a round: what every student who was not selected sees on "My progress" */
+  const ends = document.createElement('section'); ends.className = 'panel'; main.appendChild(ends);
+  const closed = () => Store.db.settings.roundsDone || {};
+  ends.innerHTML = `<h2>Close a round</h2><p class="muted">Each student's dashboard shows their progress: Registration, Regional, National, TST. A student passes a round when you mark them as selected for the next one (Participants page). When you close a round here, every student who was not selected sees <b>Not passed</b> on it. Until then they see "In progress".</p>
+    <div class="stack" style="gap:0;margin-top:8px">${ROUND_ENDS.map(([k, label, next]) => `<label class="check" for="rd-${k}"><input type="checkbox" id="rd-${k}" data-round="${k}"${closed()[k] ? ' checked' : ''}><span>The ${label} is finished (students not selected for ${next} see "Not passed")</span></label>`).join('')}</div>`;
+  ends.addEventListener('change', async e => {
+    const box = e.target.closest('[data-round]'); if (!box) return; const k = box.dataset.round, on = box.checked, label = ROUND_ENDS.find(r => r[0] === k)[1];
+    if (on && !await confirmDialog(`Close the ${label}? Every student who has not been selected for the next round will see "Not passed" on their dashboard. Mark the selected students first.`, 'Close the round')) { box.checked = false; return; }
+    busy(null, async () => { await Store.setting('roundsDone', { ...closed(), [k]: on }).catch(er => { box.checked = !on; throw er; }); toast(on ? `The ${label} is closed` : `The ${label} is open again`, 'good'); });
+  });
 };
 
 /* ---------- emails and site details ---------- */
@@ -6931,14 +7197,17 @@ function mailSummary(r) {
   if (r.limit) t += '. Today\'s sending limit is used up, so send the rest tomorrow from the Emails tab';
   return t + '.';
 }
-async function sendAndTell() { const r = await Store.sendQueued(), t = mailSummary(r); if (t) toast(t, r.error && !r.sent ? 'bad' : 'good'); return r; }
+async function sendAndTell() {
+  /* only a main admin's login is let through by the email sender; a manager's emails wait in the list */
+  if (CLOUD && !isMain()) { toast('The emails are saved. A main admin sends them from the Emails page.'); return { sent: 0, failed: 0, waiting: 0, held: true }; }
+  const r = await Store.sendQueued(), t = mailSummary(r); if (t) toast(t, r.error && !r.sent ? 'bad' : 'good'); return r; }
 const MAIL_STATE = { queued: ['Waiting', 'chip-soon'], sent: ['Sent', 'chip-live'], failed: ['Failed', 'chip-sample'], preview: ['Not sent', 'chip-done'] };
 ADMIN['admin-emails'] = main => {
   const draw = () => {
     const mails = Store.all('emails').slice().sort((a, b) => new Date(b.at) - new Date(a.at));
     const n = k => mails.filter(m => m.status === k).length, waiting = n('queued'), failed = n('failed');
-    main.innerHTML = `<section class="panel"><div class="panel-head"><h2>Emails</h2>${CLOUD && waiting ? `<button type="button" class="btn btn-ocean btn-sm" id="m-send">${icon('mail', 18)} Send ${waiting} waiting</button>` : ''}</div>
-      ${CLOUD ? `<p class="muted">Selection emails and notice emails are listed here. ${n('sent')} sent, ${waiting} waiting, ${failed} failed. The free email plan sends up to 300 a day.</p>${failed ? '<div><button type="button" class="btn btn-quiet btn-sm" id="m-retry">Try the failed ones again</button></div>' : ''}`
+    main.innerHTML = `<section class="panel"><div class="panel-head"><h2>Emails</h2>${CLOUD && waiting && isMain() ? `<button type="button" class="btn btn-ocean btn-sm" id="m-send">${icon('mail', 18)} Send ${waiting} waiting</button>` : ''}</div>
+      ${CLOUD ? `<p class="muted">Selection emails and notice emails are listed here. ${n('sent')} sent, ${waiting} waiting, ${failed} failed. The free email plan sends up to 300 a day.</p>${failed && isMain() ? '<div><button type="button" class="btn btn-quiet btn-sm" id="m-retry">Try the failed ones again</button></div>' : ''}`
         : '<p class="note">In this preview, emails are only listed here. On the live site they are sent for real.</p>'}
       <div>${mails.slice(0, 300).map(m => { const st = MAIL_STATE[m.status] || MAIL_STATE.preview; return `<div class="rowi"><button type="button" class="plink grow" data-mail="${m.id}"><h3>${esc(m.subject)}</h3><p>To ${esc(m.name)} (${esc(m.to)}), ${fmtDateTime(m.at)}${m.cardUrl ? ', with admit card' : ''}</p></button><span class="chip ${st[1]}">${st[0]}</span></div>`; }).join('') || '<p class="empty">No emails yet. Mark a participant as selected, or email a notice, and it appears here.</p>'}</div>
       ${mails.length > 300 ? `<p class="muted">Showing the newest 300 of ${mails.length}.</p>` : ''}</section>`;
@@ -6987,7 +7256,7 @@ ADMIN['admin-site'] = main => {
       <label class="check" for="sw-reg"><input type="checkbox" id="sw-reg"${s.regOpen ? ' checked' : ''}><span>Registration is open</span></label>
       <label class="check" for="sw-card"><input type="checkbox" id="sw-card"${s.cardsOpen ? ' checked' : ''}><span>Students can download their admit card</span></label>
       <label class="check" for="sw-split"><input type="checkbox" id="sw-split"${s.examSplit ? ' checked' : ''}><span>Students in the admit card districts sit the Regional round in person only (the E-Regional exam is closed to them)</span></label>
-      <form class="form" id="cd" novalidate style="margin-top:14px"><div class="field"><label for="cd-list">Admit cards are only for these districts</label><input id="cd-list" name="list" value="${esc(Store.cardDistricts().join(', '))}" placeholder="Every district"><small>Write district names with commas between them, for example: Dhaka, Gazipur. Leave it empty to give the card to every district. A student selected for the National round always gets the National card.</small></div>
+      <form class="form" id="cd" novalidate style="margin-top:14px"><div class="field"><label for="cd-list">Admit cards are only for these districts</label><input id="cd-list" name="list" value="${esc(Store.cardDistricts().join(', '))}" placeholder="Every district"><small>Write district names with commas between them, for example: Dhaka, Gazipur. Leave it empty to give the card to every district. A student selected for the National round always gets the National card. Students of every other district take the E-Regional exam online and see a countdown to it in place of a card.</small><div style="margin-top:8px"><button type="button" class="btn btn-quiet btn-sm" id="cd-dhaka">Fill in the districts of Dhaka division (Dhaka Board)</button></div></div>
         <p class="err" role="alert" hidden></p><div><button class="btn btn-ocean btn-sm" type="submit">Save districts</button></div></form></section>
     <section class="panel"><h2>Fees</h2><p class="muted">Students of the admit card districts pay the Regional fee before they can download their Regional card. Students selected for the National round fill in a short National registration and pay the National fee. Leave a fee at 0 to charge nothing for that round.</p>
       <label class="check" for="sw-fee"><input type="checkbox" id="sw-fee"${s.feesOn ? ' checked' : ''}><span>Fees are on</span></label>
@@ -7004,6 +7273,7 @@ ADMIN['admin-site'] = main => {
     if (reg < 0 || nat < 0 || reg > 100000 || nat > 100000) { err.textContent = 'A fee is a number of taka from 0 to 100000.'; err.hidden = false; Sound.play('bad'); return; }
     err.hidden = true; busy($('button', f), async () => { await Store.setting('feeRegional', reg); await Store.setting('feeNational', nat); await Store.setting('payHow', how); toast('Fees saved', 'good'); });
   });
+  $('#cd-dhaka', top).onclick = () => { $('#cd-list', top).value = DISTRICTS.Dhaka.join(', '); toast('The list is filled in. Press Save to use it.'); };
   $('#cd', top).addEventListener('submit', e => {
     e.preventDefault(); const err = $('.err', e.target), names = e.target.elements.list.value.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
     const list = [], bad = []; names.forEach(n => { const hit = ALL_DISTRICTS.find(d => d.toLowerCase() === n.toLowerCase()); if (!hit) bad.push(n); else if (!list.includes(hit)) list.push(hit); });
@@ -7011,6 +7281,8 @@ ADMIN['admin-site'] = main => {
     err.hidden = true; busy($('button', e.target), async () => { await Store.setting('cardDistricts', list); e.target.elements.list.value = list.join(', '); toast(list.length ? `Admit cards are for ${plural(list.length, 'district')}` : 'Admit cards are for every district', 'good'); });
   });
   $('#cf', top).addEventListener('submit', e => { e.preventDefault(); const v = readForm(e.target, cf); busy($('button', e.target), async () => { for (const [k, val] of Object.entries(v)) await Store.setting(k, val); toast('Contact details saved', 'good'); }); });
+  /* the switch and list for admit cards, and everything about fees, are for main admins (the database keeps them unchanged for anyone else) */
+  if (!isMain()) { $('#sw-card', top).closest('label').remove(); $('#cd', top).remove(); $('#ff', top).closest('section').remove(); }
   main.appendChild(crudPanel({ table: 'team', title: 'Team and partners', addLabel: 'Add a person or partner',
     fields: [{ key: 'name', label: 'Name', required: true }, { key: 'role', label: 'Role', required: true, placeholder: 'For example: Convener' }, { key: 'group', label: 'Section', type: 'select', options: TEAM_GROUPS }],
     defaults: () => ({ group: TEAM_GROUPS[0] }), row: t => `<h3>${esc(t.name)} ${sampleChip(t)}</h3><p>${esc(t.role)}, ${esc(t.group)}</p>` }));
