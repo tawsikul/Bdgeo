@@ -1211,7 +1211,11 @@ body.has-cookies .foot-legal [data-cookies]{display:inline}
 }}
 /* fingers: everything that can be tapped is at least 44px tall */
 @media(pointer:coarse){
-  #site .btn-sm{min-height:44px}
+  .btn-sm{min-height:44px}   /* on the public site, the dashboard, the exam portal and the admin portal alike */
+  .bar .iconbtn,.iconbtn{width:44px;height:44px}
+  .brand{min-height:44px}
+  .chips button,.notice summary{min-height:44px}
+  .mini{min-width:44px;min-height:44px}
   .foot-legal a{display:inline-flex;align-items:center;min-height:44px;padding-block:0}
   .textlink{padding-block:9px}
 }
