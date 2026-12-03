@@ -740,7 +740,7 @@ body.intro-on .hero .lede,body.intro-on .hero .btnrow,body.intro-on .hero-mark .
 .xrules li::marker{color:var(--azure)}
 /* participant dashboard: its own top bar and tabs, apart from the public site */
 #dash{--bar-h:56px;min-height:100vh}
-.dash-top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;height:56px;padding:0 14px;background:rgba(3,31,80,.96);border-bottom:1px solid rgba(255,255,255,.12)}
+.dash-top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;height:56px;padding:0 14px;background:#031f50;border-bottom:1px solid rgba(255,255,255,.12)}
 .dash-top .brand img{height:40px}
 .dash-top b{font:700 1.05rem var(--body);letter-spacing:.01em;padding-left:12px;border-left:1px solid rgba(255,255,255,.25)}
 .dash-top .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
@@ -1221,9 +1221,11 @@ a.news{text-decoration:none}
 .path-count b{font:800 1.6rem/1 var(--display);color:var(--ocean)}
 .pg-steps{list-style:none;margin:24px 0 6px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .pg-step{position:relative;display:grid;justify-items:center;align-content:start;gap:9px;text-align:center;padding:0 6px;animation:pg-in .7s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i) * 90ms)}
-.pg-step::before{content:"";position:absolute;top:22px;right:50%;width:100%;height:4px;border-radius:4px;background:var(--line)}
-.pg-step:first-child::before{display:none}
-.pg-done + .pg-step::before{background:linear-gradient(90deg,#2f9e4c,#65c65b);transform-origin:left;animation:pg-line .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 90ms)}
+/* the line from a step to the next one is drawn by the step it leaves, under that step's own circle; the next step, drawn
+   later, covers its far end. (Drawn the other way round, each line crossed the circle before it.) */
+.pg-step::before{content:"";position:absolute;top:22px;left:50%;width:100%;height:4px;border-radius:4px;background:var(--line)}
+.pg-step:last-child::before{display:none}
+.pg-done::before{background:linear-gradient(90deg,#2f9e4c,#65c65b);transform-origin:left;animation:pg-line .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 90ms)}
 .pg-dot{position:relative;z-index:1;width:48px;height:48px;border-radius:50%;display:grid;place-content:center;font:800 1.05rem/1 var(--display);background:#fff;color:var(--ink-soft);border:2px solid var(--line);box-shadow:0 6px 14px -8px rgba(4,33,79,.35)}
 .pg-step b{font-size:1rem;font-weight:700;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
 .pg-word{padding:3px 11px;border-radius:999px;font-size:.82rem;font-weight:700;background:#eef2f8;color:var(--ink-soft)}
@@ -1242,8 +1244,8 @@ a.news{text-decoration:none}
   .pg-steps{grid-template-columns:1fr;margin-top:18px}
   .pg-step{grid-template-columns:48px minmax(0,1fr) auto;justify-items:start;align-items:center;text-align:left;gap:12px;padding:0 0 16px}
   .pg-step:last-child{padding-bottom:0}
-  .pg-step::before{top:-16px;left:22px;right:auto;width:4px;height:16px}
-  .pg-done + .pg-step::before{background:linear-gradient(#2f9e4c,#65c65b);transform-origin:top}
+  .pg-step::before{top:48px;left:22px;width:4px;height:calc(100% - 48px)}
+  .pg-done::before{background:linear-gradient(#2f9e4c,#65c65b);transform-origin:top}
   @keyframes pg-line{from{transform:scaleY(0)}}
 }
 @media(prefers-reduced-motion:reduce){.pg-step,.pg-step::before,.pg-now .pg-dot{animation:none}}

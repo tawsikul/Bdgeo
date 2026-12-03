@@ -6791,7 +6791,7 @@ const Guide = (() => {
   const findAt = st => { const got = st.at(); return !got ? null : got.nodeType ? { el: got } : got; };
   /* ----- five times a second: is he allowed on this screen, has he been left alone, and has the page or button changed ----- */
   function tick() {
-    const ok = !off && !document.body.classList.contains('is-admin') && !document.body.classList.contains('intro-on') && !document.body.classList.contains('cookie-open') && !$('#examp.in-exam') && !$('.earthview');
+    const ok = !off && !(document.body.classList.contains('is-dash') && isDashRoute(routeName())) && !document.body.classList.contains('is-admin') && !document.body.classList.contains('intro-on') && !document.body.classList.contains('cookie-open') && !$('#examp.in-exam') && !$('.earthview');
     if (ok !== shown) {
       shown = ok; root.hidden = !ok;
       if (!ok) { if (mode === 'tour') endTour('quiet'); closeAsk(); noBubble(); hush(); } else { wake(); goHome(); }
