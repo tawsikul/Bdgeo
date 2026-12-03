@@ -3510,9 +3510,9 @@ function fieldHtml(f, v, prefix = 'f') {
   const star = f.required ? '<span class="req" aria-hidden="true"> *</span>' : '';   // shown only in forms that mark their required fields (class "marks")
   if (f.type === 'checkbox') return `<label class="check" for="${id}"><input type="checkbox" id="${id}" name="${f.key}"${v ? ' checked' : ''}${req}><span>${esc(f.label)}${star}</span></label>`;
   let ctl;
-  if (f.type === 'textarea') ctl = `<textarea id="${id}" name="${f.key}" rows="${f.rows || 4}"${req}${ph}>${esc(v ?? '')}</textarea>`;
+  if (f.type === 'textarea') ctl = `<textarea id="${id}" name="${f.key}" rows="${f.rows || 4}" autocomplete="off"${req}${ph}>${esc(v ?? '')}</textarea>`;
   else if (f.type === 'select') ctl = `<select id="${id}" name="${f.key}"${req}>${f.options.map(o => { const [val, lab] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}"${String(v ?? '') === String(val) ? ' selected' : ''}>${esc(lab)}</option>`; }).join('')}</select>`;
-  else { const type = f.type === 'datetime' ? 'datetime-local' : (f.type || 'text'); const val = f.type === 'datetime' && v ? toDhakaInput(v) : (v ?? ''); ctl = `<input id="${id}" name="${f.key}" type="${type}" value="${esc(val)}"${req}${ph}${f.min != null ? ` min="${f.min}"` : ''}${f.max != null ? ` max="${f.max}"` : ''}${f.auto ? ` autocomplete="${f.auto}"` : ''}>`; }
+  else { const type = f.type === 'datetime' ? 'datetime-local' : (f.type || 'text'); const val = f.type === 'datetime' && v ? toDhakaInput(v) : (v ?? ''); ctl = `<input id="${id}" name="${f.key}" type="${type}" value="${esc(val)}"${req}${ph}${f.min != null ? ` min="${f.min}"` : ''}${f.max != null ? ` max="${f.max}"` : ''} autocomplete="${f.auto || 'off'}"${type === 'email' || type === 'password' || f.key === 'ref' ? ' spellcheck="false" autocapitalize="none"' : ''}${/phone/i.test(f.key) && type === 'text' ? ' inputmode="tel"' : ''}>`; }
   return `<div class="field"><label for="${id}">${esc(f.label)}${star}</label>${ctl}${f.help ? `<small>${esc(f.help)}</small>` : ''}</div>`;
 }
 function readForm(form, fields) {
@@ -4287,7 +4287,7 @@ PAGES.about = () => ({
 PAGES.notices = () => {
   const list = Store.notices();
   return { html: `<div class="wrap">${pageHead('Notices', 'Dates, venues, results and every other announcement from the organisers.')}
-    ${list.length ? `<section class="sheet">${list.map(noticeRow).join('')}</section>` : ''}</div>` };   // with nothing posted the page is left empty: no "no notices yet" board
+    ${list.length ? `<section class="sheet"><h2 class="sr-only">All notices</h2>${list.map(noticeRow).join('')}</section>` : ''}</div>` };   // with nothing posted the page is left empty: no "no notices yet" board
 };
 
 /* ---------- countdown ---------- */
@@ -4445,7 +4445,7 @@ PAGES.results = () => {
       const draw = () => {
         const s = sets.find(x => x.id === sel.value) || sets[0], term = q.value.trim().toLowerCase();
         const rows = s.rows.filter(r => !term || `${r.name} ${r.institution}`.toLowerCase().includes(term));
-        out.innerHTML = `<div class="notice-meta" style="margin-bottom:8px"><span class="chip">${esc(s.round)}</span><span class="chip">${plural(s.rows.length, 'student')}</span>${sampleChip(s)}</div>` + (rows.length ? `<div class="tablewrap"><table><thead><tr><th>Rank</th><th>Name</th><th>Region</th><th class="num">Score</th><th>Award</th></tr></thead><tbody>${rows.map(r => `<tr class="${me && r.userId === me.id ? 'me' : ''}"><td><span class="rank r${esc(r.rank)}">${esc(r.rank)}</span></td><td>${esc(r.name)}<br><small class="muted">${esc(r.institution || '')}</small></td><td>${esc(r.region || '')}</td><td class="num">${esc(r.score ?? '')}</td><td>${esc(r.award || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">No one on this list matches that search.</p>');
+        out.innerHTML = `<div class="notice-meta" style="margin-bottom:8px"><span class="chip">${esc(s.round)}</span><span class="chip">${plural(s.rows.length, 'student')}</span>${sampleChip(s)}</div>` + (rows.length ? `<div class="tablewrap"><table><thead><tr><th>Rank</th><th>Name</th><th class="rs-reg">Region</th><th class="num">Score</th><th>Award</th></tr></thead><tbody>${rows.map(r => `<tr class="${me && r.userId === me.id ? 'me' : ''}"><td><span class="rank r${esc(r.rank)}">${esc(r.rank)}</span></td><td>${esc(r.name)}<br><small class="muted">${esc(r.institution || '')}<span class="rs-reg-in">${r.institution && r.region ? ', ' : ''}${esc(r.region || '')}</span></small></td><td class="rs-reg">${esc(r.region || '')}</td><td class="num">${esc(r.score ?? '')}</td><td>${esc(r.award || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">No one on this list matches that search.</p>');
       };
       sel.addEventListener('change', draw); q.addEventListener('input', draw); draw();
     },
@@ -4468,7 +4468,7 @@ PAGES.contact = () => {
       <dt>Address</dt><dd>${esc(c.address)}</dd>
       <dt>Email</dt><dd><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></dd>
       <dt>Phone</dt><dd><a href="tel:${esc(c.phone.replace(/[^+\d]/g, ''))}">${esc(c.phone)}</a></dd>
-      ${c.socials.map(([label, url]) => `<dt>${label}</dt><dd><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></dd>`).join('')}</dl></section></div>` };
+      ${c.socials.map(([label, url]) => `<dt>${label}</dt><dd><a href="${esc(url)}" target="_blank" rel="noopener">${esc(String(url).replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, ''))}</a></dd>`).join('')}</dl></section></div>` };
 };
 
 PAGES.syllabus = () => ({ html: `<div class="wrap">${pageHead('Syllabus and topics', 'What the olympiad questions are about.')}
@@ -4616,7 +4616,7 @@ function earthJourney(v) {
   let lastCap = '', lastAlt = '';
   function words(p, k) {
     const sig = p.toFixed(2); if (sig !== lastCap) { lastCap = sig;
-      caps.forEach((c, i) => { const d = p - i, o = Math.max(0, 1 - Math.abs(d) / 0.42); c.style.opacity = o.toFixed(3); c.style.transform = `translate3d(0,${(-d * 46).toFixed(1)}px,0)`; c.classList.toggle('on', o > 0.5); });
+      caps.forEach((c, i) => { const d = p - i, o = Math.max(0, 1 - Math.abs(d) / 0.42); c.style.opacity = o.toFixed(3); c.style.transform = `translate3d(0,${(-d * 46).toFixed(1)}px,0)`; c.classList.toggle('on', o > 0.5); c.querySelectorAll('button').forEach(b => { b.tabIndex = o > 0.5 ? 0 : -1; }); });
       pin.style.setProperty('--p', (p / (N - 1)).toFixed(4)); name.textContent = caps[Math.round(p)].dataset.name; }
     const km = Math.round((k[0] - 1) * 6371 / 10) * 10, s = km.toLocaleString('en-US'); if (s !== lastAlt) { lastAlt = s; alt.textContent = s; }
   }
@@ -5428,7 +5428,7 @@ function renderAdmin(name) {
     </aside>
     <div class="adm-shade" id="adm-shade" hidden></div>
     <div class="adm-body">
-      <header class="adm-top"><button type="button" class="iconbtn adm-menu" id="adm-menu" aria-label="Open the menu" aria-controls="adm-side" aria-expanded="false">${icon('menu')}</button><b>${esc(label)}</b>${CLOUD ? '' : '<span class="chip chip-sample">Preview data</span>'}
+      <header class="adm-top"><button type="button" class="iconbtn adm-menu" id="adm-menu" aria-label="Open the menu" aria-controls="adm-side" aria-expanded="false">${icon('menu')}</button><h1 class="adm-h"><b>${esc(label)}</b></h1>${CLOUD ? '' : '<span class="chip chip-sample">Preview data</span>'}
         <div class="sp">${CLOUD ? `<button type="button" class="iconbtn" id="adm-refresh" aria-label="Load the latest data" title="Load the latest data">${icon('download')}</button>` : ''}<a class="iconbtn" href="#home" aria-label="View the public site" title="View the public site">${icon('globe')}</a><button type="button" class="iconbtn" id="adm-out" aria-label="Log out" title="Log out">${icon('out')}</button></div></header>
       <div class="adm-main" id="adm-main"></div>
     </div></div>`;
@@ -5788,7 +5788,7 @@ ADMIN['admin-attend'] = main => {
       .map(a => ({ a, u: ps.find(p => p.id === a.userId) })).filter(x => x.u);
     main.innerHTML = `<section class="panel"><div class="panel-head"><h2>Attendance</h2><b>${rows.length} of ${ps.length} present</b></div>
       <p class="muted">Each registration card has a QR code. Scan it when a student arrives and they are marked present. Inside the scanner you can also upload a picture of a card.</p>
-      <div class="field"><label for="at-session">Taking attendance for</label><input id="at-session" list="at-known" value="${esc(attendSession)}"><datalist id="at-known">${known().map(k => `<option value="${esc(k)}"></option>`).join('')}</datalist><small>Pick a round, or type your own name for this session.</small></div>
+      <div class="field"><label for="at-session">Taking attendance for</label><input id="at-session" autocomplete="off" list="at-known" value="${esc(attendSession)}"><datalist id="at-known">${known().map(k => `<option value="${esc(k)}"></option>`).join('')}</datalist><small>Pick a round, or type your own name for this session.</small></div>
       <div class="btnrow"><button type="button" class="btn btn-ocean" id="at-scan">${icon('check', 20)} Scan cards</button>${CLOUD ? '<button type="button" class="btn btn-quiet btn-sm" id="at-refresh">Load the latest</button>' : ''}<button type="button" class="btn btn-quiet btn-sm" id="at-csv">${icon('download', 18)} Export list</button></div>
       <form class="field" id="at-form" novalidate><label for="at-num">Mark by registration number</label><div class="inrow"><input id="at-num" placeholder="2027010007" autocomplete="off" inputmode="numeric"><button type="submit" class="btn btn-quiet btn-sm">Mark present</button></div><small>For a student who has no card with them. The last digits are enough: 7 finds 2027010007.</small></form>
       <div>${rows.map(x => `<div class="rowi"><span class="tick on">${icon('check', 18)}</span><div class="grow"><h3>${esc(x.u.name)}</h3><p>${esc(x.u.regNo)}, Class ${esc(x.u.klass)}, ${esc(x.u.institution)}</p><p>${fmtDateTime(x.a.at)}</p></div>${all || x.a.by === mine.id ? `<div class="acts"><button type="button" class="mini del" data-undo="${x.u.id}" aria-label="Remove ${esc(x.u.name)} from the present list">${icon('close', 18)}</button></div>` : ''}</div>`).join('') || '<p class="empty">Nobody is marked present for this session yet.</p>'}</div></section>`;
@@ -6229,7 +6229,7 @@ ADMIN['admin-site'] = main => {
       <label class="check" for="sw-reg"><input type="checkbox" id="sw-reg"${s.regOpen ? ' checked' : ''}><span>Registration is open</span></label>
       <label class="check" for="sw-card"><input type="checkbox" id="sw-card"${s.cardsOpen ? ' checked' : ''}><span>Students can download their admit card</span></label>
       <label class="check" for="sw-split"><input type="checkbox" id="sw-split"${s.examSplit ? ' checked' : ''}><span>Students in the admit card districts sit the Regional round in person only (the E-Regional exam is closed to them)</span></label>
-      <form class="form" id="cd" novalidate style="margin-top:14px"><div class="field"><label for="cd-list">Admit cards are only for these districts</label><input id="cd-list" name="list" value="${esc(Store.cardDistricts().join(', '))}" placeholder="Every district"><small>Write district names with commas between them, for example: Dhaka, Gazipur. Leave it empty to give the card to every district. A student selected for the National round always gets the National card. Students of every other district take the E-Regional exam online and see a countdown to it in place of a card.</small><div style="margin-top:8px"><button type="button" class="btn btn-quiet btn-sm" id="cd-dhaka">Fill in the districts of Dhaka division (Dhaka Board)</button></div></div>
+      <form class="form" id="cd" novalidate style="margin-top:14px"><div class="field"><label for="cd-list">Admit cards are only for these districts</label><input id="cd-list" name="list" autocomplete="off" value="${esc(Store.cardDistricts().join(', '))}" placeholder="Every district"><small>Write district names with commas between them, for example: Dhaka, Gazipur. Leave it empty to give the card to every district. A student selected for the National round always gets the National card. Students of every other district take the E-Regional exam online and see a countdown to it in place of a card.</small><div style="margin-top:8px"><button type="button" class="btn btn-quiet btn-sm" id="cd-dhaka">Fill in the districts of Dhaka division (Dhaka Board)</button></div></div>
         <p class="err" role="alert" hidden></p><div><button class="btn btn-ocean btn-sm" type="submit">Save districts</button></div></form></section>
     <section class="panel"><h2>Fees</h2><p class="muted">Students of the admit card districts pay the Regional fee before they can download their Regional card. Students selected for the National round fill in a short National registration and pay the National fee. Leave a fee at 0 to charge nothing for that round.</p>
       <label class="check" for="sw-fee"><input type="checkbox" id="sw-fee"${s.feesOn ? ' checked' : ''}><span>Fees are on</span></label>
@@ -6957,6 +6957,7 @@ async function boot() {
   Store.onRecovery = recoveryDialog;
   /* moving between pages: a tsunami crosses the screen and the page changes underneath it.
      Inside the admin portal and between dashboard tabs the change is instant, since those are places to work in. */
+  { const skip = document.getElementById('skip'); if (skip) skip.onclick = () => { const m = document.getElementById('adm-main') || document.getElementById('dash-view') || document.getElementById('view'); if (m) { m.setAttribute('tabindex', '-1'); m.focus({ preventScroll: true }); m.scrollIntoView({ block: 'start' }); } }; }
   let drawn = false, lastRoute = routeName(), swapT = 0;
   const isAdminRoute = n => n === 'admin' || n.startsWith('admin-');
   onRoute = () => {
