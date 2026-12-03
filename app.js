@@ -1589,7 +1589,7 @@ const Lang = (() => {
     'National round': 'ন্যাশনাল রাউন্ড', 'The best students from every region meet for the final.': 'প্রতিটি অঞ্চলের সেরা শিক্ষার্থীরা চূড়ান্ত পর্বে মুখোমুখি হবে।',
     'Team Bangladesh': 'টিম বাংলাদেশ', 'Top performers train to represent the country at international olympiads.': 'সেরারা আন্তর্জাতিক অলিম্পিয়াডে দেশের প্রতিনিধিত্ব করার প্রশিক্ষণ পাবে।',
     'Tropic of Cancer, 23.4° N': 'কর্কটক্রান্তি রেখা, ২৩.৪° উত্তর', 'This line of latitude runs right across the middle of Bangladesh.': 'এই অক্ষরেখাটি বাংলাদেশের ঠিক মাঝখান দিয়ে গেছে।',
-    'Latest notices': 'সর্বশেষ নোটিশ', 'All news': 'সব খবর', 'Stories and updates from the olympiad.': 'অলিম্পিয়াডের খবর ও আপডেট।', 'Share this news': 'খবরটি শেয়ার করো', 'Share': 'শেয়ার', 'Copy link': 'লিংক কপি করো', 'More news': 'আরও খবর', 'Link copied': 'লিংক কপি হয়েছে', 'All notices': 'সব নোটিশ', 'News': 'খবর', 'Show older news': 'আগের খবর দেখো', 'Learn and take part': 'শেখো আর অংশ নাও',
+    'Latest notices': 'সর্বশেষ নোটিশ', 'Referral code (only if a campus ambassador gave you one)': 'রেফারেল কোড (ক্যাম্পাস অ্যাম্বাসেডর দিয়ে থাকলে)', 'For example CA-7K3QM': 'যেমন CA-7K3QM', 'No campus ambassador has this code. Check it, or leave the box empty.': 'এই কোডটি কোনো ক্যাম্পাস অ্যাম্বাসেডরের নয়। আবার দেখে নাও, অথবা ঘরটি ফাঁকা রাখো।', 'All news': 'সব খবর', 'Stories and updates from the olympiad.': 'অলিম্পিয়াডের খবর ও আপডেট।', 'Share this news': 'খবরটি শেয়ার করো', 'Share': 'শেয়ার', 'Copy link': 'লিংক কপি করো', 'More news': 'আরও খবর', 'Link copied': 'লিংক কপি হয়েছে', 'All notices': 'সব নোটিশ', 'News': 'খবর', 'Show older news': 'আগের খবর দেখো', 'Learn and take part': 'শেখো আর অংশ নাও',
     'Participant dashboard': 'অংশগ্রহণকারীর ড্যাশবোর্ড', 'Registered students log in here for their admit card, study resources and notices.': 'রেজিস্ট্রেশন করা শিক্ষার্থীরা এখানে লগইন করে অ্যাডমিট কার্ড, পড়ার রিসোর্স আর নোটিশ পাবে।',
     'Log in': 'লগইন', 'Open to everyone: fall from deep space to the Earth\'s core, then take a five-question quiz.': 'সবার জন্য খোলা: মহাকাশ থেকে পৃথিবীর কেন্দ্র পর্যন্ত ঘুরে এসো, তারপর পাঁচ প্রশ্নের কুইজ দাও।', 'Start exploring': 'ঘুরে দেখা শুরু করো',
     'E-Regional round': 'ই-রিজিওনাল রাউন্ড', 'The online round, taken from home in the exam portal.': 'অনলাইন রাউন্ড, ঘরে বসেই এক্সাম পোর্টালে দেওয়া যায়।', 'Open the exam portal': 'এক্সাম পোর্টাল খোলো',
@@ -2018,7 +2018,7 @@ const Store = (() => {
   };
   const ok = r => { if (r.error) throw new Error(friendly(r.error)); return r.data; };
   /* an admin account has a level: 'main' (everything), 'manager' (no payments, cannot change participants) or 'gate' (attendance only) */
-  const mapUser = p => ({ id: p.id, role: p.role, level: p.role === 'admin' ? (p.admin_level || 'gate') : '', name: p.name, email: p.email, phone: p.phone, institution: p.institution, klass: p.klass, category: p.category, region: p.region, district: p.district || '', regNo: p.reg_no, createdAt: p.created_at, selected: p.selected || [],
+  const mapUser = p => ({ id: p.id, role: p.role, level: p.role === 'admin' ? (p.admin_level || 'gate') : '', ref: p.ref_code || '', name: p.name, email: p.email, phone: p.phone, institution: p.institution, klass: p.klass, category: p.category, region: p.region, district: p.district || '', regNo: p.reg_no, createdAt: p.created_at, selected: p.selected || [],
     dob: p.dob || '', gender: p.gender || '', medium: p.medium || '', guardianName: p.guardian_name || '', guardianPhone: p.guardian_phone || '', address: p.address || '' });
   const mapAttempt = a => ({ id: a.id, examId: a.exam_id, userId: a.user_id, startedAt: a.started_at, deadline: a.deadline, submittedAt: a.submitted_at, answers: a.answers || [], score: a.score, secs: a.secs });
   const mapMsg = m => ({ id: m.id, userId: m.user_id, title: m.title, body: m.body, kind: m.kind, at: m.at });
@@ -2070,6 +2070,8 @@ const Store = (() => {
          they get only what is printed on an admit card. And neither they nor a manager can read payments: they get only
          whether a fee is paid, because a card is not valid until it is. */
       const mine = users.find(u => u.id === sess.user.id), lvl = mine && mine.role === 'admin' ? (mine.admin_level || 'gate') : '';
+      /* campus ambassadors, and who they brought: for main admins only (the database gives the list to nobody else) */
+      if (lvl === 'main') { try { fresh.ambassadors = (await fetchAll('ambassadors', ['created_at'])).map(a => ({ id: a.id, name: a.name, phone: a.phone || '', email: a.email || '', college: a.college || '', code: a.code, at: a.created_at })); } catch (e) { fresh.ambassadors = []; } }
       if (lvl === 'gate') { try { fresh.users = fresh.users.concat((await rpcAll('staff_people', ['id'])).map(p => mapUser({ email: '', phone: '', ...p, role: 'participant' }))); } catch (e) { /* the list stays empty */ } }
       if (lvl && lvl !== 'main') { try { fresh.payments = (await rpcAll('staff_paid', ['user_id', 'round'])).map((f, i) => ({ id: 'flag-' + i, userId: f.user_id, round: f.round, amount: 0, method: '', sender: '', trx: '', info: {}, status: f.status, note: '', at: '', checkedAt: null })); } catch (e) { /* no flags */ } }
       fresh.attempts = attempts.map(mapAttempt); fresh.messages = messages.map(mapMsg); fresh.emails = emails.map(mapMail); qs = q; keys = k;
@@ -2162,7 +2164,7 @@ const Store = (() => {
       const more = { dob: d.dob || '', gender: d.gender || '', medium: d.medium || '', guardianName: (d.guardianName || '').trim(), guardianPhone: (d.guardianPhone || '').trim(), address: (d.address || '').trim() };
       if (CLOUD) return (async () => {
         try {
-          const r = await sb.auth.signUp({ email, password: d.password, options: { emailRedirectTo: SITE_HOME, data: { name: d.name.trim(), phone: d.phone.trim(), institution: d.institution.trim(), klass: +d.klass, region: d.region, district: d.district || '', ...more } } });
+          const r = await sb.auth.signUp({ email, password: d.password, options: { emailRedirectTo: SITE_HOME, data: { name: d.name.trim(), phone: d.phone.trim(), institution: d.institution.trim(), klass: +d.klass, region: d.region, district: d.district || '', ref_code: String(d.ref || '').trim().toUpperCase(), ...more } } });
           if (r.error) return { error: friendly(r.error) };
           if (!r.data.session) return { confirm: true, email };
           await refresh(); const u = me();
@@ -2171,7 +2173,7 @@ const Store = (() => {
       })();
       if (db.users.some(x => x.email.toLowerCase() === email)) return { error: 'An account with this email already exists. Log in instead.' };
       db.settings.seq += 1;
-      const u = { id: uid('u'), role: 'participant', name: d.name.trim(), email, phone: d.phone.trim(), institution: d.institution.trim(), klass: +d.klass, category: categoryFor(d.klass), region: d.region, district: d.district || '', ...more,
+      const u = { id: uid('u'), role: 'participant', ref: (db.ambassadors || []).some(x => x.code === String(d.ref || '').trim().toUpperCase()) ? String(d.ref).trim().toUpperCase() : '', name: d.name.trim(), email, phone: d.phone.trim(), institution: d.institution.trim(), klass: +d.klass, category: categoryFor(d.klass), region: d.region, district: d.district || '', ...more,
         regNo: REG_PREFIX + String(db.settings.seq).padStart(4, '0'), createdAt: new Date().toISOString(), pass: hashPw(d.password), selected: [] };
       db.users.push(u);
       db.messages.push({ id: uid('m'), userId: u.id, title: 'Welcome to BGeO', body: 'Your registration is complete. Watch the Notices page for dates and venues.', at: new Date().toISOString(), kind: 'info' });
@@ -2238,6 +2240,35 @@ const Store = (() => {
     events: () => db.events.slice().sort((a, b) => new Date(a.at) - new Date(b.at)),
     nextEvent() { const now = Date.now(); return this.events().find(e => new Date(e.at).getTime() > now) || null; },
     participants: () => db.users.filter(u => u.role === 'participant').sort(byDateDesc('createdAt')),
+    /* ---------- campus ambassadors: people who bring students in, each with a referral code ---------- */
+    ambassadors: () => (db.ambassadors || []).slice(),
+    /* whose code is this? Asked by the registration form before it sends. Answers the ambassador's name, or '' for no such code. */
+    async refCheck(code) {
+      const c = String(code || '').trim().toUpperCase(); if (!c) return '';
+      if (CLOUD) return ok(await sb.rpc('ref_check', { p_code: c })) || '';
+      const a = (db.ambassadors || []).find(x => x.code === c); return a ? a.name + (a.college ? ', ' + a.college : '') : '';
+    },
+    /* a new ambassador; the code is made here: CA- and five letters and digits that cannot be mistaken for one another */
+    async addAmbassador(d) {
+      if (this.level() !== 'main') throw new Error('Only a main admin can add a campus ambassador.');
+      const name = String(d.name || '').trim(); if (!name) throw new Error('Type the ambassador\'s name.');
+      const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', hex = () => { const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128; const h = [...b].map(x => x.toString(16).padStart(2, '0')).join(''); return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`; };
+      for (let turn = 0; turn < 6; turn++) {
+        const code = 'CA-' + [...crypto.getRandomValues(new Uint8Array(5))].map(x => abc[x % abc.length]).join('');
+        if ((db.ambassadors || []).some(a => a.code === code)) continue;
+        const a = { id: hex(), name, phone: String(d.phone || '').trim(), email: String(d.email || '').trim().toLowerCase(), college: String(d.college || '').trim(), code, at: new Date().toISOString() };
+        if (CLOUD) { const r = await sb.from('ambassadors').insert({ id: a.id, name: a.name, phone: a.phone, email: a.email, college: a.college, code: a.code }); if (r.error) { if (/duplicate|unique/i.test(r.error.message || '')) continue; throw new Error(friendly(r.error)); } }
+        (db.ambassadors = db.ambassadors || []).push(a); save(); return a;
+      }
+      throw new Error('Could not make a new code. Try again.');
+    },
+    async editAmbassador(id, d) {
+      const a = (db.ambassadors || []).find(x => x.id === id); if (!a) return;
+      const next = { name: String(d.name || '').trim() || a.name, phone: String(d.phone || '').trim(), email: String(d.email || '').trim().toLowerCase(), college: String(d.college || '').trim() };
+      if (CLOUD) ok(await sb.from('ambassadors').update(next).eq('id', id));
+      Object.assign(a, next); save();
+    },
+    async removeAmbassador(id) { if (CLOUD) ok(await sb.from('ambassadors').delete().eq('id', id)); db.ambassadors = (db.ambassadors || []).filter(x => x.id !== id); save(); },
     /* the level of the admin who is logged in: 'main', 'manager', 'gate', or '' for anybody else */
     level() { const u = me(); return u && u.role === 'admin' ? (u.level || (CLOUD ? 'gate' : 'main')) : ''; },
     staff: () => db.users.filter(u => u.role === 'admin').sort((a, b) => ({ main: 0, manager: 1, gate: 2 }[a.level || 'main'] - { main: 0, manager: 1, gate: 2 }[b.level || 'main']) || String(a.name).localeCompare(String(b.name))),
@@ -3698,16 +3729,10 @@ function go(name) {
   if (!PATHS) { location.hash = name; return; }
   history.pushState(null, '', urlOf(name)); onRoute();
 }
-/* leave for another page of the site: the tide first (it covers the screen in under half a second), then the page itself */
+/* leave for another page of the site: the browser loads that page's own file, with nothing drawn over the change */
 let leaving = false;
-function leaveTo(url) {
-  if (leaving) return; leaving = true; setTimeout(() => { leaving = false; }, 4000);
-  if (reducedMotion()) { location.assign(url); return; }
-  try { Sound.play('wave'); pageWave(); } catch (e) { /* the page still opens */ }
-  setTimeout(() => location.assign(url), WAVE_SWAP);
-}
-/* a page brought back by the Back button exactly as it was left: clear the tide that was crossing it */
-window.addEventListener('pageshow', e => { if (e.persisted) { leaving = false; document.querySelectorAll('.tsu').forEach(x => x.remove()); } });
+function leaveTo(url) { if (leaving) return; leaving = true; setTimeout(() => { leaving = false; }, 4000); location.assign(url); }
+window.addEventListener('pageshow', e => { if (e.persisted) leaving = false; });
 /* put a different page's address in the bar without adding a step to the Back button */
 const setRoute = name => { try { history.replaceState(null, '', urlOf(name)); } catch (e) { /* the address stays as it was */ } };
 if (PATHS) {
@@ -4788,6 +4813,7 @@ PAGES.register = () => {
     [{ key: 'region', label: 'Division', type: 'select', required: true, options: [['', 'Choose your division'], ...DIVISIONS] },
       { key: 'district', label: 'District', type: 'select', required: true, options: [['', 'Choose your division first']] }],
     [{ key: 'email', label: 'Email', type: 'email', required: true, auto: 'email', placeholder: 'Notices and selection emails go here' }],
+    [{ key: 'ref', label: 'Referral code (only if a campus ambassador gave you one)', auto: 'off', placeholder: 'For example CA-7K3QM' }],
     [{ key: 'password', label: 'Password', type: 'password', required: true, auto: 'new-password', placeholder: 'At least 8 characters' },
       { key: 'password2', label: 'Re-enter Password', type: 'password', required: true, auto: 'new-password', placeholder: 'Type it once more' }],
   ];
@@ -4803,6 +4829,14 @@ PAGES.register = () => {
         <div class="btnrow"><button class="btn btn-ocean" type="submit">Create my account</button><a class="textlink" href="#login">I already have an account</a></div></form></section></div>`,
     mount(v) {
       const form = $('#reg-form', v), err = $('.err', form); linkDistrict(form);
+      /* a referral code: an ambassador's link (/register/?ref=CODE) fills the box; the code is remembered while the visitor looks
+         round the site first; and the form says whose code it is as soon as it is typed */
+      const refBox = form.elements.ref, refSay = document.createElement('small'); refSay.className = 'hint'; refSay.hidden = true; refBox.closest('.field').appendChild(refSay);
+      let refGiven = ''; try { refGiven = (new URLSearchParams(location.search).get('ref') || sessionStorage.getItem('bgeo-ref') || '').trim().toUpperCase().slice(0, 16); } catch (e) { /* no storage */ }
+      const refLook = async () => { const c = refBox.value.trim().toUpperCase(); refBox.value = c; refSay.hidden = true; if (!c) return ''; let who = ''; try { who = await Store.refCheck(c); } catch (e) { return null; }
+        refSay.textContent = who ? `Campus ambassador: ${who}` : 'No campus ambassador has this code. Check it, or leave the box empty.'; refSay.classList.toggle('bad-hint', !who); refSay.hidden = false; return who; };
+      if (/^[A-Z0-9-]{4,16}$/.test(refGiven)) { refBox.value = refGiven; try { sessionStorage.setItem('bgeo-ref', refGiven); } catch (e) { /* no storage */ } refLook(); }
+      refBox.addEventListener('change', refLook);
       /* a student from a district that sits the Regional round in person is told about the fee before signing up */
       const feeHint = $('#fee-hint', form), fee = Store.fees(), showFee = () => {
         const d = form.elements.district.value, due = fee.on && fee.regional > 0 && d && Store.districtOpen({ district: d });
@@ -4822,6 +4856,7 @@ PAGES.register = () => {
         else if (phoneProblem(vals.phone)) { r = { error: phoneProblem(vals.phone) }; flag('phone'); }
         else if (vals.password.length < 8) { r = { error: 'Choose a password with at least 8 characters.' }; flag('password'); }
         else if (vals.password !== vals.password2) { r = { error: 'The two passwords are not the same. Type the password again in both boxes.' }; flag('password2'); }
+        else if (vals.ref && (await refLook()) === '') { r = { error: `No campus ambassador has the code ${vals.ref.trim().toUpperCase()}. Check it, or leave the box empty.` }; flag('ref'); }
         else {
           btn.textContent = 'Checking your email…';
           const chk = await checkEmail(vals.email, form.dataset.keepEmail === vals.email.toLowerCase());
@@ -4953,7 +4988,8 @@ function dueStrip() {
   const u = Store.me(); if (!u || u.role !== 'participant') return '';
   const strip = (tone, title, text, href, label) => `<aside class="due due-${tone}" role="${tone === 'red' ? 'alert' : 'status'}"><div class="due-in"><span class="due-ic" aria-hidden="true">${icon(tone === 'red' ? 'alert' : 'clock', 20)}</span><p><b>${esc(title)}</b> <span>${esc(text)}</span></p>${href ? `<a class="due-go" href="${href}">${esc(label)} ${icon('next', 16)}</a>` : ''}</div></aside>`;
   if (cardHeld(u)) return strip('red', 'Your admit card is on hold.', 'Write to the organisers to sort this out.', '#contact', 'Contact us');
-  const kind = ['national', 'regional'].find(k => cardLocked(u, k)); if (!kind) return '';
+  /* an unpaid National fee is not shouted about in red across every page: the payment page and the card box already say it */
+  const kind = ['national', 'regional'].find(k => cardLocked(u, k) && !(k === 'national' && !['pending', 'rejected'].includes(Store.payState(u, k)))); if (!kind) return '';
   const st = Store.payState(u, kind), name = roundName(kind), fee = taka(Store.feeFor(u, kind));
   if (st === 'pending') return strip('amber', 'We are checking your payment.', `Your ${name} admit card unlocks when the organisers approve it.`, '#dashboard-pay', 'See my payment');
   if (st === 'rejected') return strip('red', 'Your payment was not accepted.', `Send your ${name} payment details again to get your admit card.`, '#dashboard-pay', 'Fix it now');
@@ -5015,24 +5051,18 @@ const DASH = {};
 /* ---------- the student's way through the olympiad: Registration, Regional, National, TST ----------
    A step is passed when the organisers select the student for the next one. When the organisers close a round (Results page of
    the admin portal), a student who was not selected sees "Not passed" on it, in red. Steps after the one a student is on wait. */
-const PROGRESS = [['reg', 'Registration'], ['regional', 'Regional round'], ['national', 'National round'], ['tst', 'TST']];
+const PROGRESS = [['reg', 'Registration'], ['regional', 'Regional round'], ['national', 'National round'], ['tst', 'TST'], ['team', 'Team Bangladesh']];
 function progressOf(u) {
   const sel = new Set((u.selected || []).map(x => x.round)), closed = Store.db.settings.roundsDone || {};
   const tb = sel.has('Team Bangladesh'), camp = tb || sel.has('Training camp'), nat = camp || sel.has('National round');
-  const passed = { reg: true, regional: nat, national: camp, tst: tb }; let open = true, out = false;
+  const passed = { reg: true, regional: nat, national: camp, tst: tb, team: tb }; let open = true, out = false;
   return PROGRESS.map(([k, label]) => { const state = !open ? (out ? 'shut' : 'ahead') : passed[k] ? 'done' : closed[k] ? 'out' : 'now'; if (state !== 'done') open = false; if (state === 'out') out = true; return { k, label, state }; });
 }
 function progressHtml(u) {
-  const track = trackOf(u), steps = progressOf(u);
-  const say = {
-    reg: { done: `Registered on ${fmtDate(u.createdAt)}` },
-    regional: { now: track === 'online' ? 'Your round is the E-Regional exam, online' : track === 'venue' ? 'Your round is in person, with your admit card' : 'This is your next round', done: 'You are through to the National round', ahead: '' },
-    national: { now: 'You are in. This is your next round', done: 'You are through to the TST', ahead: 'After the Regional round' },
-    tst: { now: 'The Team Selection Test. This is your next round', done: 'You are on Team Bangladesh', ahead: 'After the National round' },
-  };
-  const word = { done: 'Passed', out: 'Not passed', now: 'In progress', ahead: 'Not yet', shut: 'Not reached' };
-  return `<section class="sheet progress" aria-labelledby="pg-h"><h2 id="pg-h">My progress</h2><ol class="pg-steps">${steps.map((x, i) => `<li class="pg-step pg-${x.state}"><span class="pg-dot" aria-hidden="true">${x.state === 'done' ? icon('check', 18) : x.state === 'out' ? icon('close', 18) : i + 1}</span>
-      <div><b>${x.label}</b><span class="pg-word">${x.k === 'reg' ? 'Done' : word[x.state]}</span><small>${esc((say[x.k] || {})[x.state] || '')}</small></div></li>`).join('')}</ol></section>`;
+  const steps = progressOf(u), n = steps.filter(x => x.state === 'done').length, word = { done: 'Passed', out: 'Not passed', now: 'In progress', ahead: 'Not yet', shut: 'Not reached' };
+  const say = x => (x.k === 'reg' ? 'Done' : x.k === 'team' && x.state === 'done' ? 'Selected' : word[x.state]);
+  return `<section class="sheet path" aria-labelledby="pg-h"><div class="path-top"><h2 id="pg-h">My journey</h2><span class="path-count"><b>${n}</b> of ${steps.length} done</span></div>
+    <ol class="pg-steps">${steps.map((x, i) => `<li class="pg-step pg-${x.state}" style="--i:${i}"><span class="pg-dot" aria-hidden="true">${x.state === 'done' ? icon('check', 20) : x.state === 'out' ? icon('close', 20) : x.k === 'team' ? icon('trophy', 20) : i + 1}</span><b>${x.label}</b><span class="pg-word">${say(x)}</span></li>`).join('')}</ol></section>`;
 }
 /* a small countdown inside a panel: days, hours, minutes, seconds until a moment */
 const miniCd = (label, at) => `<div class="mini-cd" data-until="${esc(at)}"><small>${label}</small><div class="mini-cd-row" role="timer" aria-label="${label}">${['days', 'hours', 'minutes', 'seconds'].map(k => `<span><b data-k="${k}">00</b><i>${k}</i></span>`).join('')}</div></div>`;
@@ -5062,7 +5092,7 @@ DASH.dashboard = () => {
       <p class="muted">${st === 'pending' ? 'The organisers are checking your payment. This card unlocks when they approve it.' : st === 'rejected' ? 'Your payment was not accepted. Send the details again to unlock this card.' : `Pay the ${roundName(kind)} fee of ${taka(Store.feeFor(u, kind))} to unlock this card.`}</p></div>
       <div><a class="btn ${st === 'pending' ? 'btn-quiet' : 'btn-ocean'}" href="#dashboard-pay">${icon('wallet', 18)} ${st === 'pending' ? 'See my payment' : kind === 'national' ? 'Register for the National round' : 'Pay the fee'}</a></div></div>`; }
     return `<div class="cardbox"><div><h3>${title}</h3><p class="muted">${note}</p></div><div class="cardprev" id="${id}"></div>
-    <div class="btnrow"><button type="button" class="btn btn-ocean" id="${id}-pdf">${icon('download', 18)} Download PDF</button><button type="button" class="btn btn-quiet" id="${id}-dl">${icon('image', 18)} Save as a picture</button></div></div>`; };
+    <div class="btnrow"><button type="button" class="btn btn-ocean" id="${id}-pdf">${icon('download', 18)} Download PDF</button></div></div>`; };
   return {
     html: `<div class="wrap">
       <div class="pagehead dash-head"><header class="acct-head">
@@ -5099,7 +5129,6 @@ DASH.dashboard = () => {
         const holder = $('#' + id, v); if (!holder) return;
         const paint = () => { holder.innerHTML = ''; holder.appendChild(drawCard(u, kind)); };
         paint(); cardReady().then(() => { if (holder.isConnected) paint(); });   // drawn again once the card's typeface and the logo have loaded
-        $('#' + id + '-dl', v).onclick = e => busy(e.currentTarget, async () => saveAndTell(file + '.png', await cardBlob(u, kind)));
         $('#' + id + '-pdf', v).onclick = e => busy(e.currentTarget, async () => saveAndTell(file + '.pdf', await cardPdf(u, kind)));
       };
       const pd = $('#pick-district', v);
@@ -5363,12 +5392,12 @@ function examResult(ex, at, st) {
 
 /* ---------- admin portal: its own screen, only for admin accounts ---------- */
 const ADMIN_TABS = [
-  ['admin', 'Overview', 'compass'], ['admin-people', 'Participants', 'people'], ['admin-attend', 'Attendance', 'check'], ['admin-pay', 'Payments', 'wallet'], ['admin-notices', 'Notices', 'page'], ['admin-news', 'News', 'list'], ['admin-resources', 'Resources', 'book'],
+  ['admin', 'Overview', 'compass'], ['admin-people', 'Participants', 'people'], ['admin-ca', 'Campus ambassadors', 'people'], ['admin-attend', 'Attendance', 'check'], ['admin-pay', 'Payments', 'wallet'], ['admin-notices', 'Notices', 'page'], ['admin-news', 'News', 'list'], ['admin-resources', 'Resources', 'book'],
   ['admin-home', 'Home page', 'image'], ['admin-dates', 'Dates', 'calendar'], ['admin-exams', 'E-Regional exam', 'edit'], ['admin-results', 'Results', 'trophy'], ['admin-emails', 'Emails', 'mail'], ['admin-site', 'Site', 'gear'], ['admin-access', 'Portal access', 'lock'],
 ];
 /* how the sections are grouped in the side menu */
 const ADMIN_GROUPS = [
-  ['Olympiad', ['admin', 'admin-people', 'admin-attend', 'admin-pay', 'admin-exams', 'admin-results']],
+  ['Olympiad', ['admin', 'admin-people', 'admin-ca', 'admin-attend', 'admin-pay', 'admin-exams', 'admin-results']],
   ['Website', ['admin-notices', 'admin-news', 'admin-resources', 'admin-home', 'admin-dates']],
   ['Settings', ['admin-emails', 'admin-site', 'admin-access']],
 ];
@@ -5378,7 +5407,7 @@ const ADMIN_GROUPS = [
                their selection or their admit cards
      gate    : the Attendance page only */
 const LEVEL_NAME = { main: 'Main admin', manager: 'Manager', gate: 'Attendance' };
-const adminTabs = () => { const l = Store.level(); return ADMIN_TABS.map(t => t[0]).filter(id => (l === 'main' ? true : l === 'manager' ? id !== 'admin-pay' && id !== 'admin-access' : id === 'admin-attend')); };
+const adminTabs = () => { const l = Store.level(); return ADMIN_TABS.map(t => t[0]).filter(id => (l === 'main' ? true : l === 'manager' ? id !== 'admin-pay' && id !== 'admin-access' && id !== 'admin-ca' : id === 'admin-attend')); };
 const isMain = () => Store.level() === 'main';
 const ADMIN = {};
 function renderAdmin(name) {
@@ -5449,27 +5478,7 @@ function setupSteps() {
     { done: real('exams').some(e => e.published && e.questions.length > 0), title: 'Set up the E-Regional exam', why: 'The one online exam. You can paste all the questions in one go.', href: '#admin-exams', go: 'Set up the exam' },
   ];
 }
-ADMIN.admin = main => {
-  const ps = Store.participants(), next = Store.nextEvent(), live = Store.all('exams').filter(e => Store.examState(e) === 'live').length;
-  const steps = setupSteps(), doneN = steps.filter(x => x.done).length;
-  main.innerHTML = `
-    <section class="panel"><div class="panel-head"><h2>${doneN === steps.length ? 'Your site is set up' : 'Set up your site'}</h2><b>${doneN} of ${steps.length} done</b></div>
-      <div class="meter" role="img" aria-label="${doneN} of ${steps.length} setup steps done"><i style="width:${Math.round(doneN / steps.length * 100)}%"></i></div>
-      <div>${steps.map(x => `<div class="rowi todo ${x.done ? 'done' : ''}"><span class="tick ${x.done ? 'on' : ''}">${icon('check', 18)}</span><div class="grow"><h3>${x.title}</h3>${x.done ? '' : `<p>${x.why}</p>`}</div>${x.done ? '' : `<a class="btn btn-ocean btn-sm" href="${x.href}">${x.go}</a>`}</div>`).join('')}</div></section>
-    <div class="tiles">
-      <div class="tile"><b>${ps.length}</b><span>Participants</span></div>
-      <div class="tile"><b>${ps.filter(p => (p.selected || []).length).length}</b><span>Selected</span></div>
-      <div class="tile"><b>${live}</b><span>Exams open now</span></div>
-      <div class="tile"><b>${Store.all('notices').length}</b><span>Notices</span></div>
-    </div>
-    <section class="panel"><div class="panel-head"><h2>Next date</h2><a class="btn btn-quiet btn-sm" href="#admin-dates">Change dates</a></div>
-      ${next ? `<p><b>${esc(next.label)}</b> ${sampleChip(next)}<br><span class="muted">${fmtDateTime(next.at)}, in ${shortSpan(new Date(next.at) - Date.now()).replace(/ \d+m \d+s$/, '')}. The public countdown points at this date.</span></p>` : '<p class="muted">No upcoming date is set, so the countdown page is empty.</p>'}</section>
-    <section class="panel"><h2>By category</h2>${barsHtml(countBy(ps, 'category', ['Junior', 'Secondary', 'Higher secondary']))}</section>
-    <section class="panel"><h2>By region</h2>${barsHtml(countBy(ps, 'region', DIVISIONS))}</section>
-    <section class="panel"><h2>By district</h2>${(() => { const rows = countBy(ps.map(p => ({ district: p.district || 'Not chosen yet' })), 'district').sort((a, b) => b[1] - a[1]); return rows.length ? barsHtml(rows.slice(0, 12)) + (rows.length > 12 ? `<p class="muted" style="margin-top:8px">And ${plural(rows.length - 12, 'more district')}.</p>` : '') : '<p class="muted">No participants yet.</p>'; })()}</section>
-    <section class="panel"><div class="panel-head"><h2>Newest sign-ups</h2><a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a></div>
-      <div>${ps.slice(0, 5).map(p => `<div class="rowi"><div class="grow"><h3>${esc(p.name)} ${sampleChip(p)}</h3><p>${esc(p.regNo)}, Class ${esc(p.klass)}, ${esc(placeOf(p))}</p></div><small class="muted">${fmtDate(p.createdAt)}</small></div>`).join('') || '<p class="empty">Nobody has registered yet.</p>'}</div></section>`;
-};
+/* the Overview page is in 07a-charts.js, with its charts */
 
 /* ---------- participants ---------- */
 function selectDialog(ids, after) {
@@ -5490,6 +5499,7 @@ function personDialog(p, after) {
       <dt>Class</dt><dd>Class ${esc(p.klass)} (${esc(p.category)})</dd><dt>Division</dt><dd>${esc(p.region || 'Not given')}</dd><dt>District</dt><dd>${esc(p.district || 'Not chosen yet')}</dd><dt>Date of birth</dt><dd>${esc(fmtDay(p.dob) || 'Not given')}</dd><dt>Registered</dt><dd>${fmtDateTime(p.createdAt)}</dd>
       <dt>Selected for</dt><dd>${(p.selected || []).map(s => esc(s.round)).join(', ') || 'Nothing yet'}</dd>
       <dt>Login</dt><dd id="pd-login"></dd>
+      ${full && p.ref ? `<dt>Referred by</dt><dd>${esc((Store.ambassadors().find(a => a.code === p.ref) || { name: 'An ambassador who was removed' }).name)} <small class="muted">(${esc(p.ref)})</small></dd>` : ''}
       ${full ? '<dt>Fees</dt><dd id="pd-fee"></dd>' : ''}
       <dt>Admit card</dt><dd id="pd-rule"></dd>
       <dt>Attendance</dt><dd id="pd-att"></dd>
@@ -6257,6 +6267,146 @@ ADMIN['admin-site'] = main => {
   if (!CLOUD) main.appendChild(reset);
 };
 
+/* ---------- charts for the admin portal ----------
+   Plain SVG and HTML, no library. The colours are a fixed list, given out in order and checked for colour-blind readers
+   (blue, orange, teal, amber, violet); payment states use their own four (green, amber, red, grey) and always carry a word.
+   Every number a chart shows is also written beside it, so nothing is told by colour alone. */
+const CH = ['#2f6db8', '#f47230', '#00a88f', '#f2a600', '#6a4ce2'], CH_STATE = { good: '#0aac23', warn: '#fbb315', bad: '#dc3c3d', none: '#b9c6d8' };
+const chNum = n => Number(n).toLocaleString('en-US');
+const chNone = '<p class="muted">Nothing to show yet.</p>';
+/* a ring cut into parts, with a sliver of the surface between them; the list beside it has each name, count and share */
+function donutHtml(parts, noun) {
+  const rows = parts.filter(p => p.n > 0), total = rows.reduce((n, p) => n + p.n, 0); if (!total) return chNone;
+  const R = 54, C = 2 * Math.PI * R; let at = 0;
+  const arcs = rows.map((p, i) => { const len = p.n / total * C, draw = Math.max(0.5, len - (rows.length > 1 ? 2 : 0)), a = `<circle class="dn-arc" data-i="${i}" r="${R}" cx="70" cy="70" fill="none" stroke="${p.color}" stroke-width="15" stroke-dasharray="${draw.toFixed(2)} ${(C - draw).toFixed(2)}" stroke-dashoffset="${(-at).toFixed(2)}"/>`; at += len; return a; }).join('');
+  return `<div class="dn"><svg viewBox="0 0 140 140" role="img" aria-label="${esc(rows.map(p => `${p.label}: ${p.n}`).join(', '))}"><g transform="rotate(-90 70 70)">${arcs}</g><text x="70" y="69" text-anchor="middle" class="dn-n">${chNum(total)}</text><text x="70" y="87" text-anchor="middle" class="dn-l">${esc(noun)}</text></svg>
+    <ul class="dn-key">${rows.map((p, i) => `<li data-i="${i}" data-n="${chNum(p.n)}" data-l="${esc(p.label)}"><i style="background:${p.color}"></i><span>${esc(p.label)}</span><b>${chNum(p.n)}</b><small>${Math.round(p.n / total * 100)}%</small></li>`).join('')}</ul></div>`;
+}
+/* bars lying down, longest first or in the order given: one hue, because they measure one thing */
+function hbarsHtml(rows, color = CH[0]) {
+  const max = Math.max(1, ...rows.map(r => r[1])); if (!rows.some(r => r[1] > 0)) return chNone;
+  return `<div class="hb">${rows.map(([l, n], i) => `<div class="hb-row" style="--i:${i}"><span>${esc(l)}</span><div class="hb-track"><i style="width:${(n / max * 100).toFixed(1)}%;background:${color}"></i></div><b>${chNum(n)}</b></div>`).join('')}</div>`;
+}
+/* standing bars for a short run of steps (the classes), each with its count on top */
+function colsHtml(rows, color = CH[2]) {
+  const max = Math.max(1, ...rows.map(r => r[1])); if (!rows.some(r => r[1] > 0)) return chNone;
+  return `<div class="cols" role="img" aria-label="${esc(rows.map(r => `${r[0]}: ${r[1]}`).join(', '))}">${rows.map(([l, n], i) => `<div class="col" style="--i:${i}"><b>${n ? chNum(n) : ''}</b><i style="height:${(n / max * 100).toFixed(1)}%;background:${color}"></i><span>${esc(l)}</span></div>`).join('')}</div>`;
+}
+/* one line that only climbs: every account made so far, day by day. The pointer shows any day's figure. */
+function lineHtml(days) {
+  if (days.length < 2) return '<p class="muted">The line appears once sign-ups cover more than one day.</p>';
+  const W = 640, H = 230, L = 44, Rr = 52, T = 14, B = 28, end = days[days.length - 1].n, pow = Math.pow(10, Math.floor(Math.log10(Math.max(1, end)))), top = [1, 2, 4, 5, 10].map(m => m * pow).find(v => v >= end) || end;
+  const x = i => L + (W - L - Rr) * i / (days.length - 1), y = v => T + (H - T - B) * (1 - v / top), path = days.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.n).toFixed(1)}`).join(' '), last = days.length - 1;
+  return `<div class="ln" data-pts="${esc(JSON.stringify(days.map(p => [p.day, p.n, p.add])))}" data-box="${[W, H, L, Rr, T, B, top].join(',')}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Accounts made: ${days[0].n} on ${esc(days[0].day)}, rising to ${end} on ${esc(days[last].day)}">
+    <defs><linearGradient id="ln-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${CH[0]}" stop-opacity=".3"/><stop offset="1" stop-color="${CH[0]}" stop-opacity="0"/></linearGradient></defs>
+    ${[0, top / 2, top].map(t => `<line class="ln-grid" x1="${L}" x2="${W - Rr}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/><text class="ln-tick" x="${L - 8}" y="${(y(t) + 4).toFixed(1)}" text-anchor="end">${chNum(Math.round(t))}</text>`).join('')}
+    <path class="ln-area" d="${path} L${x(last).toFixed(1)},${y(0)} L${x(0)},${y(0)} Z" fill="url(#ln-g)"/><path class="ln-line" d="${path}" fill="none" stroke="${CH[0]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" pathLength="1"/>
+    <circle cx="${x(last).toFixed(1)}" cy="${y(end).toFixed(1)}" r="4.5" fill="${CH[0]}" stroke="#fff" stroke-width="2"/><text class="ln-end" x="${(x(last) + 9).toFixed(1)}" y="${(y(end) + 5).toFixed(1)}">${chNum(end)}</text>
+    <text class="ln-tick" x="${L}" y="${H - 7}">${esc(days[0].day)}</text><text class="ln-tick" x="${W - Rr}" y="${H - 7}" text-anchor="end">${esc(days[last].day)}</text>
+    <g class="ln-hover" visibility="hidden"><line class="ln-cross" y1="${T}" y2="${H - B}"/><circle r="5" fill="${CH[0]}" stroke="#fff" stroke-width="2"/></g></svg><div class="ln-tip" hidden></div></div>`;
+}
+/* what the pointer does on the charts, and the numbers that count up when the page opens */
+function chartsLive(root) {
+  root.querySelectorAll('.dn').forEach(dn => {
+    const n = dn.querySelector('.dn-n'), l = dn.querySelector('.dn-l'), was = [n.textContent, l.textContent];
+    const hot = i => { dn.querySelectorAll('[data-i]').forEach(el => el.classList.toggle('hot', i !== null && el.dataset.i === i)); const li = i === null ? null : dn.querySelector(`li[data-i="${i}"]`); n.textContent = li ? li.dataset.n : was[0]; l.textContent = li ? li.dataset.l.slice(0, 18) : was[1]; };
+    dn.addEventListener('pointerover', e => { const el = e.target.closest('[data-i]'); hot(el ? el.dataset.i : null); }); dn.addEventListener('pointerleave', () => hot(null));
+  });
+  root.querySelectorAll('.ln').forEach(ln => {
+    const pts = JSON.parse(ln.dataset.pts), [W, H, L, Rr, T, B, top] = ln.dataset.box.split(',').map(Number), svg = ln.querySelector('svg'), g = ln.querySelector('.ln-hover'), tip = ln.querySelector('.ln-tip');
+    const show = e => { const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W, i = Math.max(0, Math.min(pts.length - 1, Math.round((px - L) / (W - L - Rr) * (pts.length - 1)))), X = L + (W - L - Rr) * i / (pts.length - 1), Y = T + (H - T - B) * (1 - pts[i][1] / top);
+      g.setAttribute('visibility', 'visible'); g.querySelector('line').setAttribute('x1', X); g.querySelector('line').setAttribute('x2', X); g.querySelector('circle').setAttribute('cx', X); g.querySelector('circle').setAttribute('cy', Y);
+      tip.hidden = false; tip.innerHTML = `<b>${chNum(pts[i][1])}</b> accounts by ${esc(pts[i][0])}<small>${pts[i][2] ? '+' + chNum(pts[i][2]) + ' that day' : 'none that day'}</small>`; tip.style.left = Math.max(70, Math.min(r.width - 70, X / W * r.width)) + 'px'; tip.style.top = Y / H * r.height + 'px'; };
+    svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show); svg.addEventListener('pointerleave', () => { g.setAttribute('visibility', 'hidden'); tip.hidden = true; });
+  });
+  const ups = [...root.querySelectorAll('[data-count]')]; if (!ups.length) return;
+  if (reducedMotion()) { ups.forEach(el => { el.textContent = chNum(+el.dataset.count); }); return; }
+  const t0 = performance.now(), tick = now => { const p = Math.min(1, (now - t0) / 800), e = 1 - Math.pow(1 - p, 3); ups.forEach(el => { if (el.isConnected) el.textContent = chNum(Math.round(+el.dataset.count * e)); }); if (p < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+/* accounts made so far, day by day, for the last three months at most */
+function signupDays(ps) {
+  const key = d => { const x = new Date(d); return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); }, per = {}; ps.forEach(p => { const k = key(p.createdAt); if (!isNaN(k)) per[k] = (per[k] || 0) + 1; });
+  const all = Object.keys(per).map(Number).sort((a, b) => a - b); if (!all.length) return [];
+  const today = key(Date.now()), from = Math.max(all[0], today - 89 * 864e5), out = []; let n = all.filter(k => k < from).reduce((s, k) => s + per[k], 0);
+  for (let d = from; d <= today + 36e5; d += 864e5) { const k = key(d + 432e5), add = per[k] || 0; n += add; out.push({ day: new Date(k).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), n, add }); }
+  return out;
+}
+
+/* ---------- the Overview: the olympiad at a glance ---------- */
+ADMIN.admin = main => {
+  const ps = Store.participants(), full = isMain(), s = Store.db.settings, next = Store.nextEvent(), live = Store.all('exams').filter(e => Store.examState(e) === 'live').length;
+  const steps = setupSteps(), doneN = steps.filter(x => x.done).length, week = ps.filter(p => Date.now() - new Date(p.createdAt) < 7 * 864e5).length;
+  const pay = p => Store.payState(p, 'regional'), paid = ps.filter(p => pay(p) === 'paid').length, pending = ps.filter(p => pay(p) === 'pending').length, refused = ps.filter(p => pay(p) === 'rejected').length, owing = ps.filter(p => pay(p) === 'none' && Store.feeFor(p, 'regional') > 0).length;
+  const cas = full ? Store.ambassadors() : [], brought = {}; ps.forEach(p => { if (p.ref) brought[p.ref] = (brought[p.ref] || 0) + 1; });
+  const venue = Store.cardDistricts(), inPerson = ps.filter(p => p.district && venue.includes(p.district)).length, noDist = ps.filter(p => !p.district).length;
+  const tiles = [['Participants', ps.length, week ? `+${chNum(week)} in the last 7 days` : 'none in the last 7 days', 'people', 0], ['Selected', ps.filter(p => (p.selected || []).length).length, 'for a later round', 'trophy', 2]];
+  if (full && s.feesOn) tiles.push(['Regional fees paid', paid, pending ? `${chNum(pending)} waiting to be checked` : 'none waiting', 'wallet', 3]);
+  tiles.push(['Exams open now', live, live ? 'students can sit them' : 'none right now', 'edit', 4], ['Notices', Store.all('notices').length, 'on the website', 'page', 1]);
+  if (full) tiles.push(['Campus ambassadors', cas.length, `${chNum(Object.values(brought).reduce((a, b) => a + b, 0))} students brought in`, 'people', 2]);
+  const districts = countBy(ps.map(p => ({ district: p.district || 'Not chosen yet' })), 'district').sort((a, b) => b[1] - a[1]);
+  let pn = 0; const panel = (title, body, extra = '', wide = false) => `<section class="panel${wide ? ' wide' : ''}" style="--n:${pn++}"><div class="panel-head"><h2>${title}</h2>${extra}</div>${body}</section>`;
+  main.innerHTML = `
+    ${doneN === steps.length ? '' : `<section class="panel"><div class="panel-head"><h2>Set up your site</h2><b>${doneN} of ${steps.length} done</b></div>
+      <div class="meter" role="img" aria-label="${doneN} of ${steps.length} setup steps done"><i style="width:${Math.round(doneN / steps.length * 100)}%"></i></div>
+      <div>${steps.map(x => `<div class="rowi todo ${x.done ? 'done' : ''}"><span class="tick ${x.done ? 'on' : ''}">${icon('check', 18)}</span><div class="grow"><h3>${x.title}</h3>${x.done ? '' : `<p>${x.why}</p>`}</div>${x.done ? '' : `<a class="btn btn-ocean btn-sm" href="${x.href}">${x.go}</a>`}</div>`).join('')}</div></section>`}
+    <div class="kpis">${tiles.map(([label, n, note, ic, hue], i) => `<div class="kpi" style="--hue:${CH[hue]};--i:${i}"><span class="kpi-ic">${icon(ic, 20)}</span><span class="kpi-l">${label}</span><b data-count="${n}">0</b><small>${note}</small></div>`).join('')}</div>
+    <div class="dash-grid">
+      ${panel('Accounts made', lineHtml(signupDays(ps)), `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`, true)}
+      ${panel('By category', donutHtml(countBy(ps, 'category', ['Junior', 'Secondary', 'Higher secondary']).map(([label, n], i) => ({ label, n, color: CH[i] })), 'students'))}
+      ${panel('By class', colsHtml([6, 7, 8, 9, 10, 11, 12].map(k => ['Class ' + k, ps.filter(p => +p.klass === k).length])))}
+      ${panel('By division', hbarsHtml(countBy(ps, 'region', DIVISIONS).sort((a, b) => b[1] - a[1])))}
+      ${panel('Top districts', districts.length ? hbarsHtml(districts.slice(0, 8), CH[4]) + (districts.length > 8 ? `<p class="muted">And ${plural(districts.length - 8, 'more district')}.</p>` : '') : chNone)}
+      ${venue.length ? panel('Regional round', donutHtml([{ label: 'In person, with an admit card', n: inPerson, color: CH[0] }, { label: 'E-Regional, online', n: ps.length - inPerson - noDist, color: CH[1] }, { label: 'District not chosen', n: noDist, color: CH_STATE.none }], 'students')) : ''}
+      ${full && s.feesOn ? panel('Regional fees', donutHtml([{ label: 'Paid', n: paid, color: CH_STATE.good }, { label: 'Waiting to be checked', n: pending, color: CH_STATE.warn }, { label: 'Not accepted', n: refused, color: CH_STATE.bad }, { label: 'Not paid yet', n: owing, color: CH_STATE.none }], 'students'), `<a class="btn btn-quiet btn-sm" href="#admin-pay">Payments</a>`) : ''}
+      ${full ? panel('Top campus ambassadors', cas.length ? hbarsHtml(cas.map(a => [a.name, brought[a.code] || 0]).sort((a, b) => b[1] - a[1]).slice(0, 6), CH[2]) : '<p class="muted">No ambassadors yet.</p>', `<a class="btn btn-quiet btn-sm" href="#admin-ca">Ambassadors</a>`) : ''}
+      ${panel('Next date', next ? `<p><b>${esc(next.label)}</b> ${sampleChip(next)}<br><span class="muted">${fmtDateTime(next.at)}, in ${shortSpan(new Date(next.at) - Date.now()).replace(/ \d+m \d+s$/, '')}. The public countdown points at this date.</span></p>` : '<p class="muted">No upcoming date is set, so the countdown page is empty.</p>', `<a class="btn btn-quiet btn-sm" href="#admin-dates">Change dates</a>`)}
+      ${panel('Newest sign-ups', `<div>${ps.slice(0, 5).map(p => `<div class="rowi"><div class="grow"><h3>${esc(p.name)} ${sampleChip(p)}</h3><p>${esc(p.regNo)}, Class ${esc(p.klass)}, ${esc(placeOf(p))}</p></div><small class="muted">${fmtDate(p.createdAt)}</small></div>`).join('') || '<p class="empty">Nobody has registered yet.</p>'}</div>`, `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`)}
+    </div>`;
+  chartsLive(main);
+};
+
+/* ---------- campus ambassadors: who they are, their codes, and who they brought (main admins only) ---------- */
+ADMIN['admin-ca'] = main => {
+  const fields = [{ key: 'name', label: 'Name', required: true }, { key: 'phone', label: 'Phone', placeholder: '01XXXXXXXXX' }, { key: 'email', label: 'Email', type: 'email' }, { key: 'college', label: 'College' }];
+  const link = code => `${SEO.origin || location.origin}/register/?ref=${encodeURIComponent(code)}`;
+  const paidP = p => Store.payState(p, 'regional') === 'paid' || Store.payState(p, 'national') === 'paid';
+  const draw = () => {
+    const by = {}; Store.participants().forEach(p => { if (p.ref) (by[p.ref] = by[p.ref] || []).push(p); });
+    const rows = Store.ambassadors().map(a => ({ a, got: by[a.code] || [] })).sort((x, y) => y.got.length - x.got.length || y.got.filter(paidP).length - x.got.filter(paidP).length || x.a.name.localeCompare(y.a.name));
+    const total = rows.reduce((n, x) => n + x.got.length, 0), max = Math.max(1, ...rows.map(x => x.got.length)), fees = Store.db.settings.feesOn;
+    main.innerHTML = `<section class="panel"><div class="panel-head"><h2>Campus ambassadors</h2><span class="btnrow"><button type="button" class="btn btn-ocean btn-sm" id="ca-add">${icon('plus', 18)} Add an ambassador</button>${rows.length ? `<button type="button" class="btn btn-quiet btn-sm" id="ca-csv">${icon('download', 18)} Download the ranking</button>` : ''}</span></div>
+      <p class="muted">Each ambassador gets a referral code. A student types it on the registration form, or opens the ambassador's link, which fills it in. The student is then counted for that ambassador. ${plural(rows.length, 'ambassador')}, ${plural(total, 'student')} brought in. Ranked by students registered.</p>
+      <div class="ca-list">${rows.map((x, i) => `<div class="rowi ca-row"><span class="rank r${i + 1}">${i + 1}</span><div class="grow"><h3>${esc(x.a.name)}</h3><p>${esc([x.a.college, x.a.phone, x.a.email].filter(Boolean).join(', ') || 'No contact details')}</p>
+          <div class="ca-code"><code>${esc(x.a.code)}</code><button type="button" class="btn btn-quiet btn-sm" data-copy="${esc(x.a.code)}">Copy code</button><button type="button" class="btn btn-quiet btn-sm" data-copy="${esc(link(x.a.code))}">Copy link</button></div>
+          <div class="hb-track ca-bar"><i style="width:${(x.got.length / max * 100).toFixed(1)}%;background:${CH[2]}"></i></div></div>
+        <div class="ca-n"><b>${chNum(x.got.length)}</b><small>registered</small>${fees ? `<span>${chNum(x.got.filter(paidP).length)} paid</span>` : ''}</div>
+        <div class="acts"><button type="button" class="btn btn-quiet btn-sm" data-see="${x.a.id}">Students</button><button type="button" class="mini" data-edit="${x.a.id}" aria-label="Edit ${esc(x.a.name)}">${icon('edit', 18)}</button><button type="button" class="mini del" data-del="${x.a.id}" aria-label="Remove ${esc(x.a.name)}">${icon('trash', 18)}</button></div></div>`).join('') || '<p class="empty">No ambassadors yet. Add the first one.</p>'}</div></section>`;
+    $('#ca-add', main).onclick = async () => { const v = await formDialog({ title: 'Add a campus ambassador', submit: 'Add and make a code', fields }); if (!v) return;
+      busy(null, async () => { try { const a = await Store.addAmbassador(v); draw(); toast(`${a.name} added. The code is ${a.code}`, 'good'); } catch (e) { toast(e.message, 'bad'); } }); };
+    const csv = $('#ca-csv', main); if (csv) csv.onclick = () => { const q = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
+      saveAndTell('BGeO-campus-ambassadors.csv', new Blob(['\ufeff' + [['Rank', 'Name', 'College', 'Phone', 'Email', 'Code', 'Link', 'Registered', 'Paid'].map(q).join(',')].concat(rows.map((x, i) => [i + 1, x.a.name, x.a.college, x.a.phone, x.a.email, x.a.code, link(x.a.code), x.got.length, x.got.filter(paidP).length].map(q).join(','))).join('\r\n')], { type: 'text/csv;charset=utf-8' })); };
+    main.querySelectorAll('[data-copy]').forEach(b => { b.onclick = async () => { toast(await copyText(b.dataset.copy) ? 'Copied' : 'Could not copy: ' + b.dataset.copy, 'good'); }; });
+    main.querySelectorAll('[data-see]').forEach(b => { b.onclick = () => { const x = rows.find(r => r.a.id === b.dataset.see);
+      openDialog({ title: `${x.a.name}: ${plural(x.got.length, 'student')}`, html: `<p class="muted">Registered with the code ${esc(x.a.code)}.</p>${x.got.length ? `<div class="tablewrap"><table style="min-width:0"><thead><tr><th>Name</th><th>Registration no.</th><th>Institution</th><th>Registered</th>${fees ? '<th>Fee</th>' : ''}</tr></thead><tbody>${x.got.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.regNo)}</td><td>${esc(p.institution || '')}<br><small class="muted">${esc(placeOf(p))}</small></td><td>${fmtDate(p.createdAt)}</td>${fees ? `<td>${paidP(p) ? 'Paid' : 'Not paid'}</td>` : ''}</tr>`).join('')}</tbody></table></div>` : '<p class="empty">Nobody has registered with this code yet.</p>'}<div class="dlg-actions"><button type="button" class="btn btn-ocean btn-sm" data-close>Close</button></div>` }); }; });
+    main.querySelectorAll('[data-edit]').forEach(b => { b.onclick = async () => { const a = Store.ambassadors().find(r => r.id === b.dataset.edit), v = await formDialog({ title: `Edit ${a.name}`, submit: 'Save', fields, values: { name: a.name, phone: a.phone, email: a.email, college: a.college } }); if (v) busy(null, async () => { try { await Store.editAmbassador(a.id, v); draw(); toast('Saved', 'good'); } catch (e) { toast(e.message, 'bad'); } }); }; });
+    main.querySelectorAll('[data-del]').forEach(b => { b.onclick = async () => { const x = rows.find(r => r.a.id === b.dataset.del);
+      if (await confirmDialog(`Remove ${x.a.name} from the ambassadors? The code ${x.a.code} stops working for new students.${x.got.length ? ` The ${plural(x.got.length, 'student')} already registered with it keep their accounts.` : ''}`, 'Remove', true)) busy(null, async () => { try { await Store.removeAmbassador(x.a.id); draw(); } catch (e) { toast(e.message, 'bad'); } }); }; });
+  };
+  draw();
+};
+
+/* ---------- pulled past its end, the admin page gives a little and springs back ---------- */
+{ let pull = 0, timer = 0;
+  window.addEventListener('wheel', e => {
+    const m = document.getElementById('adm-main'); if (!m || reducedMotion()) return;
+    const atTop = window.scrollY <= 0, atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1;
+    if (!((atTop && e.deltaY < 0) || (atEnd && e.deltaY > 0))) return;
+    pull = Math.max(-26, Math.min(26, pull - e.deltaY * 0.06)); m.classList.add('pulling'); m.style.setProperty('--pull', pull.toFixed(1) + 'px');
+    clearTimeout(timer); timer = setTimeout(() => { pull = 0; m.classList.remove('pulling'); m.style.setProperty('--pull', '0px'); }, 110);
+  }, { passive: true });
+}
+
 /* ---------- the guide: a tiger who rests in a corner of the site and helps people who are stuck ----------
    He is the organisers' own figure, now in a lungi with a gamcha over his shoulder (media/tiger3-*.webp: body, upper arm, forearm,
    gamcha, head and eyelids, cut from one picture by work/tiger/cut3.py so that he can move; and wup, wfore: his arm raised in a wave,
@@ -6813,8 +6963,7 @@ async function boot() {
     drawn = true; if (intro) intro.cancel();
     const to = routeName(), from = lastRoute; lastRoute = to; clearTimeout(swapT);
     const inDash = n => isDashRoute(n) && !!Store.me();
-    if (reducedMotion() || isAdminRoute(to) || (inDash(to) && inDash(from))) { Sound.play('tap'); render(); return; }
-    Sound.play('wave'); pageWave(); swapT = setTimeout(render, WAVE_SWAP);
+    Sound.play('tap'); render();   // no wave across the screen any more: the page simply opens
   };
   if (!PATHS) window.addEventListener('hashchange', onRoute);
   /* With a mouse: a soft light follows the pointer across cards, and the hero's lettering and globe lean a little toward it.
