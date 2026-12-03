@@ -5091,19 +5091,20 @@ DASH.dashboard = () => {
     if (cardLocked(u, kind)) { const st = Store.payState(u, kind); return `<div class="cardbox paylock"><div><h3>${title} ${st === 'pending' ? '<span class="chip chip-soon">Payment being checked</span>' : '<span class="chip chip-due">Fee not paid</span>'}</h3>
       <p class="muted">${st === 'pending' ? 'The organisers are checking your payment. This card unlocks when they approve it.' : st === 'rejected' ? 'Your payment was not accepted. Send the details again to unlock this card.' : `Pay the ${roundName(kind)} fee of ${taka(Store.feeFor(u, kind))} to unlock this card.`}</p></div>
       <div><a class="btn ${st === 'pending' ? 'btn-quiet' : 'btn-ocean'}" href="#dashboard-pay">${icon('wallet', 18)} ${st === 'pending' ? 'See my payment' : kind === 'national' ? 'Register for the National round' : 'Pay the fee'}</a></div></div>`; }
-    return `<div class="cardbox"><div><h3>${title}</h3><p class="muted">${note}</p></div><div class="cardprev" id="${id}"></div>
-    <div class="btnrow"><button type="button" class="btn btn-ocean" id="${id}-pdf">${icon('download', 18)} Download PDF</button></div></div>`; };
+    /* no picture of the card on the page: a line saying which card it is, and the button that downloads it */
+    return `<div class="cardbox cardrow"><span class="cardrow-ic" aria-hidden="true">${icon('page', 22)}</span><div class="grow"><h3>${title}</h3><p class="muted">${note}</p></div>
+    <button type="button" class="btn btn-ocean" id="${id}-pdf">${icon('download', 18)} Download PDF</button></div>`; };
   return {
     html: `<div class="wrap">
       <div class="pagehead dash-head"><header class="acct-head">
         <span class="avatar avatar-lg" aria-hidden="true">${esc(initials(u.name))}</span>
-        <div class="acct-who"><h1>${esc(u.name)}</h1><p>Registration number ${esc(u.regNo)}, ${esc(u.category)}, Class ${esc(u.klass)}, ${esc(placeOf(u))}</p>
+        <div class="acct-who"><h1>${esc(u.name)}</h1><p><span class="who-reg">Registration number ${esc(u.regNo)}</span><span class="who-sep">, </span><span class="who-rest">${esc(u.category)}, Class ${esc(u.klass)}, ${esc(placeOf(u))}</span></p>
           <div class="chips"><span class="chip chip-live">${icon('check', 14)} Registered</span>${(u.selected || []).map(x => `<span class="chip chip-soon">Selected: ${esc(x.round)}</span>`).join('')}${Store.all('attendance').filter(a => a.userId === u.id).map(a => `<span class="chip chip-live">Present: ${esc(a.session)}</span>`).join('')}</div></div>
       </header>
       <div class="dash-facts">
-        <a href="#countdown"><small>Next date</small><b>${ev ? esc(ev.label) : 'To be announced'}</b><span>${ev ? fmtDateTime(ev.at) : 'Watch Notices'}</span></a>
+        <a href="#countdown"><small>Next date</small><b>${ev ? esc(ev.label) : 'To be announced'}</b><span${ev ? ' class="keep"' : ''}>${ev ? fmtDateTime(ev.at) : 'Watch Notices'}</span></a>
         ${track === 'venue' ? `<a href="#dashboard"><small>Regional round</small><b>In person</b><span>At the venue, with your admit card</span></a>`
-          : `<a href="#eregional"><small>E-Regional round</small><b>${!ex ? 'Not scheduled yet' : exDone ? 'Handed in' : exState === 'live' ? 'Open now' : exState === 'soon' ? 'Opens ' + fmtDate(ex.opensAt) : 'Closed'}</b><span>${exDone ? `Your score: ${exDone.score} of ${ex.questions.length}` : 'The online exam, in its own portal'}</span></a>`}
+          : `<a href="#eregional"><small>E-Regional round</small><b>${!ex ? 'Not scheduled yet' : exDone ? 'Handed in' : exState === 'live' ? 'Open now' : exState === 'soon' ? 'Opens ' + fmtDate(ex.opensAt) : 'Closed'}</b><span${exDone ? ' class="keep"' : ''}>${exDone ? `Your score: ${exDone.score} of ${ex.questions.length}` : 'The online exam, in its own portal'}</span></a>`}
         <a href="#dashboard-resources"><small>Resources</small><b>${plural(Store.all('resources').length, 'item')}</b><span>Notes, papers and reading</span></a>
       </div></div>
       ${progressHtml(u)}
@@ -5126,10 +5127,9 @@ DASH.dashboard = () => {
     </div>`,
     mount(v) {
       const show = (id, kind, file) => {
-        const holder = $('#' + id, v); if (!holder) return;
-        const paint = () => { holder.innerHTML = ''; holder.appendChild(drawCard(u, kind)); };
-        paint(); cardReady().then(() => { if (holder.isConnected) paint(); });   // drawn again once the card's typeface and the logo have loaded
-        $('#' + id + '-pdf', v).onclick = e => busy(e.currentTarget, async () => saveAndTell(file + '.pdf', await cardPdf(u, kind)));
+        const btn = $('#' + id + '-pdf', v); if (!btn) return;
+        btn.card = () => drawCard(u, kind);   // the card as the file will show it; the tests look at it
+        btn.onclick = e => busy(e.currentTarget, async () => { await cardReady(); await saveAndTell(file + '.pdf', await cardPdf(u, kind)); });   // the card's typeface and the logo are loaded before the file is made
       };
       const pd = $('#pick-district', v);
       if (pd) pd.addEventListener('submit', e => {

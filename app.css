@@ -1399,3 +1399,42 @@ dialog.dlg{overscroll-behavior:contain}
 @media(pointer:coarse){.foot-legal a{min-width:44px;justify-content:center}.btn-sm{min-width:44px}.dash-tabs a,.adm-nav a,.adm-side-foot a,.due-go,.nextstrip{min-height:44px}}
 @media(pointer:coarse){.kv dd a{display:inline-flex;align-items:center;min-height:44px}.sitemap a{display:flex;align-items:center;min-height:44px;padding-block:0}.adm-menu{min-width:44px}}
 
+/* ---------- the dashboard: an admit card is a line and a download button, with no picture of the card ---------- */
+.cardrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px;border:1px solid var(--line);border-radius:18px;background:#f7faff}
+.cardrow-ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-content:center;color:#fff;background:linear-gradient(135deg,#0b3d8f,#2f6db8)}
+.cardrow .grow{flex:1;min-width:170px}
+.cardrow h3{font-size:1.06rem}
+/* ---------- the dashboard on a phone: all four tabs in view, a short header, tighter cards ---------- */
+@media(max-width:700px){
+  .dash-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px;overflow:visible}
+  .dash-tabs a{flex-direction:column;justify-content:center;gap:3px;min-height:54px;padding:6px 2px;font-size:.76rem;line-height:1.15;text-align:center;white-space:normal}
+  .dash-head .acct-head{padding:4px 0 14px;gap:10px 12px;align-items:start}
+  .dash-head .avatar-lg{width:50px;height:50px;font-size:1.1rem}
+  .dash-head h1{font-size:1.45rem;line-height:1.15}
+  .dash-head .who-sep{display:none}
+  .dash-head .who-reg,.dash-head .who-rest{display:block}
+  .dash-head .who-reg{font-weight:600;color:#fff;font-size:.98rem}
+  .dash-head .who-rest{font-size:.9rem;line-height:1.4}
+  .dash-head .acct-who p{margin-top:4px}
+  .dash-head .chips{margin-top:8px}
+  .cardrow .grow{min-width:0}
+  .dash-top .btn{white-space:nowrap}
+  .dash-facts{gap:0;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.16);background:rgba(3,25,70,.5)}
+  .dash-head .dash-facts a,.dash-facts a{grid-template-columns:auto minmax(0,1fr);align-items:baseline;column-gap:14px;padding:12px 14px;border:0;border-radius:0;background:none;border-top:1px solid rgba(255,255,255,.1);min-height:44px}
+  .dash-facts a:first-child{border-top:0}
+  .dash-facts small{font-size:.82rem}
+  .dash-facts b{font-size:.98rem;text-align:right;overflow-wrap:anywhere}
+  .dash-facts span{display:none}
+  .dash-facts small{grid-row:1 / span 2;align-self:center}
+  .dash-facts span.keep{display:block;grid-column:2;text-align:right;font-size:.82rem;color:#a9c0e4}
+  .acct-grid,.acct-main,.acct-side{gap:12px}
+  .acct-grid .sheet,.path{padding:16px;border-radius:18px}
+  .path{margin-bottom:12px}
+  .pg-steps{margin-top:14px}
+  .pg-step{grid-template-columns:42px minmax(0,1fr) auto;padding-bottom:12px}
+  .pg-dot{width:42px;height:42px;font-size:.98rem}
+  .pg-step::before{top:42px;left:19px;height:calc(100% - 42px)}
+  .cardrow .btn,.paylock .btn{width:100%;justify-content:center}
+}
+@media(max-width:350px){.dash-top{padding:0 10px;gap:6px}.dash-top .sp{gap:6px}.dash-top .brand img{height:34px}.dash-top .btn{padding:0 9px;min-width:44px;font-size:.84rem}}
+
