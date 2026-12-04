@@ -7,140 +7,158 @@
 <title>Test: a live 3D Earth</title>
 <style>
 html,body{margin:0;height:100%;background:#030d2b;color:#eaf2ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;overscroll-behavior:none}
-#stage{position:fixed;inset:0;background:radial-gradient(60% 55% at 50% 50%,rgba(30,120,200,.20),rgba(4,18,56,0) 70%),linear-gradient(165deg,#020a22,#051a4a 55%,#0a3276)}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#c{touch-action:none;cursor:grab}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .tag,.hint{position:fixed;left:0;right:0;text-align:center;pointer-events:none}
-.tag{top:max(14px,env(safe-area-inset-top));font-size:13px;opacity:.6}
-.hint{bottom:max(22px,env(safe-area-inset-bottom));font-size:15px;opacity:.9;transition:opacity .8s}
+.tag{top:max(14px,env(safe-area-inset-top));font-size:13px;opacity:.55}
+.hint{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 54px);font-size:15px;opacity:.9;transition:opacity .8s;padding:0 18px}
 .hint.off{opacity:0}
-#bd{position:fixed;left:0;top:0;font-size:13px;font-weight:600;letter-spacing:.01em;color:#eaffd0;text-shadow:0 1px 8px rgba(0,20,60,.9);pointer-events:none;opacity:0;white-space:nowrap;will-change:transform,opacity}
+.pin{position:fixed;left:0;top:0;pointer-events:none;opacity:0;white-space:nowrap;will-change:transform,opacity;text-shadow:0 1px 8px rgba(0,16,50,.95)}
+#bd{font-size:13px;font-weight:600;color:#f1ffe0}
+#ll{font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:.03em;color:#d9f4ff}
+#snd{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(190,230,255,.3);background:rgba(8,28,70,.5);color:#eaf2ff;font:inherit;font-size:14px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#snd:focus-visible{outline:2px solid #bfe9ff;outline-offset:2px}
 #fail{position:fixed;inset:0;display:none;place-content:center;text-align:center;padding:24px;font-size:17px}
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="stars" aria-hidden="true"></canvas><canvas id="c" aria-label="A 3D Earth made of tiles that lift where you point or touch"></canvas></div>
-<div id="bd" aria-hidden="true">Bangladesh</div>
+<canvas id="c" aria-label="A 3D Earth made of blocks that come loose where you point or touch"></canvas>
+<div id="bd" class="pin" aria-hidden="true">Bangladesh</div>
+<div id="ll" class="pin" aria-hidden="true"></div>
 <div class="tag">Test page: live 3D Earth (not part of the site yet)</div>
-<div class="hint" id="hint">Move over the Earth, or touch and drag it</div>
+<div class="hint" id="hint">Brush across the Earth. Tap it for a burst. Sound starts at your first tap.</div>
+<button id="snd" type="button" aria-pressed="true">Sound: on</button>
 <div id="fail">This browser cannot draw live 3D, so there is nothing to show on this test page.</div>
 <script>
-/* A test for the Bangladesh Geography Olympiad site: the Earth as a live 3D object built of tiles.
-   The Earth puts itself together, starting from Bangladesh. Each tile carries its own piece of the site's map of the
-   Earth. Where a mouse or a finger goes the tiles lift and lean apart and the light inside the Earth shows through,
-   then they settle back on springs; a click or a tap sends a ring around the globe. Land stands a little taller than sea.
-   Everything is drawn by this page itself (WebGL 2); the only file it loads is the site's own map of the Earth. */
+/* A test for the Bangladesh Geography Olympiad site: the Earth as a live 3D object built of blocks.
+   It first appears as a drawing in thin lines, then the blocks arrive, starting from Bangladesh. Each block wears its
+   own piece of the site's map of the Earth. A mouse or a finger knocks blocks loose: each one drifts out, tumbles and
+   cools at its own pace, and the light inside the Earth pours through the gaps. A tap bursts a patch of them outward.
+   The light is spread into a real glow after the picture is drawn, and every movement has a small sound.
+   Everything is made by this page itself (WebGL 2 and Web Audio); the only file it loads is the site's own map. */
 (() => {
   'use strict';
-  const cv = document.getElementById('c'), gl = cv.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true });
-  if (!gl) { document.getElementById('fail').style.display = 'grid'; return; }
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, small = Math.min(innerWidth, innerHeight) < 700, ROWS = small ? 34 : 46;
-  const prog = (vs, fs) => { const mk = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(sh)); return sh; };
+  const $ = id => document.getElementById(id), cv = $('c'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+  if (!gl) { $('fail').style.display = 'grid'; return; }
+  const qs = new URLSearchParams(location.search), still = matchMedia('(prefers-reduced-motion: reduce)').matches, coarse = matchMedia('(pointer: coarse)').matches;
+  const small = Math.min(innerWidth, innerHeight) < 700, ROWS = small ? 26 : 32, TIERS = [[2, 4], [1.5, 4], [1.25, 2], [1, 0]], lockQ = qs.has('q');
+  let tier = lockQ ? Math.max(0, Math.min(3, +qs.get('q') || 0)) : small ? 1 : 0;
+  const prog = (vs, fs) => { const mk = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, '#version 300 es\nprecision highp float;\n' + s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(sh), s.slice(0, 90)); return sh; };
     const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p)); return p; };
   const COMMON = `vec3 dir(float la, float lo){ return vec3(cos(la)*sin(lo), sin(la), cos(la)*cos(lo)); }
 vec3 rot(vec3 p, vec3 ax, float a){ float c=cos(a), s=sin(a); return p*c + cross(ax,p)*s + ax*dot(ax,p)*(1.-c); }
 float grown(float build, float delay){ float x=clamp((build-delay)/.26,0.,1.); return 1.-(1.-x)*(1.-x)*(1.-x); }`;
-  /* one tile: a block between two lines of latitude and two of longitude, from an inner to an outer radius */
-  const TILE = prog(`#version 300 es
-precision highp float;
-layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in vec4 aCell; layout(location=3) in vec3 aCol; layout(location=4) in vec4 aInfo; layout(location=5) in float aLift; layout(location=6) in float aDelay;
-uniform mat4 uProj; uniform mat3 uRot; uniform float uBuild, uCamZ;
-out vec3 vN; out vec3 vW; out vec3 vCol; out vec3 vInfo; out vec2 vUV;
+  const HASH = `float h21(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }`;
+  const CAM = `uniform mat4 uProj; uniform mat3 uRot; uniform float uCamZ, uBuild;`, FULL = `layout(location=0) in vec3 aP; void main(){ gl_Position=vec4(aP.xy,0.,1.); }`;
+  /* Every picture-drawing program writes its colour and, in the fourth channel, how much of it is light. Only light glows. */
+  /* one block: the piece of the Earth between two lines of latitude and two of longitude, with some thickness */
+  const TILE = prog(`layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in vec4 aCell; layout(location=3) in vec3 aCol; layout(location=4) in vec4 aInfo; layout(location=5) in vec4 aDynA; layout(location=6) in float aDelay; layout(location=7) in vec2 aDynB;
+${CAM} out vec3 vN; out vec3 vW; out vec3 vCol; out vec3 vInfo; out vec2 vUV; out vec2 vFace;
 ${COMMON}
 void main(){
-  float gap=.035, u=mix(gap,1.-gap,aPos.x), v=mix(gap,1.-gap,aPos.y);
+  float gap=.03, u=mix(gap,1.-gap,aPos.x), v=mix(gap,1.-gap,aPos.y);
   float la=aCell.x+v*aCell.z, lo=aCell.y+u*aCell.w, lc=aCell.x+.5*aCell.z, oc=aCell.y+.5*aCell.w;
-  vec3 c=dir(lc,oc), d=dir(la,lo);
-  float grow=grown(uBuild,aDelay), top=1.+aInfo.x*.03, th=.085;
-  vec3 rel=(d*(top-th+aPos.z*th)-c*top)*grow;
-  vec3 ax=normalize(cross(c, normalize(vec3(aInfo.y-.5,.6,aInfo.w-.5))));
-  float ang=aLift*(aInfo.w-.5)*1.8+(1.-grow)*(aInfo.y-.5)*5.;
-  rel=rot(rel,ax,ang);
-  vec3 pos=c*(top+aLift*.28+(1.-grow)*(.35+aInfo.y*.55))+rel;
-  vec3 east=vec3(cos(oc),0.,-sin(oc)), north=vec3(-sin(lc)*sin(oc),cos(lc),-sin(lc)*cos(oc));
-  vec3 n=rot(normalize(aNrm.z*d+aNrm.x*east+aNrm.y*north),ax,ang);
-  vec3 w=uRot*pos; vW=w; vN=uRot*n; vCol=aCol; vInfo=vec3(aPos.z,aLift,grow); vUV=vec2(lo/6.2831853+.5,.5-la/3.14159265);
+  vec3 c=dir(lc,oc), d=dir(la,lo), east=vec3(cos(oc),0.,-sin(oc)), north=vec3(-sin(lc)*sin(oc),cos(lc),-sin(lc)*cos(oc));
+  float grow=grown(uBuild,aDelay), away=1.-grow, top=1.+aInfo.x*.03, th=.09, mid=top-th*.5;
+  float tA=aDynA.y+away*(aInfo.y-.5)*4., tB=aDynA.z+away*(aInfo.w-.5)*4.;
+  vec3 rel=rot(rot((d*(top-th+aPos.z*th)-c*mid)*grow,east,tA),north,tB);                 // a block turns about its own middle
+  vec3 pos=c*(mid+aDynA.x+away*(.3+aInfo.y*.5))+east*aDynB.x+north*aDynB.y+rel;
+  vec3 n=rot(rot(normalize(aNrm.z*d+aNrm.x*east+aNrm.y*north),east,tA),north,tB);
+  vec3 w=uRot*pos; vW=w; vN=uRot*n; vCol=aCol; vInfo=vec3(aPos.z,aDynA.w,grow); vUV=vec2(lo/6.2831853+.5,.5-la/3.14159265); vFace=aPos.xy;
   gl_Position=uProj*vec4(w.x,w.y,w.z-uCamZ,1.);
-}`, `#version 300 es
-precision highp float;
-in vec3 vN; in vec3 vW; in vec3 vCol; in vec3 vInfo; in vec2 vUV; uniform sampler2D uMap; uniform float uCamZ, uT, uHasMap; out vec4 o;
+}`, `in vec3 vN; in vec3 vW; in vec3 vCol; in vec3 vInfo; in vec2 vUV; in vec2 vFace; uniform sampler2D uMap; uniform float uCamZ, uHasMap, uCharge; out vec4 o;
 void main(){
   vec3 n=normalize(vN), V=normalize(vec3(0.,0.,uCamZ)-vW), L=normalize(vec3(-.5,.55,.67));
-  vec3 base=mix(vCol,texture(uMap,vUV).rgb,uHasMap); float lum=dot(base,vec3(.3,.59,.11)); base=mix(vec3(lum),base,1.3)*1.06;
-  float sea=smoothstep(.05,.16,base.b-max(base.r,base.g)), diff=max(dot(n,L),0.), top=smoothstep(.985,1.,vInfo.x), side=1.-top, lift=clamp(vInfo.y,0.,1.4);
-  vec3 col=base*(.24+.98*diff);
-  col+=sea*pow(max(dot(reflect(-L,n),V),0.),60.)*.5*top;                                  // the sea is glossy, the land is not
-  vec3 glow=mix(vec3(.1,.95,.8),vec3(.6,1.,.45),.5+.5*sin(uT*.7+vW.y*3.));
-  col=mix(col,col*.4,side)+glow*side*(1.-vInfo.x)*(.08+lift*1.25);                       // sides are dark, and lit from inside near the core
-  col+=base*lift*.2*top+pow(1.-max(dot(n,V),0.),3.)*vec3(.2,.5,1.)*.22;
-  col=mix(glow*.8,col,smoothstep(.0,.7,vInfo.z));                                         // a tile arrives as light, then takes its colour
-  o=vec4(col,1.);
+  vec3 base=mix(vCol,texture(uMap,vUV).rgb,uHasMap); float lum=dot(base,vec3(.3,.59,.11)); base=mix(vec3(lum),base,1.3)*1.05;
+  float sea=smoothstep(.05,.16,base.b-max(base.r,base.g)), diff=max(dot(n,L),0.), top=smoothstep(.985,1.,vInfo.x), side=1.-top, heat=clamp(vInfo.y,0.,1.2);
+  float e=min(min(vFace.x,1.-vFace.x),min(vFace.y,1.-vFace.y)), bev=smoothstep(0.,.11,e);        // a softened edge all round the top
+  vec3 col=base*(.22+diff)*mix(.74,1.,bev);
+  col+=sea*pow(max(dot(reflect(-L,n),V),0.),60.)*.5*top;                                           // the sea is glossy, the land is not
+  vec3 glow=vec3(.72,.96,1.);
+  float lit=side*(1.-vInfo.x*.8)*(.04+uCharge*.3+heat*1.7)+top*(1.-bev)*heat*.5;                   // light from inside catches the sides and the edges
+  col=mix(col,col*.36,side)+glow*lit+pow(1.-max(dot(n,V),0.),3.)*vec3(.2,.5,1.)*.2;
+  float arrive=1.-smoothstep(0.,.75,vInfo.z); col=mix(col,glow*1.1,arrive);                        // a block arrives as light, then takes its colour
+  o=vec4(col,clamp(lit*.85+arrive,0.,1.));
 }`);
-  /* the light inside the Earth: dim at rest, bright under the pointer and along the ring a tap sends out */
-  const CORE = prog(`#version 300 es
-precision highp float; layout(location=0) in vec3 aP; uniform mat4 uProj; uniform mat3 uRot; uniform float uCamZ, uBuild; out vec3 vP;
-void main(){ vP=aP; vec3 w=uRot*aP*.92*smoothstep(.0,.45,uBuild); gl_Position=uProj*vec4(w.x,w.y,w.z-uCamZ,1.); }`, `#version 300 es
-precision highp float; in vec3 vP; uniform float uT, uHitA, uWaveR, uWaveA; uniform vec3 uHit, uWave; out vec4 o;
-void main(){ vec3 n=normalize(vP); float f=.5+.5*sin(n.y*7.+uT*.9)*sin(n.x*5.-uT*.6);
-  vec3 c=mix(vec3(.06,.85,.8),vec3(.62,1.,.4),f);
-  float g=uHitA*exp(-(1.-dot(n,uHit))/.05); float e=(acos(clamp(dot(n,uWave),-1.,1.))-uWaveR)/.17; g+=uWaveA*exp(-e*e);
-  o=vec4(vec3(.01,.05,.11)+c*(.16+.1*f+2.1*g),1.); }`);
-  /* the points the Earth starts as, and the marker on Bangladesh */
-  const DOTS = prog(`#version 300 es
-precision highp float; layout(location=2) in vec4 aCell; layout(location=4) in vec4 aInfo; layout(location=6) in float aDelay; uniform mat4 uProj; uniform mat3 uRot; uniform float uCamZ, uBuild, uPx; out float vA;
+  /* the light inside the Earth: nearly dark at rest, bright where blocks are loose */
+  const CORE = prog(`layout(location=0) in vec3 aP; ${CAM} out vec3 vP;
+void main(){ vP=aP; vec3 w=uRot*aP*.915*smoothstep(.25,.7,uBuild); gl_Position=uProj*vec4(w.x,w.y,w.z-uCamZ,1.); }`, `in vec3 vP; uniform float uT, uHitA, uCharge, uBurstA, uBurstR; uniform vec3 uHit, uBurst; out vec4 o;
+void main(){ vec3 n=normalize(vP); float f=.5+.5*sin(n.y*9.+uT*.8)*sin(n.x*7.-uT*.5+n.z*5.);
+  float g=uHitA*exp(-(1.-dot(n,uHit))/.12)+uBurstA*smoothstep(uBurstR,uBurstR*.3,acos(clamp(dot(n,uBurst),-1.,1.)));
+  float lvl=.04+uCharge*(.4+.35*f)+g*1.5; vec3 c=mix(vec3(.3,.82,1.),vec3(.86,1.,.96),clamp(lvl*.6,0.,1.));
+  o=vec4(vec3(.004,.025,.07)+c*lvl,clamp(lvl*.8,0.,1.)); }`);
+  /* the drawing the Earth starts as: the outline of every block, and a point in the middle of each */
+  const WIRE = prog(`layout(location=0) in vec2 aC; layout(location=2) in vec4 aCell; layout(location=4) in vec4 aInfo; layout(location=6) in float aDelay; ${CAM} out float vA;
 ${COMMON}
-void main(){ vec3 c=dir(aCell.x+.5*aCell.z,aCell.y+.5*aCell.w); float inn=smoothstep(0.,.3,uBuild-aDelay*.25);
-  vec3 w=uRot*(c*(1.+(1.-inn)*(.5+aInfo.y*1.3))); vA=(1.-grown(uBuild,aDelay))*inn; gl_Position=uProj*vec4(w.x,w.y,w.z-uCamZ,1.); gl_PointSize=uPx*(6.+aInfo.w*5.)*5.7/max(1.,uCamZ-w.z); }`, `#version 300 es
-precision highp float; in float vA; out vec4 o; void main(){ float d=length(gl_PointCoord-.5); float m=smoothstep(.5,.05,d)*vA; o=vec4(vec3(.55,.95,.9)*m,0.); }`);
-  const MARK = prog(`#version 300 es
-precision highp float; uniform mat4 uProj; uniform mat3 uRot; uniform float uCamZ, uPx; uniform vec3 uP;
-void main(){ vec3 w=uRot*uP; gl_Position=uProj*vec4(w.x,w.y,w.z-uCamZ,1.); gl_PointSize=uPx*56.*5.7/max(1.,uCamZ-w.z); }`, `#version 300 es
-precision highp float; uniform float uT, uA; out vec4 o;
-void main(){ float r=length(gl_PointCoord-.5)*2., ph=fract(uT*.55); float m=smoothstep(.2,.08,r)+smoothstep(.07,0.,abs(r-.16-ph*.8))*(1.-ph)*.9; o=vec4(vec3(.82,1.,.5)*m*uA,0.); }`);
-  /* the air around the Earth: a soft halo behind it and a thin blue rim over its edge */
-  const HALO = prog(`#version 300 es
-precision highp float; layout(location=0) in vec3 aP; void main(){ gl_Position=vec4(aP.xy,0.,1.); }`, `#version 300 es
-precision highp float; uniform vec2 uRes; uniform float uR, uMode, uA; out vec4 o;
+void main(){ float gap=.03, wi=smoothstep(0.,.2,uBuild*2.2-(aDelay-.28)*.9);
+  vec3 w=uRot*(dir(aCell.x+mix(gap,1.-gap,aC.y)*aCell.z,aCell.y+mix(gap,1.-gap,aC.x)*aCell.w)*(1.+aInfo.x*.03+(1.-wi)*.22));
+  vA=wi*(1.-grown(uBuild,aDelay))*.5; gl_Position=uProj*vec4(w.x,w.y,w.z-uCamZ,1.); }`, `in float vA; out vec4 o; void main(){ o=vec4(vec3(.6,.9,1.)*vA,vA*.55); }`);
+  const DOTS = prog(`layout(location=2) in vec4 aCell; layout(location=4) in vec4 aInfo; layout(location=6) in float aDelay; ${CAM} uniform float uPx; out float vA;
+${COMMON}
+void main(){ float wi=smoothstep(0.,.2,uBuild*2.2-(aDelay-.28)*.9); vec3 w=uRot*(dir(aCell.x+.5*aCell.z,aCell.y+.5*aCell.w)*(1.+(1.-wi)*(.3+aInfo.y*.9)));
+  vA=(1.-grown(uBuild,aDelay))*wi; gl_Position=uProj*vec4(w.x,w.y,w.z-uCamZ,1.); gl_PointSize=uPx*(5.+aInfo.w*5.)*5.7/max(1.,uCamZ-w.z); }`, `in float vA; out vec4 o; void main(){ float m=smoothstep(.5,.05,length(gl_PointCoord-.5))*vA; o=vec4(vec3(.7,.97,1.)*m,m*.8); }`);
+  const MARK = prog(`${CAM} uniform float uPx; uniform vec3 uP; void main(){ vec3 w=uRot*uP; gl_Position=uProj*vec4(w.x,w.y,w.z-uCamZ,1.); gl_PointSize=uPx*56.*5.7/max(1.,uCamZ-w.z); }`, `uniform float uT, uA; out vec4 o;
+void main(){ float r=length(gl_PointCoord-.5)*2., ph=fract(uT*.55), m=smoothstep(.2,.08,r)+smoothstep(.07,0.,abs(r-.16-ph*.8))*(1.-ph)*.9; o=vec4(vec3(.85,1.,.6)*m*uA,m*uA*.7); }`);
+  /* the sky behind, and the air around the Earth */
+  const SKY = prog(FULL, `uniform vec2 uRes; uniform float uT, uCell; out vec4 o; ${HASH}
+void main(){ vec2 uv=gl_FragCoord.xy/uRes, p=(uv-.5)*vec2(uRes.x/uRes.y,1.);
+  vec3 col=mix(vec3(.04,.19,.45),vec3(.008,.035,.125),smoothstep(-.15,1.05,uv.y+(.5-uv.x)*.3))+vec3(.04,.2,.4)*exp(-dot(p,p)*3.)*.5;
+  vec2 g=gl_FragCoord.xy/uCell, id=floor(g); float r=h21(id), d=length(fract(g)-(.2+.6*vec2(h21(id+17.3),h21(id+71.9))));
+  float s=step(.8,r)*smoothstep(.02+.03*r,0.,d)*(.6+.4*sin(uT*(.5+r*1.7)+r*60.))*(.3+.7*h21(id+5.5));
+  o=vec4(col+vec3(.8,.9,1.)*s,s*.4); }`);
+  const HALO = prog(FULL, `uniform vec2 uRes; uniform float uR, uMode, uA; out vec4 o;
 void main(){ vec2 p=(gl_FragCoord.xy/uRes*2.-1.)*vec2(uRes.x/uRes.y,1.)/uR; float d=length(p);
-  float a=uMode<.5 ? step(1.,d)*exp(-(d-1.)*6.)*.46 : step(d,1.01)*pow(clamp(d,0.,1.),6.)*.2;
-  float lit=.5+.5*dot(p/max(d,1e-4),normalize(vec2(-.5,.55)));
-  o=vec4(vec3(.22,.58,1.)*a*(.45+.75*lit)*uA,0.); }`);
+  float a=uMode<.5 ? step(1.,d)*exp(-(d-1.)*6.)*.36 : step(d,1.01)*pow(clamp(d,0.,1.),6.)*.15;
+  o=vec4(vec3(.22,.58,1.)*a*(.45+.75*(.5+.5*dot(p/max(d,1e-4),normalize(vec2(-.5,.55)))))*uA,a*.1*uA); }`);
+  /* after the picture: take the light out of it, spread it wide and soft, and lay it back on top */
+  const DOWN = prog(FULL, `uniform sampler2D uTex; uniform vec2 uTexel, uInv; uniform float uFirst; out vec4 o;
+vec3 pick(vec2 uv){ vec4 s=texture(uTex,uv); return mix(s.rgb,s.rgb*s.a*1.6,uFirst); }
+void main(){ vec2 uv=gl_FragCoord.xy*uInv, t=uTexel; o=vec4((pick(uv)*4.+pick(uv+t)+pick(uv-t)+pick(uv+vec2(t.x,-t.y))+pick(uv-vec2(t.x,-t.y)))/8.,1.); }`);
+  const UP = prog(FULL, `uniform sampler2D uTex; uniform vec2 uTexel, uInv; out vec4 o;
+void main(){ vec2 uv=gl_FragCoord.xy*uInv, t=uTexel;
+  vec3 c=texture(uTex,uv+vec2(-2.*t.x,0.)).rgb+texture(uTex,uv+vec2(2.*t.x,0.)).rgb+texture(uTex,uv+vec2(0.,2.*t.y)).rgb+texture(uTex,uv+vec2(0.,-2.*t.y)).rgb
+    +2.*(texture(uTex,uv+t).rgb+texture(uTex,uv-t).rgb+texture(uTex,uv+vec2(t.x,-t.y)).rgb+texture(uTex,uv+vec2(-t.x,t.y)).rgb);
+  o=vec4(c/12.,1.); }`);
+  const FINAL = prog(FULL, `uniform sampler2D uScene, uBloom; uniform vec2 uRes; uniform float uT, uStr; out vec4 o; ${HASH}
+void main(){ vec2 uv=gl_FragCoord.xy/uRes; vec3 col=texture(uScene,uv).rgb+texture(uBloom,uv).rgb*uStr;
+  float m=max(col.r,max(col.g,col.b)); col/=1.+max(m-.9,0.)*.5;                         // the very brightest light rolls off softly
+  vec2 q=uv-.5; col*=1.-dot(q,q)*.5; col+=(h21(gl_FragCoord.xy+fract(uT)*61.)-.5)*.014;   // darker corners; a little grain so the glow has no steps
+  o=vec4(col,1.); }`);
 
-  /* the tiles: rows by latitude, laid like bricks */
+  /* the blocks: rows by latitude, laid like bricks */
   const tiles = [], dLat = Math.PI / ROWS, BD = [23.7 * Math.PI / 180, 90.4 * Math.PI / 180], v3 = (la, lo) => [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)], bdP = v3(BD[0], BD[1]);
   for (let r = 0; r < ROWS; r++) { const lat0 = -Math.PI / 2 + r * dLat, n = Math.max(4, Math.round(ROWS * 2 * Math.cos(lat0 + dLat / 2))), dLon = Math.PI * 2 / n, off = (r % 2) * dLon / 2;
     for (let k = 0; k < n; k++) tiles.push({ lat0, lon0: -Math.PI + k * dLon + off, dLon }); }
-  const N = tiles.length, S = 12, inst = new Float32Array(N * S), lift = new Float32Array(N), vel = new Float32Array(N), cen = new Float32Array(N * 3);
+  const N = tiles.length, S = 12, F32 = n => new Float32Array(n), inst = F32(N * S), cen = F32(N * 3), est = F32(N * 3), nor = F32(N * 3), r1 = F32(N), r2 = F32(N), r3 = F32(N), r4 = F32(N);
+  const heat = F32(N), lift = F32(N), vl = F32(N), ta = F32(N), vta = F32(N), tb = F32(N), vtb = F32(N), se = F32(N), vse = F32(N), sn = F32(N), vsn = F32(N), dynA = F32(N * 4), dynB = F32(N * 2), out = new Uint8Array(N);
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const fill = px => tiles.forEach((t, i) => {
-    const lc = t.lat0 + dLat / 2, oc = t.lon0 + t.dLon / 2, r1 = rnd(), r2 = rnd(), c = v3(lc, oc); let h = 0, col, R = 30, G = 80, B = 140;
+    const lc = t.lat0 + dLat / 2, oc = t.lon0 + t.dLon / 2, a = rnd(), b = rnd(), c = v3(lc, oc); let h = 0, R = 30, G = 80, B = 140;
     if (px) { let lo = oc; if (lo > Math.PI) lo -= Math.PI * 2; const x = Math.min(359, Math.max(0, Math.floor((lo / (Math.PI * 2) + .5) * 360))), y = Math.min(179, Math.max(0, Math.floor((.5 - lc / Math.PI) * 180))), j = (y * 360 + x) * 4; R = px[j]; G = px[j + 1]; B = px[j + 2]; }
     else if (Math.sin(oc * 2.1 + 1) * Math.cos(lc * 3) + Math.sin(oc * 5 + lc * 4) * .4 > .25) { R = 110; G = 150; B = 70; }
-    if (Math.min(R, G, B) > 195) h = .5;                                  // ice
-    else if (!(B > R + 16 && B > G - 8)) h = .4 + .6 * r2;                 // land (the rest is sea, and stays low)
-    col = [R / 255, G / 255, B / 255];
+    if (Math.min(R, G, B) > 195) h = .5; else if (!(B > R + 16 && B > G - 8)) h = .4 + .6 * b;     // ice, or land; the rest is sea and stays low
     const ang = Math.acos(Math.max(-1, Math.min(1, c[0] * bdP[0] + c[1] * bdP[1] + c[2] * bdP[2])));
-    inst.set([t.lat0, t.lon0, dLat, t.dLon, col[0], col[1], col[2], h, r1, h > 0 ? 1 : 0, r2, .1 + .62 * ang / Math.PI + r1 * .08], i * S); cen.set(c, i * 3);
+    inst.set([t.lat0, t.lon0, dLat, t.dLon, R / 255, G / 255, B / 255, h, a, h > 0 ? 1 : 0, b, .38 + .62 * ang / Math.PI + a * .08], i * S);
+    cen.set(c, i * 3); est.set([Math.cos(oc), 0, -Math.sin(oc)], i * 3); nor.set([-Math.sin(lc) * Math.sin(oc), Math.cos(lc), -Math.sin(lc) * Math.cos(oc)], i * 3);
+    r1[i] = a; r2[i] = b; r3[i] = (a * 7.13 + b * 3.7) % 1; r4[i] = (b * 9.71 + a * 5.3) % 1;
   });
   fill(null);
 
-  const F = [[[0,0,1],[1,0,1],[1,1,1],[0,1,1],[0,0,1]], [[0,1,0],[1,1,0],[1,0,0],[0,0,0],[0,0,-1]], [[1,0,0],[1,1,0],[1,1,1],[1,0,1],[1,0,0]], [[0,1,0],[0,0,0],[0,0,1],[0,1,1],[-1,0,0]], [[0,1,0],[0,1,1],[1,1,1],[1,1,0],[0,1,0]], [[0,0,0],[1,0,0],[1,0,1],[0,0,1],[0,-1,0]]];
-  const cube = []; F.forEach(f => [0, 1, 2, 0, 2, 3].forEach(k => cube.push(...f[k], ...f[4])));
+  const FACES = [[[0,0,1],[1,0,1],[1,1,1],[0,1,1],[0,0,1]], [[0,1,0],[1,1,0],[1,0,0],[0,0,0],[0,0,-1]], [[1,0,0],[1,1,0],[1,1,1],[1,0,1],[1,0,0]], [[0,1,0],[0,0,0],[0,0,1],[0,1,1],[-1,0,0]], [[0,1,0],[0,1,1],[1,1,1],[1,1,0],[0,1,0]], [[0,0,0],[1,0,0],[1,0,1],[0,0,1],[0,-1,0]]];
+  const cube = []; FACES.forEach(f => [0, 1, 2, 0, 2, 3].forEach(k => cube.push(...f[k], ...f[4])));
   const buf = (data, usage) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, usage || gl.STATIC_DRAW); return b; };
   const attr = (loc, size, stride, off, div) => { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, stride, off); gl.vertexAttribDivisor(loc, div); };
-  const cubeBuf = buf(new Float32Array(cube)), instBuf = buf(inst, gl.DYNAMIC_DRAW), liftBuf = buf(lift, gl.DYNAMIC_DRAW);
-  const vaoT = gl.createVertexArray(); gl.bindVertexArray(vaoT);
-  gl.bindBuffer(gl.ARRAY_BUFFER, cubeBuf); attr(0, 3, 24, 0, 0); attr(1, 3, 24, 12, 0);
-  gl.bindBuffer(gl.ARRAY_BUFFER, instBuf); attr(2, 4, S * 4, 0, 1); attr(3, 3, S * 4, 16, 1); attr(4, 4, S * 4, 28, 1); attr(6, 1, S * 4, 44, 1);
-  gl.bindBuffer(gl.ARRAY_BUFFER, liftBuf); attr(5, 1, 4, 0, 1);
-  const vaoD = gl.createVertexArray(); gl.bindVertexArray(vaoD); gl.bindBuffer(gl.ARRAY_BUFFER, instBuf); attr(2, 4, S * 4, 0, 0); attr(4, 4, S * 4, 28, 0); attr(6, 1, S * 4, 44, 0);
-  const sph = [], SA = 40, SB = 24, sp = (a, b) => v3(-Math.PI / 2 + b / SB * Math.PI, a / SA * Math.PI * 2);
-  for (let a = 0; a < SA; a++) for (let b = 0; b < SB; b++) sph.push(...sp(a, b), ...sp(a + 1, b), ...sp(a + 1, b + 1), ...sp(a, b), ...sp(a + 1, b + 1), ...sp(a, b + 1));
-  const vaoC = gl.createVertexArray(); gl.bindVertexArray(vaoC); buf(new Float32Array(sph)); attr(0, 3, 12, 0, 0);
-  const vaoQ = gl.createVertexArray(); gl.bindVertexArray(vaoQ); buf(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0])); attr(0, 3, 12, 0, 0);
-  const vaoM = gl.createVertexArray(); gl.bindVertexArray(null);
+  const vao = make => { const v = gl.createVertexArray(); gl.bindVertexArray(v); make(); return v; };
+  const cubeBuf = buf(new Float32Array(cube)), instBuf = buf(inst, gl.DYNAMIC_DRAW), dynABuf = buf(dynA, gl.DYNAMIC_DRAW), dynBBuf = buf(dynB, gl.DYNAMIC_DRAW);
+  const perTile = div => { gl.bindBuffer(gl.ARRAY_BUFFER, instBuf); attr(2, 4, S * 4, 0, div); attr(3, 3, S * 4, 16, div); attr(4, 4, S * 4, 28, div); attr(6, 1, S * 4, 44, div); };
+  const vaoT = vao(() => { gl.bindBuffer(gl.ARRAY_BUFFER, cubeBuf); attr(0, 3, 24, 0, 0); attr(1, 3, 24, 12, 0); perTile(1); gl.bindBuffer(gl.ARRAY_BUFFER, dynABuf); attr(5, 4, 16, 0, 1); gl.bindBuffer(gl.ARRAY_BUFFER, dynBBuf); attr(7, 2, 8, 0, 1); });
+  const vaoW = vao(() => { buf(new Float32Array([0, 0, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1, 0, 0])); attr(0, 2, 8, 0, 0); perTile(1); });
+  const vaoD = vao(() => perTile(0));
+  const sph = [], SA = 40, SB = 24, spt = (a, b) => v3(-Math.PI / 2 + b / SB * Math.PI, a / SA * Math.PI * 2);
+  for (let a = 0; a < SA; a++) for (let b = 0; b < SB; b++) sph.push(...spt(a, b), ...spt(a + 1, b), ...spt(a + 1, b + 1), ...spt(a, b), ...spt(a + 1, b + 1), ...spt(a, b + 1));
+  const vaoC = vao(() => { buf(new Float32Array(sph)); attr(0, 3, 12, 0, 0); }), vaoQ = vao(() => { buf(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0])); attr(0, 3, 12, 0, 0); }), vaoM = vao(() => {});
+  gl.bindVertexArray(null);
 
-  /* the site's own map: each tile wears its piece of it, and it says which tiles are land */
+  /* the site's own map: each block wears its piece of it, and it says which blocks are land */
   let ready = false, hasMap = 0; const tex = gl.createTexture(), map = new Image();
   gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([30, 80, 140, 255]));
   map.onload = () => { try {
@@ -151,59 +169,153 @@ void main(){ vec2 p=(gl_FragCoord.xy/uRes*2.-1.)*vec2(uRes.x/uRes.y,1.)/uR; floa
     seed = 7; fill(x.getImageData(0, 0, 360, 180).data); gl.bindBuffer(gl.ARRAY_BUFFER, instBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, inst); hasMap = 1; } catch (e) {} ready = true; };
   map.onerror = () => { ready = true; }; setTimeout(() => { ready = true; }, 3000); map.src = '../../media/earthmap.jpg';
 
+  /* where the picture is drawn before the glow is added: a smooth-edged buffer, a plain copy of it, and five smaller ones for the glow */
+  let HDR = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float') ? gl.RGBA16F : gl.RGBA8;
+  let fb = null;
+  const mkTex = (w, h, fmt) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, fmt, w, h); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(p => gl.texParameteri(gl.TEXTURE_2D, p[0], p[1])); return t; };
+  const mkFbo = t => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return f; };
+  const targets = () => {
+    if (fb) { gl.deleteFramebuffer(fb.ms); gl.deleteRenderbuffer(fb.rc); gl.deleteRenderbuffer(fb.rd); gl.deleteTexture(fb.st); gl.deleteFramebuffer(fb.sf); fb.mips.forEach(m => { gl.deleteTexture(m.t); gl.deleteFramebuffer(m.f); }); }
+    const w = cv.width, h = cv.height, s = Math.min(TIERS[tier][1], gl.getParameter(gl.MAX_SAMPLES)), ms = gl.createFramebuffer(), rc = gl.createRenderbuffer(), rd = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, rc); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, s, gl.RGBA8, w, h);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, rd); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, s, gl.DEPTH_COMPONENT24, w, h);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, ms); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rc); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rd);
+    const okMs = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE, st = mkTex(w, h, gl.RGBA8), sf = mkFbo(st), mips = []; let mw = w, mh = h, okHdr = true;
+    for (let i = 0; i < 5; i++) { mw = Math.max(2, mw >> 1); mh = Math.max(2, mh >> 1); const t = mkTex(mw, mh, HDR), f = mkFbo(t); okHdr = okHdr && gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; mips.push({ t, f, w: mw, h: mh }); }
+    fb = { ms, rc, rd, st, sf, mips };
+    if ((!okMs && s > 0) || (!okHdr && HDR !== gl.RGBA8)) { if (!okMs) TIERS.forEach(q => { q[1] = 0; }); if (!okHdr) HDR = gl.RGBA8; targets(); }
+  };
+
+  /* ---------- sound: every sound is made here from tones and hiss; nothing is downloaded ---------- */
+  const A = { on: true, ctx: null, out: null, bed: null, tick: 0, tock: 0, fed: 0 };
+  const hiss = ctx => ctx.__hiss || (ctx.__hiss = (() => { const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })());
+  const fade = (g, now, vol, dur) => { g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(.001, now + dur); };   // never down to nothing: that is an error in a browser
+  const tone = (ctx, dest, now, type, f0, f1, vol, dur) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, now); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, now + dur); fade(g, now, vol, dur); o.connect(g); g.connect(dest); o.start(now); o.stop(now + dur + .02); o.onended = () => g.disconnect(); };
+  const puff = (ctx, dest, now, kind, f0, f1, q, vol, dur, rise) => { const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = hiss(ctx); fl.type = kind; fl.Q.value = q; fl.frequency.setValueAtTime(f0, now); if (f1 !== f0) fl.frequency.exponentialRampToValueAtTime(f1, now + dur);
+    if (rise) { g.gain.setValueAtTime(.001, now); g.gain.exponentialRampToValueAtTime(vol, now + dur * rise); g.gain.exponentialRampToValueAtTime(.001, now + dur); } else fade(g, now, vol, dur);
+    s.connect(fl); fl.connect(g); g.connect(dest); s.start(now, Math.random() * 1.2, dur + .03); s.onended = () => { fl.disconnect(); g.disconnect(); }; };
+  const panned = (ctx, dest, pan) => { if (!ctx.createStereoPanner || !pan) return dest; const p = ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(dest); setTimeout(() => p.disconnect(), 1500); return p; };
+  /* a block comes loose: a small glassy tick; each block has its own pitch */
+  const sTick = (ctx, dest, { f = 2400, vol = .05, pan = 0, at = 0 } = {}) => { const now = ctx.currentTime + at, d = panned(ctx, dest, pan);
+    puff(ctx, d, now, 'bandpass', f * 1.5, f * 1.5, 2.5, vol, .03); tone(ctx, d, now, 'sine', f, f * .985, vol * .5, .12); tone(ctx, d, now, 'sine', f * 2.76, f * 2.76, vol * .16, .06); };
+  /* a block settles back into place: a soft low knock */
+  const sTock = (ctx, dest, { vol = .04, pan = 0, at = 0 } = {}) => { const now = ctx.currentTime + at, d = panned(ctx, dest, pan); tone(ctx, d, now, 'sine', 360, 140, vol, .07); puff(ctx, d, now, 'lowpass', 900, 900, .7, vol * .5, .025); };
+  /* a tap: a deep thump, a rush of air and a few high glints */
+  const sBurst = (ctx, dest, { vol = 1, at = 0 } = {}) => { const now = ctx.currentTime + at; tone(ctx, dest, now, 'sine', 130, 44, .34 * vol, .4); tone(ctx, dest, now, 'triangle', 320, 110, .1 * vol, .18); puff(ctx, dest, now, 'bandpass', 260, 2400, 1.2, .12 * vol, .5, .3);
+    for (let i = 0; i < 4; i++) tone(ctx, dest, now + .02 + i * .035, 'sine', 1800 + Math.random() * 2400, 1700 + Math.random() * 2400, .024 * vol, .45); };
+  /* under everything: a breath of air, and a low hum that swells while blocks are loose */
+  const sBed = (ctx, dest) => { const air = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), ag = ctx.createGain(), hg = ctx.createGain(), hl = ctx.createBiquadFilter(); air.buffer = hiss(ctx); air.loop = true; lp.type = 'lowpass'; lp.frequency.value = 420; ag.gain.value = .012;
+    air.connect(lp); lp.connect(ag); ag.connect(dest); air.start(); hl.type = 'lowpass'; hl.frequency.value = 300; hg.gain.value = .0001; hl.connect(hg); hg.connect(dest);
+    [[61.74, 'sine', 1], [92.5, 'sine', .6], [185, 'triangle', .22]].forEach(([f, type, v]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = f; g.gain.value = v; o.connect(g); g.connect(hl); o.start(); });
+    return { hum: hg.gain, cut: hl.frequency }; };
+  const audio = () => { if (!A.on) return null;
+    if (!A.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; A.ctx = new C(); const lim = A.ctx.createDynamicsCompressor(); lim.threshold.value = -14; lim.ratio.value = 6; lim.attack.value = .003; lim.release.value = .2;
+      A.out = A.ctx.createGain(); A.out.gain.value = .9; A.out.connect(lim); lim.connect(A.ctx.destination); A.bed = sBed(A.ctx, A.out); }
+    if (A.ctx.state === 'suspended') A.ctx.resume(); return A.ctx; };
+  const live = () => A.on && A.ctx && A.ctx.state === 'running' ? A.ctx : null;
+  $('snd').addEventListener('click', () => { A.on = !A.on; $('snd').textContent = 'Sound: ' + (A.on ? 'on' : 'off'); $('snd').setAttribute('aria-pressed', A.on); if (A.on) audio(); else if (A.ctx) A.ctx.suspend(); });
+  document.addEventListener('visibilitychange', () => { if (!A.ctx) return; if (document.hidden) A.ctx.suspend(); else if (A.on) A.ctx.resume(); });
+
+  /* ---------- the view, the pointer and the blocks' movement ---------- */
   const U = (() => { const memo = new Map(); return (p, n) => { let m = memo.get(p); if (!m) memo.set(p, m = {}); return n in m ? m[n] : (m[n] = gl.getUniformLocation(p, n)); }; })();
-  const TAN = Math.tan(16 * Math.PI / 180), label = document.getElementById('bd'), stars = document.getElementById('stars');
-  let W = 1, H = 1, dpr = 1, camZ = 5.7, proj = new Float32Array(16), yaw = -BD[1], pitch = BD[0] + .06, vyaw = 0, t0 = performance.now(), last = t0, build = still ? 2 : 0;
-  let ptr = null, drag = null, wave = null, slow = 0, touched = false, speed = 0, hitA = 0, hitP = [0, 0, 1];
-  const size = () => { dpr = Math.min(devicePixelRatio || 1, slow > 90 ? 1 : 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); gl.viewport(0, 0, cv.width, cv.height);
-    const asp = W / H, near = .5, far = 60, f = 1 / TAN, frac = asp < 1 ? .78 : .62; camZ = Math.hypot(1, 1 / (frac * TAN * Math.min(1, asp)));
-    proj.set([f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0]);
-    stars.width = cv.width; stars.height = cv.height; const x = stars.getContext('2d'); let s = 11; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-    for (let i = 0; i < 150; i++) { const a = r(); x.fillStyle = `rgba(${200 + r() * 55 | 0},${225 + r() * 30 | 0},255,${.12 + a * a * .6})`; x.beginPath(); x.arc(r() * cv.width, r() * cv.height, (.4 + a * 1.1) * dpr, 0, 7); x.fill(); } };
-  const rotM = () => { const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch); return [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy]; };   // spin, then tilt toward the viewer (column order)
+  const TAN = Math.tan(16 * Math.PI / 180), bdL = $('bd'), llL = $('ll');
+  let W = 1, H = 1, dpr = 1, camZ = 5.7, rpx = 200, proj = F32(16), yaw = -BD[1], pitch = BD[0] + .06, vyaw = 0, yawP = 0, pitchP = 0, t0 = performance.now(), last = t0, build = still ? 2 : 0;
+  let ptr = null, down = null, slow = 0, touched = false, speed = 0, hitA = 0, hitP = [0, 0, 1], hPrev = null, charge = 1, burst = null, nextPop = 0, llAt = 0, frames = 0;
+  const size = () => { dpr = Math.min(devicePixelRatio || 1, TIERS[tier][0]); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.max(2, Math.round(W * dpr)); cv.height = Math.max(2, Math.round(H * dpr));
+    const asp = W / H, near = .5, far = 60, f = 1 / TAN, frac = asp < 1 ? .78 : .6; camZ = Math.hypot(1, 1 / (frac * TAN * Math.min(1, asp))); rpx = 1 / Math.sqrt(camZ * camZ - 1) / TAN * H / 2;
+    proj.set([f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0]); targets(); };
+  const rotM = () => { const y = yaw + yawP, x = pitch + pitchP, cy = Math.cos(y), sy = Math.sin(y), cx = Math.cos(x), sx = Math.sin(x); return [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy]; };   // spin, then tilt toward the viewer (column order)
   /* where the pointer's line of sight meets the Earth, in the Earth's own turning frame */
   const hit = (m, e) => { const b = cv.getBoundingClientRect(), nx = ((e.x - b.left) / b.width * 2 - 1) * TAN * (W / H), ny = (1 - (e.y - b.top) / b.height * 2) * TAN, l = Math.hypot(nx, ny, 1), dx = nx / l, dy = ny / l, dz = -1 / l;
     const bq = dz * camZ, disc = bq * bq - (camZ * camZ - 1.05); if (disc < 0) return null; const t = -bq - Math.sqrt(disc), wx = dx * t, wy = dy * t, wz = camZ + dz * t;
     return [m[0] * wx + m[1] * wy + m[2] * wz, m[3] * wx + m[4] * wy + m[5] * wz, m[6] * wx + m[7] * wy + m[8] * wz].map(v => v / 1.0247); };
+  /* a tap throws a patch of blocks outward; they tumble, hang, and drift home one by one */
+  const burstAt = p => { burst = { p, t: performance.now() }; charge = 1;
+    for (let i = 0; i < N; i++) { const j = i * 3, d = cen[j] * p[0] + cen[j + 1] * p[1] + cen[j + 2] * p[2]; if (d < .78) continue; const a = Math.acos(Math.min(1, d)), f = Math.exp(-a * a / .068);
+      heat[i] = Math.max(heat[i], f * 1.15); vl[i] += f * (.03 + .06 * r2[i]); vta[i] += f * (r3[i] - .5) * .45; vtb[i] += f * (r4[i] - .5) * .45; out[i] = out[i] || 2;
+      const ox = cen[j] - p[0] * d, oy = cen[j + 1] - p[1] * d, oz = cen[j + 2] - p[2] * d, ol = Math.hypot(ox, oy, oz) || 1; vse[i] += (ox * est[j] + oy * est[j + 1] + oz * est[j + 2]) / ol * f * .016; vsn[i] += (ox * nor[j] + oy * nor[j + 1] + oz * nor[j + 2]) / ol * f * .016; }
+    const c = live(); if (c) sBurst(c, A.out); };
+  const quad = (p, target, w, h, texs, set) => { gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.viewport(0, 0, w, h); gl.useProgram(p); texs.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }); set(p); gl.bindVertexArray(vaoQ); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+
   const frame = now => {
     requestAnimationFrame(frame); if (document.hidden) { last = now; return; }
-    const dt = Math.min(.05, (now - last) / 1000), k = dt * 60, t = (now - t0) / 1000; last = now; slow = dt > .028 ? slow + 1 : Math.max(0, slow - 1); if (slow === 91) size();
-    if (ready && build < 2) build += dt / 2.4;
-    const m0 = rotM(), h = ptr && build > .9 ? hit(m0, ptr) : null;
-    if (!drag) { vyaw += ((still ? 0 : h ? .015 : .06) - vyaw) * .03 * k; yaw += vyaw * dt; }
-    const m = rotM(); speed *= Math.pow(.9, k); const fast = Math.min(1, speed / 1.1), amp = .72 + .5 * fast, sig = .075 * (1 + .9 * fast);
+    const raw = (now - last) / 1000, dt = Math.min(.05, raw), k = dt * 60, t = (now - t0) / 1000; last = now; frames++;
+    if (!lockQ && build >= 2) { slow = raw > .03 ? slow + 1 : Math.max(0, slow - 2); if (slow > 70 && tier < 3) { tier++; slow = 0; size(); } }   // a struggling device gets a lighter picture
+    if (ready && build < 2) build = Math.min(2, build + dt / 2.2);
+    const open = build > 1.1, par = ptr && !coarse && !down ? [ptr.x / W * 2 - 1, ptr.y / H * 2 - 1] : [0, 0];
+    yawP += (par[0] * .1 - yawP) * .05 * k; pitchP += (par[1] * .06 - pitchP) * .05 * k;                                              // the Earth leans a little toward the mouse
+    if (!down) { vyaw += ((still ? 0 : hitA > .3 ? .012 : .05) - vyaw) * .03 * k; yaw += vyaw * dt; }
+    const m = rotM(), h = ptr && open ? hit(m, ptr) : null; speed *= Math.pow(.9, k); const fast = Math.min(1, speed / 1.1), sig = .06 * (1 + .9 * fast);
     hitA += ((h ? 1 : 0) - hitA) * .14 * k; if (h) hitP = h;
-    let wr = 0, wa = 0; if (wave) { wr = (now - wave.t) / 1000 * 1.5; wa = Math.max(0, 1 - wr / 3.3); if (wa <= 0) wave = null; }
-    for (let i = 0; i < N; i++) { const j = i * 3, cx = cen[j], cy = cen[j + 1], cz = cen[j + 2]; let target = still ? 0 : .022 * Math.max(0, Math.sin(cx * 4 + cy * 5 - t * .7) * Math.sin(cz * 4 + t * .45));   // the Earth breathes a little, even left alone
-      if (h) target += amp * Math.exp(-(1 - (cx * h[0] + cy * h[1] + cz * h[2])) / sig);
-      if (wave) { const e = (Math.acos(Math.max(-1, Math.min(1, cx * wave.p[0] + cy * wave.p[1] + cz * wave.p[2]))) - wr) / .14; target += Math.exp(-e * e) * .55 * wa; }
-      vel[i] += ((target - lift[i]) * .085 - vel[i] * .26) * k; lift[i] += vel[i] * k; }
-    gl.bindBuffer(gl.ARRAY_BUFFER, liftBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, lift);
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const set = p => { gl.useProgram(p); gl.uniformMatrix4fv(U(p, 'uProj'), false, proj); gl.uniformMatrix3fv(U(p, 'uRot'), false, m); gl.uniform1f(U(p, 'uCamZ'), camZ); gl.uniform1f(U(p, 'uBuild'), build); gl.uniform1f(U(p, 'uT'), t); gl.uniform1f(U(p, 'uPx'), dpr); };
-    const air = mode => { gl.useProgram(HALO); gl.uniform2f(U(HALO, 'uRes'), cv.width, cv.height); gl.uniform1f(U(HALO, 'uR'), 1.03 / Math.sqrt(camZ * camZ - 1.06) / TAN); gl.uniform1f(U(HALO, 'uMode'), mode); gl.uniform1f(U(HALO, 'uA'), Math.min(1, Math.max(0, (build - .35) / .7))); gl.bindVertexArray(vaoQ); gl.drawArrays(gl.TRIANGLES, 0, 3); };
-    gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); air(0);
+    let dv = null, sp = 0; if (h && hPrev) { dv = [h[0] - hPrev[0], h[1] - hPrev[1], h[2] - hPrev[2]]; sp = Math.min(.12, Math.hypot(dv[0], dv[1], dv[2])); if (sp < 1e-4) dv = null; } hPrev = h;
+    const act = build < 1.6 ? 1 - Math.max(0, build - 1.2) * 2 : h ? .35 + .65 * fast : 0; charge += act > charge ? (act - charge) * .1 * k : -charge * .009 * k;
+    if (!still && build >= 2 && now > nextPop) { nextPop = now + 1600 + Math.random() * 2400; const i = Math.random() * N | 0; if (heat[i] < .1) { heat[i] = .36 + Math.random() * .1; out[i] = 2; } }   // now and then one block stirs by itself
+    let tickI = -1, tockI = -1;
+    for (let i = 0; i < N; i++) { const j = i * 3, cx = cen[j], cy = cen[j + 1], cz = cen[j + 2], a = r1[i], b = r2[i]; let hv = heat[i];
+      if (h) { const d = cx * h[0] + cy * h[1] + cz * h[2];
+        if (d > .55) { const w = Math.exp(-(1 - d) / sig), tg = w * (.6 + .5 * fast); if (tg > hv) hv += (tg - hv) * Math.min(1, .25 * k);
+          if (dv && w > .03) { vse[i] += w * (dv[0] * est[j] + dv[1] * est[j + 1] + dv[2] * est[j + 2]) * .5; vsn[i] += w * (dv[0] * nor[j] + dv[1] * nor[j + 1] + dv[2] * nor[j + 2]) * .5;        // the pointer drags blocks along with it
+            vl[i] += w * sp * (.1 + .5 * b); vta[i] += w * sp * (r3[i] - .5) * 2.5; vtb[i] += w * sp * (r4[i] - .5) * 2.5; } } }
+      hv -= hv * (.0065 + .009 * a) * k; heat[i] = hv;                                                                                // every block cools at its own pace
+      const hc = hv > 1 ? 1 : hv, hs = hc * hc * (3 - 2 * hc), tl = hs * (.05 + .26 * b * b + .05 * a) + hs * .018 * Math.sin(t * (1.1 + 2.3 * a) + b * 6.283);
+      vl[i] += ((tl - lift[i]) * (.03 + .035 * a) - vl[i] * (.15 + .07 * b)) * k; lift[i] = Math.min(.6, lift[i] + vl[i] * k);
+      vta[i] = Math.max(-.12, Math.min(.12, vta[i] + ((hs * (r3[i] - .5) * 2 - ta[i]) * .04 - vta[i] * .14) * k)); ta[i] += vta[i] * k;
+      vtb[i] = Math.max(-.12, Math.min(.12, vtb[i] + ((hs * (r4[i] - .5) * 2 - tb[i]) * .04 - vtb[i] * .14) * k)); tb[i] += vtb[i] * k;
+      vse[i] = Math.max(-.03, Math.min(.03, vse[i] + ((hs * (r4[i] - .5) * .05 - se[i]) * .045 - vse[i] * .17) * k)); se[i] += vse[i] * k; vsn[i] = Math.max(-.03, Math.min(.03, vsn[i] + ((hs * (r3[i] - .5) * .05 - sn[i]) * .045 - vsn[i] * .17) * k)); sn[i] += vsn[i] * k;
+      if (!out[i]) { if (hv > .32) { out[i] = 1; tickI = i; } } else if (hv < .1 && lift[i] < .012) { if (out[i] === 1) tockI = i; out[i] = 0; }
+      const q = i * 4; dynA[q] = lift[i]; dynA[q + 1] = ta[i]; dynA[q + 2] = tb[i]; dynA[q + 3] = hv; dynB[i * 2] = se[i]; dynB[i * 2 + 1] = sn[i]; }
+    const c = live(); if (c) { const pan = i => (m[0] * cen[i * 3] + m[3] * cen[i * 3 + 1] + m[6] * cen[i * 3 + 2]) * .7;
+      if (tickI >= 0 && now - A.tick > 40) { A.tick = now; sTick(c, A.out, { f: 1500 + r1[tickI] * 2600, vol: .028 + .03 * fast, pan: pan(tickI) }); }
+      if (tockI >= 0 && now - A.tock > 70) { A.tock = now; sTock(c, A.out, { vol: .032, pan: pan(tockI) }); }
+      if (now - A.fed > 60) { A.fed = now; A.bed.hum.setTargetAtTime(.0001 + charge * .05, c.currentTime, .15); A.bed.cut.setTargetAtTime(280 + fast * 1400 + charge * 500, c.currentTime, .1); } }
+    gl.bindBuffer(gl.ARRAY_BUFFER, dynABuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, dynA); gl.bindBuffer(gl.ARRAY_BUFFER, dynBBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, dynB);
+
+    /* the picture */
+    const e = Math.min(1, build / 1.1), zoom = camZ * (1 + .2 * (1 - e) * (1 - e)), cw = cv.width, ch = cv.height, airA = Math.min(1, Math.max(0, (build - .5) / .7));
+    let ba = 0, br = 1; if (burst) { const s = (now - burst.t) / 1000; ba = Math.max(0, 1 - s / 1.1); br = .12 + s * 1.1; if (ba <= 0) burst = null; }
+    const cam = p => { gl.useProgram(p); gl.uniformMatrix4fv(U(p, 'uProj'), false, proj); gl.uniformMatrix3fv(U(p, 'uRot'), false, m); gl.uniform1f(U(p, 'uCamZ'), zoom); gl.uniform1f(U(p, 'uBuild'), build); gl.uniform1f(U(p, 'uT'), t); gl.uniform1f(U(p, 'uPx'), dpr); };
+    const air = mode => { gl.useProgram(HALO); gl.uniform2f(U(HALO, 'uRes'), cw, ch); gl.uniform1f(U(HALO, 'uR'), 1.03 / Math.sqrt(zoom * zoom - 1.06) / TAN); gl.uniform1f(U(HALO, 'uMode'), mode); gl.uniform1f(U(HALO, 'uA'), airA); gl.bindVertexArray(vaoQ); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb.ms); gl.viewport(0, 0, cw, ch); gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(SKY); gl.uniform2f(U(SKY, 'uRes'), cw, ch); gl.uniform1f(U(SKY, 'uT'), t); gl.uniform1f(U(SKY, 'uCell'), 40 * dpr); gl.bindVertexArray(vaoQ); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); air(0);
     gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
-    set(CORE); gl.uniform3fv(U(CORE, 'uHit'), hitP); gl.uniform1f(U(CORE, 'uHitA'), hitA); gl.uniform3fv(U(CORE, 'uWave'), wave ? wave.p : hitP); gl.uniform1f(U(CORE, 'uWaveR'), wr); gl.uniform1f(U(CORE, 'uWaveA'), wa);
+    cam(CORE); gl.uniform3fv(U(CORE, 'uHit'), hitP); gl.uniform1f(U(CORE, 'uHitA'), hitA); gl.uniform1f(U(CORE, 'uCharge'), charge); gl.uniform3fv(U(CORE, 'uBurst'), burst ? burst.p : hitP); gl.uniform1f(U(CORE, 'uBurstA'), ba); gl.uniform1f(U(CORE, 'uBurstR'), br);
     gl.bindVertexArray(vaoC); gl.drawArrays(gl.TRIANGLES, 0, sph.length / 3);
-    set(TILE); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(U(TILE, 'uMap'), 0); gl.uniform1f(U(TILE, 'uHasMap'), hasMap); gl.bindVertexArray(vaoT); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, N);
+    cam(TILE); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(U(TILE, 'uMap'), 0); gl.uniform1f(U(TILE, 'uHasMap'), hasMap); gl.uniform1f(U(TILE, 'uCharge'), charge); gl.bindVertexArray(vaoT); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, N);
     gl.enable(gl.BLEND); gl.depthMask(false);
-    if (build < 1.3) { set(DOTS); gl.bindVertexArray(vaoD); gl.drawArrays(gl.POINTS, 0, N); }
-    const mk = [bdP[0] * 1.075, bdP[1] * 1.075, bdP[2] * 1.075], mz = m[2] * mk[0] + m[5] * mk[1] + m[8] * mk[2], mx = m[0] * mk[0] + m[3] * mk[1] + m[6] * mk[2], my = m[1] * mk[0] + m[4] * mk[1] + m[7] * mk[2], ma = Math.min(1, build / .25);
-    set(MARK); gl.uniform3fv(U(MARK, 'uP'), mk); gl.uniform1f(U(MARK, 'uA'), ma); gl.bindVertexArray(vaoM); gl.drawArrays(gl.POINTS, 0, 1);
-    gl.disable(gl.DEPTH_TEST); air(1); gl.depthMask(true);
-    const f = 1 / TAN, sx = (f / (W / H) * mx / (camZ - mz) * .5 + .5) * W, sy = (.5 - f * my / (camZ - mz) * .5) * H;
-    label.style.transform = `translate(${(sx + 14).toFixed(1)}px,${(sy - 9).toFixed(1)}px)`; label.style.opacity = (Math.max(0, Math.min(1, (mz - .25) * 3)) * Math.min(1, Math.max(0, build - .9) * 3) * (1 - .8 * Math.min(1, hitA * Math.exp(-(1 - (bdP[0] * hitP[0] + bdP[1] * hitP[1] + bdP[2] * hitP[2])) / .05)))).toFixed(2);
+    if (build < 1.7) { cam(WIRE); gl.bindVertexArray(vaoW); gl.drawArraysInstanced(gl.LINES, 0, 8, N); cam(DOTS); gl.bindVertexArray(vaoD); gl.drawArrays(gl.POINTS, 0, N); }
+    const mk = [bdP[0] * 1.075, bdP[1] * 1.075, bdP[2] * 1.075], mz = m[2] * mk[0] + m[5] * mk[1] + m[8] * mk[2], mx = m[0] * mk[0] + m[3] * mk[1] + m[6] * mk[2], my = m[1] * mk[0] + m[4] * mk[1] + m[7] * mk[2];
+    cam(MARK); gl.uniform3fv(U(MARK, 'uP'), mk); gl.uniform1f(U(MARK, 'uA'), Math.min(1, build / .2)); gl.bindVertexArray(vaoM); gl.drawArrays(gl.POINTS, 0, 1);
+    gl.disable(gl.DEPTH_TEST); air(1); gl.depthMask(true); gl.disable(gl.BLEND);
+    /* the glow */
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fb.sf); gl.blitFramebuffer(0, 0, cw, ch, 0, 0, cw, ch, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    const M = fb.mips, soft = (p, d, s, texel, first) => quad(p, d.f, d.w, d.h, [s.t], q => { gl.uniform1i(U(q, 'uTex'), 0); gl.uniform2f(U(q, 'uTexel'), texel / s.w, texel / s.h); gl.uniform2f(U(q, 'uInv'), 1 / d.w, 1 / d.h); if (first !== undefined) gl.uniform1f(U(q, 'uFirst'), first); });
+    soft(DOWN, M[0], { t: fb.st, w: cw, h: ch }, 1, 1); for (let i = 1; i < M.length; i++) soft(DOWN, M[i], M[i - 1], 1, 0);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = M.length - 2; i >= 0; i--) soft(UP, M[i], M[i + 1], .5); gl.disable(gl.BLEND);
+    quad(FINAL, null, cw, ch, [fb.st, M[0].t], q => { gl.uniform1i(U(q, 'uScene'), 0); gl.uniform1i(U(q, 'uBloom'), 1); gl.uniform2f(U(q, 'uRes'), cw, ch); gl.uniform1f(U(q, 'uT'), t); gl.uniform1f(U(q, 'uStr'), .34); });
+    /* the two labels: Bangladesh, and the latitude and longitude under the pointer */
+    const f = 1 / TAN, sx = (f / (W / H) * mx / (zoom - mz) * .5 + .5) * W, sy = (.5 - f * my / (zoom - mz) * .5) * H, nearBD = h ? Math.exp(-(1 - (bdP[0] * h[0] + bdP[1] * h[1] + bdP[2] * h[2])) / .05) : 0;
+    bdL.style.transform = `translate(${(sx + 14).toFixed(1)}px,${(sy - 9).toFixed(1)}px)`; bdL.style.opacity = (Math.max(0, Math.min(1, (mz - .25) * 3)) * Math.min(1, Math.max(0, build - 1.2) * 3) * (1 - .85 * hitA * nearBD)).toFixed(2);
+    if (h && ptr) { if (now - llAt > 70) { llAt = now; const la = Math.asin(Math.max(-1, Math.min(1, h[1]))) * 180 / Math.PI, lo = Math.atan2(h[0], h[2]) * 180 / Math.PI; llL.textContent = `${Math.abs(la).toFixed(1)}°${la >= 0 ? 'N' : 'S'}  ${Math.abs(lo).toFixed(1)}°${lo >= 0 ? 'E' : 'W'}`; }
+      llL.style.transform = `translate(${(ptr.x + (coarse ? -44 : 18)).toFixed(1)}px,${(ptr.y + (coarse ? -74 : 16)).toFixed(1)}px)`; }
+    llL.style.opacity = (hitA * .9).toFixed(2);
   };
-  const seen = () => { if (!touched) { touched = true; document.getElementById('hint').classList.add('off'); } };
+  const seen = () => { if (!touched) { touched = true; $('hint').classList.add('off'); } };
   cv.addEventListener('pointermove', e => { const now = performance.now();
     if (ptr) speed = Math.max(speed, Math.min(2.5, Math.hypot(e.clientX - ptr.x, e.clientY - ptr.y) / Math.max(4, now - ptr.t)));
-    if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y, ds = Math.max(.008, (now - drag.t) / 1000); yaw += dx * .0055; pitch = Math.max(-1.1, Math.min(1.2, pitch + dy * .004)); vyaw = Math.max(-3, Math.min(3, dx * .0055 / ds)) * .6; drag = { x: e.clientX, y: e.clientY, t: now }; }
-    ptr = { x: e.clientX, y: e.clientY, t: now }; seen(); });
-  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (x) {} const now = performance.now(); ptr = { x: e.clientX, y: e.clientY, t: now }; drag = { x: e.clientX, y: e.clientY, t: now }; const p = build > .9 && hit(rotM(), ptr); if (p) wave = { p, t: now }; cv.style.cursor = 'grabbing'; seen(); });
-  const up = e => { drag = null; cv.style.cursor = 'grab'; if (e.pointerType !== 'mouse') ptr = null; };
-  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', () => { if (!drag) ptr = null; });
+    if (down) { const dx = e.clientX - down.x, dy = e.clientY - down.y, rate = .55 / rpx; down.moved += Math.hypot(dx, dy); yaw += dx * rate; pitch = Math.max(-1.1, Math.min(1.2, pitch + dy * rate * .8));   // the Earth turns slower than the finger, so the finger still brushes across it
+      vyaw = Math.max(-3, Math.min(3, dx * rate / Math.max(.008, (now - down.at) / 1000))) * .6; down.x = e.clientX; down.y = e.clientY; down.at = now; }
+    ptr = { x: e.clientX, y: e.clientY, t: now }; if (down) seen(); });
+  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (x) {} const now = performance.now(); ptr = { x: e.clientX, y: e.clientY, t: now }; down = { x: e.clientX, y: e.clientY, at: now, t: now, moved: 0 }; cv.style.cursor = 'grabbing'; audio(); seen(); });
+  const up = e => { audio(); if (down && e.type === 'pointerup' && performance.now() - down.t < 320 && down.moved < 10 && build > 1.1) { const p = hit(rotM(), ptr || down); if (p) burstAt(p); }
+    down = null; cv.style.cursor = 'grab'; if (e.pointerType !== 'mouse') ptr = null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', () => { if (!down) ptr = null; });
   addEventListener('resize', size); size(); requestAnimationFrame(frame);
+  /* for checking the page in a test browser: jump past the opening, read its state, and render the sounds to numbers */
+  window.__lab = { skip() { build = 2; charge = .15; }, state: () => ({ build, tier, N, frames, charge, hdr: HDR === gl.RGBA16F, audio: A.ctx ? A.ctx.state : 'none' }),
+    async sounds() { const sr = 44100, o = new OfflineAudioContext(2, sr * 3, sr); for (let i = 0; i < 8; i++) sTick(o, o.destination, { f: 1500 + i * 330, vol: .058, at: i * .05 }); for (let i = 0; i < 4; i++) sTock(o, o.destination, { at: 1 + i * .08 }); sBurst(o, o.destination, { at: 2 });
+      const d = (await o.startRendering()).getChannelData(0), seg = (a, b) => { let pk = 0, sq = 0; for (let i = a * sr | 0; i < (b * sr | 0); i++) { const v = Math.abs(d[i]); if (v > pk) pk = v; sq += v * v; } return { peak: +pk.toFixed(3), rms: +Math.sqrt(sq / ((b - a) * sr)).toFixed(4) }; };
+      return { ticks: seg(0, .6), tocks: seg(1, 1.5), burst: seg(2, 2.8), tail: seg(2.8, 3) }; } };
 })();
 </script>
 </body>
