@@ -1438,3 +1438,144 @@ dialog.dlg{overscroll-behavior:contain}
 }
 @media(max-width:350px){.dash-top{padding:0 10px;gap:6px}.dash-top .sp{gap:6px}.dash-top .brand img{height:34px}.dash-top .btn{padding:0 9px;min-width:44px;font-size:.84rem}}
 
+/* ================================================================================================
+   EVERY PAGE ITS OWN PLACE. A public page opens on its own drawn landscape (src/05c-scenes.js), takes that place's
+   accent colour for its panels, and has its own way of arriving. Buttons everywhere are lit gradients with a sheen.
+   ================================================================================================ */
+#view .page-light{--rgb:63,182,207;--acc:#3fb6cf;--acc-ink:#0b5d73;position:relative;background:#f2f6fc}
+#view .pg-results{--rgb:242,169,0;--acc:#f2a900;--acc-ink:#8a5a00}
+#view .pg-notices{--rgb:255,157,46;--acc:#ff9d2e;--acc-ink:#99520a}
+#view .pg-about{--rgb:47,174,107;--acc:#2fae6b;--acc-ink:#156a3f}
+#view .pg-faq{--rgb:22,184,166;--acc:#16b8a6;--acc-ink:#0b6b61}
+#view .pg-contact{--rgb:240,100,110;--acc:#f0646e;--acc-ink:#a32d3a}
+#view .pg-team{--rgb:232,106,154;--acc:#e86a9a;--acc-ink:#9c2f5e}
+#view .pg-syllabus{--rgb:200,98,63;--acc:#c8623f;--acc-ink:#8a3c20}
+#view .pg-news{--rgb:42,167,224;--acc:#2aa7e0;--acc-ink:#0f5f8a}
+#view .pg-login{--rgb:31,157,122;--acc:#1f9d7a;--acc-ink:#12654e}
+#view .pg-register{--rgb:35,181,232;--acc:#23b5e8;--acc-ink:#0d6790}
+/* the page under the band: pale, with the place's colour glowing in from one side */
+#view .page-light::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(760px 560px at 106% 640px,rgba(var(--rgb),.22),transparent 70%),radial-gradient(680px 560px at -8% 1040px,rgba(47,109,184,.14),transparent 70%)}
+#view .page-light > .wrap{position:relative}
+/* the title band with the place behind it */
+#view .page-light .pagehead{min-height:clamp(240px,26vw,340px);align-content:center;padding-top:clamp(34px,5vw,60px);padding-bottom:clamp(78px,9.5vw,132px);margin-bottom:clamp(12px,2vw,20px);background:#0a2460}
+#view .page-light .pagehead::after{content:none}
+#view .page-light .pagehead > .scene{position:absolute;inset:0;z-index:0;animation:none;pointer-events:none}
+.scene svg{display:block;width:100%;height:100%}
+#view .page-light .pagehead > :nth-child(3){animation-delay:.12s}
+#view .page-light .pagehead h1{text-shadow:0 2px 20px rgba(2,10,36,.6)}
+#view .page-light .pagehead p{color:#e9f0fc;text-shadow:0 1px 12px rgba(2,10,36,.7);font-weight:400}
+#view .page-light .pagehead h1::after{content:"";display:block;width:76px;height:5px;margin-top:14px;border-radius:5px;background:linear-gradient(90deg,var(--acc),rgba(var(--rgb),.2));transform-origin:left;animation:sc-bar .8s .3s var(--ease) both}
+@keyframes sc-bar{from{transform:scaleX(0);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:700px){#view .page-light .pagehead{min-height:272px;align-content:start;padding-top:26px;padding-bottom:112px}#view .page-light .pagehead p{font-size:1.02rem}
+  #view .page-light .pagehead::before{content:"";position:absolute;inset:0 0 32% 0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(3,12,40,.6),rgba(3,12,40,.38) 58%,transparent)}}
+/* how each place arrives and what keeps moving in it (transforms and opacity only) */
+.scene .sc-l{animation:sc-rise 1.15s var(--ease) both;animation-delay:calc((4 - var(--i,0))*85ms)}
+@keyframes sc-rise{from{transform:translateY(calc((6 - var(--i,0))*15px));opacity:.15}to{transform:none;opacity:1}}
+.scene .sc-orb{animation:sc-sun 1.9s .1s var(--ease) both}
+@keyframes sc-sun{from{transform:translateY(80px);opacity:.3}to{transform:none;opacity:1}}
+.scene .sc-stars{fill:#fff;animation:sc-fade 1.8s both}
+@keyframes sc-fade{from{opacity:0}to{opacity:1}}
+.scene .sc-tw{animation:sc-tw 3.4s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.7s)}
+@keyframes sc-tw{0%,100%{opacity:.15}50%{opacity:1}}
+.scene .sc-flag{transform-box:fill-box;transform-origin:left center;animation:sc-flag 1.5s ease-in-out infinite alternate}
+@keyframes sc-flag{from{transform:skewY(-7deg) scaleX(.9)}to{transform:skewY(7deg) scaleX(1)}}
+.scene .sc-beam{animation:sc-beam 7s ease-in-out infinite alternate}
+@keyframes sc-beam{from{transform:rotate(-7deg);opacity:.55}to{transform:rotate(10deg);opacity:1}}
+.scene .sc-lamp{animation:sc-tw 2.4s ease-in-out infinite}
+.scene .sc-aur{animation:sc-aur 7s ease-in-out infinite alternate;animation-delay:calc(var(--i,0)*-2.3s)}
+@keyframes sc-aur{from{opacity:.3;transform:translateX(-36px) scaleY(.92)}to{opacity:.95;transform:translateX(36px) scaleY(1.06)}}
+.scene .sc-set{animation:sc-set 2.6s var(--ease) both}
+@keyframes sc-set{from{transform:translateY(-52px)}to{transform:none}}
+.scene .sc-boat{transform-box:fill-box;transform-origin:center;animation:sc-bob 3.6s ease-in-out infinite alternate;animation-delay:calc(var(--i,0)*-1.7s)}
+@keyframes sc-bob{from{transform:translateY(-2px) rotate(-1.6deg)}to{transform:translateY(3px) rotate(1.6deg)}}
+.scene .sc-birds{animation:sc-birds 18s ease-in-out infinite alternate}
+@keyframes sc-birds{from{transform:translate(-150px,26px)}to{transform:translate(70px,-22px)}}
+.scene .sc-clouds{animation:sc-clouds 2.2s var(--ease) both}
+@keyframes sc-clouds{from{transform:translate(110px,-30px);opacity:0}to{transform:none;opacity:1}}
+.scene .sc-flash{opacity:0;animation:sc-flash 9s linear infinite;animation-delay:-7s}
+@keyframes sc-flash{0%,91.5%,96.5%,100%{opacity:0}92%{opacity:.5}93%{opacity:.06}94.4%{opacity:.36}}
+.scene .sc-bolt{opacity:0;animation:sc-bolt 9s linear infinite;animation-delay:-7s}
+@keyframes sc-bolt{0%,91.5%,96%,100%{opacity:0}92%,93%{opacity:1}93.4%{opacity:.2}94.4%{opacity:.9}}
+@media(hover:hover){.scene .sc-rain{animation:sc-rain .7s linear infinite}}
+@keyframes sc-rain{from{transform:translate(8px,-28px)}to{transform:translate(-8px,28px)}}
+.scene .sc-ray{opacity:.07;animation:sc-ray 6s ease-in-out infinite alternate;animation-delay:calc(var(--i,0)*-2s)}
+@keyframes sc-ray{from{opacity:.025}to{opacity:.12}}
+.scene .sc-flare{animation:sc-flare 2.1s .15s var(--ease) both}
+@keyframes sc-flare{from{transform:scale(.12);opacity:0}to{transform:none;opacity:1}}
+.scene .sc-streak{animation:sc-streak 2.2s .35s var(--ease) both}
+@keyframes sc-streak{from{transform:scaleX(0);opacity:0}to{transform:none;opacity:.85}}
+.scene .sc-ct{stroke-dasharray:1;stroke-dashoffset:1;animation:sc-draw 2.4s var(--ease) forwards;animation-delay:calc(var(--i,0)*110ms)}
+@keyframes sc-draw{to{stroke-dashoffset:0}}
+.scene .sc-pin{animation:sc-pin 2.6s ease-in-out infinite}
+@keyframes sc-pin{0%,100%{transform:scale(.85)}50%{transform:scale(1.18)}}
+.scene.off *{animation-play-state:paused !important}
+@media(prefers-reduced-motion:reduce){.scene *,#view .page-light .pagehead h1::after{animation:none !important}.scene .sc-ct{stroke-dashoffset:0}}
+/* panels take the place's colour: a tinted edge, a soft coloured shadow and a small tab of the accent on top */
+#view .page-light .sheet{position:relative;border:1px solid rgba(var(--rgb),.28);border-radius:22px;background:linear-gradient(180deg,#fff 0%,#fff 62%,rgba(var(--rgb),.06) 100%);box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(4,33,79,.04),0 30px 46px -32px rgba(var(--rgb),.65),0 20px 40px -30px rgba(4,33,79,.4)}
+#view .page-light .sheet::before{content:"";position:absolute;left:24px;top:-1px;width:60px;height:4px;border-radius:0 0 6px 6px;background:linear-gradient(90deg,var(--acc),rgba(var(--rgb),.3))}
+#view .page-light .empty{display:grid;justify-items:center;gap:14px;padding:30px 12px;color:var(--ink-soft);font-weight:400}
+#view .page-light .empty::before{content:"";width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,rgba(var(--rgb),.25) 46%,rgba(var(--rgb),.6));box-shadow:0 0 0 10px rgba(var(--rgb),.1),0 16px 26px -14px rgba(var(--rgb),.9)}
+
+/* ---------- buttons: a lit gradient, a coloured shadow under it, and a sheen that crosses on hover or tap ---------- */
+.btn{position:relative;isolation:isolate;overflow:hidden;font-weight:700;border-radius:14px;transition:transform var(--m-quick) var(--ease),box-shadow var(--m-std) var(--ease),background-color var(--m-in) var(--ease),border-color var(--m-in) var(--ease),color var(--m-in) var(--ease)}
+.btn::after{content:"";position:absolute;inset:-2px;z-index:-1;pointer-events:none;background:linear-gradient(110deg,transparent 32%,rgba(255,255,255,.45) 48%,transparent 64%);transform:translateX(-130%)}
+@media(hover:hover){.btn:hover{transform:translateY(-2px)}.btn:hover::after{transform:translateX(130%);transition:transform .75s var(--ease)}}
+.btn:active{transform:translateY(1px) scale(.975)}
+.btn:active::after{transform:translateX(130%);transition:transform .5s var(--ease)}
+.btn-sm{border-radius:12px}
+.btn-ocean{background:linear-gradient(135deg,#0a3a8c 0%,#1757b8 52%,#2a86dc 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(2,18,58,.28),0 12px 22px -12px rgba(15,74,170,.85)}
+.btn-ocean:hover{background:linear-gradient(135deg,#0c429c 0%,#1c62c8 52%,#3395ea 100%)}
+.btn-lime{background:linear-gradient(135deg,#c4f18c 0%,#95de6d 48%,#52d2a2 100%);color:#04214f;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(10,80,60,.22),0 12px 24px -12px rgba(84,200,120,.9)}
+.btn-lime:hover{background:linear-gradient(135deg,#cff69c 0%,#a2e77c 48%,#5fdeb0 100%)}
+.btn-quiet,.page-light .btn-ghost{background:linear-gradient(180deg,#ffffff,#ecf2fb);border-color:#c3d3e8;box-shadow:inset 0 1px 0 #fff,0 8px 16px -12px rgba(4,33,79,.45)}
+.btn-quiet:hover,.page-light .btn-ghost:hover{background:linear-gradient(180deg,#ffffff,#e2ecfa);border-color:#9fb6d6}
+.btn-ghost{background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+.page-light .pagehead .btn-ghost{background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.05));border-color:rgba(255,255,255,.55);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+@media(prefers-reduced-motion:reduce){.btn,.btn::after{transition:none}.btn:hover{transform:none}}
+
+/* ---------- the guide tiger: warmer colours, a rim of light, a glow behind him and a shadow under him ---------- */
+.tg-img{filter:saturate(1.2) contrast(1.07) drop-shadow(0 0 .7px rgba(255,222,165,.95)) drop-shadow(-2px -2px 5px rgba(255,176,64,.32)) drop-shadow(0 7px 9px rgba(2,12,36,.42))}
+.tg-fig::before{content:"";position:absolute;z-index:-1;left:50%;top:40%;width:175%;aspect-ratio:1;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,198,98,.4),rgba(255,150,60,.15) 52%,transparent 72%);transform:translate(-50%,-50%);animation:tgAura 4.2s ease-in-out infinite}
+@keyframes tgAura{0%,100%{opacity:.65;transform:translate(-50%,-50%) scale(.93)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
+@media(prefers-reduced-motion:reduce){.tg-fig::before{animation:none}}
+#view .page-light::before{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 300px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 300px),transparent)}
+/* ---------- each page's own panels ---------- */
+#view .page-light .res-ic{background:linear-gradient(150deg,rgba(var(--rgb),.22),rgba(var(--rgb),.5));color:var(--acc-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 16px -12px rgba(var(--rgb),.9)}
+#view .page-light .note.onblue{background:rgba(var(--rgb),.1);border-color:rgba(var(--rgb),.32)}
+#view .page-light .field input,#view .page-light .field select,#view .page-light .field textarea{border-radius:12px;transition:border-color var(--m-in) var(--ease),box-shadow var(--m-std) var(--ease)}
+#view .page-light .field input:focus,#view .page-light .field select:focus,#view .page-light .field textarea:focus{border-color:var(--acc);box-shadow:0 0 0 4px rgba(var(--rgb),.24)}
+/* Results: a gold table, and a trophy while there is nothing to show */
+#view .pg-results .tablewrap{margin:0;border:1px solid rgba(var(--rgb),.4);border-radius:16px;background:#fff;box-shadow:0 16px 28px -22px rgba(var(--rgb),.95)}
+#view .pg-results th{background:linear-gradient(180deg,#fff8e1,#ffe9ad);color:#5c3d00;font-weight:700;border-bottom:1px solid rgba(var(--rgb),.5)}
+#view .pg-results td{border-bottom-color:rgba(var(--rgb),.18)}
+#view .pg-results tbody tr:nth-child(even) td{background:rgba(var(--rgb),.06)}
+#view .pg-results tbody tr:last-child td{border-bottom:0}
+#view .pg-results td:first-child{font-weight:700;font-variant-numeric:tabular-nums}
+@media(hover:hover){#view .pg-results tbody tr:hover td{background:rgba(var(--rgb),.15)}}
+#view .pg-results .empty::before{width:92px;height:92px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c3d00' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4'/%3E%3C/svg%3E") center/46px no-repeat,radial-gradient(circle at 32% 26%,#fffbe8,#ffe08a 48%,#f2a900);animation:pg-trophy 3.2s ease-in-out infinite}
+@keyframes pg-trophy{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+/* Notices: every notice is its own card with an amber date tile */
+#view .pg-notices .sheet,#view .pg-faq .sheet{background:none;border:0;box-shadow:none;padding:0;display:grid;gap:14px}
+#view .pg-notices .sheet::before,#view .pg-faq .sheet::before{content:none}
+#view .pg-notices .notice{position:relative;overflow:hidden;padding:18px 18px 18px 22px;border:1px solid rgba(var(--rgb),.32);border-radius:20px;background:linear-gradient(120deg,#fff 0%,#fff 68%,rgba(var(--rgb),.12));box-shadow:0 24px 36px -28px rgba(var(--rgb),.95),0 12px 26px -22px rgba(4,33,79,.4);transition:transform var(--m-std) var(--ease),box-shadow var(--m-std) var(--ease)}
+#view .pg-notices .notice::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:4px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,#ffb347,#ff7a2e)}
+@media(hover:hover){#view .pg-notices .notice:hover{transform:translateY(-3px);box-shadow:0 30px 40px -26px rgba(var(--rgb),1),0 14px 28px -22px rgba(4,33,79,.45)}}
+#view .pg-notices .stamp{background:linear-gradient(150deg,#ffc668,#ff8a2e);color:#3d1f00;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 12px 18px -12px rgba(255,138,46,.95)}
+#view .pg-notices .stamp span{color:#5a2e00}
+/* Questions: every question is its own card and lights up when it is open */
+#view .pg-faq .qa{border:1px solid rgba(var(--rgb),.32);border-radius:18px;background:#fff;padding:4px 18px;box-shadow:0 18px 30px -26px rgba(var(--rgb),.95);transition:box-shadow var(--m-std) var(--ease),border-color var(--m-std) var(--ease)}
+#view .pg-faq .qa[open]{background:linear-gradient(180deg,rgba(var(--rgb),.12),#fff 72%);border-color:rgba(var(--rgb),.65);box-shadow:0 26px 38px -26px rgba(var(--rgb),1)}
+/* About: the steps climb in green */
+#view .pg-about .dates li{border-top:1px dashed rgba(var(--rgb),.4)}
+#view .pg-about .dates li:first-child{border-top:0}
+/* Contact: a ledger in the sunset's coral */
+#view .pg-contact .kv{grid-template-columns:minmax(96px,auto) 1fr;gap:0 18px}
+#view .pg-contact .kv dt,#view .pg-contact .kv dd{padding:12px 2px;border-top:1px solid rgba(var(--rgb),.2)}
+#view .pg-contact .kv dt:first-of-type,#view .pg-contact .kv dt:first-of-type + dd{border-top:0}
+#view .pg-contact .kv dt{color:var(--acc-ink);font-weight:600}
+#view .pg-contact .kv a{text-decoration-color:rgba(var(--rgb),.7);text-underline-offset:3px}
+/* News: story cards under the storm */
+#view .pg-news .news{border-color:rgba(var(--rgb),.32);border-radius:22px;box-shadow:0 26px 40px -30px rgba(var(--rgb),.95),0 14px 28px -24px rgba(4,33,79,.45)}
+#view .pg-news .news-pic.none{background:linear-gradient(135deg,#0a1a52,#1d4f9c 58%,#2aa7e0)}
+@media(prefers-reduced-motion:reduce){#view .pg-results .empty::before{animation:none}}
+
