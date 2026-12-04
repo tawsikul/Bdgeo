@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Test: a live 3D Earth</title>
+<style>
+html,body{margin:0;height:100%;background:#030d2b;color:#eaf2ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;overscroll-behavior:none}
+#stage{position:fixed;inset:0;background:radial-gradient(60% 55% at 50% 50%,rgba(30,120,200,.20),rgba(4,18,56,0) 70%),linear-gradient(165deg,#020a22,#051a4a 55%,#0a3276)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#c{touch-action:none;cursor:grab}
+.tag,.hint{position:fixed;left:0;right:0;text-align:center;pointer-events:none}
+.tag{top:max(14px,env(safe-area-inset-top));font-size:13px;opacity:.6}
+.hint{bottom:max(22px,env(safe-area-inset-bottom));font-size:15px;opacity:.9;transition:opacity .8s}
+.hint.off{opacity:0}
+#bd{position:fixed;left:0;top:0;font-size:13px;font-weight:600;letter-spacing:.01em;color:#eaffd0;text-shadow:0 1px 8px rgba(0,20,60,.9);pointer-events:none;opacity:0;white-space:nowrap;will-change:transform,opacity}
+#fail{position:fixed;inset:0;display:none;place-content:center;text-align:center;padding:24px;font-size:17px}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="stars" aria-hidden="true"></canvas><canvas id="c" aria-label="A 3D Earth made of tiles that lift where you point or touch"></canvas></div>
+<div id="bd" aria-hidden="true">Bangladesh</div>
+<div class="tag">Test page: live 3D Earth (not part of the site yet)</div>
+<div class="hint" id="hint">Move over the Earth, or touch and drag it</div>
+<div id="fail">This browser cannot draw live 3D, so there is nothing to show on this test page.</div>
+<script>
+/* A test for the Bangladesh Geography Olympiad site: the Earth as a live 3D object built of tiles.
+   The Earth puts itself together, starting from Bangladesh. Each tile carries its own piece of the site's map of the
+   Earth. Where a mouse or a finger goes the tiles lift and lean apart and the light inside the Earth shows through,
+   then they settle back on springs; a click or a tap sends a ring around the globe. Land stands a little taller than sea.
+   Everything is drawn by this page itself (WebGL 2); the only file it loads is the site's own map of the Earth. */
+(() => {
+  'use strict';
+  const cv = document.getElementById('c'), gl = cv.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true });
+  if (!gl) { document.getElementById('fail').style.display = 'grid'; return; }
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, small = Math.min(innerWidth, innerHeight) < 700, ROWS = small ? 34 : 46;
+  const prog = (vs, fs) => { const mk = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(sh)); return sh; };
+    const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p)); return p; };
+  const COMMON = `vec3 dir(float la, float lo){ return vec3(cos(la)*sin(lo), sin(la), cos(la)*cos(lo)); }
+vec3 rot(vec3 p, vec3 ax, float a){ float c=cos(a), s=sin(a); return p*c + cross(ax,p)*s + ax*dot(ax,p)*(1.-c); }
+float grown(float build, float delay){ float x=clamp((build-delay)/.26,0.,1.); return 1.-(1.-x)*(1.-x)*(1.-x); }`;
+  /* one tile: a block between two lines of latitude and two of longitude, from an inner to an outer radius */
+  const TILE = prog(`#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in vec4 aCell; layout(location=3) in vec3 aCol; layout(location=4) in vec4 aInfo; layout(location=5) in float aLift; layout(location=6) in float aDelay;
+uniform mat4 uProj; uniform mat3 uRot; uniform float uBuild, uCamZ;
+out vec3 vN; out vec3 vW; out vec3 vCol; out vec3 vInfo; out vec2 vUV;
+${COMMON}
+void main(){
+  float gap=.035, u=mix(gap,1.-gap,aPos.x), v=mix(gap,1.-gap,aPos.y);
+  float la=aCell.x+v*aCell.z, lo=aCell.y+u*aCell.w, lc=aCell.x+.5*aCell.z, oc=aCell.y+.5*aCell.w;
+  vec3 c=dir(lc,oc), d=dir(la,lo);
+  float grow=grown(uBuild,aDelay), top=1.+aInfo.x*.03, th=.085;
+  vec3 rel=(d*(top-th+aPos.z*th)-c*top)*grow;
+  vec3 ax=normalize(cross(c, normalize(vec3(aInfo.y-.5,.6,aInfo.w-.5))));
+  float ang=aLift*(aInfo.w-.5)*1.8+(1.-grow)*(aInfo.y-.5)*5.;
+  rel=rot(rel,ax,ang);
+  vec3 pos=c*(top+aLift*.28+(1.-grow)*(.35+aInfo.y*.55))+rel;
+  vec3 east=vec3(cos(oc),0.,-sin(oc)), north=vec3(-sin(lc)*sin(oc),cos(lc),-sin(lc)*cos(oc));
+  vec3 n=rot(normalize(aNrm.z*d+aNrm.x*east+aNrm.y*north),ax,ang);
+  vec3 w=uRot*pos; vW=w; vN=uRot*n; vCol=aCol; vInfo=vec3(aPos.z,aLift,grow); vUV=vec2(lo/6.2831853+.5,.5-la/3.14159265);
+  gl_Position=uProj*vec4(w.x,w.y,w.z-uCamZ,1.);
+}`, `#version 300 es
+precision highp float;
+in vec3 vN; in vec3 vW; in vec3 vCol; in vec3 vInfo; in vec2 vUV; uniform sampler2D uMap; uniform float uCamZ, uT, uHasMap; out vec4 o;
+void main(){
+  vec3 n=normalize(vN), V=normalize(vec3(0.,0.,uCamZ)-vW), L=normalize(vec3(-.5,.55,.67));
+  vec3 base=mix(vCol,texture(uMap,vUV).rgb,uHasMap); float lum=dot(base,vec3(.3,.59,.11)); base=mix(vec3(lum),base,1.3)*1.06;
+  float sea=smoothstep(.05,.16,base.b-max(base.r,base.g)), diff=max(dot(n,L),0.), top=smoothstep(.985,1.,vInfo.x), side=1.-top, lift=clamp(vInfo.y,0.,1.4);
+  vec3 col=base*(.24+.98*diff);
+  col+=sea*pow(max(dot(reflect(-L,n),V),0.),60.)*.5*top;                                  // the sea is glossy, the land is not
+  vec3 glow=mix(vec3(.1,.95,.8),vec3(.6,1.,.45),.5+.5*sin(uT*.7+vW.y*3.));
+  col=mix(col,col*.4,side)+glow*side*(1.-vInfo.x)*(.08+lift*1.25);                       // sides are dark, and lit from inside near the core
+  col+=base*lift*.2*top+pow(1.-max(dot(n,V),0.),3.)*vec3(.2,.5,1.)*.22;
+  col=mix(glow*.8,col,smoothstep(.0,.7,vInfo.z));                                         // a tile arrives as light, then takes its colour
+  o=vec4(col,1.);
+}`);
+  /* the light inside the Earth: dim at rest, bright under the pointer and along the ring a tap sends out */
+  const CORE = prog(`#version 300 es
+precision highp float; layout(location=0) in vec3 aP; uniform mat4 uProj; uniform mat3 uRot; uniform float uCamZ, uBuild; out vec3 vP;
+void main(){ vP=aP; vec3 w=uRot*aP*.92*smoothstep(.0,.45,uBuild); gl_Position=uProj*vec4(w.x,w.y,w.z-uCamZ,1.); }`, `#version 300 es
+precision highp float; in vec3 vP; uniform float uT, uHitA, uWaveR, uWaveA; uniform vec3 uHit, uWave; out vec4 o;
+void main(){ vec3 n=normalize(vP); float f=.5+.5*sin(n.y*7.+uT*.9)*sin(n.x*5.-uT*.6);
+  vec3 c=mix(vec3(.06,.85,.8),vec3(.62,1.,.4),f);
+  float g=uHitA*exp(-(1.-dot(n,uHit))/.05); float e=(acos(clamp(dot(n,uWave),-1.,1.))-uWaveR)/.17; g+=uWaveA*exp(-e*e);
+  o=vec4(vec3(.01,.05,.11)+c*(.16+.1*f+2.1*g),1.); }`);
+  /* the points the Earth starts as, and the marker on Bangladesh */
+  const DOTS = prog(`#version 300 es
+precision highp float; layout(location=2) in vec4 aCell; layout(location=4) in vec4 aInfo; layout(location=6) in float aDelay; uniform mat4 uProj; uniform mat3 uRot; uniform float uCamZ, uBuild, uPx; out float vA;
+${COMMON}
+void main(){ vec3 c=dir(aCell.x+.5*aCell.z,aCell.y+.5*aCell.w); float inn=smoothstep(0.,.3,uBuild-aDelay*.25);
+  vec3 w=uRot*(c*(1.+(1.-inn)*(.5+aInfo.y*1.3))); vA=(1.-grown(uBuild,aDelay))*inn; gl_Position=uProj*vec4(w.x,w.y,w.z-uCamZ,1.); gl_PointSize=uPx*(6.+aInfo.w*5.)*5.7/max(1.,uCamZ-w.z); }`, `#version 300 es
+precision highp float; in float vA; out vec4 o; void main(){ float d=length(gl_PointCoord-.5); float m=smoothstep(.5,.05,d)*vA; o=vec4(vec3(.55,.95,.9)*m,0.); }`);
+  const MARK = prog(`#version 300 es
+precision highp float; uniform mat4 uProj; uniform mat3 uRot; uniform float uCamZ, uPx; uniform vec3 uP;
+void main(){ vec3 w=uRot*uP; gl_Position=uProj*vec4(w.x,w.y,w.z-uCamZ,1.); gl_PointSize=uPx*56.*5.7/max(1.,uCamZ-w.z); }`, `#version 300 es
+precision highp float; uniform float uT, uA; out vec4 o;
+void main(){ float r=length(gl_PointCoord-.5)*2., ph=fract(uT*.55); float m=smoothstep(.2,.08,r)+smoothstep(.07,0.,abs(r-.16-ph*.8))*(1.-ph)*.9; o=vec4(vec3(.82,1.,.5)*m*uA,0.); }`);
+  /* the air around the Earth: a soft halo behind it and a thin blue rim over its edge */
+  const HALO = prog(`#version 300 es
+precision highp float; layout(location=0) in vec3 aP; void main(){ gl_Position=vec4(aP.xy,0.,1.); }`, `#version 300 es
+precision highp float; uniform vec2 uRes; uniform float uR, uMode, uA; out vec4 o;
+void main(){ vec2 p=(gl_FragCoord.xy/uRes*2.-1.)*vec2(uRes.x/uRes.y,1.)/uR; float d=length(p);
+  float a=uMode<.5 ? step(1.,d)*exp(-(d-1.)*6.)*.46 : step(d,1.01)*pow(clamp(d,0.,1.),6.)*.2;
+  float lit=.5+.5*dot(p/max(d,1e-4),normalize(vec2(-.5,.55)));
+  o=vec4(vec3(.22,.58,1.)*a*(.45+.75*lit)*uA,0.); }`);
+
+  /* the tiles: rows by latitude, laid like bricks */
+  const tiles = [], dLat = Math.PI / ROWS, BD = [23.7 * Math.PI / 180, 90.4 * Math.PI / 180], v3 = (la, lo) => [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)], bdP = v3(BD[0], BD[1]);
+  for (let r = 0; r < ROWS; r++) { const lat0 = -Math.PI / 2 + r * dLat, n = Math.max(4, Math.round(ROWS * 2 * Math.cos(lat0 + dLat / 2))), dLon = Math.PI * 2 / n, off = (r % 2) * dLon / 2;
+    for (let k = 0; k < n; k++) tiles.push({ lat0, lon0: -Math.PI + k * dLon + off, dLon }); }
+  const N = tiles.length, S = 12, inst = new Float32Array(N * S), lift = new Float32Array(N), vel = new Float32Array(N), cen = new Float32Array(N * 3);
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const fill = px => tiles.forEach((t, i) => {
+    const lc = t.lat0 + dLat / 2, oc = t.lon0 + t.dLon / 2, r1 = rnd(), r2 = rnd(), c = v3(lc, oc); let h = 0, col, R = 30, G = 80, B = 140;
+    if (px) { let lo = oc; if (lo > Math.PI) lo -= Math.PI * 2; const x = Math.min(359, Math.max(0, Math.floor((lo / (Math.PI * 2) + .5) * 360))), y = Math.min(179, Math.max(0, Math.floor((.5 - lc / Math.PI) * 180))), j = (y * 360 + x) * 4; R = px[j]; G = px[j + 1]; B = px[j + 2]; }
+    else if (Math.sin(oc * 2.1 + 1) * Math.cos(lc * 3) + Math.sin(oc * 5 + lc * 4) * .4 > .25) { R = 110; G = 150; B = 70; }
+    if (Math.min(R, G, B) > 195) h = .5;                                  // ice
+    else if (!(B > R + 16 && B > G - 8)) h = .4 + .6 * r2;                 // land (the rest is sea, and stays low)
+    col = [R / 255, G / 255, B / 255];
+    const ang = Math.acos(Math.max(-1, Math.min(1, c[0] * bdP[0] + c[1] * bdP[1] + c[2] * bdP[2])));
+    inst.set([t.lat0, t.lon0, dLat, t.dLon, col[0], col[1], col[2], h, r1, h > 0 ? 1 : 0, r2, .1 + .62 * ang / Math.PI + r1 * .08], i * S); cen.set(c, i * 3);
+  });
+  fill(null);
+
+  const F = [[[0,0,1],[1,0,1],[1,1,1],[0,1,1],[0,0,1]], [[0,1,0],[1,1,0],[1,0,0],[0,0,0],[0,0,-1]], [[1,0,0],[1,1,0],[1,1,1],[1,0,1],[1,0,0]], [[0,1,0],[0,0,0],[0,0,1],[0,1,1],[-1,0,0]], [[0,1,0],[0,1,1],[1,1,1],[1,1,0],[0,1,0]], [[0,0,0],[1,0,0],[1,0,1],[0,0,1],[0,-1,0]]];
+  const cube = []; F.forEach(f => [0, 1, 2, 0, 2, 3].forEach(k => cube.push(...f[k], ...f[4])));
+  const buf = (data, usage) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, usage || gl.STATIC_DRAW); return b; };
+  const attr = (loc, size, stride, off, div) => { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, stride, off); gl.vertexAttribDivisor(loc, div); };
+  const cubeBuf = buf(new Float32Array(cube)), instBuf = buf(inst, gl.DYNAMIC_DRAW), liftBuf = buf(lift, gl.DYNAMIC_DRAW);
+  const vaoT = gl.createVertexArray(); gl.bindVertexArray(vaoT);
+  gl.bindBuffer(gl.ARRAY_BUFFER, cubeBuf); attr(0, 3, 24, 0, 0); attr(1, 3, 24, 12, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, instBuf); attr(2, 4, S * 4, 0, 1); attr(3, 3, S * 4, 16, 1); attr(4, 4, S * 4, 28, 1); attr(6, 1, S * 4, 44, 1);
+  gl.bindBuffer(gl.ARRAY_BUFFER, liftBuf); attr(5, 1, 4, 0, 1);
+  const vaoD = gl.createVertexArray(); gl.bindVertexArray(vaoD); gl.bindBuffer(gl.ARRAY_BUFFER, instBuf); attr(2, 4, S * 4, 0, 0); attr(4, 4, S * 4, 28, 0); attr(6, 1, S * 4, 44, 0);
+  const sph = [], SA = 40, SB = 24, sp = (a, b) => v3(-Math.PI / 2 + b / SB * Math.PI, a / SA * Math.PI * 2);
+  for (let a = 0; a < SA; a++) for (let b = 0; b < SB; b++) sph.push(...sp(a, b), ...sp(a + 1, b), ...sp(a + 1, b + 1), ...sp(a, b), ...sp(a + 1, b + 1), ...sp(a, b + 1));
+  const vaoC = gl.createVertexArray(); gl.bindVertexArray(vaoC); buf(new Float32Array(sph)); attr(0, 3, 12, 0, 0);
+  const vaoQ = gl.createVertexArray(); gl.bindVertexArray(vaoQ); buf(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0])); attr(0, 3, 12, 0, 0);
+  const vaoM = gl.createVertexArray(); gl.bindVertexArray(null);
+
+  /* the site's own map: each tile wears its piece of it, and it says which tiles are land */
+  let ready = false, hasMap = 0; const tex = gl.createTexture(), map = new Image();
+  gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([30, 80, 140, 255]));
+  map.onload = () => { try {
+    gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, map); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    const c2 = document.createElement('canvas'); c2.width = 360; c2.height = 180; const x = c2.getContext('2d', { willReadFrequently: true }); x.drawImage(map, 0, 0, 360, 180);
+    seed = 7; fill(x.getImageData(0, 0, 360, 180).data); gl.bindBuffer(gl.ARRAY_BUFFER, instBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, inst); hasMap = 1; } catch (e) {} ready = true; };
+  map.onerror = () => { ready = true; }; setTimeout(() => { ready = true; }, 3000); map.src = '../../media/earthmap.jpg';
+
+  const U = (() => { const memo = new Map(); return (p, n) => { let m = memo.get(p); if (!m) memo.set(p, m = {}); return n in m ? m[n] : (m[n] = gl.getUniformLocation(p, n)); }; })();
+  const TAN = Math.tan(16 * Math.PI / 180), label = document.getElementById('bd'), stars = document.getElementById('stars');
+  let W = 1, H = 1, dpr = 1, camZ = 5.7, proj = new Float32Array(16), yaw = -BD[1], pitch = BD[0] + .06, vyaw = 0, t0 = performance.now(), last = t0, build = still ? 2 : 0;
+  let ptr = null, drag = null, wave = null, slow = 0, touched = false, speed = 0, hitA = 0, hitP = [0, 0, 1];
+  const size = () => { dpr = Math.min(devicePixelRatio || 1, slow > 90 ? 1 : 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); gl.viewport(0, 0, cv.width, cv.height);
+    const asp = W / H, near = .5, far = 60, f = 1 / TAN, frac = asp < 1 ? .78 : .62; camZ = Math.hypot(1, 1 / (frac * TAN * Math.min(1, asp)));
+    proj.set([f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0]);
+    stars.width = cv.width; stars.height = cv.height; const x = stars.getContext('2d'); let s = 11; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    for (let i = 0; i < 150; i++) { const a = r(); x.fillStyle = `rgba(${200 + r() * 55 | 0},${225 + r() * 30 | 0},255,${.12 + a * a * .6})`; x.beginPath(); x.arc(r() * cv.width, r() * cv.height, (.4 + a * 1.1) * dpr, 0, 7); x.fill(); } };
+  const rotM = () => { const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch); return [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy]; };   // spin, then tilt toward the viewer (column order)
+  /* where the pointer's line of sight meets the Earth, in the Earth's own turning frame */
+  const hit = (m, e) => { const b = cv.getBoundingClientRect(), nx = ((e.x - b.left) / b.width * 2 - 1) * TAN * (W / H), ny = (1 - (e.y - b.top) / b.height * 2) * TAN, l = Math.hypot(nx, ny, 1), dx = nx / l, dy = ny / l, dz = -1 / l;
+    const bq = dz * camZ, disc = bq * bq - (camZ * camZ - 1.05); if (disc < 0) return null; const t = -bq - Math.sqrt(disc), wx = dx * t, wy = dy * t, wz = camZ + dz * t;
+    return [m[0] * wx + m[1] * wy + m[2] * wz, m[3] * wx + m[4] * wy + m[5] * wz, m[6] * wx + m[7] * wy + m[8] * wz].map(v => v / 1.0247); };
+  const frame = now => {
+    requestAnimationFrame(frame); if (document.hidden) { last = now; return; }
+    const dt = Math.min(.05, (now - last) / 1000), k = dt * 60, t = (now - t0) / 1000; last = now; slow = dt > .028 ? slow + 1 : Math.max(0, slow - 1); if (slow === 91) size();
+    if (ready && build < 2) build += dt / 2.4;
+    const m0 = rotM(), h = ptr && build > .9 ? hit(m0, ptr) : null;
+    if (!drag) { vyaw += ((still ? 0 : h ? .015 : .06) - vyaw) * .03 * k; yaw += vyaw * dt; }
+    const m = rotM(); speed *= Math.pow(.9, k); const fast = Math.min(1, speed / 1.1), amp = .72 + .5 * fast, sig = .075 * (1 + .9 * fast);
+    hitA += ((h ? 1 : 0) - hitA) * .14 * k; if (h) hitP = h;
+    let wr = 0, wa = 0; if (wave) { wr = (now - wave.t) / 1000 * 1.5; wa = Math.max(0, 1 - wr / 3.3); if (wa <= 0) wave = null; }
+    for (let i = 0; i < N; i++) { const j = i * 3, cx = cen[j], cy = cen[j + 1], cz = cen[j + 2]; let target = still ? 0 : .022 * Math.max(0, Math.sin(cx * 4 + cy * 5 - t * .7) * Math.sin(cz * 4 + t * .45));   // the Earth breathes a little, even left alone
+      if (h) target += amp * Math.exp(-(1 - (cx * h[0] + cy * h[1] + cz * h[2])) / sig);
+      if (wave) { const e = (Math.acos(Math.max(-1, Math.min(1, cx * wave.p[0] + cy * wave.p[1] + cz * wave.p[2]))) - wr) / .14; target += Math.exp(-e * e) * .55 * wa; }
+      vel[i] += ((target - lift[i]) * .085 - vel[i] * .26) * k; lift[i] += vel[i] * k; }
+    gl.bindBuffer(gl.ARRAY_BUFFER, liftBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, lift);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const set = p => { gl.useProgram(p); gl.uniformMatrix4fv(U(p, 'uProj'), false, proj); gl.uniformMatrix3fv(U(p, 'uRot'), false, m); gl.uniform1f(U(p, 'uCamZ'), camZ); gl.uniform1f(U(p, 'uBuild'), build); gl.uniform1f(U(p, 'uT'), t); gl.uniform1f(U(p, 'uPx'), dpr); };
+    const air = mode => { gl.useProgram(HALO); gl.uniform2f(U(HALO, 'uRes'), cv.width, cv.height); gl.uniform1f(U(HALO, 'uR'), 1.03 / Math.sqrt(camZ * camZ - 1.06) / TAN); gl.uniform1f(U(HALO, 'uMode'), mode); gl.uniform1f(U(HALO, 'uA'), Math.min(1, Math.max(0, (build - .35) / .7))); gl.bindVertexArray(vaoQ); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+    gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); air(0);
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+    set(CORE); gl.uniform3fv(U(CORE, 'uHit'), hitP); gl.uniform1f(U(CORE, 'uHitA'), hitA); gl.uniform3fv(U(CORE, 'uWave'), wave ? wave.p : hitP); gl.uniform1f(U(CORE, 'uWaveR'), wr); gl.uniform1f(U(CORE, 'uWaveA'), wa);
+    gl.bindVertexArray(vaoC); gl.drawArrays(gl.TRIANGLES, 0, sph.length / 3);
+    set(TILE); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(U(TILE, 'uMap'), 0); gl.uniform1f(U(TILE, 'uHasMap'), hasMap); gl.bindVertexArray(vaoT); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, N);
+    gl.enable(gl.BLEND); gl.depthMask(false);
+    if (build < 1.3) { set(DOTS); gl.bindVertexArray(vaoD); gl.drawArrays(gl.POINTS, 0, N); }
+    const mk = [bdP[0] * 1.075, bdP[1] * 1.075, bdP[2] * 1.075], mz = m[2] * mk[0] + m[5] * mk[1] + m[8] * mk[2], mx = m[0] * mk[0] + m[3] * mk[1] + m[6] * mk[2], my = m[1] * mk[0] + m[4] * mk[1] + m[7] * mk[2], ma = Math.min(1, build / .25);
+    set(MARK); gl.uniform3fv(U(MARK, 'uP'), mk); gl.uniform1f(U(MARK, 'uA'), ma); gl.bindVertexArray(vaoM); gl.drawArrays(gl.POINTS, 0, 1);
+    gl.disable(gl.DEPTH_TEST); air(1); gl.depthMask(true);
+    const f = 1 / TAN, sx = (f / (W / H) * mx / (camZ - mz) * .5 + .5) * W, sy = (.5 - f * my / (camZ - mz) * .5) * H;
+    label.style.transform = `translate(${(sx + 14).toFixed(1)}px,${(sy - 9).toFixed(1)}px)`; label.style.opacity = (Math.max(0, Math.min(1, (mz - .25) * 3)) * Math.min(1, Math.max(0, build - .9) * 3) * (1 - .8 * Math.min(1, hitA * Math.exp(-(1 - (bdP[0] * hitP[0] + bdP[1] * hitP[1] + bdP[2] * hitP[2])) / .05)))).toFixed(2);
+  };
+  const seen = () => { if (!touched) { touched = true; document.getElementById('hint').classList.add('off'); } };
+  cv.addEventListener('pointermove', e => { const now = performance.now();
+    if (ptr) speed = Math.max(speed, Math.min(2.5, Math.hypot(e.clientX - ptr.x, e.clientY - ptr.y) / Math.max(4, now - ptr.t)));
+    if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y, ds = Math.max(.008, (now - drag.t) / 1000); yaw += dx * .0055; pitch = Math.max(-1.1, Math.min(1.2, pitch + dy * .004)); vyaw = Math.max(-3, Math.min(3, dx * .0055 / ds)) * .6; drag = { x: e.clientX, y: e.clientY, t: now }; }
+    ptr = { x: e.clientX, y: e.clientY, t: now }; seen(); });
+  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (x) {} const now = performance.now(); ptr = { x: e.clientX, y: e.clientY, t: now }; drag = { x: e.clientX, y: e.clientY, t: now }; const p = build > .9 && hit(rotM(), ptr); if (p) wave = { p, t: now }; cv.style.cursor = 'grabbing'; seen(); });
+  const up = e => { drag = null; cv.style.cursor = 'grab'; if (e.pointerType !== 'mouse') ptr = null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', () => { if (!drag) ptr = null; });
+  addEventListener('resize', size); size(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
