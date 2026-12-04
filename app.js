@@ -3826,6 +3826,7 @@ function render() {
   $('#site').classList.toggle('on-light', holder.classList.contains('page-light'));   // the footer takes the ground of the page above it
   $('#site').classList.toggle('no-peaks', isDashRoute(name) || (!!PAGES[name] && name !== 'home'));   // the mountains stand behind the footer on the home page only
   if (page.mount) page.mount(holder);
+  sceneApply(holder, name);   // the page's own place, drawn behind its title band
   arriveOnScroll(holder);
   syncChrome(isDashRoute(name) ? (DASH_ALIAS[name] || name) : PAGES[name] ? name : 'home');
   seoApply(isDashRoute(name) || PAGES[name] ? name : 'home');
@@ -4663,6 +4664,170 @@ function earthJourney(v) {
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; wrap.classList.add('nogl'); });
   kick();
   onLeave(() => { dead = true; cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener('visibilitychange', vis); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', kick); const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); });
+}
+
+/* ---------- A place for every page ----------
+   Each public page opens on its own landscape: a summit at sunrise for Results, a lighthouse for Notices, a river delta for About,
+   and so on. The places are drawn here as small SVG pictures, so there is no picture file to download and phones stay light.
+   The last ridge of every picture has the colour of the page under it, so the band ends in a skyline, not in a straight edge. */
+const SC_FRONT = '#f2f6fc';
+function sceneRng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+/* a ridge across the 1600 by 600 picture. y is its foot, amp how high it can stand; sharp gives pointed peaks, steps gives flat-topped mesas */
+function scRidge(rnd, y, amp, o = {}) {
+  const step = o.step || 16, freq = o.freq || 1, tilt = o.tilt || 0, tab = [];
+  for (let k = 0; k < 4; k++) tab.push(Array.from({ length: Math.ceil(5 * freq * 2 ** k) + 2 }, rnd));
+  const at = x => {
+    let v = 0, a = 1, tot = 0;
+    for (const arr of tab) {
+      const p = Math.max(0, Math.min(.9999, x / 1600)) * (arr.length - 1), i = Math.floor(p), f = p - i, s = o.sharp ? f : f * f * (3 - 2 * f);
+      let q = arr[i] + (arr[i + 1] - arr[i]) * s; if (o.sharp) q = 1 - Math.abs(q * 2 - 1);
+      v += q * a; tot += a; a *= o.sharp ? .45 : .5;
+    }
+    v /= tot; if (o.steps) v = Math.round(v * o.steps) / o.steps;
+    return y - v * amp + tilt * x / 1600;
+  };
+  let d = 'M0 600', top = { x: 0, y: 1e9 };
+  for (let x = 0; x <= 1600; x += step) { const yy = at(x); if (yy < top.y && x >= (o.from || 0)) top = { x, y: yy }; d += `L${x} ${yy.toFixed(1)}`; }
+  return { d: d + 'L1600 600Z', at, top };
+}
+/* the same ridge as a line of pointed tree tops */
+function scTrees(rnd, base, size) {
+  let d = 'M0 600';
+  for (let x = -size; x <= 1600 + size; x += size * (.7 + rnd() * .55)) {
+    const y = base.at(Math.max(0, Math.min(1600, x))), h = size * (1 + rnd() * 1.3);
+    d += `L${x.toFixed(0)} ${y.toFixed(0)}L${(x + size * .5).toFixed(0)} ${(y - h).toFixed(0)}L${(x + size).toFixed(0)} ${y.toFixed(0)}`;
+  }
+  return d + 'L1600 600Z';
+}
+const scGrad = (id, stops, dir = 'x1="0" y1="0" x2="0" y2="1"') => `<linearGradient id="${id}" ${dir}>${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a == null ? '' : ` stop-opacity="${a}"`}/>`).join('')}</linearGradient>`;
+const scSky = stops => `<defs>${scGrad('sc-sky', stops)}</defs><rect width="1600" height="600" fill="url(#sc-sky)"/>`;
+const scSea = (y, stops) => `<defs>${scGrad('sc-sea', stops)}</defs><rect y="${y}" width="1600" height="${600 - y}" fill="url(#sc-sea)"/>`;
+const scStars = (rnd, n, maxY) => `<g class="sc-stars">${Array.from({ length: n }, (_, i) => `<circle cx="${(rnd() * 1600).toFixed(0)}" cy="${(rnd() * maxY).toFixed(0)}" r="${(.6 + rnd() * 1.5).toFixed(1)}" opacity="${(.35 + rnd() * .65).toFixed(2)}"${i % 8 === 0 ? ` class="sc-tw" style="--i:${i % 5}"` : ''}/>`).join('')}</g>`;
+const scOrb = (x, y, r, c, glow, gr, cls = 'sc-orb') => `<g class="${cls}" style="transform-origin:${x}px ${y}px"><defs><radialGradient id="sc-glow"><stop offset="0" stop-color="${glow}" stop-opacity=".9"/><stop offset=".3" stop-color="${glow}" stop-opacity=".36"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient></defs><circle cx="${x}" cy="${y}" r="${gr}" fill="url(#sc-glow)"/>${r ? `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>` : ''}</g>`;
+const scL = (d, fill, i) => `<path class="sc-l" style="--i:${i}" d="${d}" fill="${fill}"/>`;
+const scPalm = (x, y, h) => {
+  const tx = x - h * .06, ty = y - h; let f = '';
+  for (const a of [-165, -128, -92, -56, -18, 14, 196]) { const rad = a * Math.PI / 180, L = h * .44; f += `M${tx.toFixed(0)} ${ty.toFixed(0)}Q${(tx + Math.cos(rad) * L * .55).toFixed(0)} ${(ty + Math.sin(rad) * L * .9 - L * .22).toFixed(0)} ${(tx + Math.cos(rad) * L).toFixed(0)} ${(ty + Math.sin(rad) * L * .7 + L * .2).toFixed(0)}`; }
+  return `<g fill="none" stroke="#0b4334" stroke-linecap="round"><path d="M${x} ${y.toFixed(0)}Q${(x + h * .1).toFixed(0)} ${(y - h * .5).toFixed(0)} ${tx.toFixed(0)} ${ty.toFixed(0)}" stroke-width="${(h * .07).toFixed(1)}"/><path d="${f}" stroke-width="${(h * .055).toFixed(1)}"/></g>`;
+};
+
+const SCENES = {
+  /* Results: a summit catching the first light, with a flag on the highest peak */
+  results(r) {
+    const far = scRidge(r, 455, 190, { sharp: 1, freq: 1.4 }), mid = scRidge(r, 540, 310, { sharp: 1, freq: 1, from: 1180 }), near = scRidge(r, 592, 150, { sharp: 1, freq: 2 });
+    return scSky([[0, '#050f38'], [.42, '#1b2c78'], [.7, '#6a4b9c'], [.88, '#f39a52'], [1, '#ffd98a']]) + scStars(r, 70, 300) + scOrb(1420, 440, 44, '#fff1c4', '#ffc35a', 320)
+      + scL(far.d, '#3d4c9c', 3)
+      + `<defs>${scGrad('sc-snow', [[0, '#ffffff'], [.14, '#ffe2b0', .85], [.4, '#8fa2e8', 0]])}${scGrad('sc-mid', [[0, '#2a3a8e'], [1, '#0a1648']])}</defs>`
+      + `<g class="sc-l" style="--i:2"><path d="${mid.d}" fill="url(#sc-mid)"/><path d="${mid.d}" fill="url(#sc-snow)"/><g transform="translate(${mid.top.x} ${mid.top.y.toFixed(0)})"><path d="M0 3V-40" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path class="sc-flag" d="M1.5 -40l28 8.5-28 9.5z" fill="#ffd34d"/></g></g>`
+      + scL(near.d, '#070f36', 1);
+  },
+  /* Notices: a lighthouse sending its beam over a night sea */
+  notices(r) {
+    const land = scRidge(r, 566, 70, { freq: 1.2, tilt: -150 }), lx = 1430, ly = land.at(lx) + 8;
+    const waves = Array.from({ length: 30 }, () => `<path d="M${(r() * 1600).toFixed(0)} ${(410 + r() * 180).toFixed(0)}h${(30 + r() * 110).toFixed(0)}"/>`).join('');
+    return scSky([[0, '#020a26'], [.6, '#0a2360'], [1, '#1c4590']]) + scStars(r, 90, 380) + scSea(398, [[0, '#123a84'], [.35, '#0a2560'], [1, '#051233']])
+      + `<g stroke="#9cc4ff" stroke-width="2" stroke-linecap="round" opacity=".26">${waves}</g>`
+      + `<defs>${scGrad('sc-beam', [[0, '#ffd27a', .8], [1, '#ffd27a', 0]], 'x1="1" y1="0" x2="0" y2="0"')}</defs>`
+      + `<g class="sc-beam" style="transform-origin:${lx}px ${(ly - 155).toFixed(0)}px"><path d="M${lx} ${(ly - 155).toFixed(0)}L${lx - 1500} ${(ly - 380).toFixed(0)}L${lx - 1500} ${(ly - 110).toFixed(0)}Z" fill="url(#sc-beam)"/></g>`
+      + `<g class="sc-l" style="--i:2"><path d="${land.d}" fill="#040c28"/><path d="M${lx - 17} ${ly}L${lx - 10} ${ly - 140}h20L${lx + 17} ${ly}Z" fill="#e6edfb"/><path d="M${lx - 14.2} ${ly - 56}h28.4l-1.6 -32h-25.2z" fill="#d8504e"/><path d="M${lx - 16} ${ly - 140}h32v-8h-32z" fill="#0a1638"/><path d="M${lx - 10} ${ly - 148}h20v-18h-20z" fill="#ffe7a8"/><path d="M${lx - 15} ${ly - 166}h30l-15 -17z" fill="#0a1638"/><circle class="sc-lamp" cx="${lx}" cy="${ly - 157}" r="30" fill="#ffd27a" opacity=".5"/></g>`;
+  },
+  /* About: a river winding to the sea through green lowland, as most of Bangladesh is */
+  about(r) {
+    const far = scRidge(r, 372, 46, { freq: 1.5 }), bankL = scRidge(r, 600, 110, { freq: 1.3, tilt: 120 }), bankR = scRidge(r, 640, 90, { freq: 2, tilt: -110 });
+    const palms = [[90, 0, 1.25], [230, 0, .95], [360, 0, .7], [1450, 1, 1.15], [1540, 1, .85], [1350, 1, .7]].map(([x, s, k]) => scPalm(x, (s ? bankR : bankL).at(x) + 8, 96 * k)).join('');
+    return scSky([[0, '#0a3172'], [.4, '#2f86c9'], [.62, '#c6efd9'], [1, '#c6efd9']]) + scOrb(1125, 322, 30, '#fffbe0', '#fff2a8', 200) + scL(far.d, '#5ab4a6', 4)
+      + `<defs>${scGrad('sc-land', [[0, '#5cc296'], [1, '#27946a']])}${scGrad('sc-riv', [[0, '#eefcf6'], [.5, '#84d6e8'], [1, '#2a8fd0']])}</defs>`
+      + `<g class="sc-l" style="--i:3"><rect y="374" width="1600" height="226" fill="url(#sc-land)"/><path class="sc-river" d="M1090 374C1240 412 860 440 1030 494S640 560 690 600H1420C1280 548 1180 520 1290 478S1150 410 1122 374Z" fill="url(#sc-riv)"/></g>`
+      + `<g class="sc-l" style="--i:1"><path d="${bankL.d}" fill="#17694f"/><path d="${bankR.d}" fill="#1f7f5a"/>${palms}</g>`;
+  },
+  /* Questions: northern lights over snow hills, for the things people wonder about */
+  faq(r) {
+    const h1 = scRidge(r, 505, 80, { freq: 1.2 }), h2 = scRidge(r, 580, 90, { freq: 1.6 });
+    const rib = (y, i) => `<path class="sc-aur" style="--i:${i}" d="M-80 ${y + 60}C260 ${y - 110} 560 ${y + 90} 880 ${y - 20}S1380 ${y - 140} 1680 ${y - 20}V${y + 80}C1380 ${y - 40} 1180 ${y + 100} 880 ${y + 74}S260 ${y + 20} -80 ${y + 160}Z" fill="url(#sc-a${i})"/>`;
+    return scSky([[0, '#020820'], [.55, '#06183f'], [1, '#0d3162']]) + scStars(r, 120, 430)
+      + `<defs>${scGrad('sc-a0', [[0, '#6dffc0', .95], [.5, '#3fe0a8', .5], [1, '#3fe0a8', 0]])}${scGrad('sc-a1', [[0, '#49d8ff', .8], [1, '#49d8ff', 0]])}${scGrad('sc-a2', [[0, '#b46bff', .6], [1, '#b46bff', 0]])}${scGrad('sc-snowhill', [[0, '#3d67b0'], [.3, '#17366f'], [1, '#0a1f4d']])}</defs>`
+      + rib(70, 2) + rib(150, 1) + rib(235, 0)
+      + scL(scTrees(r, h1, 20), '#051537', 3) + scL(h1.d, '#0b2552', 3) + scL(h2.d, 'url(#sc-snowhill)', 1);
+  },
+  /* Contact: the sun going down into the Bay of Bengal, with two sampans out */
+  contact(r) {
+    const hz = 404;
+    const refl = Array.from({ length: 9 }, (_, i) => `<ellipse cx="1340" cy="${hz + 14 + i * 21}" rx="${((88 - i * 7) * (1 + r() * .3)).toFixed(0)}" ry="${(3.2 + i * .5).toFixed(1)}" opacity="${(.78 - i * .07).toFixed(2)}"/>`).join('');
+    const boat = (x, y, s, i) => `<g class="sc-boat" style="--i:${i}"><g transform="translate(${x} ${y}) scale(${s})" fill="#1a123f"><path d="M-62 0Q0 30 66 -8Q40 22 0 22Q-40 22 -62 0Z"/><path d="M-4 16V-70" stroke="#1a123f" stroke-width="3"/><path d="M0 -68L46 -6H0Z"/></g></g>`;
+    const gulls = [[760, 230], [820, 205], [900, 250], [1390, 170], [1450, 200]].map(([x, y]) => `<path d="M${x - 12} ${y - 4}Q${x - 6} ${y - 10} ${x} ${y}Q${x + 6} ${y - 10} ${x + 12} ${y - 4}"/>`).join('');
+    return scSky([[0, '#0a1a52'], [.3, '#3a3d96'], [.5, '#b5548a'], [.62, '#ff9c5b'], [.68, '#ffd27a'], [1, '#ffd27a']])
+      + `<defs><clipPath id="sc-hz"><rect width="1600" height="${hz}"/></clipPath></defs>` + scOrb(1340, hz, 0, 'none', '#ffcf7a', 300, 'sc-glowonly')
+      + `<g clip-path="url(#sc-hz)"><circle class="sc-set" cx="1340" cy="${hz - 6}" r="74" fill="#ffe7ad"/></g>`
+      + scSea(hz, [[0, '#d0638a'], [.28, '#5a3f95'], [1, '#0c1d57']]) + `<g fill="#ffd9a0">${refl}</g>`
+      + `<g fill="none" stroke="#1a123f" stroke-width="2.4" stroke-linecap="round">${gulls}</g>` + boat(1090, 436, .8, 0) + boat(1500, 492, 1.25, 1);
+  },
+  /* Team: birds flying in formation over the haor at dawn */
+  team(r) {
+    const far = scRidge(r, 432, 130, { sharp: 1, freq: 1.2 }), mid = scRidge(r, 462, 50, { freq: 1.6 }), near = scRidge(r, 594, 64, { freq: 2.2 });
+    const birds = Array.from({ length: 9 }, (_, i) => { const k = Math.ceil(i / 2), side = i % 2 ? 1 : -1, x = 1400 - k * 48, y = 236 + side * k * 23, s = 1.15 - k * .06; return `<path class="sc-bird" style="--i:${i % 3}" d="M${(x - 14 * s).toFixed(0)} ${(y - 5 * s).toFixed(0)}Q${(x - 6 * s).toFixed(0)} ${(y - 12 * s).toFixed(0)} ${x} ${y}Q${(x + 6 * s).toFixed(0)} ${(y - 12 * s).toFixed(0)} ${(x + 14 * s).toFixed(0)} ${(y - 5 * s).toFixed(0)}"/>`; }).join('');
+    const streaks = Array.from({ length: 22 }, () => `<path d="M${(r() * 1600).toFixed(0)} ${(475 + r() * 110).toFixed(0)}h${(40 + r() * 140).toFixed(0)}"/>`).join('');
+    return scSky([[0, '#0b2a6b'], [.42, '#5c6fc4'], [.66, '#f3a6b4'], [.78, '#ffd9a8'], [1, '#ffd9a8']]) + scOrb(1450, 446, 30, '#fff3d6', '#ffc79a', 240)
+      + scL(far.d, '#6d79c6', 4) + scL(mid.d, '#4253aa', 3) + scSea(466, [[0, '#f6b7bd'], [.35, '#8f8fd6'], [1, '#22398f']])
+      + `<g stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".3">${streaks}</g>`
+      + `<g class="sc-birds" fill="none" stroke="#12205c" stroke-width="3" stroke-linecap="round">${birds}</g>` + scL(near.d, '#111f5c', 1);
+  },
+  /* Syllabus: rock laid down in layers, the way the subject is */
+  syllabus(r) {
+    const band = (m, id, cols, i) => `<defs><clipPath id="${id}"><path d="${m.d}"/></clipPath></defs><g class="sc-l" style="--i:${i}" clip-path="url(#${id})">${Array.from({ length: 24 }, (_, k) => `<rect y="${140 + k * 20}" width="1600" height="20.5" fill="${cols[(k * 3 + (k >> 2)) % cols.length]}"/>`).join('')}</g>`;
+    const far = scRidge(r, 560, 420, { steps: 7, freq: 2.2, step: 8 }), nearM = scRidge(r, 640, 420, { steps: 6, freq: 1.5, step: 8 }), fore = scRidge(r, 596, 70, { freq: 2 });
+    return scSky([[0, '#0b2a6b'], [.5, '#4a86c8'], [.8, '#f3d3a6'], [1, '#f6dfb8']]) + scOrb(1380, 150, 26, '#fff6dc', '#ffe6b0', 170)
+      + band(far, 'sc-c1', ['#e0a070', '#c9825c', '#eab98a', '#b96a4c'], 3) + band(nearM, 'sc-c2', ['#9a4a3c', '#b9603f', '#7d3833', '#cf7a4c'], 2) + scL(fore.d, '#2b1533', 1);
+  },
+  /* News: a monsoon storm coming in over the fields */
+  news(r) {
+    const f1 = scRidge(r, 524, 40, { freq: 1.4 }), f2 = scRidge(r, 588, 50, { freq: 2 });
+    const cloud = (x, y, s, c) => `<g fill="${c}">${[[0, 0, 90], [80, -30, 110], [180, -10, 100], [270, 10, 80], [130, 30, 120], [-70, 20, 70]].map(([dx, dy, rr]) => `<circle cx="${x + dx * s}" cy="${y + dy * s}" r="${rr * s}"/>`).join('')}</g>`;
+    const rain = Array.from({ length: 80 }, () => { const x = 420 + r() * 1230, y = 170 + r() * 370, l = 26 + r() * 30; return `M${x.toFixed(0)} ${y.toFixed(0)}l${(-l * .3).toFixed(0)} ${l.toFixed(0)}`; }).join('');
+    return scSky([[0, '#040a22'], [.5, '#0c2052'], [.78, '#2c5a98'], [.9, '#7fb0d8'], [1, '#a9cfe6']]) + `<rect class="sc-flash" width="1600" height="600" fill="#bfe3ff"/>`
+      + `<g class="sc-clouds">${cloud(860, 150, 1.5, '#16296a')}${cloud(1280, 120, 1.7, '#1d3580')}${cloud(430, 110, 1.3, '#142560')}${cloud(1080, 215, 1.15, '#27439a')}</g>`
+      + `<path class="sc-bolt" d="M1396 176l-36 98h30l-48 124 100-154h-36l42-68z" fill="#f2f9ff"/><path class="sc-rain" d="${rain}" stroke="#cfe6ff" stroke-width="1.6" stroke-linecap="round" opacity=".3" fill="none"/>`
+      + scL(f1.d, '#0e5a4c', 2) + scL(f2.d, '#083a3a', 1);
+  },
+  /* Log in, the dashboard door and the admit card: a way into the forest */
+  login(r) {
+    const b = [scRidge(r, 392, 60, { freq: 1.3 }), scRidge(r, 462, 70, { freq: 1.5 }), scRidge(r, 540, 80, { freq: 1.2 })];
+    const cols = ['#3d9a8a', '#1f7466', '#0d4d47'], sizes = [16, 24, 36];
+    const rays = [[1210, 60], [1350, 90], [1490, 70]].map(([x, w], i) => `<path class="sc-ray" style="--i:${i}" d="M${x} -20h${w}L${x - 520 + w * 2} 620h${-w * 3.4}Z" fill="#fff"/>`).join('');
+    const fly = Array.from({ length: 16 }, (_, i) => `<circle class="sc-tw" style="--i:${i % 5}" cx="${(640 + r() * 900).toFixed(0)}" cy="${(390 + r() * 180).toFixed(0)}" r="${(2 + r() * 2).toFixed(1)}"/>`).join('');
+    return scSky([[0, '#04263a'], [.5, '#0f5f66'], [.8, '#86d8a8'], [1, '#c9f0c0']]) + scOrb(1340, 340, 0, 'none', '#f4ffc8', 280) + rays
+      + b.map((m, i) => scL(scTrees(r, m, sizes[i]), cols[i], 4 - i)).join('') + `<g fill="#f6ff9a">${fly}</g>`;
+  },
+  /* Registration: sunrise seen from orbit, where a journey starts */
+  register(r) {
+    const cx = 800, cy = 1620, R = 1230, ang = -64 * Math.PI / 180, sx = Math.round(cx + Math.cos(ang) * R), sy = Math.round(cy + Math.sin(ang) * R);
+    return scSky([[0, '#01040f'], [1, '#051238']]) + scStars(r, 140, 600)
+      + `<defs><radialGradient id="sc-earth"><stop offset=".86" stop-color="#062a66"/><stop offset=".965" stop-color="#0d4ea8"/><stop offset=".99" stop-color="#4fb6f0"/><stop offset="1" stop-color="#c6ecff"/></radialGradient></defs>`
+      + `<circle cx="${cx}" cy="${cy}" r="${R + 16}" fill="none" stroke="#5cc8ff" stroke-width="34" opacity=".14"/><circle class="sc-l" style="--i:1" cx="${cx}" cy="${cy}" r="${R}" fill="url(#sc-earth)"/>`
+      + scOrb(sx, sy, 15, '#ffffff', '#aee4ff', 320, 'sc-flare') + `<ellipse class="sc-streak" style="transform-origin:${sx}px ${sy}px" cx="${sx}" cy="${sy}" rx="460" ry="3.4" fill="#fff" opacity=".85"/>`;
+  },
+  /* The small-print pages: the lines of a contour map */
+  contour(r) {
+    const loops = (cx, cy, n, gap) => { const ph = [r() * 6.28, r() * 6.28, r() * 6.28]; return Array.from({ length: n }, (_, k) => { const R = gap * (k + 1), pts = []; for (let a = 0; a < 6.283; a += .14) { const w = 1 + .17 * Math.sin(a * 2 + ph[0] + k * .12) + .1 * Math.sin(a * 3 + ph[1]) + .05 * Math.sin(a * 5 + ph[2] + k * .2); pts.push(`${(cx + Math.cos(a) * R * w * 1.5).toFixed(0)} ${(cy + Math.sin(a) * R * w).toFixed(0)}`); } return `<path class="sc-ct" style="--i:${k}" pathLength="1" d="M${pts.join('L')}Z" stroke-width="${k % 3 === 2 ? 2.4 : 1.2}"/>`; }).join(''); };
+    return scSky([[0, '#05235c'], [1, '#0d4a9c']]) + `<g fill="none" stroke="#8fdcff" opacity=".55">${loops(1300, 300, 11, 30)}${loops(520, 660, 9, 36)}</g>`
+      + `<g class="sc-pin" style="transform-origin:1300px 300px"><circle cx="1300" cy="300" r="26" fill="#9ad96f" opacity=".25"/><circle cx="1300" cy="300" r="7" fill="#9ad96f"/></g>`;
+  }
+};
+/* the skyline each band ends in: [seed, how high the last ridge stands, its shape] */
+const SCENE_CFG = {
+  results: [11, 66, { sharp: 1, freq: 2.4 }], notices: [23, 22, { freq: 3.2 }], about: [37, 30, { freq: 1.6 }], faq: [41, 40, { freq: 1.4 }], contact: [53, 18, { freq: 4 }],
+  team: [67, 26, { freq: 2 }], syllabus: [71, 48, { steps: 3, freq: 1.6, step: 8 }], news: [83, 26, { freq: 1.8 }], login: [97, 26, { freq: 1.4 }], register: [101, 14, { freq: 1 }], contour: [113, 20, { freq: 2 }]
+};
+const sceneFor = name => SCENES[name] && name !== 'contour' ? name : (isDashRoute(name) || name === 'admit-card') ? 'login' : 'contour';
+function sceneSvg(name) {
+  const [seed, amp, shape] = SCENE_CFG[name], body = SCENES[name](sceneRng(seed)), fr = sceneRng(seed * 7 + 1), base = scRidge(fr, 597, amp, shape);
+  return `<svg viewBox="0 0 1600 600" preserveAspectRatio="xMaxYMax slice" focusable="false">${body}<defs>${scGrad('sc-sx', [[0, '#030c28', .8], [.44, '#030c28', .44], [.72, '#030c28', 0]], 'x1="0" y1="0" x2="1" y2="0"')}${scGrad('sc-sy', [[0, '#030c28', .5], [.62, '#030c28', 0]])}</defs><rect width="1600" height="600" fill="url(#sc-sx)"/><rect width="1600" height="600" fill="url(#sc-sy)"/><path class="sc-front" d="${shape.trees ? scTrees(fr, base, shape.trees) : base.d}" fill="${SC_FRONT}"/></svg>`;
+}
+/* puts the page's place behind its title band, and stops its slow movements while the band is out of sight */
+function sceneApply(holder, name) {
+  const head = holder.classList.contains('page-light') && holder.querySelector('.pagehead'); if (!head || head.querySelector('.scene')) return;
+  const sc = sceneFor(name), el = document.createElement('div');
+  holder.classList.add('pg-' + sc); el.className = 'scene'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = sceneSvg(sc); head.prepend(el);
+  if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => el.classList.toggle('off', !e.isIntersecting))); io.observe(el); cleanups.push(() => io.disconnect()); }
 }
 
 /* ---------- log in, register, my account ---------- */
