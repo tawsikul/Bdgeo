@@ -3279,11 +3279,11 @@ function siteIntro() {
   };
   const wash = a => { if (a > 0) { g.fillStyle = `rgba(226,244,206,${a})`; g.fillRect(0, 0, W, H); } };   // the light between the leaves
   /* ---- the film ---- */
-  const film = FILM ? el.querySelector('video') : null, FILM_WHITE = 11.45, FILM_END = 11.95;   // the film climbs into cloud over its last half second
+  const film = FILM ? el.querySelector('video') : null, FILM_WHITE = 9.23, FILM_END = 9.73;   // the film climbs into cloud over its last half second
   let filmData = null, filmOn = false, filmOver = false, filmSound = false, lightUp = 0, lightDown = 0, waited = 0;
   if (film) { try { const conn = navigator.connection; if (conn && conn.saveData) throw new Error('saving data');
-    film.src = ROOT + 'media/' + (window.innerWidth / window.innerHeight < 0.62 ? 'enter-tall.mp4' : 'enter-wide.mp4'); film.load();   // a tall cut for phones, a wide one for everything else
-    fetch(ROOT + 'media/enter.mp3').then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { filmData = b; }).catch(() => {}); } catch (e) { /* no film: the drawn flight plays */ } }
+    film.src = ROOT + 'media/' + (window.innerWidth / window.innerHeight < 0.62 ? 'enter-tall.mp4' : 'enter-wide.mp4') + '?v=2'; film.load();   // a tall cut for phones, a wide one for everything else
+    fetch(ROOT + 'media/enter.mp3?v=2').then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { filmData = b; }).catch(() => {}); } catch (e) { /* no film: the drawn flight plays */ } }
   /* The light that opens the film. It grows out of Dhaka's pin until it fills the screen; then, once the film is running, it
      thins away with its heart sliding up to where the jungle's sun is, so the light becomes the film's own sun rays. */
   const light = (up, down) => {
