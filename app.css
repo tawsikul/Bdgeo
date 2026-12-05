@@ -664,6 +664,8 @@ pre.eg{margin:0;padding:12px;border-radius:12px;background:var(--foam);font:.86r
 @media(max-height:520px){.gate{bottom:22px;gap:8px;grid-auto-flow:column;justify-content:center;align-items:center}.gate-ring{width:34px;height:34px}.gate-ring::before{inset:10px}.gate-title{top:16px;width:min(40vw,30vh,240px)}}
 .intro.skipping{opacity:0;pointer-events:none;transition:opacity .22s}
 .intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.intro-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
+.intro.filming .intro-film{opacity:1}
 .intro-skip{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;color:rgba(255,255,255,.72);font-size:.9rem;font-weight:500;pointer-events:none;transition:opacity .2s}
 .intro.landing .intro-skip,.intro:not(.going) .intro-skip{opacity:0}
 body.intro-on{overflow:hidden}
@@ -1578,4 +1580,5 @@ dialog.dlg{overscroll-behavior:contain}
 #view .pg-news .news{border-color:rgba(var(--rgb),.32);border-radius:22px;box-shadow:0 26px 40px -30px rgba(var(--rgb),.95),0 14px 28px -24px rgba(4,33,79,.45)}
 #view .pg-news .news-pic.none{background:linear-gradient(135deg,#0a1a52,#1d4f9c 58%,#2aa7e0)}
 @media(prefers-reduced-motion:reduce){#view .pg-results .empty::before{animation:none}}
+
 

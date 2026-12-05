@@ -1496,11 +1496,16 @@ const Sound = (() => {
   function toggle() { on = !on; if (!on) { hush(); quiet(); } try { localStorage.setItem('bgeo-sound', on ? 'on' : 'off'); } catch (e) {} if (on && ensure()) play('pick'); return on; }
   /* a recorded sound (the wind of the opening). `data` is the file's bytes, fetched ahead of time; it is unpacked and
      started here, skipping however long the unpacking took so it stays in step with the picture. */
-  async function clip(data, g = 0.7) {
+  const unpacked = new WeakMap();
+  const unpack = data => { let p = unpacked.get(data); if (!p) { p = new Promise((ok, no) => { const q = ctx.decodeAudioData(data.slice(0), ok, no); if (q && q.catch) q.catch(no); }); unpacked.set(data, p); } return p; };
+  /* unpack a recorded sound ahead of the moment it is needed */
+  function prime(data) { if (on && ctx && data) unpack(data).catch(() => {}); }
+  /* `at`, when given, says how far into its picture a film is right now, so the sound joins it at that very moment */
+  async function clip(data, g = 0.7, at) {
     if (!on || !ctx || !data) return false; const t0 = performance.now();
     try {
-      const buf = await new Promise((ok, no) => { const p = ctx.decodeAudioData(data.slice(0), ok, no); if (p && p.catch) p.catch(no); });
-      const late = (performance.now() - t0) / 1000; if (late > buf.duration - 0.3) return false;
+      const buf = await unpack(data);
+      const late = at ? Math.max(0, at()) : (performance.now() - t0) / 1000; if (late > buf.duration - 0.3) return false;
       const src = ctx.createBufferSource(), a = ctx.createGain(); src.buffer = buf; a.gain.setValueAtTime(Math.min(1, g), ctx.currentTime); src.connect(a); a.connect(out);
       src.onended = () => { src.disconnect(); a.disconnect(); if (playing && playing.src === src) playing = null; };
       src.start(0, late); playing = { src, a }; return true;
@@ -1537,7 +1542,7 @@ const Sound = (() => {
     return (await off.startRendering()).getChannelData(0);
   }
   if (window.__bgeoTest) window.__bgeoTest.sound = { render, names: Object.keys(lib) };
-  return { play, clip, hush, line, quiet, toggle, unlock: ensure, ready: () => !!ctx && ctx.state === 'running', get on() { return on; } };
+  return { play, clip, prime, hush, line, quiet, toggle, unlock: ensure, ready: () => !!ctx && ctx.state === 'running', get on() { return on; } };
 })();
 
 /* fees */
@@ -2951,12 +2956,15 @@ const markSeen = k => { try { sessionStorage.setItem(k, '1'); } catch (e) { /* s
 const HeroSync = { rot: null, speed: 0, globe: null, live: false, kick: null };
 
 function siteIntro() {
-  if (reducedMotion() || seenOnce('bgeo-intro') || routeName() !== 'home') return null;
+  /* The flight as a film of real places (media/enter-wide.mp4, media/enter-tall.mp4). It is being tried: it plays only when
+     the address ends in ?film=1, and then every time, so it can be watched again. Without that, nothing here is different. */
+  const FILM = /[?&]film=1(&|$)/.test(location.search);
+  if (reducedMotion() || (seenOnce('bgeo-intro') && !FILM) || routeName() !== 'home') return null;
   markSeen('bgeo-intro');
   /* The title screen waits for a tap; the tap is also what lets the browser play sound. Then a quick wash of leaf-light
      cuts to the forest floor and the flight out begins. */
   const el = document.createElement('div'); el.className = 'intro';
-  el.innerHTML = `<canvas aria-hidden="true"></canvas><div class="gate-ui"><div class="gate-title" aria-hidden="true">${heroMark('gm', 'gate-mark')}</div>
+  el.innerHTML = `${FILM ? '<video class="intro-film" muted playsinline preload="auto" aria-hidden="true"></video>' : ''}<canvas aria-hidden="true"></canvas><div class="gate-ui"><div class="gate-title" aria-hidden="true">${heroMark('gm', 'gate-mark')}</div>
     <div class="gate-pin" aria-hidden="true"><i></i><span><b>Dhaka</b>23.8° N, 90.4° E</span></div>
     <i class="gate-corner tl"></i><i class="gate-corner tr"></i><i class="gate-corner bl"></i><i class="gate-corner br"></i>
     <p class="gate" role="button" tabindex="0"><i class="gate-ring" aria-hidden="true"></i>Tap to enter</p></div><p class="intro-skip">Tap to skip</p>`;
@@ -3270,6 +3278,22 @@ function siteIntro() {
     }
   };
   const wash = a => { if (a > 0) { g.fillStyle = `rgba(226,244,206,${a})`; g.fillRect(0, 0, W, H); } };   // the light between the leaves
+  /* ---- the film ---- */
+  const film = FILM ? el.querySelector('video') : null, FILM_WHITE = 11.45, FILM_END = 11.95;   // the film climbs into cloud over its last half second
+  let filmData = null, filmOn = false, filmOver = false, filmSound = false, lightUp = 0, lightDown = 0, waited = 0;
+  if (film) { try { const conn = navigator.connection; if (conn && conn.saveData) throw new Error('saving data');
+    film.src = ROOT + 'media/' + (window.innerWidth / window.innerHeight < 0.62 ? 'enter-tall.mp4' : 'enter-wide.mp4'); film.load();   // a tall cut for phones, a wide one for everything else
+    fetch(ROOT + 'media/enter.mp3').then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { filmData = b; }).catch(() => {}); } catch (e) { /* no film: the drawn flight plays */ } }
+  /* The light that opens the film. It grows out of Dhaka's pin until it fills the screen; then, once the film is running, it
+     thins away with its heart sliding up to where the jungle's sun is, so the light becomes the film's own sun rays. */
+  const light = (up, down) => {
+    const d = globe.at(DHAKA, gateRot), k = smooth(down), e = smooth(up), far = Math.hypot(W, H) * 1.15;
+    const x = mix(W / 2 + d[0] * Rgate(), W / 2, k), y = mix(gateY() + d[1] * Rgate(), H * 0.06, k);
+    if (down <= 0) { const gr = g.createRadialGradient(x, y, 0, x, y, far * 1.6 * e * e + 6); gr.addColorStop(0, 'rgba(255,252,240,1)'); gr.addColorStop(0.6, 'rgba(255,238,192,.97)'); gr.addColorStop(1, 'rgba(255,214,140,0)');
+      g.fillStyle = up >= 1 ? 'rgb(255,243,210)' : gr; g.fillRect(0, 0, W, H); }
+    else { const a = 1 - k, gr = g.createRadialGradient(x, y, 0, x, y, far * (0.8 - 0.35 * k)); g.fillStyle = `rgba(255,243,210,${(a * a).toFixed(3)})`; g.fillRect(0, 0, W, H);
+      gr.addColorStop(0, `rgba(255,250,232,${a.toFixed(3)})`); gr.addColorStop(1, 'rgba(255,236,186,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+  };
   function frame(now) {
     if (finished) return; raf = requestAnimationFrame(frame);
     const dt = last ? Math.min(0.045, (now - last) / 1000) : 0; last = now;
@@ -3279,6 +3303,17 @@ function siteIntro() {
       /* waiting for the tap: the Earth swings gently, Bangladesh in view */
       idle += dt; gateRot = -0.5 + 0.26 * sin(idle * 0.45);
       drawGate(); return;
+    }
+    if (filmOn) {
+      const vt = film.currentTime || 0, run = vt > 0.04;
+      lightUp = Math.min(1, lightUp + dt / 0.38); if (run && lightUp >= 1) lightDown = Math.min(1, lightDown + dt / 0.7); if (!run) waited += dt;
+      if (waited > 3 || film.error) { filmOn = false; el.classList.remove('filming'); try { film.pause(); } catch (e) { /* it never started */ } clock = 0; soundOld(); return; }   // the film did not start: the drawn flight plays
+      if (run && !filmSound) { filmSound = true; if (filmData && Sound.on) Sound.clip(filmData, 1, () => film.currentTime || 0); }
+      if (lightDown <= 0) drawGate(); else g.clearRect(0, 0, W, H);
+      if (lightDown < 1) light(lightUp, lightDown);
+      if (vt > FILM_WHITE) { g.fillStyle = `rgba(250,250,252,${smooth(clamp((vt - FILM_WHITE) / (FILM_END - FILM_WHITE))).toFixed(3)})`; g.fillRect(0, 0, W, H); }   // into the cloud
+      if (vt >= FILM_END || film.ended) { filmOn = false; filmOver = true; el.classList.remove('filming'); try { film.pause(); } catch (e) { /* it had ended */ } clock = LEAD + RUN + TIP + 0.35 * OUT; }   // above the cloud, the Earth takes over: already a globe, not a patch of map too big to be sharp
+      return;
     }
     if (clock < CUT) {
       /* the cut: a quick wash of light, and the forest is there */
@@ -3306,7 +3341,8 @@ function siteIntro() {
       else { spin += (2.4 - spin) * Math.min(1, dt * 2); extra += dt * spin; rot = TURN[64] + extra; }
       /* the camera follows the place it left, then lets go and the globe moves to its place on the page */
       const go = target ? smooth(clamp((r - 0.5) / 0.5)) * b : 0, bx = target ? mix(W / 2, target.x, go) : W / 2, by = target ? mix(H / 2, target.y, go) : H / 2;
-      drawOrbit(Rg, rot, bx, by, 1 - smooth(clamp(r / 0.6)), 1 - Math.min(smooth(clamp((r - 0.72) / 0.28)), b), decal, 1);
+      drawOrbit(Rg, rot, bx, by, 1 - smooth(clamp(r / 0.6)), 1 - Math.min(smooth(clamp((r - 0.72) / 0.28)), b), filmOver ? null : decal, 1);
+      if (filmOver) { const a = 1 - smooth(clamp((r - 0.37) / 0.3)); if (a > 0) { g.fillStyle = `rgba(250,250,252,${a.toFixed(3)})`; g.fillRect(0, 0, W, H); } wisps(t - 0.9); wisps(t - 1.2); }   // the cloud the film climbed into thins, and the Earth is below
       wisps(t);
       if (landed && r > 0.8) reveal();
       if (r >= 1 && landed && landT >= 1) { end(); return; }
@@ -3318,6 +3354,7 @@ function siteIntro() {
     if (finished) return; finished = true; cancelAnimationFrame(raf); window.removeEventListener('resize', size);
     if (!skipped && target) { HeroSync.rot = rot; HeroSync.speed = spin; }
     HeroSync.live = false; if (HeroSync.kick) HeroSync.kick();   // the page's globe draws itself in the same place, at the same turn, before this one goes
+    if (film) { try { film.pause(); } catch (e) { /* it was not playing */ } }
     document.body.classList.remove('intro-on', 'intro-globe'); el.remove();
     /* the landing: the chime, and one ring of light leaving the globe as it settles */
     if (!skipped) { Sound.play('land'); const st = document.querySelector('#stage'); if (st && target) { st.classList.add('landed'); setTimeout(() => st.classList.remove('landed'), 900); } }
@@ -3327,8 +3364,14 @@ function siteIntro() {
   function begin() {
     if (started) return; started = true; el.classList.add('going'); gate.classList.add('gone'); setTimeout(() => gateUi.remove(), 400);
     Sound.unlock();
-    if (windData && Sound.on) { Sound.play('tap'); Sound.clip(windData, 1).then(ok => { if (!ok && !finished) Sound.play('opening'); }); } else Sound.play('opening');
+    if (film && film.getAttribute('src') && !film.error) {   // the film: it starts now, under the opening light, and its sound joins it when it is really running
+      filmOn = true; el.classList.add('filming'); Sound.play('tap'); if (filmData) Sound.prime(filmData);
+      try { film.currentTime = 0; const p = film.play(); if (p && p.catch) p.catch(() => { waited = 9; }); } catch (e) { waited = 9; }
+      return;
+    }
+    soundOld();
   }
+  function soundOld() { if (windData && Sound.on) { Sound.play('tap'); Sound.clip(windData, 1).then(ok => { if (!ok && !finished) Sound.play('opening'); }); } else Sound.play('opening'); }
   const press = () => (started ? skip() : begin());
   el.addEventListener('click', press);
   const onKey = e => { if (finished) return window.removeEventListener('keydown', onKey); if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') press(); };
