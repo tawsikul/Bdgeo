@@ -1,0 +1,24 @@
+/* What the exam lab and its admin lab share. Everything is kept on this device only. */
+'use strict';
+const LAB = (() => {
+  const KEY = 'bgeo-examlab-v2', CFG = 'bgeo-examlab-admin-v1';
+  const STUDENT = { name: 'Sample student', regNo: '2027010001', region: 'Rajshahi' };
+const DEFAULT_PAPER = [
+    { s: 'Rahim lives beside the Padma in Rajshahi. His grandfather says the river used to stay wide all year. Now, every dry season, the water falls so low that large sandbars (chars) appear in the middle of the river.',
+      q: 'Which structure upstream is most often linked to the low dry-season flow of the Padma?', o: ['Farakka Barrage', 'Kaptai Dam', 'Teesta Barrage', 'Aswan High Dam'], a: 0 },
+    { s: 'Bangladesh stretches from about 20°34′ N in the south to about 26°38′ N in the north. One of the major lines of latitude drawn on world maps crosses the middle of the country, close to Dhaka.',
+      q: 'Which line of latitude passes through Bangladesh?', o: ['The Tropic of Cancer', 'The Equator', 'The Tropic of Capricorn', 'The Arctic Circle'], a: 0 },
+    { s: 'সুন্দরবনের ম্যানগ্রোভ বনে জোয়ার-ভাটার কারণে দিনে দুবার মাটি পানিতে ডুবে যায়। কাদামাটিতে বাতাস কম থাকে, তাই এখানকার অনেক গাছের শিকড় মাটি ফুঁড়ে ওপরের দিকে উঠে আসে।',
+      q: 'মাটি ফুঁড়ে ওপরের দিকে উঠে আসা এই শিকড়গুলোকে কী বলে?', o: ['শ্বাসমূল', 'স্তম্ভমূল', 'কন্দমূল', 'প্রধান মূল'], a: 0, bn: true },
+    { s: 'For a field trip, a student measures the straight-line gap between two villages on a topographic map. The gap on the map is 25 mm, and the map\'s scale is 1:50,000.',
+      q: 'What is the real straight-line distance between the two villages?', o: ['1.25 km', '12.5 km', '125 m', '2.5 km'], a: 0 },
+    { s: 'From June to October, moist air from the Bay of Bengal brings most of the year\'s rain to Bangladesh. In winter, dry, cool air comes from the land to the north instead.',
+      q: 'From which direction does the summer monsoon wind mainly blow into Bangladesh?', o: ['South-west', 'North-east', 'North-west', 'South-east'], a: 0 },
+    { s: 'Dhaka lies close to 90° E. Local solar time changes by one hour for every 15° of longitude. When the sun is highest over a place at 90° E, it is local noon there.',
+      q: 'At that moment, what is the local solar time at 0° longitude?', o: ['6:00 in the morning', '6:00 in the evening', 'Midnight', '3:00 in the morning'], a: 0 },
+  ];
+  const read = k => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch (e) { return null; } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
+  const cfg = () => { const c = read(CFG) || {}; return { title: c.title || 'eRegional Exam - BdGeO 2027', mins: c.mins > 0 ? c.mins : 60, open: c.open !== false, paper: Array.isArray(c.paper) ? c.paper : DEFAULT_PAPER.map(q => ({ ...q, o: q.o.slice() })) }; };
+  return { KEY, CFG, STUDENT, AWAY_LIMIT: 30, cfg, saveCfg: c => write(CFG, c), attempt: () => read(KEY), saveAttempt: st => write(KEY, st), clearAttempt: () => { try { localStorage.removeItem(KEY); } catch (e) { } } };
+})();
