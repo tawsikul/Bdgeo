@@ -19,6 +19,13 @@ const DEFAULT_PAPER = [
   ];
   const read = k => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch (e) { return null; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
-  const cfg = () => { const c = read(CFG) || {}; return { title: c.title || 'eRegional Exam - BdGeO 2027', mins: c.mins > 0 ? c.mins : 60, open: c.open !== false, paper: Array.isArray(c.paper) ? c.paper : DEFAULT_PAPER.map(q => ({ ...q, o: q.o.slice() })) }; };
-  return { KEY, CFG, STUDENT, AWAY_LIMIT: 30, cfg, saveCfg: c => write(CFG, c), attempt: () => read(KEY), saveAttempt: st => write(KEY, st), clearAttempt: () => { try { localStorage.removeItem(KEY); } catch (e) { } } };
+  const GRACE = 10 * 60000;   // a student who joins in the first 10 minutes still gets the full length
+  const cfg = () => { const c = read(CFG) || {};
+    if (!(c.startAt > 0) || !(c.endAt > c.startAt)) { c.startAt = Math.floor(Date.now() / 60000) * 60000; c.endAt = c.startAt + 60 * 60000; write(CFG, c); }   // the lab's first paper: from now, for an hour
+    return { title: c.title || 'eRegional Exam - BdGeO 2027', startAt: c.startAt, endAt: c.endAt, open: c.open !== false, paper: Array.isArray(c.paper) ? c.paper : DEFAULT_PAPER.map(q => ({ ...q, o: q.o.slice() })) }; };
+  /* when a student who joins at `join` must stop: joined within 10 minutes of the start, they get the full length (what they
+     lost is added at the end); joined later than that, they stop at the exam's own end */
+  const endFor = (join, c) => join <= c.startAt + GRACE ? join + (c.endAt - c.startAt) : c.endAt;
+  const hm = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return { KEY, CFG, STUDENT, AWAY_LIMIT: 30, GRACE, endFor, hm, cfg, saveCfg: c => write(CFG, c), attempt: () => read(KEY), saveAttempt: st => write(KEY, st), clearAttempt: () => { try { localStorage.removeItem(KEY); } catch (e) { } } };
 })();
