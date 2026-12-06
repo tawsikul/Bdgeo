@@ -11,7 +11,7 @@
 <style>
 /* E-Regional exam portal, lab version. Plain white paper, near-black text, the Olympiad's deep blue on the bars and buttons. */
 :root{--blue:#0b3d8f;--navy:#052057;--ink:#14171f;--soft:#4b5363;--line:#d9dee8;--pale:#f4f6fa;--red:#c62828;--hl:#ffe45c;--bar:64px;--foot:64px}
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%}
 body{font-family:Inter,"Anek Bangla",system-ui,sans-serif;color:var(--ink);background:#fff;font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .bn{font-family:"Anek Bangla",Inter,sans-serif}
@@ -61,9 +61,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .scen{font-size:1.06rem;line-height:1.7}
 .qno{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border-radius:8px;background:var(--navy);color:#fff;font-weight:700;font-size:.95rem;margin-bottom:14px}
 .q{font-size:1.12rem;font-weight:600;line-height:1.5;margin:0 0 20px}
-.hl{-webkit-user-select:text;user-select:text}
-.hl.hl-off{-webkit-user-select:none;user-select:none}
-mark{background:var(--hl);color:inherit;border-radius:2px;padding:0 1px;cursor:pointer}
+/* no text can be selected anywhere, so the phone's Copy / Translate / Look Up menu never appears.
+   The highlighter is a pen instead: switch it on, then tap or drag across words. */
+.w{border-radius:2px;transition:background-color .12s}
+.w.on{background:var(--hl);box-shadow:0 0 0 2px var(--hl)}
+.pen .hl{cursor:text}
+.pen .hl .w{touch-action:none;cursor:pointer}
+.penhint{display:none;font-size:.8rem;color:var(--soft);margin:-4px 0 12px}
+.pen .penhint{display:block}
 .opts{display:grid;gap:12px}
 .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:#fff;min-height:58px;transition:border-color .15s,background-color .15s}
 .opt:hover{border-color:#9fb0cf}
@@ -204,12 +209,12 @@ function paperFor(regNo) {
   return shuffled(PAPER.length, rnd).map(qi => ({ qi, order: shuffled(PAPER[qi].o.length, rnd) }));   // order[k] = which original option sits in place k
 }
 
-/* ---------- copying is blocked; selecting is allowed only to highlight ---------- */
+/* ---------- nothing can be selected or copied ---------- */
 ['copy', 'cut', 'paste', 'contextmenu', 'dragstart', 'selectstart'].forEach(t => document.addEventListener(t, e => {
-  if (t === 'selectstart' && e.target.closest && e.target.closest('.hl')) return;
   if (t === 'copy' || t === 'cut') { try { e.clipboardData.setData('text/plain', ''); } catch (er) { } }
   e.preventDefault();
 }, true));
+document.addEventListener('selectionchange', () => { const s = window.getSelection(); if (s && !s.isCollapsed) s.removeAllRanges(); });
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && /^[acxpsu]$/i.test(e.key)) e.preventDefault(); if (e.key === 'PrintScreen') e.preventDefault(); }, true);
 
 /* ---------- sounds: two soft glass taps, quiet enough to notice without being startled ---------- */
@@ -279,10 +284,10 @@ function runExam(st) {
   app.innerHTML = `<div class="exam">
     <header class="top"><div class="who"><b>E-Regional Exam 2027</b><small>${esc(STUDENT.regNo)} · ${esc(STUDENT.region)}</small></div>
       <div class="timer" id="timer" role="timer" aria-label="Time left">--:--</div>
-      <div class="tools"><button class="tool" id="hlb" aria-pressed="true" title="Highlighter" aria-label="Highlighter">${ICON.pen}</button><button class="tool" id="calcb" aria-pressed="false" title="Calculator" aria-label="Calculator">${ICON.calc}</button></div>
+      <div class="tools"><button class="tool" id="hlb" aria-pressed="false" title="Highlighter" aria-label="Highlighter">${ICON.pen}</button><button class="tool" id="calcb" aria-pressed="false" title="Calculator" aria-label="Calculator">${ICON.calc}</button></div>
       <span class="saved" id="saved" aria-live="polite"></span></header>
     <div class="paper" id="paper">
-      <section class="pane"><p class="label">SCENARIO</p><div class="scen hl" id="scen" data-k="s"></div></section>
+      <section class="pane"><p class="label">SCENARIO</p><p class="penhint">Highlighter on: tap or drag across words. Tap a yellow word to clear it.</p><div class="scen hl" id="scen" data-k="s"></div></section>
       <section class="pane"><span class="qno" id="qno"></span><p class="q hl" id="q" data-k="q"></p><div class="opts" id="opts" role="radiogroup" aria-labelledby="q"></div></section>
     </div>
     <footer class="foot"><button class="btn back" id="back">Back</button>
@@ -294,7 +299,7 @@ function runExam(st) {
   <div class="calc" id="calc" hidden></div>`;
 
   const timer = $('#timer'), paper = $('#paper'), nav = $('#nav'), alerts = $('#alerts');
-  let hlOn = true;
+  let hlOn = false;
 
   /* the red box */
   const alert = (title, en, bn, stay) => {
@@ -307,7 +312,7 @@ function runExam(st) {
   /* drawing one question */
   const draw = () => {
     const it = items[st.cur], P = PAPER[it.qi], k = 'q' + it.qi;
-    $('#scen').innerHTML = (st.hl[k + 's'] || esc(P.s)); $('#q').innerHTML = (st.hl[k + 'q'] || esc(P.q));
+    $('#scen').innerHTML = words(P.s, st.hl[k + 's']); $('#q').innerHTML = words(P.q, st.hl[k + 'q']);
     $('#scen').classList.toggle('bn', !!P.bn); $('#q').classList.toggle('bn', !!P.bn);
     $('#qno').textContent = st.cur + 1;
     $('#opts').innerHTML = it.order.map((oi, place) => `<button class="opt${P.bn ? ' bn' : ''}" role="radio" aria-checked="${st.answers[it.qi] === oi}" data-o="${oi}"><span class="k">${'ABCD'[place]}</span><span>${esc(P.o[oi])}</span></button>`).join('');
@@ -339,27 +344,22 @@ function runExam(st) {
     if (confirm(msg)) finish('submitted');
   };
 
-  /* the highlighter: select words in the scenario or the question and they turn yellow; tap a yellow part to clear it */
-  const keep = el => { const it = items[st.cur]; st.hl['q' + it.qi + el.dataset.k] = el.innerHTML; save(st); };
-  const highlight = () => {
-    if (!hlOn) return; const sel = window.getSelection(); if (!sel || sel.isCollapsed || !sel.rangeCount) return;
-    const range = sel.getRangeAt(0), box = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer.closest('.hl') : range.commonAncestorContainer.parentElement.closest('.hl');
-    if (!box) { sel.removeAllRanges(); return; }
-    const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), nodes = []; let t;
-    while ((t = walker.nextNode())) if (range.intersectsNode(t) && !t.parentElement.closest('mark')) nodes.push(t);
-    nodes.forEach(node => {
-      let s = 0, e = node.length;
-      if (node === range.startContainer) s = range.startOffset; if (node === range.endContainer) e = range.endOffset;
-      if (e <= s || !node.data.slice(s, e).trim()) return;
-      const mid = node.splitText(s); mid.splitText(e - s); const m = document.createElement('mark'); mid.parentNode.insertBefore(m, mid); m.appendChild(mid);
-    });
-    sel.removeAllRanges(); box.normalize(); keep(box);
-  };
-  paper.addEventListener('mouseup', () => setTimeout(highlight, 0));
-  paper.addEventListener('touchend', () => setTimeout(highlight, 350));
-  let selT = 0; document.addEventListener('selectionchange', () => { clearTimeout(selT); selT = setTimeout(highlight, 900); });   // long-press selections on phones
-  paper.addEventListener('click', e => { const m = e.target.closest('mark'); if (!m || window.getSelection().toString()) return; const box = m.closest('.hl'); m.replaceWith(...m.childNodes); box.normalize(); keep(box); });
-  $('#hlb').onclick = () => { hlOn = !hlOn; $('#hlb').setAttribute('aria-pressed', hlOn); paper.querySelectorAll('.hl').forEach(el => el.classList.toggle('hl-off', !hlOn)); };
+  /* the highlighter pen: with it on, a tap or a drag paints words yellow; starting on a yellow word clears instead */
+  const words = (text, on) => { const set = new Set(Array.isArray(on) ? on : []); let i = 0;
+    return String(text).split(/(\s+)/).map(t => /^\s+$/.test(t) || !t ? esc(t) : `<span class="w${set.has(i) ? ' on' : ''}" data-i="${i++}">${esc(t)}</span>`).join(''); };
+  const keep = box => { const it = items[st.cur]; st.hl['q' + it.qi + box.dataset.k] = [...box.querySelectorAll('.w.on')].map(w => +w.dataset.i); save(st); };
+  let drag = null;
+  paper.addEventListener('pointerdown', e => {
+    if (!hlOn) return; const w = e.target.closest('.hl .w'); if (!w) return; e.preventDefault();
+    drag = { box: w.closest('.hl'), from: +w.dataset.i, paint: !w.classList.contains('on'), was: [...w.closest('.hl').querySelectorAll('.w')].map(x => x.classList.contains('on')) };
+    paint(w);
+  });
+  const paint = w => { if (!drag || !w || w.closest('.hl') !== drag.box) return; const to = +w.dataset.i, lo = Math.min(drag.from, to), hi = Math.max(drag.from, to);
+    drag.box.querySelectorAll('.w').forEach((x, i) => x.classList.toggle('on', i >= lo && i <= hi ? drag.paint : drag.was[i])); };
+  window.addEventListener('pointermove', e => { if (drag) { const el = document.elementFromPoint(e.clientX, e.clientY); paint(el && el.closest && el.closest('.w')); } });
+  window.addEventListener('pointerup', () => { if (drag) { keep(drag.box); drag = null; } });
+  window.addEventListener('pointercancel', () => { if (drag) { keep(drag.box); drag = null; } });
+  $('#hlb').onclick = () => { hlOn = !hlOn; $('#hlb').setAttribute('aria-pressed', hlOn); document.body.classList.toggle('pen', hlOn); };
 
   /* the calculator */
   $('#calcb').onclick = () => { const c = $('#calc'), on = c.hidden; c.hidden = !on; $('#calcb').setAttribute('aria-pressed', on); if (on && !c.innerHTML) buildCalc(c, () => { c.hidden = true; $('#calcb').setAttribute('aria-pressed', false); }); };
