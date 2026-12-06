@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E-Regional Exam 2027 (lab)</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* E-Regional exam portal, lab version. Plain white paper, near-black text, the Olympiad's deep blue on the bars and buttons. */
+:root{--blue:#0b3d8f;--navy:#052057;--ink:#14171f;--soft:#4b5363;--line:#d9dee8;--pale:#f4f6fa;--red:#c62828;--hl:#ffe45c;--bar:64px;--foot:64px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,"Anek Bangla",system-ui,sans-serif;color:var(--ink);background:#fff;font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.bn{font-family:"Anek Bangla",Inter,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+@media print{body{display:none!important}}
+
+/* ---------- the warnings before the exam: one at a time, plain ---------- */
+.rules{min-height:100%;display:grid;place-items:center;padding:28px 20px}
+.rule{width:min(640px,100%);text-align:center}
+.rule .sign{width:64px;height:64px;margin:0 auto 18px;display:block}
+.rule .step{color:var(--soft);font-size:.9rem;margin:0 0 10px}
+.rule h1{font-size:1.5rem;line-height:1.25;margin:0 0 14px}
+.rule p{margin:0 0 12px;font-size:1.06rem}
+.rule p.bn{font-size:1.12rem;line-height:1.6;color:#1d2230}
+.rule hr{border:0;border-top:1px solid var(--line);margin:18px auto;width:60%}
+.rule .agree{display:flex;gap:12px;align-items:flex-start;text-align:left;margin:22px auto 0;max-width:520px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.rule .agree input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--blue);flex:none}
+.rule .lab{margin:18px auto 0;max-width:520px;padding:12px 14px;border:1px dashed #aab4c6;border-radius:10px;text-align:left;font-size:.9rem;color:var(--soft)}
+.rule .lab label{display:flex;gap:8px;align-items:center;margin-top:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 26px;border-radius:999px;border:0;background:var(--blue);color:#fff;font-weight:600}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.line{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.rule .btn{margin-top:22px;min-width:180px}
+
+/* ---------- the exam screen ---------- */
+.exam{position:fixed;inset:0;display:grid;grid-template-rows:var(--bar) 1fr var(--foot)}
+.top,.foot{background:var(--navy);color:#fff;display:grid;align-items:center;padding:0 18px;position:relative;z-index:3}
+.top{grid-template-columns:1fr auto 1fr;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 2px 0 #e8ecf3}
+.top .who b{display:block;font-size:.98rem;letter-spacing:.01em}
+.top .who small{display:block;color:#b9c8e6;font-size:.8rem}
+.timer{justify-self:center;display:flex;align-items:center;gap:8px;background:#fff;color:var(--red);font-weight:700;font-variant-numeric:tabular-nums;font-size:1.25rem;padding:6px 16px;border-radius:999px;min-width:118px;justify-content:center}
+.timer.bump{animation:bump .6s cubic-bezier(.3,1.6,.5,1)}
+.timer.beat{animation:beat .5s ease-out}
+@keyframes bump{30%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes beat{40%{transform:scale(1.06)}100%{transform:scale(1)}}
+.tools{justify-self:end;display:flex;gap:8px}
+.tool{width:44px;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;display:grid;place-items:center}
+.tool[aria-pressed="true"]{background:#fff;color:var(--navy)}
+.tool svg{width:22px;height:22px}
+.saved{position:absolute;right:18px;bottom:-22px;font-size:.78rem;color:var(--soft)}
+
+.paper{display:grid;grid-template-columns:1fr 1fr;min-height:0}
+.pane{overflow:auto;padding:32px clamp(18px,4vw,56px) 40px;min-height:0}
+.pane + .pane{border-left:1px solid var(--line)}
+.label{font-size:.78rem;font-weight:600;letter-spacing:.04em;color:var(--soft);margin:0 0 10px}
+.scen{font-size:1.06rem;line-height:1.7}
+.qno{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border-radius:8px;background:var(--navy);color:#fff;font-weight:700;font-size:.95rem;margin-bottom:14px}
+.q{font-size:1.12rem;font-weight:600;line-height:1.5;margin:0 0 20px}
+.hl{-webkit-user-select:text;user-select:text}
+.hl.hl-off{-webkit-user-select:none;user-select:none}
+mark{background:var(--hl);color:inherit;border-radius:2px;padding:0 1px;cursor:pointer}
+.opts{display:grid;gap:12px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:#fff;min-height:58px;transition:border-color .15s,background-color .15s}
+.opt:hover{border-color:#9fb0cf}
+.opt .k{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid #8a94a8;display:grid;place-items:center;font-weight:600;font-size:.92rem}
+.opt[aria-checked="true"]{border-color:var(--blue);background:#eef3fc;box-shadow:0 0 0 1px var(--blue) inset}
+.opt[aria-checked="true"] .k{background:var(--blue);border-color:var(--blue);color:#fff}
+
+.foot{grid-template-columns:1fr auto 1fr}
+.foot .btn{min-height:44px;padding:0 20px}
+.foot .back{justify-self:start;background:transparent;border:1.5px solid rgba(255,255,255,.55)}
+.foot .next{justify-self:end;background:#fff;color:var(--navy)}
+.foot .next.submit{background:#9ad96f;color:var(--navy)}
+.qbtn{background:#fff;color:var(--navy);border:0;border-radius:999px;min-height:40px;padding:0 18px;font-weight:600;display:flex;align-items:center;gap:6px}
+.qbtn svg{width:16px;height:16px;transition:transform .2s}
+.qbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
+
+/* the list of questions, opened from the middle of the bottom bar */
+.nav{position:fixed;left:50%;bottom:calc(var(--foot) + 12px);transform:translateX(-50%);width:min(520px,calc(100% - 24px));background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px -18px rgba(5,32,87,.45);padding:18px;z-index:5}
+.nav h2{font-size:1rem;margin:0 0 4px}
+.nav p{margin:0 0 14px;color:var(--soft);font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin-bottom:16px}
+.grid button{height:44px;border-radius:8px;border:1.5px dashed #9aa5ba;background:#fff;font-weight:600}
+.grid button.done{border:1.5px solid var(--blue);background:var(--blue);color:#fff}
+.grid button.now{outline:3px solid #9ad96f;outline-offset:1px}
+.nav .btn{width:100%}
+
+/* the red box: warnings during the exam */
+.alerts{position:fixed;right:18px;bottom:calc(var(--foot) + 14px);width:min(360px,calc(100% - 36px));display:grid;gap:10px;z-index:6;pointer-events:none}
+.alert{pointer-events:auto;background:#fff;border:2px solid var(--red);border-radius:12px;padding:12px 40px 12px 14px;color:#7f1414;box-shadow:0 14px 34px -14px rgba(120,10,10,.45);position:relative;animation:in .35s ease-out}
+.alert b{display:block;color:var(--red)}
+.alert span{display:block;font-size:.92rem}
+.alert .bn{font-size:.98rem}
+.alert button{position:absolute;right:8px;top:8px;width:28px;height:28px;border:0;background:transparent;color:var(--red);font-size:20px;line-height:1}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+
+/* the calculator: a small panel that can be dragged anywhere */
+.calc{position:fixed;top:calc(var(--bar) + 14px);right:18px;width:312px;background:#fff;border:1px solid #c7cfdd;border-radius:14px;box-shadow:0 24px 60px -20px rgba(5,32,87,.5);z-index:7;overflow:hidden;touch-action:none}
+.calc header{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 14px;background:var(--navy);color:#fff;cursor:move;font-weight:600;font-size:.92rem}
+.calc header button{border:0;background:transparent;color:#fff;width:32px;height:32px;font-size:20px}
+.screen{padding:10px 14px 6px;text-align:right;border-bottom:1px solid var(--line)}
+.screen .expr{min-height:22px;color:var(--soft);font-size:.9rem;word-break:break-all}
+.screen .val{font-size:1.6rem;font-weight:600;font-variant-numeric:tabular-nums;word-break:break-all;min-height:38px}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px}
+.keys button{height:42px;border-radius:8px;border:1px solid var(--line);background:var(--pale);font-weight:600;font-size:.95rem;touch-action:manipulation}
+.keys .n{background:#fff}
+.keys .op{background:#e7edf8;color:var(--navy)}
+.keys .eq{background:var(--blue);color:#fff;border-color:var(--blue)}
+.keys .ac{color:var(--red)}
+.keys .mode{font-size:.8rem}
+
+/* the end */
+.end{min-height:100%;display:grid;place-items:center;padding:28px 20px;text-align:center}
+.end .box{width:min(560px,100%)}
+.end .sign{width:64px;height:64px;margin:0 auto;display:block}
+.end h1{font-size:1.6rem;margin:12px 0 10px}
+.end p{margin:0 0 10px}
+.end .facts{display:flex;justify-content:center;gap:28px;margin:22px 0;padding:16px;border:1px solid var(--line);border-radius:12px}
+.end .facts b{display:block;font-size:1.5rem}
+.end .facts small{color:var(--soft)}
+
+/* phones and tablets held upright: one column, the scenario on top, then the question */
+@media (max-width:899px){
+  :root{--bar:58px;--foot:62px}
+  body{font-size:16px}
+  .top{padding:0 12px;grid-template-columns:1fr auto auto;gap:10px}
+  .top .who b{font-size:.86rem}
+  .top .who small{font-size:.74rem}
+  .timer{font-size:1.06rem;padding:5px 12px;min-width:94px}
+  .tool{width:40px;height:40px}
+  .paper{display:block;overflow:auto}
+  .pane{overflow:visible;padding:22px 18px 18px}
+  .pane + .pane{border-left:0;border-top:2px dashed #b9c3d6;padding-bottom:36px}
+  .foot{padding:0 10px}
+  .foot .btn{padding:0 14px}
+  .alerts{right:12px;left:12px;width:auto;bottom:auto;top:calc(var(--bar) + 10px)}
+  .calc{left:50%;right:auto;transform:translateX(-50%);width:min(330px,calc(100% - 20px))}
+  .saved{display:none}
+}
+@media (prefers-reduced-motion:reduce){.timer.bump,.timer.beat,.alert{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* =====================================================================================================================
+   E-Regional exam portal, lab version. Everything runs in this page and is kept on this device only, so it can be tried
+   freely. The rules it follows:
+   - warnings first, one at a time, in English and Bangla; the student ticks that they agree, then starts
+   - one clock for the whole paper; it never stops, whatever happens to the page, the phone or the connection
+   - every answer is saved the moment it is picked, and can be changed until the paper is submitted or time runs out
+   - away from the exam page (another app, another tab, a call, the page closed) for 30 seconds or less: written in the log;
+     for more than 30 seconds: the exam ends there and then, and what was answered is handed in
+   - the order of the questions and of each question's options is shuffled for each student; marking follows the option,
+     not its place
+   - tools: a scientific calculator and a yellow highlighter. Copying text is blocked.
+   - time alerts in the red box: when a quarter of the time is left, and at 5 minutes, each with its own soft sound
+   ===================================================================================================================== */
+const STUDENT = { name: 'Sample student', regNo: 'BGO-2027-00417', region: 'Rajshahi region' };
+const AWAY_LIMIT = 30;   // seconds
+const PAPER = [
+  { s: 'Rahim lives beside the Padma in Rajshahi. His grandfather says the river used to stay wide all year. Now, every dry season, the water falls so low that large sandbars (chars) appear in the middle of the river.',
+    q: 'Which structure upstream is most often linked to the low dry-season flow of the Padma?', o: ['Farakka Barrage', 'Kaptai Dam', 'Teesta Barrage', 'Aswan High Dam'], a: 0 },
+  { s: 'Bangladesh stretches from about 20°34′ N in the south to about 26°38′ N in the north. One of the major lines of latitude drawn on world maps crosses the middle of the country, close to Dhaka.',
+    q: 'Which line of latitude passes through Bangladesh?', o: ['The Tropic of Cancer', 'The Equator', 'The Tropic of Capricorn', 'The Arctic Circle'], a: 0 },
+  { s: 'সুন্দরবনের ম্যানগ্রোভ বনে জোয়ার-ভাটার কারণে দিনে দুবার মাটি পানিতে ডুবে যায়। কাদামাটিতে বাতাস কম থাকে, তাই এখানকার অনেক গাছের শিকড় মাটি ফুঁড়ে ওপরের দিকে উঠে আসে।',
+    q: 'মাটি ফুঁড়ে ওপরের দিকে উঠে আসা এই শিকড়গুলোকে কী বলে?', o: ['শ্বাসমূল', 'স্তম্ভমূল', 'কন্দমূল', 'প্রধান মূল'], a: 0, bn: true },
+  { s: 'For a field trip, a student measures the straight-line gap between two villages on a topographic map. The gap on the map is 25 mm, and the map\'s scale is 1:50,000.',
+    q: 'What is the real straight-line distance between the two villages?', o: ['1.25 km', '12.5 km', '125 m', '2.5 km'], a: 0 },
+  { s: 'From June to October, moist air from the Bay of Bengal brings most of the year\'s rain to Bangladesh. In winter, dry, cool air comes from the land to the north instead.',
+    q: 'From which direction does the summer monsoon wind mainly blow into Bangladesh?', o: ['South-west', 'North-east', 'North-west', 'South-east'], a: 0 },
+  { s: 'Dhaka lies close to 90° E. Local solar time changes by one hour for every 15° of longitude. When the sun is highest over a place at 90° E, it is local noon there.',
+    q: 'At that moment, what is the local solar time at 0° longitude?', o: ['6:00 in the morning', '6:00 in the evening', 'Midnight', '3:00 in the morning'], a: 0 },
+];
+
+/* ---------- small helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s), app = $('#app');
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const KEY = 'bgeo-examlab-v1';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
+const save = st => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } };
+const bnDigits = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+const ICON = {
+  calc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 4.5 5 5L10 19H5v-5z"/><path d="M4 22h16" stroke="#ffe45c" stroke-width="3"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>',
+  sign: '<svg class="sign" viewBox="0 0 64 64"><path d="M32 6 60 56H4z" fill="#fff4f2" stroke="#c62828" stroke-width="4" stroke-linejoin="round"/><path d="M32 24v15" stroke="#c62828" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="47" r="3.2" fill="#c62828"/></svg>',
+};
+
+/* the same student always gets the same order; different students get different orders */
+function seeded(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
+function shuffled(n, rnd) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function paperFor(regNo) {
+  const rnd = seeded(regNo);
+  return shuffled(PAPER.length, rnd).map(qi => ({ qi, order: shuffled(PAPER[qi].o.length, rnd) }));   // order[k] = which original option sits in place k
+}
+
+/* ---------- copying is blocked; selecting is allowed only to highlight ---------- */
+['copy', 'cut', 'paste', 'contextmenu', 'dragstart', 'selectstart'].forEach(t => document.addEventListener(t, e => {
+  if (t === 'selectstart' && e.target.closest && e.target.closest('.hl')) return;
+  if (t === 'copy' || t === 'cut') { try { e.clipboardData.setData('text/plain', ''); } catch (er) { } }
+  e.preventDefault();
+}, true));
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && /^[acxpsu]$/i.test(e.key)) e.preventDefault(); if (e.key === 'PrintScreen') e.preventDefault(); }, true);
+
+/* ---------- sounds: two soft glass taps, quiet enough to notice without being startled ---------- */
+let audio = null;
+function sound(kind) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume();
+    const hit = (at, pitch, vol) => {
+      const t = audio.currentTime + at, out = audio.createGain(); out.gain.value = vol; out.connect(audio.destination);
+      [[1, 1], [2.76, .45], [5.4, .22], [8.9, .1]].forEach(([r, g]) => {          // the uneven overtones of struck glass
+        const o = audio.createOscillator(), e = audio.createGain(); o.type = 'sine'; o.frequency.value = pitch * r;
+        e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(g, t + 0.004); e.gain.exponentialRampToValueAtTime(0.0001, t + 0.9 / Math.sqrt(r));
+        o.connect(e).connect(out); o.start(t); o.stop(t + 1);
+      });
+      const len = Math.floor(audio.sampleRate * 0.03), buf = audio.createBuffer(1, len, audio.sampleRate), d = buf.getChannelData(0);   // a tiny crackle at the start
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      const n = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain(); f.type = 'highpass'; f.frequency.value = 3500; g.gain.value = .35;
+      n.buffer = buf; n.connect(f).connect(g).connect(out); n.start(t);
+    };
+    if (kind === 'quarter') hit(0, 1320, .07);
+    else { hit(0, 1480, .075); hit(0.2, 1760, .07); }                               // five minutes: a little higher, and twice
+  } catch (e) { }
+}
+
+/* =====================================================================================================================
+   1. The warnings
+   ===================================================================================================================== */
+const RULES = [
+  { t: 'Turn on Do Not Disturb', e: 'Close every other app and turn on Do Not Disturb before you start. A phone call or another app takes you away from the exam, and that counts against you.',
+    b: 'শুরু করার আগে অন্য সব অ্যাপ বন্ধ করুন এবং ফোনে "ডু নট ডিস্টার্ব" চালু করুন। ফোন কল বা অন্য কোনো অ্যাপে গেলে আপনি পরীক্ষার পেজ ছেড়ে যান, আর সেটি আপনার বিপক্ষে যাবে।' },
+  { t: 'The clock never stops', e: 'Once you start, the timer runs until the end. It keeps running if you close the page, lose your internet connection or turn off your phone. Nothing pauses it.',
+    b: 'একবার শুরু করলে টাইমার শেষ পর্যন্ত চলবে। পেজ বন্ধ করলে, ইন্টারনেট চলে গেলে বা ফোন বন্ধ হলেও সময় চলতে থাকবে। কোনোভাবেই তা থামানো যাবে না।' },
+  { t: 'Do not leave the exam page', e: 'If you leave the exam page for more than 30 seconds (another app, another tab, a phone call, or closing the page), your exam ends at once and your answers are handed in. A shorter time away is recorded.',
+    b: '৩০ সেকেন্ডের বেশি পরীক্ষার পেজ ছেড়ে গেলে (অন্য অ্যাপ, অন্য ট্যাব, ফোন কল বা পেজ বন্ধ করা) আপনার পরীক্ষা সঙ্গে সঙ্গে শেষ হয়ে যাবে এবং উত্তরগুলো জমা হয়ে যাবে। এর চেয়ে কম সময়ের জন্য গেলে তা রেকর্ড করা হবে।' },
+  { t: 'Your answers save themselves', e: 'Every answer is saved the moment you pick it. You can go back and change any answer until time runs out. Pressing Submit hands in the whole paper and ends your exam.',
+    b: 'প্রতিটি উত্তর বাছাই করার সঙ্গে সঙ্গে সেভ হয়ে যায়। সময় শেষ হওয়ার আগ পর্যন্ত যেকোনো উত্তর বদলাতে পারবেন। "Submit" চাপলে পুরো উত্তরপত্র জমা হবে এবং পরীক্ষা শেষ হবে।' },
+  { t: 'Your own work only', e: 'Text cannot be copied. You have a scientific calculator and a yellow highlighter on screen. Help from anyone else, another device or an AI app is not allowed.',
+    b: 'লেখা কপি করা যাবে না। স্ক্রিনে একটি সায়েন্টিফিক ক্যালকুলেটর ও হলুদ হাইলাইটার আছে। অন্য কারো সাহায্য, অন্য ডিভাইস বা এআই অ্যাপ ব্যবহার করা নিষেধ।' },
+];
+function showRules(i = 0) {
+  const last = i === RULES.length - 1, r = RULES[i];
+  app.innerHTML = `<main class="rules"><section class="rule">${ICON.sign}<p class="step">Warning ${i + 1} of ${RULES.length}</p>
+    <h1>${esc(r.t)}</h1><p>${esc(r.e)}</p><hr><p class="bn" lang="bn">${esc(r.b)}</p>
+    ${last ? `<label class="agree"><input type="checkbox" id="ok"><span>I have read every rule and I will follow them.<br><span class="bn" lang="bn">আমি সব নিয়ম পড়েছি এবং মেনে চলব।</span></span></label>
+      <div class="lab"><b>Lab only:</b> choose how long this test paper lasts, to hear both time alerts quickly.
+        <label><input type="radio" name="len" value="60" checked> 60 minutes (real length)</label><label><input type="radio" name="len" value="8"> 8 minutes (alerts at 5 and 2 minutes left)</label></div>` : ''}
+    <button class="btn" id="go"${last ? ' disabled' : ''}>${last ? 'Start the exam' : 'Next'}</button></section></main>`;
+  const go = $('#go');
+  if (last) { const ok = $('#ok'); ok.onchange = () => { go.disabled = !ok.checked; }; }
+  go.onclick = () => {
+    if (!last) return showRules(i + 1);
+    const mins = +document.querySelector('input[name=len]:checked').value, now = Date.now();
+    sound('none');   // wakes the sound up while there is a tap to allow it (nothing is heard)
+    const st = { regNo: STUDENT.regNo, startedAt: now, endsAt: now + mins * 60000, mins, answers: {}, hl: {}, cur: 0, log: [], alerted: {}, lastSeen: now, hiddenAt: null, done: null };
+    save(st); runExam(st);
+  };
+}
+
+/* =====================================================================================================================
+   2. The exam
+   ===================================================================================================================== */
+function runExam(st) {
+  const items = paperFor(st.regNo), n = items.length;
+  app.innerHTML = `<div class="exam">
+    <header class="top"><div class="who"><b>E-Regional Exam 2027</b><small>${esc(STUDENT.regNo)} · ${esc(STUDENT.region)}</small></div>
+      <div class="timer" id="timer" role="timer" aria-label="Time left">--:--</div>
+      <div class="tools"><button class="tool" id="hlb" aria-pressed="true" title="Highlighter" aria-label="Highlighter">${ICON.pen}</button><button class="tool" id="calcb" aria-pressed="false" title="Calculator" aria-label="Calculator">${ICON.calc}</button></div>
+      <span class="saved" id="saved" aria-live="polite"></span></header>
+    <div class="paper" id="paper">
+      <section class="pane"><p class="label">SCENARIO</p><div class="scen hl" id="scen" data-k="s"></div></section>
+      <section class="pane"><span class="qno" id="qno"></span><p class="q hl" id="q" data-k="q"></p><div class="opts" id="opts" role="radiogroup" aria-labelledby="q"></div></section>
+    </div>
+    <footer class="foot"><button class="btn back" id="back">Back</button>
+      <button class="qbtn" id="qbtn" aria-expanded="false"><span id="qcount"></span>${ICON.up}</button>
+      <button class="btn next" id="next">Next</button></footer>
+  </div>
+  <div class="nav" id="nav" hidden><h2>Your questions</h2><p id="navinfo"></p><div class="grid" id="grid"></div><button class="btn" id="submit">Submit the whole paper</button></div>
+  <div class="alerts" id="alerts" aria-live="assertive"></div>
+  <div class="calc" id="calc" hidden></div>`;
+
+  const timer = $('#timer'), paper = $('#paper'), nav = $('#nav'), alerts = $('#alerts');
+  let hlOn = true;
+
+  /* the red box */
+  const alert = (title, en, bn, stay) => {
+    const el = document.createElement('div'); el.className = 'alert'; el.setAttribute('role', 'alert');
+    el.innerHTML = `<b>${esc(title)}</b><span>${esc(en)}</span>${bn ? `<span class="bn" lang="bn">${esc(bn)}</span>` : ''}<button aria-label="Close">×</button>`;
+    $('button', el).onclick = () => el.remove(); alerts.prepend(el);
+    if (!stay) setTimeout(() => el.remove(), 12000);
+  };
+
+  /* drawing one question */
+  const draw = () => {
+    const it = items[st.cur], P = PAPER[it.qi], k = 'q' + it.qi;
+    $('#scen').innerHTML = (st.hl[k + 's'] || esc(P.s)); $('#q').innerHTML = (st.hl[k + 'q'] || esc(P.q));
+    $('#scen').classList.toggle('bn', !!P.bn); $('#q').classList.toggle('bn', !!P.bn);
+    $('#qno').textContent = st.cur + 1;
+    $('#opts').innerHTML = it.order.map((oi, place) => `<button class="opt${P.bn ? ' bn' : ''}" role="radio" aria-checked="${st.answers[it.qi] === oi}" data-o="${oi}"><span class="k">${'ABCD'[place]}</span><span>${esc(P.o[oi])}</span></button>`).join('');
+    $('#qcount').textContent = `Question ${st.cur + 1} of ${n}`;
+    $('#back').disabled = st.cur === 0;
+    const nx = $('#next'), last = st.cur === n - 1; nx.textContent = last ? 'Review and submit' : 'Next'; nx.classList.toggle('submit', last);
+    $$('.pane').forEach(p => { p.scrollTop = 0; }); paper.scrollTop = 0;
+    drawNav();
+  };
+  const $$ = s => [...document.querySelectorAll(s)];
+  const drawNav = () => {
+    const done = items.filter(it => st.answers[it.qi] != null).length;
+    $('#navinfo').textContent = `${done} of ${n} answered. Tap a number to go to that question.`;
+    $('#grid').innerHTML = items.map((it, i) => `<button class="${st.answers[it.qi] != null ? 'done' : ''}${i === st.cur ? ' now' : ''}" data-go="${i}" aria-label="Question ${i + 1}${st.answers[it.qi] != null ? ', answered' : ''}">${i + 1}</button>`).join('');
+  };
+  const showNav = on => { nav.hidden = !on; $('#qbtn').setAttribute('aria-expanded', on); };
+  const saved = () => { const s = $('#saved'); s.textContent = 'Answer saved'; clearTimeout(saved.t); saved.t = setTimeout(() => { s.textContent = ''; }, 1600); };
+
+  /* picking and changing answers: saved at once */
+  $('#opts').onclick = e => { const b = e.target.closest('[data-o]'); if (!b || st.done) return; st.answers[items[st.cur].qi] = +b.dataset.o; save(st); saved(); draw(); };
+  $('#back').onclick = () => { if (st.cur > 0) { st.cur--; save(st); draw(); } };
+  $('#next').onclick = () => { if (st.cur < n - 1) { st.cur++; save(st); draw(); } else showNav(true); };
+  $('#qbtn').onclick = () => showNav(nav.hidden);
+  $('#grid').onclick = e => { const b = e.target.closest('[data-go]'); if (!b) return; st.cur = +b.dataset.go; save(st); showNav(false); draw(); };
+  document.addEventListener('pointerdown', e => { if (!nav.hidden && !nav.contains(e.target) && !e.target.closest('#qbtn') && !e.target.closest('#next')) showNav(false); });
+  $('#submit').onclick = () => {
+    const done = items.filter(it => st.answers[it.qi] != null).length;
+    const left = n - done, msg = left ? `You have answered ${done} of ${n} questions. ${left} ${left === 1 ? 'is' : 'are'} still empty.\n\nSubmit the whole paper now? Your exam ends and you cannot change any answer afterwards.` : `You have answered all ${n} questions.\n\nSubmit the whole paper now? Your exam ends and you cannot change any answer afterwards.`;
+    if (confirm(msg)) finish('submitted');
+  };
+
+  /* the highlighter: select words in the scenario or the question and they turn yellow; tap a yellow part to clear it */
+  const keep = el => { const it = items[st.cur]; st.hl['q' + it.qi + el.dataset.k] = el.innerHTML; save(st); };
+  const highlight = () => {
+    if (!hlOn) return; const sel = window.getSelection(); if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    const range = sel.getRangeAt(0), box = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer.closest('.hl') : range.commonAncestorContainer.parentElement.closest('.hl');
+    if (!box) { sel.removeAllRanges(); return; }
+    const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), nodes = []; let t;
+    while ((t = walker.nextNode())) if (range.intersectsNode(t) && !t.parentElement.closest('mark')) nodes.push(t);
+    nodes.forEach(node => {
+      let s = 0, e = node.length;
+      if (node === range.startContainer) s = range.startOffset; if (node === range.endContainer) e = range.endOffset;
+      if (e <= s || !node.data.slice(s, e).trim()) return;
+      const mid = node.splitText(s); mid.splitText(e - s); const m = document.createElement('mark'); mid.parentNode.insertBefore(m, mid); m.appendChild(mid);
+    });
+    sel.removeAllRanges(); box.normalize(); keep(box);
+  };
+  paper.addEventListener('mouseup', () => setTimeout(highlight, 0));
+  paper.addEventListener('touchend', () => setTimeout(highlight, 350));
+  let selT = 0; document.addEventListener('selectionchange', () => { clearTimeout(selT); selT = setTimeout(highlight, 900); });   // long-press selections on phones
+  paper.addEventListener('click', e => { const m = e.target.closest('mark'); if (!m || window.getSelection().toString()) return; const box = m.closest('.hl'); m.replaceWith(...m.childNodes); box.normalize(); keep(box); });
+  $('#hlb').onclick = () => { hlOn = !hlOn; $('#hlb').setAttribute('aria-pressed', hlOn); paper.querySelectorAll('.hl').forEach(el => el.classList.toggle('hl-off', !hlOn)); };
+
+  /* the calculator */
+  $('#calcb').onclick = () => { const c = $('#calc'), on = c.hidden; c.hidden = !on; $('#calcb').setAttribute('aria-pressed', on); if (on && !c.innerHTML) buildCalc(c, () => { c.hidden = true; $('#calcb').setAttribute('aria-pressed', false); }); };
+
+  /* ---------- the clock ---------- */
+  const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+  const total = st.endsAt - st.startedAt, quarter = total / 4, FIVE = 5 * 60000;
+  const bump = cls => { timer.classList.remove('bump', 'beat'); void timer.offsetWidth; timer.classList.add(cls); };
+  let lastSec = -1;
+  const tick = () => {
+    if (st.done) return;
+    const left = st.endsAt - Date.now(); timer.textContent = fmt(left);
+    if (left <= 0) return finish('time');
+    /* time alerts, each once: a quarter of the time left, and 5 minutes left */
+    const alertAt = (key, at, kind) => {
+      if (st.alerted[key] || left > at || left < at - 20000) return; st.alerted[key] = true; save(st);
+      const mins = Math.round(at / 60000); bump('bump'); sound(kind);
+      alert(`${mins} minutes left`, `You have ${mins} minutes left. Check your answers before time runs out.`, `আর ${bnDigits(mins)} মিনিট বাকি। সময় শেষ হওয়ার আগে উত্তরগুলো দেখে নিন।`);
+    };
+    if (Math.abs(quarter - FIVE) > 30000) alertAt('quarter', quarter, 'quarter'); alertAt('five', FIVE, 'five');
+    /* the last minute: a gentle pulse every second */
+    const sec = Math.ceil(left / 1000); if (sec !== lastSec && sec <= 60) bump('beat'); lastSec = sec;
+    if (document.visibilityState === 'visible') { st.lastSeen = Date.now(); if (sec % 2 === 0) save(st); }
+  };
+
+  /* ---------- leaving the page ---------- */
+  const away = secs => {
+    st.log.push({ at: new Date().toISOString(), secs: Math.round(secs) });
+    if (secs > AWAY_LIMIT) return finish('away', Math.round(secs));
+    save(st);
+    alert('You left the exam page', `You were away for ${Math.round(secs)} seconds. This has been recorded. Leaving for more than ${AWAY_LIMIT} seconds ends your exam.`, `আপনি ${bnDigits(Math.round(secs))} সেকেন্ড পরীক্ষার পেজের বাইরে ছিলেন। এটি রেকর্ড করা হয়েছে। ${bnDigits(AWAY_LIMIT)} সেকেন্ডের বেশি বাইরে থাকলে পরীক্ষা শেষ হয়ে যাবে।`, true);
+  };
+  const onVis = () => {
+    if (st.done) return;
+    if (document.visibilityState === 'hidden') { st.hiddenAt = Date.now(); save(st); }
+    else if (st.hiddenAt) { const secs = (Date.now() - st.hiddenAt) / 1000; st.hiddenAt = null; st.lastSeen = Date.now(); if (secs >= 1) away(secs); else save(st); tick(); }
+  };
+  document.addEventListener('visibilitychange', onVis);
+  window.addEventListener('pagehide', () => { if (!st.done) { st.hiddenAt = st.hiddenAt || Date.now(); save(st); } });
+
+  /* ---------- the end ---------- */
+  let iv = 0;
+  function finish(why, secs) {
+    if (st.done) return; st.done = { why, at: Date.now(), secs: secs || null };
+    st.score = items.reduce((t, it) => t + (st.answers[it.qi] === PAPER[it.qi].a ? 1 : 0), 0); save(st);
+    clearInterval(iv); document.removeEventListener('visibilitychange', onVis); showEnd(st);
+  }
+
+  /* coming back to a paper that was already started: the time away counts, and more than 30 seconds ends it */
+  const gone = (Date.now() - (st.hiddenAt || st.lastSeen)) / 1000; st.hiddenAt = null;
+  if (st.endsAt <= Date.now()) return finish('time');
+  if (gone > AWAY_LIMIT) return finish('away', Math.round(gone));
+  draw(); if (gone >= 2) away(gone);
+  iv = setInterval(tick, 250); tick();
+}
+
+/* =====================================================================================================================
+   3. The scientific calculator (no graphs). It reads what is typed with its own small parser: nothing is run as code.
+   ===================================================================================================================== */
+function buildCalc(box, close) {
+  let expr = '', ans = 0, deg = true, shown = '0', justDone = false;
+  const KEYS = [
+    ['sin', 'sin('], ['cos', 'cos('], ['tan', 'tan('], ['DEG', 'mode', 'mode'], ['AC', 'ac', 'ac'],
+    ['sin⁻¹', 'asin('], ['cos⁻¹', 'acos('], ['tan⁻¹', 'atan('], ['(', '('], [')', ')'],
+    ['ln', 'ln('], ['log', 'log('], ['√', '√('], ['x²', '^2'], ['xʸ', '^'],
+    ['π', 'π'], ['e', 'e'], ['n!', '!'], ['%', '%'], ['⌫', 'del', 'ac'],
+    ['7', '7', 'n'], ['8', '8', 'n'], ['9', '9', 'n'], ['÷', '÷', 'op'], ['×10ˣ', 'E'],
+    ['4', '4', 'n'], ['5', '5', 'n'], ['6', '6', 'n'], ['×', '×', 'op'], ['Ans', 'Ans'],
+    ['1', '1', 'n'], ['2', '2', 'n'], ['3', '3', 'n'], ['−', '−', 'op'], ['=', 'eq', 'eq'],
+    ['0', '0', 'n'], ['.', '.', 'n'], ['(−)', '−'], ['+', '+', 'op'], ['', ''],
+  ];
+  box.innerHTML = `<header id="cdrag"><span>Scientific calculator</span><button aria-label="Close calculator">×</button></header>
+    <div class="screen"><div class="expr" id="cexpr"></div><div class="val" id="cval">0</div></div>
+    <div class="keys">${KEYS.map(([l, v, c]) => l ? `<button class="${c || ''}" data-v="${esc(v)}">${l}</button>` : '<span></span>').join('')}</div>`;
+  const ex = $('#cexpr', box), val = $('#cval', box), modeBtn = box.querySelector('[data-v=mode]');
+  const show = () => { ex.textContent = expr; val.textContent = shown; modeBtn.textContent = deg ? 'DEG' : 'RAD'; };
+  box.querySelector('header button').onclick = close;
+  box.querySelector('.keys').addEventListener('click', e => {
+    const b = e.target.closest('[data-v]'); if (!b) return; const v = b.dataset.v;
+    if (v === 'mode') deg = !deg;
+    else if (v === 'ac') { expr = ''; shown = '0'; }
+    else if (v === 'del') { expr = expr.replace(/(asin\(|acos\(|atan\(|sin\(|cos\(|tan\(|log\(|ln\(|√\(|Ans|.)$/, ''); }
+    else if (v === 'eq') { try { const r = evaluate(expr, ans, deg); ans = r; shown = pretty(r); justDone = true; } catch (er) { shown = 'Error'; } show(); return; }
+    else { if (justDone && /^[0-9.πe(√a-z]/.test(v)) expr = ''; else if (justDone && /^[+−×÷^!%E]/.test(v)) expr = 'Ans'; expr += v; }
+    justDone = false;
+    try { if (expr) shown = pretty(evaluate(expr, ans, deg)); } catch (er) { }
+    show();
+  });
+  /* drag it by its title bar */
+  const head = $('#cdrag', box); let sx, sy, bx, by;
+  head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; const r = box.getBoundingClientRect(); sx = e.clientX; sy = e.clientY; bx = r.left; by = r.top; head.setPointerCapture(e.pointerId); box.style.transform = 'none'; box.style.right = 'auto'; box.style.left = bx + 'px'; box.style.top = by + 'px'; });
+  head.addEventListener('pointermove', e => { if (sx == null) return; const x = Math.min(innerWidth - 60, Math.max(-box.offsetWidth + 60, bx + e.clientX - sx)), y = Math.min(innerHeight - 50, Math.max(0, by + e.clientY - sy)); box.style.left = x + 'px'; box.style.top = y + 'px'; });
+  head.addEventListener('pointerup', () => { sx = null; });
+  show();
+}
+function pretty(x) { if (!isFinite(x)) throw new Error('bad'); if (Math.abs(x) < 1e-12) return '0'; const a = Math.abs(x); if (a >= 1e12 || a < 1e-6) return x.toExponential(8).replace(/\.?0+e/, 'e'); return String(+x.toPrecision(12)); }
+function evaluate(src, ans, deg) {
+  const toks = []; let i = 0; const s = src.replace(/\s/g, '');
+  while (i < s.length) {
+    const r = s.slice(i), m = r.match(/^(\d+\.?\d*|\.\d+)/);
+    if (m) { toks.push({ t: 'n', v: parseFloat(m[0]) }); i += m[0].length; continue; }
+    const f = r.match(/^(asin|acos|atan|sin|cos|tan|log|ln|√)\(/); if (f) { toks.push({ t: 'f', v: f[1] }); toks.push({ t: '(' }); i += f[0].length; continue; }
+    if (r.startsWith('Ans')) { toks.push({ t: 'n', v: ans }); i += 3; continue; }
+    const c = s[i]; i++;
+    if (c === 'π') toks.push({ t: 'n', v: Math.PI }); else if (c === 'e') toks.push({ t: 'n', v: Math.E });
+    else if ('+−×÷^E'.includes(c)) toks.push({ t: 'o', v: c }); else if (c === '!' || c === '%') toks.push({ t: 'p', v: c });
+    else if (c === '(' || c === ')') toks.push({ t: c }); else throw new Error('bad');
+  }
+  let p = 0; const peek = () => toks[p], next = () => toks[p++];
+  const rad = x => deg ? x * Math.PI / 180 : x, back = x => deg ? x * 180 / Math.PI : x;
+  const fact = x => { if (x < 0 || x !== Math.floor(x) || x > 170) throw new Error('bad'); let r = 1; for (let k = 2; k <= x; k++) r *= k; return r; };
+  const F = { sin: x => Math.sin(rad(x)), cos: x => Math.cos(rad(x)), tan: x => { const r = Math.tan(rad(x)); if (Math.abs(r) > 1e15) throw new Error('bad'); return r; }, asin: x => back(Math.asin(x)), acos: x => back(Math.acos(x)), atan: x => back(Math.atan(x)), log: x => Math.log10(x), ln: x => Math.log(x), '√': x => Math.sqrt(x) };
+  function primary() {
+    const k = next(); if (!k) throw new Error('bad');
+    let v;
+    if (k.t === 'n') v = k.v;
+    else if (k.t === '(') { v = add(); if (peek() && peek().t === ')') next(); }      // a bracket left open closes itself at the end
+    else if (k.t === 'f') { next(); v = add(); if (peek() && peek().t === ')') next(); v = F[k.v](v); }
+    else if (k.t === 'o' && k.v === '−') v = -power();
+    else throw new Error('bad');
+    while (peek() && peek().t === 'p') { const q = next().v; v = q === '!' ? fact(v) : v / 100; }
+    if (peek() && (peek().t === 'n' || peek().t === '(' || peek().t === 'f')) v *= power();   // 2π, 3(4), 2sin(30)
+    return v;
+  }
+  function power() { let b = primary(); if (peek() && peek().t === 'o' && (peek().v === '^' || peek().v === 'E')) { const o = next().v, x = power(); b = o === '^' ? Math.pow(b, x) : b * Math.pow(10, x); } return b; }
+  function mul() { let v = power(); while (peek() && peek().t === 'o' && '×÷'.includes(peek().v)) { const o = next().v, x = power(); if (o === '÷' && x === 0) throw new Error('bad'); v = o === '×' ? v * x : v / x; } return v; }
+  function add() { let v = mul(); while (peek() && peek().t === 'o' && '+−'.includes(peek().v)) { const o = next().v, x = mul(); v = o === '+' ? v + x : v - x; } return v; }
+  const r = add(); if (p < toks.length) throw new Error('bad'); if (!isFinite(r)) throw new Error('bad'); return r;
+}
+
+/* =====================================================================================================================
+   4. The end of the exam
+   ===================================================================================================================== */
+function showEnd(st) {
+  const items = paperFor(st.regNo), n = items.length, answered = items.filter(it => st.answers[it.qi] != null).length, d = st.done;
+  const head = d.why === 'away' ? ['Your exam has ended', `You were away from the exam page for ${d.secs} seconds, which is more than the ${AWAY_LIMIT} seconds allowed. The answers you had given were handed in.`, `আপনি ${bnDigits(d.secs)} সেকেন্ড পরীক্ষার পেজের বাইরে ছিলেন, যা নির্ধারিত ${bnDigits(AWAY_LIMIT)} সেকেন্ডের বেশি। আপনার দেওয়া উত্তরগুলো জমা হয়ে গেছে।`]
+    : d.why === 'time' ? ['Time is up', 'Your time ran out, so your paper was handed in with the answers you had given.', 'আপনার সময় শেষ হয়েছে, তাই দেওয়া উত্তরগুলো নিয়ে উত্তরপত্র জমা হয়ে গেছে।']
+    : ['Your paper is submitted', 'Thank you. Your answers have been handed in. Results will be posted on the website.', 'ধন্যবাদ। আপনার উত্তরপত্র জমা হয়েছে। ফলাফল ওয়েবসাইটে প্রকাশ করা হবে।'];
+  const used = Math.round(((d.at > st.endsAt ? st.endsAt : d.at) - st.startedAt) / 1000);
+  app.innerHTML = `<main class="end"><section class="box">${d.why === 'submitted' ? '<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#eef7e7" stroke="#4e9a2a" stroke-width="4"/><path d="m19 33 9 9 17-19" fill="none" stroke="#4e9a2a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ICON.sign}
+    <h1>${esc(head[0])}</h1><p>${esc(head[1])}</p><p class="bn" lang="bn">${esc(head[2])}</p>
+    <div class="facts"><div><b>${answered} / ${n}</b><small>answered</small></div><div><b>${Math.floor(used / 60)}:${String(used % 60).padStart(2, '0')}</b><small>time used</small></div><div><b>${st.log.length}</b><small>times away</small></div></div>
+    <div class="lab rule" style="margin:0 auto;max-width:460px;text-align:left"><p style="margin:0 0 4px"><b>Lab only</b> (students will not see this): score ${st.score} / ${n}.</p>
+      <button class="btn line" id="again" style="margin-top:10px">Start the lab again</button></div></section></main>`;
+  $('#again').onclick = () => { localStorage.removeItem(KEY); showRules(0); };
+}
+
+/* ---------- open ---------- */
+const st0 = load();
+if (st0 && st0.done) showEnd(st0); else if (st0) runExam(st0); else showRules(0);
+</script>
+</body>
+</html>
