@@ -35,7 +35,7 @@ main{max-width:1040px;margin:0 auto;padding:22px clamp(12px,3vw,28px) 60px}
 .btn:disabled{opacity:.4;cursor:default}
 .field{display:grid;gap:6px;margin-bottom:14px}
 .field label,.field .lab{font-weight:600;font-size:.92rem}
-.field input[type=text],.field input[type=number],.field textarea{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;background:#fff}
+.field input[type=text],.field input[type=number],.field input[type=datetime-local],.field textarea{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;background:#fff}
 .field textarea{min-height:96px;resize:vertical}
 .field small{color:var(--soft)}
 .check{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px}
@@ -70,7 +70,7 @@ dialog h2{margin:0 0 14px;font-size:1.15rem}
 </head>
 <body>
 <header class="bar"><h1>E-Regional exam<small>Admin side, lab version. Everything here is kept on this device only.</small></h1>
-  <label class="role">Viewing as <select id="role"><option value="main">Main admin</option><option value="manager">Manager</option></select></label>
+  <label class="role">Viewing as <select id="role"><option value="main">Main admin</option><option value="exam">Exam admin (second level)</option><option value="manager">Other admin (third level)</option></select></label>
   <a class="btn line sm" href="../" style="text-decoration:none">Open the student side</a></header>
 <nav class="tabs" role="tablist"><button data-t="setup" aria-selected="true">Setup</button><button data-t="questions">Questions</button><button data-t="monitor">Live monitor</button><button data-t="results">Results</button></nav>
 <main id="view"></main>
@@ -82,14 +82,17 @@ const $ = (s, r = document) => r.querySelector(s), view = $('#view'), dlg = $('#
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let tab = 'setup', timer = 0;
 const isMain = () => $('#role').value === 'main';
+/* who may run the exam: the main admins and the second-level exam admins. Third-level admins can look but change nothing. */
+const canExam = () => $('#role').value !== 'manager';
 const clock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const local = ms => { const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
 const at = iso => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
 /* how one student's try stands right now */
 function status(st) {
   const now = Date.now();
   if (!st) return { chip: 'none', text: 'Not started' };
-  if (st.done) return st.done.why === 'submitted' ? { chip: 'done', text: 'Submitted' } : st.done.why === 'time' ? { chip: 'done', text: 'Time up, handed in' } : { chip: 'end', text: `Ended: away ${st.done.secs} s` };
+  if (st.done) return st.done.why === 'submitted' ? { chip: 'done', text: 'Submitted' } : st.done.why === 'time' ? { chip: 'done', text: 'Time up, handed in' } : st.done.why === 'removed' ? { chip: 'end', text: 'Ended by an admin' } : { chip: 'end', text: `Ended: away ${st.done.secs} s` };
   if (st.endsAt <= now) return { chip: 'done', text: 'Time up' };
   if (st.readmit) return { chip: 'away', text: 'Let back in, not yet returned' };
   const gone = (now - Math.max(st.lastSeen, st.hiddenAt || 0)) / 1000, away = st.hiddenAt ? (now - st.hiddenAt) / 1000 : gone > 4 ? gone : 0;
@@ -102,38 +105,46 @@ const score = st => st.paper.reduce((t, q, i) => t + (st.answers[i] === q.a ? 1 
 
 const TABS = {
   setup() {
-    const c = LAB.cfg(), st = LAB.attempt();
+    const c = LAB.cfg(), st = LAB.attempt(), main = canExam(), ro = main ? '' : ' disabled';
     view.innerHTML = `<section class="panel"><h2>Exam setup</h2><p class="note">These settings are used by every try that starts after you save.</p>
-      <form id="f"><div class="field"><label for="title">Exam name (shown at the top of the paper)</label><input type="text" id="title" value="${esc(c.title)}" required></div>
-        <div class="field"><label for="mins">Time allowed, in minutes</label><input type="number" id="mins" min="1" max="300" value="${c.mins}" required style="max-width:160px"><small>One clock for the whole paper. To hear both time alerts quickly while testing, set 8 minutes.</small></div>
-        <label class="check"><input type="checkbox" id="open"${c.open ? ' checked' : ''}><span><b>The exam is open</b><br><small>When this is off, students see "The exam is not open".</small></span></label>
-        <button class="btn">Save</button> <span id="ok" style="color:var(--green);font-weight:600;margin-left:10px"></span></form></section>
+      <form id="f"><div class="field"><label for="title">Exam name (shown at the top of the paper)</label><input type="text" id="title" value="${esc(c.title)}" required${ro}></div>
+        <div style="display:flex;flex-wrap:wrap;gap:0 18px"><div class="field"><label for="st">Starts</label><input type="datetime-local" id="st" value="${local(c.startAt)}" required${ro}></div><div class="field"><label for="en">Ends</label><input type="datetime-local" id="en" value="${local(c.endAt)}" required${ro}></div></div>
+        <p class="note" style="margin:-6px 0 14px">Length: ${Math.round((c.endAt - c.startAt) / 60000)} minutes. A student who joins in the first 10 minutes gets the time they missed added at the end (joins at ${LAB.hm(c.startAt + LAB.GRACE)}, ends at ${LAB.hm(c.endAt + LAB.GRACE)}). A student who joins later than that stops at ${LAB.hm(c.endAt)} with everyone else.</p>
+        <label class="check"><input type="checkbox" id="open"${c.open ? ' checked' : ''}${ro}><span><b>The exam is open</b><br><small>When this is off, students see "The exam is not open".</small></span></label>
+        ${main ? `<button class="btn">Save</button> <button type="button" class="btn line" data-now="60">Lab: start now, 60 min</button> <button type="button" class="btn line" data-now="8">Lab: start now, 8 min</button> <span id="ok" style="color:var(--green);font-weight:600;margin-left:10px"></span>` : '<p class="note" style="margin:0"><b>View only.</b> Only main admins and exam admins can change the exam.</p>'}</form></section>
       <section class="panel"><h2>Rules the portal follows</h2><p class="note">These are fixed. Students read them as warnings, in English and Bangla, before they can start.</p>
-        <ul class="rules"><li>The clock never pauses: closing the page, losing the connection or switching off the phone does not stop it.</li>
+        <ul class="rules"><li>The exam has a fixed start and end. Joining in the first 10 minutes adds the missed time at the end; joining later does not.</li><li>The clock never pauses: closing the page, losing the connection or switching off the phone does not stop it.</li>
           <li>Away from the exam page for ${LAB.AWAY_LIMIT} seconds or less: recorded. More than ${LAB.AWAY_LIMIT} seconds: the exam ends at once and the answers are handed in.</li>
           <li>One student, one device while the exam is running.</li><li>Every answer saves the moment it is picked and can be changed until Submit or time up.</li>
           <li>Each student gets the questions and the options in a different order.</li><li>Time alerts when a quarter of the time is left and at 5 minutes.</li>
           <li>Tools: scientific calculator and yellow highlighter. No text can be selected or copied.</li></ul></section>
       <section class="panel"><h2>Lab student</h2><p class="note">In the lab there is one student: registration number ${esc(LAB.STUDENT.regNo)}, ${esc(LAB.STUDENT.region)}. ${st ? 'A try exists on this device.' : 'No try yet.'}</p>
-        <button class="btn red sm" id="clear"${st ? '' : ' disabled'}>Clear this student's try</button></section>`;
-    $('#f').onsubmit = e => { e.preventDefault(); LAB.saveCfg({ ...c, title: $('#title').value.trim() || c.title, mins: Math.max(1, Math.min(300, +$('#mins').value || 60)), open: $('#open').checked }); $('#ok').textContent = 'Saved'; setTimeout(() => { const o = $('#ok'); if (o) o.textContent = ''; }, 1800); };
+        <button class="btn red sm" id="clear"${st && main ? '' : ' disabled'}>Clear this student's try</button></section>`;
+    $('#f').onsubmit = e => { e.preventDefault(); if (!canExam()) return; const s = new Date($('#st').value).getTime(), en = new Date($('#en').value).getTime();
+      if (!(en > s)) return alert('The end time must be after the start time.');
+      LAB.saveCfg({ ...c, title: $('#title').value.trim() || c.title, startAt: s, endAt: en, open: $('#open').checked }); draw(); $('#ok').textContent = 'Saved'; setTimeout(() => { const o = $('#ok'); if (o) o.textContent = ''; }, 1800); };
+    view.onclick = e => { const b = e.target.closest('[data-now]'); if (!b || !canExam()) return; const s = Math.floor(Date.now() / 60000) * 60000; LAB.saveCfg({ ...c, startAt: s, endAt: s + b.dataset.now * 60000, open: true }); draw(); };
     $('#clear').onclick = () => { if (confirm("Clear this student's try? Their answers and log are removed from this device.")) { LAB.clearAttempt(); draw(); } };
   },
   questions() {
     const c = LAB.cfg();
-    view.innerHTML = `<section class="panel"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2>Questions (${c.paper.length})</h2><p class="note" style="margin:0">One paper for everyone. Each student sees it in a different order. Changes apply to tries that start after you save.</p></div><button class="btn" id="add">Add a question</button></div></section>
-      ${c.paper.map((q, i) => `<div class="q"><span class="n">${i + 1}</span><div><p class="s">${esc(q.s)}</p><b>${esc(q.q)}</b><ol type="A">${q.o.map((o, k) => `<li class="${k === q.a ? 'ok' : ''}">${esc(o)}${k === q.a ? ' (correct)' : ''}</li>`).join('')}</ol>${q.fixed ? '<span class="tag">Options keep this order</span>' : ''}</div><button class="btn line sm" data-edit="${i}">Edit</button></div>`).join('') || '<p class="empty">No questions yet.</p>'}`;
-    $('#add').onclick = () => edit(-1);
-    view.onclick = e => { const b = e.target.closest('[data-edit]'); if (b) edit(+b.dataset.edit); };
+    view.innerHTML = `<section class="panel"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2>Questions (${c.paper.length})</h2><p class="note" style="margin:0">One paper for everyone. Each student sees it in a different order. Changes apply to tries that start after you save.</p></div>${canExam() ? '<button class="btn" id="add">Add a question</button>' : '<span class="note"><b>View only.</b> Only main admins and exam admins can change the questions.</span>'}</div></section>
+      ${c.paper.map((q, i) => `<div class="q"><span class="n">${i + 1}</span><div><p class="s">${esc(q.s)}</p><b>${esc(q.q)}</b><ol type="A">${q.o.map((o, k) => `<li class="${k === q.a ? 'ok' : ''}">${esc(o)}${k === q.a ? ' (correct)' : ''}</li>`).join('')}</ol>${q.fixed ? '<span class="tag">Options keep this order</span>' : ''}</div>${canExam() ? `<button class="btn line sm" data-edit="${i}">Edit</button>` : '<span></span>'}</div>`).join('') || '<p class="empty">No questions yet.</p>'}`;
+    const add = $('#add'); if (add) add.onclick = () => edit(-1);
+    view.onclick = e => { const b = e.target.closest('[data-edit]'); if (b && canExam()) edit(+b.dataset.edit); };
   },
   monitor() {
     const st = LAB.attempt(), s = status(st), n = st ? st.paper.length : LAB.cfg().paper.length, canBack = st && st.done && st.done.why === 'away' && st.endsAt > Date.now();
-    view.innerHTML = `<section class="panel"><h2>Live monitor</h2><p class="note">This list refreshes by itself. In the lab it shows the one student on this device; on the real site it will list every student sitting the exam.</p>
-      <div class="tablewrap"><table><thead><tr><th>Registration no.</th><th>Region</th><th>Status</th><th>Answered</th><th>Time left</th><th>Times away</th><th>Action</th></tr></thead><tbody><tr>
+    view.innerHTML = `<section class="panel"><h2>Live monitor</h2><p class="note">This list refreshes by itself. In the lab it shows the one student on this device; on the real site it will list every student sitting the exam. If a student keeps leaving the page, you can end their exam: what they answered is handed in at once.</p>
+      <div class="tablewrap"><table><thead><tr><th>Registration no.</th><th>Region</th><th>Status</th><th>Answered</th><th>Joined</th><th>Ends</th><th>Time left</th><th>Times away</th><th>Action</th></tr></thead><tbody><tr>
         <td><code>${esc(LAB.STUDENT.regNo)}</code></td><td>${esc(LAB.STUDENT.region)}</td><td><span class="chip ${s.chip}">${esc(s.text)}</span></td>
-        <td>${answered(st)} / ${n}</td><td>${st ? (st.done && st.done.why !== 'away' ? 'Finished' : clock(st.endsAt - Date.now())) : ''}</td>
-        <td>${st ? st.log.filter(l => l.secs != null).length : 0}${st && st.log.length ? `<ul class="log">${st.log.map(l => `<li>${at(l.at)}: ${l.back ? 'let back in by a main admin' : `away ${l.secs} s${l.secs > LAB.AWAY_LIMIT ? ' (exam ended)' : ''}`}</li>`).join('')}</ul>` : ''}</td>
-        <td>${st && st.done && st.done.why === 'away' ? (isMain() ? `<button class="btn sm" id="back"${canBack ? '' : ' disabled'}>Let back in</button>${canBack ? '' : '<br><small>Their time is over.</small>'}` : '<small>Only a main admin can let a student back in.</small>') : ''}</td></tr></tbody></table></div></section>`;
+        <td>${answered(st)} / ${n}</td><td>${st ? LAB.hm(st.startedAt) : ''}</td><td>${st ? LAB.hm(st.endsAt) : ''}</td><td>${st ? (st.done && st.done.why !== 'away' ? 'Finished' : clock(st.endsAt - Date.now())) : ''}</td>
+        <td>${st ? st.log.filter(l => l.secs != null).length : 0}${st && st.log.length ? `<ul class="log">${st.log.map(l => `<li>${at(l.at)}: ${l.back ? 'let back in by a main admin' : l.removed ? 'exam ended by an admin, answers handed in' : `away ${l.secs} s${l.secs > LAB.AWAY_LIMIT ? ' (exam ended)' : ''}`}</li>`).join('')}</ul>` : ''}</td>
+        <td>${st && st.done && st.done.why === 'away' ? (isMain() ? `<button class="btn sm" id="back"${canBack ? '' : ' disabled'}>Let back in</button>${canBack ? '' : '<br><small>Their time is over.</small>'}` : '<small>Only a main admin can let a student back in.</small>') : st && !st.done && st.endsAt > Date.now() ? (canExam() ? '<button class="btn red sm" id="kick">End their exam</button>' : '<small>View only.</small>') : ''}</td></tr></tbody></table></div></section>`;
+    const k = $('#kick'); if (k) k.onclick = () => {
+      if (!confirm(`End the exam for ${LAB.STUDENT.regNo} now?\n\nThey are taken out of the exam and the answers they have given so far are handed in at once.`)) return;
+      const now = LAB.attempt(); if (!now || now.done) return; now.done = { why: 'removed', at: Date.now(), secs: null }; now.log.push({ at: new Date().toISOString(), removed: true }); LAB.saveAttempt(now); draw();
+    };
     const b = $('#back'); if (b) b.onclick = () => {
       if (!confirm(`Let ${LAB.STUDENT.regNo} back into the exam?\n\nThey return with their saved answers. The clock was not stopped: they have ${clock(st.endsAt - Date.now())} left.`)) return;
       const now = LAB.attempt(); if (!now || !now.done) return; now.done = null; delete now.score; now.readmit = true; now.hiddenAt = null; now.lastSeen = Date.now(); now.log.push({ at: new Date().toISOString(), back: true }); LAB.saveAttempt(now); draw();
@@ -142,7 +153,7 @@ const TABS = {
   results() {
     const st = LAB.attempt();
     if (!st || !st.done) { view.innerHTML = `<section class="panel"><h2>Results</h2><p class="empty">${st ? 'The student is still sitting the exam. The result shows here when the paper is handed in.' : 'No one has taken the exam yet.'}</p></section>`; return; }
-    const used = Math.round((Math.min(st.done.at, st.endsAt) - st.startedAt) / 1000), how = { submitted: 'Submitted by the student', time: 'Time ran out', away: `Ended: away ${st.done.secs} s` }[st.done.why];
+    const used = Math.round((Math.min(st.done.at, st.endsAt) - st.startedAt) / 1000), how = { submitted: 'Submitted by the student', time: 'Time ran out', away: `Ended: away ${st.done.secs} s`, removed: 'Ended by an admin' }[st.done.why];
     view.innerHTML = `<section class="panel"><h2>Results</h2><p class="note">Marking follows the answer itself, so the shuffled order does not matter.</p>
       <div class="tablewrap"><table><thead><tr><th>Registration no.</th><th>Region</th><th>Score</th><th>Time used</th><th>How it ended</th><th>Times away</th></tr></thead><tbody><tr><td><code>${esc(LAB.STUDENT.regNo)}</code></td><td>${esc(LAB.STUDENT.region)}</td><td><b>${score(st)} / ${st.paper.length}</b></td><td>${clock(used * 1000)}</td><td>${esc(how)}</td><td>${st.log.filter(l => l.secs != null).length}</td></tr></tbody></table></div></section>
       <section class="panel"><h2>Answer sheet</h2><div class="tablewrap"><table><thead><tr><th>#</th><th>Question</th><th>Student's answer</th><th>Correct answer</th></tr></thead><tbody>${st.paper.map((q, i) => { const a = st.answers[i]; return `<tr><td>${i + 1}</td><td>${esc(q.q)}</td><td class="${a == null ? '' : a === q.a ? 'right' : 'wrong'}">${a == null ? 'No answer' : esc(q.o[a])}</td><td>${esc(q.o[q.a])}</td></tr>`; }).join('')}</tbody></table></div></section>`;

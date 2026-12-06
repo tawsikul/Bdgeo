@@ -241,8 +241,8 @@ function sound(kind) {
 const RULES = [
   { t: 'Turn on Do Not Disturb', e: 'Close every other app and turn on Do Not Disturb before you start. A phone call or another app takes you away from the exam, and that counts against you.',
     b: 'শুরু করার আগে অন্য সব অ্যাপ বন্ধ করুন এবং ফোনে "ডু নট ডিস্টার্ব" চালু করুন। ফোন কল বা অন্য কোনো অ্যাপে গেলে আপনি পরীক্ষার পেজ ছেড়ে যান, আর সেটি আপনার বিপক্ষে যাবে।' },
-  { t: 'The clock never stops', e: 'Once you start, the timer runs until the end. It keeps running if you close the page, lose your internet connection or turn off your phone. Nothing pauses it.',
-    b: 'একবার শুরু করলে টাইমার শেষ পর্যন্ত চলবে। পেজ বন্ধ করলে, ইন্টারনেট চলে গেলে বা ফোন বন্ধ হলেও সময় চলতে থাকবে। কোনোভাবেই তা থামানো যাবে না।' },
+  { t: 'The clock never stops', e: 'The exam has a fixed start and end time. If you join within the first 10 minutes, the time you missed is added at the end; join later than that and your exam still ends at the fixed end time. Once you start, the timer runs until the end. It keeps running if you close the page, lose your internet connection or turn off your phone. Nothing pauses it.',
+    b: 'পরীক্ষার শুরু ও শেষের সময় নির্দিষ্ট। প্রথম ১০ মিনিটের মধ্যে যোগ দিলে হারানো সময়টুকু শেষে যোগ হবে; এর পরে যোগ দিলে পরীক্ষা নির্ধারিত সময়েই শেষ হবে। একবার শুরু করলে টাইমার শেষ পর্যন্ত চলবে। পেজ বন্ধ করলে, ইন্টারনেট চলে গেলে বা ফোন বন্ধ হলেও সময় চলতে থাকবে। কোনোভাবেই তা থামানো যাবে না।' },
   { t: 'Do not leave the exam page', e: 'If you leave the exam page for more than 30 seconds (another app, another tab, a phone call, or closing the page), your exam ends at once and your answers are handed in. A shorter time away is recorded.',
     b: '৩০ সেকেন্ডের বেশি পরীক্ষার পেজ ছেড়ে গেলে (অন্য অ্যাপ, অন্য ট্যাব, ফোন কল বা পেজ বন্ধ করা) আপনার পরীক্ষা সঙ্গে সঙ্গে শেষ হয়ে যাবে এবং উত্তরগুলো জমা হয়ে যাবে। এর চেয়ে কম সময়ের জন্য গেলে তা রেকর্ড করা হবে।' },
   { t: 'Your answers save themselves', e: 'Every answer is saved the moment you pick it. You can go back and change any answer until time runs out. Pressing Submit hands in the whole paper and ends your exam.',
@@ -255,14 +255,16 @@ function showRules(i = 0) {
   app.innerHTML = `<main class="rules"><section class="rule">${ICON.sign}<p class="step">Warning ${i + 1} of ${RULES.length}</p>
     <h1>${esc(r.t)}</h1><p>${esc(r.e)}</p><hr><p class="bn" lang="bn">${esc(r.b)}</p>
     ${last ? `<label class="agree"><input type="checkbox" id="ok"><span>I have read every rule and I will follow them.<br><span class="bn" lang="bn">আমি সব নিয়ম পড়েছি এবং মেনে চলব।</span></span></label>` : ''}
+    ${last ? '<p id="endnote" style="margin:16px 0 0;color:var(--soft);font-size:.95rem"></p>' : ''}
     <button class="btn" id="go"${last ? ' disabled' : ''}>${last ? 'Start the exam' : 'Next'}</button></section></main>`;
+  if (last) { const C = LAB.cfg(), note = () => { const el = $('#endnote'); if (!el) return clearInterval(nt); el.textContent = `If you start now, your exam ends at ${LAB.hm(LAB.endFor(Date.now(), C))}.`; }, nt = setInterval(note, 5000); note(); }
   const go = $('#go');
   if (last) { const ok = $('#ok'); ok.onchange = () => { go.disabled = !ok.checked; }; }
   go.onclick = () => {
     if (!last) return showRules(i + 1);
-    const C = LAB.cfg(), mins = C.mins, now = Date.now();
+    const C = LAB.cfg(), now = Date.now(); if (now >= C.endAt || !C.open) return start();
     sound('none');   // wakes the sound up while there is a tap to allow it (nothing is heard)
-    const st = { regNo: STUDENT.regNo, title: C.title, paper: C.paper, startedAt: now, endsAt: now + mins * 60000, mins, device: DEVICE, answers: {}, hl: {}, cur: 0, log: [], alerted: {}, lastSeen: now, hiddenAt: null, done: null };
+    const st = { regNo: STUDENT.regNo, title: C.title, paper: C.paper, startedAt: now, endsAt: LAB.endFor(now, C), device: DEVICE, answers: {}, hl: {}, cur: 0, log: [], alerted: {}, lastSeen: now, hiddenAt: null, done: null };
     save(st); runExam(st);
   };
 }
@@ -368,6 +370,7 @@ function runExam(st) {
   const tick = () => {
     if (st.done) return;
     const cur = load(); if (cur && cur.device && cur.device !== DEVICE) { st.done = { why: 'moved' }; clearInterval(iv); document.removeEventListener('visibilitychange', onVis); return showBlocked(); }   // the exam was opened somewhere else: this copy stops and saves nothing more
+    if (cur && cur.done && cur.done.why === 'removed') { st.done = cur.done; st.log = cur.log; st.score = items.reduce((t, it) => t + (st.answers[it.qi] === st.paper[it.qi].a ? 1 : 0), 0); save(st); clearInterval(iv); document.removeEventListener('visibilitychange', onVis); return showEnd(st); }   // an admin ended this student's exam
     const left = st.endsAt - Date.now(); timer.textContent = fmt(left);
     if (left <= 0) return finish('time');
     /* time alerts, each once: a quarter of the time left, and 5 minutes left */
@@ -391,7 +394,7 @@ function runExam(st) {
   };
   const onVis = () => {
     if (st.done) return;
-    if (document.visibilityState === 'visible') { const cur = load(); if (cur && cur.device && cur.device !== DEVICE) return tick(); }
+    if (document.visibilityState === 'visible') { const cur = load(); if (cur && (cur.done || (cur.device && cur.device !== DEVICE))) return tick(); }
     if (document.visibilityState === 'hidden') { st.hiddenAt = Date.now(); save(st); }
     else if (st.hiddenAt) { const secs = (Date.now() - st.hiddenAt) / 1000; st.hiddenAt = null; st.lastSeen = Date.now(); if (secs >= 1) away(secs); else save(st); tick(); }
   };
@@ -494,6 +497,7 @@ function evaluate(src, ans, deg) {
 function showEnd(st) {
   const items = paperFor(st), n = items.length, answered = items.filter(it => st.answers[it.qi] != null).length, d = st.done;
   const head = d.why === 'away' ? ['Your exam has ended', `You were away from the exam page for ${d.secs} seconds, which is more than the ${AWAY_LIMIT} seconds allowed. The answers you had given were handed in.`, `আপনি ${bnDigits(d.secs)} সেকেন্ড পরীক্ষার পেজের বাইরে ছিলেন, যা নির্ধারিত ${bnDigits(AWAY_LIMIT)} সেকেন্ডের বেশি। আপনার দেওয়া উত্তরগুলো জমা হয়ে গেছে।`]
+    : d.why === 'removed' ? ['Your exam has been ended', 'The organisers ended your exam. The answers you had given were handed in.', 'আয়োজকরা আপনার পরীক্ষা শেষ করে দিয়েছেন। আপনার দেওয়া উত্তরগুলো জমা হয়ে গেছে।']
     : d.why === 'time' ? ['Time is up', 'Your time ran out, so your paper was handed in with the answers you had given.', 'আপনার সময় শেষ হয়েছে, তাই দেওয়া উত্তরগুলো নিয়ে উত্তরপত্র জমা হয়ে গেছে।']
     : ['Your paper is submitted', 'Thank you. Your answers have been handed in. Results will be posted on the website.', 'ধন্যবাদ। আপনার উত্তরপত্র জমা হয়েছে। ফলাফল ওয়েবসাইটে প্রকাশ করা হবে।'];
   const used = Math.round(((d.at > st.endsAt ? st.endsAt : d.at) - st.startedAt) / 1000);
@@ -516,6 +520,13 @@ function showBlocked() {
 const st0 = load();
 function start() {
   if (!LAB.cfg().open) { app.innerHTML = `<main class="end"><section class="box">${ICON.sign}<h1>The exam is not open</h1><p>The E-Regional exam is closed at the moment. Check the notices for the date and time.</p><p class="bn" lang="bn">ই-রিজিওনাল পরীক্ষা এখন বন্ধ আছে। তারিখ ও সময়ের জন্য নোটিশ দেখুন।</p></section></main>`; return; }
+  const C = LAB.cfg(), now = Date.now();
+  if (now >= C.endAt) { app.innerHTML = `<main class="end"><section class="box">${ICON.sign}<h1>The exam is over</h1><p>The E-Regional exam ended at ${LAB.hm(C.endAt)}. It can no longer be started.</p><p class="bn" lang="bn">ই-রিজিওনাল পরীক্ষা শেষ হয়ে গেছে। এখন আর শুরু করা যাবে না।</p></section></main>`; return; }
+  if (now < C.startAt) {   // not yet: the time left is counted down, and the warnings open by themselves at the start
+    app.innerHTML = `<main class="end"><section class="box"><h1>The exam starts at ${LAB.hm(C.startAt)}</h1><p>Keep this page open. The exam opens here by itself.</p><p class="bn" lang="bn">এই পেজটি খোলা রাখুন। সময় হলে পরীক্ষা নিজে থেকেই খুলে যাবে।</p><div class="facts"><div><b id="wait"></b><small>until the start</small></div></div><p style="color:var(--soft);font-size:.95rem">The exam runs from ${LAB.hm(C.startAt)} to ${LAB.hm(C.endAt)}. If you join within the first 10 minutes, the time you missed is added at the end. After that, your exam ends at ${LAB.hm(C.endAt)}.</p></section></main>`;
+    const t = setInterval(() => { const el = $('#wait'), left = LAB.cfg().startAt - Date.now(); if (!el) return clearInterval(t); if (left <= 0) { clearInterval(t); return start(); } const s = Math.ceil(left / 1000); el.textContent = (s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') : Math.floor(s / 60)) + ':' + String(s % 60).padStart(2, '0'); }, 500);
+    return;
+  }
   showRules(0);
 }
 if (st0 && st0.done && !st0.readmit) showEnd(st0); else if (st0) runExam(st0); else start();
