@@ -1924,7 +1924,7 @@ function seed() {
   /* the one online exam: the E-Regional round */
   const eregional = {
     id: 'eregional1', title: 'E-Regional round', description: 'The online round of the olympiad. You take it from home, on a phone or a computer.',
-    opensAt: dAt(-1, 9), closesAt: dAt(6, 22), minutes: 10, published: true, review: false, retake: false, sample: true, questions: QUIZ_POOL.slice(0, 10),
+    opensAt: new Date(Date.now() - 60000).toISOString(), closesAt: new Date(Date.now() + 29 * 60000).toISOString(), minutes: 30, published: true, review: false, retake: false, sample: true, questions: QUIZ_POOL.slice(0, 10),
   };
   const others = users.slice(2);
   const attempts = others.slice(0, 4).map((u, i) => {
@@ -2025,7 +2025,7 @@ const Store = (() => {
   /* an admin account has a level: 'main' (everything), 'manager' (no payments, cannot change participants) or 'gate' (attendance only) */
   const mapUser = p => ({ id: p.id, role: p.role, level: p.role === 'admin' ? (p.admin_level || 'gate') : '', ref: p.ref_code || '', name: p.name, email: p.email, phone: p.phone, institution: p.institution, klass: p.klass, category: p.category, region: p.region, district: p.district || '', regNo: p.reg_no, createdAt: p.created_at, selected: p.selected || [],
     dob: p.dob || '', gender: p.gender || '', medium: p.medium || '', guardianName: p.guardian_name || '', guardianPhone: p.guardian_phone || '', address: p.address || '' });
-  const mapAttempt = a => ({ id: a.id, examId: a.exam_id, userId: a.user_id, startedAt: a.started_at, deadline: a.deadline, submittedAt: a.submitted_at, answers: a.answers || [], score: a.score, secs: a.secs });
+  const mapAttempt = a => ({ id: a.id, examId: a.exam_id, userId: a.user_id, startedAt: a.started_at, deadline: a.deadline, submittedAt: a.submitted_at, answers: a.answers || [], score: a.score, secs: a.secs, ended: a.ended || null, awayLog: a.away_log || [], lastSeen: a.last_seen, awaySince: a.away_since || null, readmit: !!a.readmit });
   const mapMsg = m => ({ id: m.id, userId: m.user_id, title: m.title, body: m.body, kind: m.kind, at: m.at });
   const mapMail = m => ({ id: m.id, to: m.to_email, name: m.name, subject: m.subject, body: m.body, status: m.status, at: m.at, sentAt: m.sent_at, error: m.error, cardUrl: m.card_url || '' });
   const mapPay = p => ({ id: p.id, userId: p.user_id, round: p.round, amount: p.amount, method: p.method, sender: p.sender || '', trx: p.trx_id, info: p.info || {}, status: p.status, note: p.note || '', at: p.at, checkedAt: p.checked_at });
@@ -2099,7 +2099,7 @@ const Store = (() => {
   const hasLogin = () => { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sb-.*-auth-token/.test(k) && localStorage.getItem(k)) return true; } } catch (e) { /* storage is off */ } return false; };
   async function saveExam(ex) {
     const { id, questions, ...meta } = ex; const qs = (questions || []).filter(Boolean);
-    delete meta.sample; meta.n = qs.length;
+    delete meta.sample; meta.n = qs.length; meta.minutes = Math.max(1, Math.round((new Date(meta.closesAt) - new Date(meta.opensAt)) / 60000));   // the exam's length is its end minus its start
     ok(await sb.from('exams').upsert({ id, data: meta }));
     ok(await sb.from('exam_questions').upsert({ exam_id: id, questions: qs.map(({ answer, ...q }) => q) }));
     ok(await sb.from('exam_keys').upsert({ exam_id: id, answers: qs.map(q => q.answer) }));
@@ -2110,6 +2110,11 @@ const Store = (() => {
     const { id, ...data } = row; ok(await sb.from('content').upsert({ kind: t, id, data }));
   }
   const putAttempt = a => { db.attempts = db.attempts.filter(x => x.id !== a.id).concat(a); return a; };
+  /* this browser's own name, so the exam can be held to one device at a time */
+  const deviceId = () => { try { let d = localStorage.getItem('bgeo-device'); if (!d) { d = Math.random().toString(36).slice(2, 12); localStorage.setItem('bgeo-device', d); } return d; } catch (e) { return 'one'; } };
+  /* the offline copy of what the database does when a paper is handed in */
+  const localClose = (a, why) => { if (a.submittedAt) return a; const ex = get('exams', a.examId), t = a.deadline ? Math.min(Date.now(), new Date(a.deadline).getTime()) : Date.now();
+    a.submittedAt = new Date(t).toISOString(); a.secs = Math.max(0, Math.round((t - new Date(a.startedAt)) / 1000)); a.score = ex.questions.reduce((n, q, i) => n + (a.answers[i] === q.answer ? 1 : 0), 0); a.ended = why; a.awaySince = null; save(); return a; };
 
   const api = {
     recovery: false, onRecovery: null,
@@ -2303,8 +2308,7 @@ const Store = (() => {
     async loadExam(id) {
       const ex = get('exams', id), u = me(); if (!CLOUD || !ex || !u) return;
       const [q, rows] = await Promise.all([sb.from('exam_questions').select('questions').eq('exam_id', id).maybeSingle().then(ok), sb.from('attempts').select('*').eq('exam_id', id).eq('user_id', u.id).then(ok)]);
-      let mine = rows.map(mapAttempt);
-      for (const a of mine) if (!a.submittedAt && new Date(a.deadline) <= Date.now()) Object.assign(a, mapAttempt(ok(await sb.rpc('finish_attempt', { p_attempt: a.id }))));
+      const mine = rows.map(mapAttempt);   // a paper whose time is over is handed in by the database (attempt_beat, exam_sweep), by its own clock, never by this device's
       db.attempts = db.attempts.filter(a => !(a.examId === id && a.userId === u.id)).concat(mine);
       let key = null;
       if (u.role === 'admin' || (ex.review && mine.some(a => a.submittedAt))) key = ok(await sb.rpc('exam_review', { p_exam: id }));
@@ -2313,7 +2317,9 @@ const Store = (() => {
     begin(examId) {
       const u = me(), ex = get('exams', examId); if (!u || !ex) return null;
       if (CLOUD) return (async () => { const a = putAttempt(mapAttempt(ok(await sb.rpc('begin_attempt', { p_exam: examId })))); await api.loadExam(examId); return get('attempts', a.id); })();
-      const a = { id: uid('a'), examId, userId: u.id, startedAt: new Date().toISOString(), submittedAt: null, answers: ex.questions.map(() => null), score: null, secs: null };
+      /* a fixed start and end: joining in the first 10 minutes gives the full length, joining later ends at the exam's own end */
+      const o = new Date(ex.opensAt).getTime(), c = new Date(ex.closesAt).getTime(), t = Date.now(); if (t < o || t >= c) throw new Error('This exam is not open');
+      const a = { id: uid('a'), examId, userId: u.id, startedAt: new Date(t).toISOString(), deadline: new Date(t <= o + 600000 ? t + (c - o) : c).toISOString(), submittedAt: null, answers: ex.questions.map(() => null), score: null, secs: null, ended: null, awayLog: [], lastSeen: new Date(t).toISOString(), awaySince: null, readmit: false };
       db.attempts.push(a); save(); return a;
     },
     answer(attemptId, qi, oi) {
@@ -2334,15 +2340,46 @@ const Store = (() => {
     finish(attemptId) {
       const a = get('attempts', attemptId); if (!a || a.submittedAt) return a;
       if (CLOUD) return (async () => { await saveChain; const done = putAttempt(mapAttempt(ok(await sb.rpc('finish_attempt', { p_attempt: attemptId })))); await api.loadExam(done.examId); return get('attempts', done.id); })();
-      const ex = get('exams', a.examId);
-      a.submittedAt = new Date().toISOString();
-      a.secs = Math.round((new Date(a.submittedAt) - new Date(a.startedAt)) / 1000);
-      a.score = ex.questions.reduce((n, q, i) => n + (a.answers[i] === q.answer ? 1 : 0), 0);
-      save(); return a;
+      return localClose(a, a.deadline && Date.now() >= new Date(a.deadline) ? 'time' : 'submitted');
+    },
+    /* The exam page reports in: every few seconds, when it goes out of view ({ hidden }), when it comes back ({ away: seconds })
+       and when it is opened again ({ fresh }). Away for more than 30 seconds ends the exam: the database decides (attempt_beat).
+       Answers { ok, now, deadline } or { ended, secs } or { blocked } (open on another device). */
+    beat(attemptId, p = {}) {
+      if (CLOUD) return sb.rpc('attempt_beat', { p_attempt: attemptId, p_device: deviceId(), p_hidden: !!p.hidden, p_away: p.away == null ? null : Math.round(p.away), p_fresh: !!p.fresh }).then(ok);
+      const a = get('attempts', attemptId), iso = new Date().toISOString(); if (!a) return null;
+      if (!a.submittedAt && a.deadline && Date.now() >= new Date(a.deadline)) localClose(a, 'time');
+      if (a.submittedAt) return { ended: a.ended || 'submitted', now: iso };
+      let sgap = 0, slack = 0; if (!a.readmit) { if (a.awaySince) { sgap = (Date.now() - new Date(a.awaySince)) / 1000; slack = 4; } else if (p.fresh) { sgap = (Date.now() - new Date(a.lastSeen || a.startedAt)) / 1000; slack = 8; } }
+      const gone = !a.readmit && ((p.away || 0) > 30 || sgap > 30 + slack), away = a.readmit ? 0 : Math.max(p.away || 0, p.away == null || gone ? Math.floor(sgap) : 0);
+      a.awayLog = a.awayLog || []; if (away >= 1) a.awayLog.push({ at: iso, secs: away });
+      a.lastSeen = iso; a.awaySince = p.hidden && !gone ? iso : null; a.readmit = false;
+      if (gone) { localClose(a, 'away'); return { ended: 'away', secs: away, now: iso }; }
+      save(); return { ok: true, now: iso, deadline: a.deadline };
+    },
+    /* admins: every student's attempt at one exam, fresh from the database; papers whose time is over are handed in first */
+    async loadAttempts(examId) {
+      if (!CLOUD) { db.attempts.filter(a => a.examId === examId && !a.submittedAt && a.deadline && Date.now() >= new Date(a.deadline)).forEach(a => localClose(a, 'time')); return; }
+      try { ok(await sb.rpc('exam_sweep', { p_exam: examId })); } catch (e) { /* the list is still read */ }
+      const rows = ok(await sb.from('attempts').select('*').eq('exam_id', examId));
+      db.attempts = db.attempts.filter(a => a.examId !== examId).concat(rows.map(mapAttempt));
+    },
+    /* a main or second-level admin ends one student's exam: what they answered is handed in at once */
+    async removeAttempt(attemptId) {
+      if (CLOUD) return putAttempt(mapAttempt(ok(await sb.rpc('remove_attempt', { p_attempt: attemptId }))));
+      const a = get('attempts', attemptId); if (!a || a.submittedAt) return a; (a.awayLog = a.awayLog || []).push({ at: new Date().toISOString(), removed: true }); return localClose(a, 'removed');
+    },
+    /* a main admin lets back in a student whose exam ended for leaving the page; the clock was never stopped */
+    async readmit(attemptId) {
+      if (CLOUD) return putAttempt(mapAttempt(ok(await sb.rpc('readmit_attempt', { p_attempt: attemptId }))));
+      const a = get('attempts', attemptId); if (!a || !a.submittedAt) return a;
+      if (a.ended !== 'away') throw new Error('Only a student whose exam ended for leaving the page can be let back in.'); if (Date.now() >= new Date(a.deadline)) throw new Error('Their time is over.');
+      Object.assign(a, { submittedAt: null, score: null, secs: null, ended: null, readmit: true, awaySince: null, lastSeen: new Date().toISOString() }); (a.awayLog = a.awayLog || []).push({ at: a.lastSeen, back: true }); save(); return a;
     },
     /* best finished attempt per person, highest score first, faster time breaks ties */
     async loadBoard(examId) {
       if (CLOUD) {
+        if (api.level() === 'main' || api.level() === 'manager') { try { ok(await sb.rpc('exam_sweep', { p_exam: examId })); } catch (e) { /* the board is still read */ } }
         const rows = ok(await sb.rpc('exam_board', { p_exam: examId })) || [];
         boards[examId] = rows.map((r, i) => ({ rank: i + 1, attempt: { score: r.score, secs: r.secs, userId: r.user_id }, user: { id: r.user_id, name: r.name, region: r.region, institution: r.institution } }));
       }
@@ -5415,7 +5452,7 @@ DASH.dashboard = () => {
   const ex = Store.eRegional(), exState = ex ? Store.examState(ex) : '', exDone = ex ? done.find(a => a.examId === ex.id) : null;
   const track = trackOf(u), held = cardHeld(u), freed = cardFreed(u), showCards = !held && (freed || s.cardsOpen);
   /* the online exam, for the students who take it */
-  const exText = !ex ? 'The online round has not been scheduled yet. Watch Notices for the date.' : exDone ? `You handed in the exam on ${fmtDateTime(exDone.submittedAt)}. Your score is ${exDone.score} of ${ex.questions.length}.` : exState === 'live' ? `The exam is open until ${fmtDateTime(ex.closesAt)}. You get ${plural(ex.minutes, 'minute')} once you press Start.` : exState === 'soon' ? `The exam opens on ${fmtDateTime(ex.opensAt)}, Bangladesh time.` : 'The exam is closed.';
+  const exText = !ex ? 'The online round has not been scheduled yet. Watch Notices for the date.' : exDone ? `You handed in the exam on ${fmtDateTime(exDone.submittedAt)}. Your score is ${exDone.score} of ${ex.questions.length}.` : exState === 'live' ? `The exam is running now and ends at ${fmtDateTime(ex.closesAt)}. Open the exam portal to start.` : exState === 'soon' ? `The exam opens on ${fmtDateTime(ex.opensAt)}, Bangladesh time.` : 'The exam is closed.';
   const exPanel = big => `<section class="sheet${big ? ' ex-main' : ''}"><h2>E-Regional round</h2>${big ? `<p style="margin-top:8px">You are registered from <b>${esc(u.district)}</b>, so your Regional round is the <b>E-Regional exam</b>. You take it online, in the exam portal, from home. There is no admit card for this round.</p>` : ''}
             ${big && ex && !exDone && exState === 'soon' ? miniCd('The exam starts in', ex.opensAt) : big && ex && !exDone && exState === 'live' ? miniCd('The exam closes in', ex.closesAt) : ''}
             <p class="muted" style="margin-top:8px">${exText}</p>
@@ -5581,14 +5618,16 @@ PAGES.dashgate = () => ({ html: `<div class="wrap narrow">${pageHead('Participan
   <section class="sheet stack"><p>Log in to open your dashboard. New here? Register first. It takes about two minutes.</p><div class="btnrow"><a class="btn btn-ocean" href="#login">Log in</a>${Store.db.settings.regOpen ? '<a class="btn btn-quiet" href="#register">Register</a>' : ''}</div></section></div>` });
 
 /* ---------- taking an exam ---------- */
-const examDeadline = (ex, at) => (at.deadline ? new Date(at.deadline).getTime() : Math.min(new Date(at.startedAt).getTime() + ex.minutes * 60000, new Date(ex.closesAt).getTime()));
+const examDeadline = (ex, at) => new Date(at.deadline || ex.closesAt).getTime();
+const examMins = ex => Math.max(1, Math.round((new Date(ex.closesAt) - new Date(ex.opensAt)) / 60000));
+let examSeen = '', examLeftAt = 0;   // which attempt this page has already shown, and when the student last walked away from it inside the site
 const examFresh = {};
 const clock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${pad2(s % 60)}`; };
 /* ---------- the exam portal: a screen of its own, only for the E-Regional round ---------- */
 const isExamRoute = name => name === 'eregional' || name.startsWith('exam-');
 /* students who sit the Regional round in person do not take the online one, when the organisers have switched that rule on */
 const offlineOnly = u => trackOf(u) === 'venue';
-const examFacts = ex => `<dl class="xfacts"><div><dt>Opens</dt><dd>${fmtDateTime(ex.opensAt)}</dd></div><div><dt>Closes</dt><dd>${fmtDateTime(ex.closesAt)}</dd></div><div><dt>Time allowed</dt><dd>${plural(ex.minutes, 'minute')}</dd></div><div><dt>Questions</dt><dd>${ex.questions.length || 'To be announced'}</dd></div></dl>`;
+const examFacts = ex => `<dl class="xfacts"><div><dt>Opens</dt><dd>${fmtDateTime(ex.opensAt)}</dd></div><div><dt>Closes</dt><dd>${fmtDateTime(ex.closesAt)}</dd></div><div><dt>Length</dt><dd>${plural(examMins(ex), 'minute')}</dd></div><div><dt>Questions</dt><dd>${ex.questions.length || 'To be announced'}</dd></div></dl>`;
 const examShell = (ex, body, lead) => `<div class="wrap narrow xwrap">${pageHead(ex ? ex.title : 'E-Regional round', lead || (ex && ex.description) || 'The online round of the olympiad.')}${ex ? examFacts(ex) : ''}${body}</div>`;
 function renderPortal(name) {
   const root = $('#examp'), u = Store.me(), ex = name.startsWith('exam-') ? Store.get('exams', name.slice(5)) : Store.eRegional();
@@ -5623,9 +5662,10 @@ function pageExam(id) {
   if (!CLOUD && at && !at.submittedAt && examDeadline(ex, at) <= Date.now()) at = Store.finish(at.id);
   const st = Store.examState(ex);
   if (at && at.submittedAt) return examResult(ex, at, st);
+  if (at && ex.questions.length && ex.questions.every(Boolean)) return examRun(ex, at);   // an open paper always opens (a student who joined in the first 10 minutes carries on past the exam's own end); if its time is over, the server says so at once
+  if (at) return { html: examShell(ex, '<section class="sheet stack"><h2>The questions did not load</h2><p>Check your internet connection and load the exam again. Your time is still running.</p><div><button type="button" class="btn btn-ocean" onclick="location.reload()">Load again</button></div></section>') };
   if (st === 'soon') return examSoon(ex);
   if (st === 'done') return { html: examShell(ex, '<section class="sheet stack"><h2>The exam is closed</h2><p>The E-Regional round has ended, and you did not take it. Results are posted on the Results page.</p><div><a class="btn btn-ocean" href="#results">See results</a></div></section>') };
-  if (at && !ex.questions.every(Boolean)) return { html: examShell(ex, '<section class="sheet stack"><h2>The questions did not load</h2><p>Check your internet connection and load the exam again. Your time is still running.</p><div><button type="button" class="btn btn-ocean" onclick="location.reload()">Load again</button></div></section>') };
   return at ? examRun(ex, at) : examIntro(ex);
 }
 /* before the exam opens: the time left, counted down; the Start button appears by itself when it reaches zero */
@@ -5636,71 +5676,57 @@ function examSoon(ex) {
   };
 }
 const examRules = ex => `<section class="sheet stack"><h2>How the exam works</h2><ul class="xrules">
-  <li>The timer starts when you press Start. It cannot be paused.</li><li>Each question has one correct answer. You can go back and change an answer until you hand in.</li>
-  <li>The exam is handed in by itself when your time runs out, or when the exam closes.</li><li>${ex.retake ? 'You may take the exam more than once.' : 'You get one try. Make sure your internet connection is steady before you start.'}</li></ul></section>`;
+  <li>The exam runs from ${fmtDateTime(ex.opensAt)} to ${fmtDateTime(ex.closesAt)}. If you join within the first 10 minutes, the time you missed is added at the end. If you join later, your exam still ends at the closing time.</li>
+  <li>The clock never stops. Closing the page, losing your connection or switching off your phone does not pause it.</li>
+  <li>Do not leave the exam page. If you are away for more than 30 seconds (another app, another tab, a phone call, or closing the page), your exam ends at once and your answers are handed in. Turn on Do Not Disturb before you start.</li>
+  <li>Every answer is saved the moment you pick it. You can change any answer until you submit the whole paper or time runs out.</li>
+  <li>You can take the exam on one device only. ${ex.retake ? 'You may take the exam more than once.' : 'You get one try.'}</li></ul></section>`;
+/* ready to start: the student reads the warnings one at a time, ticks that they agree, and the exam begins */
 function examIntro(ex) {
   return {
-    html: examShell(ex, `${examRules(ex)}<section class="sheet stack"><h2>Ready?</h2><p>You have ${plural(ex.minutes, 'minute')} for ${plural(ex.questions.length, 'question')}, from the moment you press Start.</p>
-        <div class="btnrow"><button type="button" class="btn btn-ocean" id="begin">Start the exam</button><a class="btn btn-quiet" href="#dashboard">Not now</a></div></section>`),
-    mount(v) { $('#begin', v).onclick = e => busy(e.currentTarget, async () => { try { await Store.begin(ex.id); examFresh[ex.id] = Date.now(); Sound.play('good'); } finally { render(); } }); },   // drawn again even when Start reports a problem: the clock may already be running
+    html: examShell(ex, `${examRules(ex)}<section class="sheet stack"><h2>Ready?</h2><p>You will read five short warnings first. The clock starts when you press Start the exam on the last one.</p>
+        <div class="btnrow"><button type="button" class="btn btn-ocean" id="begin">Read the warnings and start</button><a class="btn btn-quiet" href="#dashboard">Not now</a></div></section>`),
+    mount(v) {
+      let host = null, stop = null; const close = () => { if (stop) stop(); if (host) host.remove(); host = null; }; onLeave(close);
+      $('#begin', v).onclick = () => {
+        host = document.createElement('div'); host.id = 'exam-paper'; document.body.appendChild(host);
+        const o = new Date(ex.opensAt).getTime(), c = new Date(ex.closesAt).getTime();
+        stop = ExamPaper.warnings(host, { back: close,
+          note: () => { const t = Date.now(); return `If you start now, your exam ends at ${new Date(t <= o + 600000 ? t + (c - o) : c).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`; },
+          start: async () => { try { await Store.begin(ex.id); examFresh[ex.id] = Date.now(); } finally { close(); render(); } } });   // drawn again even when Start reports a problem: the clock may already be running
+      };
+    },
   };
 }
+/* sitting the exam: the paper takes the whole screen (src/06b-exam.js) */
 function examRun(ex, at) {
   const n = ex.questions.length; at.answers = Array.from({ length: n }, (_, i) => (at.answers[i] == null ? null : at.answers[i]));   // one place for every question
-  let cur = Math.max(0, at.answers.findIndex(a => a == null)); if (n && at.answers.every(a => a != null)) cur = n - 1;
   return {
-    html: `<div class="wrap narrow xwrap">
-      <div class="exam-top"><b>${esc(ex.title)}</b><span class="timer" id="timer" role="timer" aria-label="Time left">${icon('clock', 22)}<span></span></span></div>
-      <p class="sheet" id="savewarn" role="alert" hidden style="border:2px solid #e8604c;color:#a3271a;font-weight:600">Your last answers have not reached the server yet. Check your internet connection. The site keeps trying.</p>
-      <section class="sheet stack" id="qbox"></section>
-      <section class="sheet stack"><h3>All questions</h3><div class="qmap" id="qmap"></div><div><button type="button" class="btn btn-ocean" id="handin">Hand in the exam</button></div></section></div>`,
-    mount(v) {
-      $('#examp').classList.add('in-exam'); onLeave(() => $('#examp').classList.remove('in-exam'));
-      const qbox = $('#qbox', v), qmap = $('#qmap', v), timer = $('#timer', v), tspan = $('span', timer), end = examDeadline(ex, at);
-      const draw = () => {
-        const q = ex.questions[cur];
-        qbox.innerHTML = `<p class="muted">Question ${cur + 1} of ${n}</p><p class="qtext" id="qt">${esc(q.q)}</p>
-          <div class="opts" role="radiogroup" aria-labelledby="qt">${q.options.map((o, i) => `<button type="button" class="opt" role="radio" aria-checked="${at.answers[cur] === i}" data-o="${i}"><span class="key">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>
-          <div class="between"><button type="button" class="btn btn-quiet btn-sm" id="prev"${cur === 0 ? ' disabled' : ''}>${icon('back', 18)} Back</button><button type="button" class="btn btn-ocean btn-sm" id="next"${cur === n - 1 ? ' disabled' : ''}>Next ${icon('next', 18)}</button></div>`;
-        qmap.innerHTML = ex.questions.map((_, i) => `<button type="button" data-q="${i}" class="${at.answers[i] != null ? 'done' : ''} ${i === cur ? 'now' : ''}" aria-label="Question ${i + 1}${at.answers[i] != null ? ', answered' : ''}">${i + 1}</button>`).join('');
-      };
-      /* answers that did not reach the server: a red warning shows, and the site tries again every few seconds */
-      const warn = $('#savewarn', v); let retryT = 0;
-      Store.onSaveState = good => {
-        if (!warn.isConnected) return;
-        warn.hidden = good; clearTimeout(retryT);
-        if (!good && Date.now() < end) retryT = setTimeout(() => Store.pushAnswers(at), 4000);
-      };
-      onLeave(() => { Store.onSaveState = null; clearTimeout(retryT); });
-      let ending = false;
-      const finish = async msg => {
-        if (ending) return; ending = true;
-        /* handing in by hand waits until every answer is saved */
-        if (!msg && CLOUD && Store.saveFailed) {
-          await Store.pushAnswers(at);
-          if (Store.saveFailed) { ending = false; return toast('Some answers have not reached the server yet. Check your internet connection, then hand in again.', 'bad'); }
-        }
-        try { await Store.finish(at.id); examFresh[ex.id] = Date.now(); Sound.play('win'); if (msg) toast(msg); render(); }
-        catch (e) { ending = false; toast(e.message + ' Your answers are kept. Try handing in again.', 'bad'); }
-      };
-      v.addEventListener('click', async e => {
-        const o = e.target.closest('[data-o]'); if (o) { Store.answer(at.id, cur, +o.dataset.o); Sound.play('pick'); return draw(); }
-        const qb = e.target.closest('[data-q]'); if (qb) { cur = +qb.dataset.q; Sound.play('tap'); draw(); return window.scrollTo(0, 0); }
-        if (e.target.closest('#prev') && cur > 0) { cur--; Sound.play('tap'); return draw(); }
-        if (e.target.closest('#next') && cur < n - 1) { cur++; Sound.play('tap'); return draw(); }
-        if (e.target.closest('#handin')) {
-          const answered = at.answers.filter(a => a != null).length;
-          if (await confirmDialog(`You answered ${answered} of ${n} questions. Hand in now? You cannot change answers afterwards.`, 'Hand in')) finish();
-        }
+    html: `<div class="wrap narrow xwrap"><section class="sheet">${QUIET_WAIT}</section></div>`,
+    mount() {
+      const me = Store.me(), host = document.createElement('div'); host.id = 'exam-paper'; document.body.appendChild(host);
+      let ui = null, gone = false, over = false;
+      /* walking away inside the site (the Back button) is leaving the exam page too */
+      onLeave(() => { gone = true; if (ui) ui.stop(); host.remove(); Store.onSaveState = null; if (!over) { examLeftAt = Date.now(); try { Promise.resolve(Store.beat(at.id, { hidden: true })).catch(() => {}); } catch (e) { /* told again on return */ } } });
+      const first = examLeftAt ? { away: (Date.now() - examLeftAt) / 1000 } : { fresh: examSeen !== at.id }; examLeftAt = 0; examSeen = at.id;
+      const again = () => { over = true; examFresh[ex.id] = 0; render(); };
+      Promise.resolve().then(() => Store.beat(at.id, first)).catch(() => null).then(r => {
+        if (gone) return;
+        if (r && r.ended) return again();
+        if (r && r.blocked) { over = true; return ExamPaper.message(host, 'Your exam is open on another device', 'You can take the exam on one device only. Go back to the device where you started it.', 'পরীক্ষা শুধু একটি ডিভাইসে দেওয়া যাবে। যে ডিভাইসে শুরু করেছিলেন, সেখানে ফিরে যান।'); }
+        ui = ExamPaper.run(host, {
+          key: at.id, seed: me.regNo || me.id, title: ex.title, regNo: me.regNo || '', region: me.region || '',
+          paper: ex.questions.map(q => ({ s: q.s || '', q: q.q, o: q.options, fixed: !!q.fixed })), answers: at.answers,
+          startedAt: new Date(at.startedAt).getTime(), endsAt: examDeadline(ex, at), offset: r && r.now ? new Date(r.now).getTime() - Date.now() : 0,
+          answer: (qi, oi) => Store.answer(at.id, qi, oi), beat: p => Promise.resolve().then(() => Store.beat(at.id, p)),
+          submit: async () => {
+            if (CLOUD && Store.saveFailed) { await Store.pushAnswers(at); if (Store.saveFailed) throw new Error('Some answers have not reached the server yet.'); }
+            await Store.finish(at.id);
+          },
+          done: again,
+        });
+        Store.onSaveState = good => { if (ui) ui.saveState(good); if (!good && Date.now() < examDeadline(ex, at)) setTimeout(() => { if (!gone && !over) Store.pushAnswers(at); }, 4000); };
       });
-      let lastSec = -1, retryAt = 0;
-      const tick = () => {
-        const left = end - Date.now(); tspan.textContent = clock(left); timer.classList.toggle('low', left < 60000);
-        const sec = Math.ceil(left / 1000); if (sec !== lastSec && sec <= 10 && sec > 0) Sound.play('tick'); lastSec = sec;
-        /* hand in at time up; if that fails (no connection), try again every few seconds until it works */
-        if (left <= 0 && !ending && Date.now() >= retryAt) { retryAt = Date.now() + 5000; $$('dialog').forEach(d => d.close()); finish('Time is up. Your exam was handed in.'); }
-      };
-      const iv = setInterval(tick, 400); onLeave(() => clearInterval(iv)); tick(); draw();
     },
   };
 }
@@ -5709,6 +5735,7 @@ function examResult(ex, at, st) {
   const canReview = !canRetake && ex.review && n > 0 && ex.questions.every(q => q && q.answer != null);   // no answers while another try is possible
   return {
     html: `<div class="wrap narrow xwrap">${pageHead(ex.title, 'Your result')}
+      ${at.ended === 'away' ? '<section class="sheet" role="alert" style="border:2px solid #e8604c;color:#a3271a"><b>Your exam ended because you were away from the exam page for more than 30 seconds.</b> The answers you had given were handed in.<br><span lang="bn">৩০ সেকেন্ডের বেশি পরীক্ষার পেজের বাইরে থাকায় আপনার পরীক্ষা শেষ হয়ে গেছে। দেওয়া উত্তরগুলো জমা হয়েছে।</span></section>' : at.ended === 'removed' ? '<section class="sheet" role="alert" style="border:2px solid #e8604c;color:#a3271a"><b>The organisers ended your exam.</b> The answers you had given were handed in.<br><span lang="bn">আয়োজকরা আপনার পরীক্ষা শেষ করে দিয়েছেন। দেওয়া উত্তরগুলো জমা হয়েছে।</span></section>' : at.ended === 'time' ? '<section class="sheet"><b>Time ran out.</b> Your paper was handed in with the answers you had given.</section>' : ''}
       <section class="sheet stack">
         <p class="score">${at.score}<small> / ${n}</small></p>
         <div class="ticket-facts"><span>${icon('clock', 18)} ${Math.floor(at.secs / 60)} min ${at.secs % 60} s</span><span id="rank"></span></div>
@@ -5718,11 +5745,459 @@ function examResult(ex, at, st) {
     </div>`,
     mount(v) {
       $('#board', v).onclick = () => boardDialog(ex);
+      /* if a main admin lets this student back in, the exam opens again by itself */
+      if (at.ended === 'away' && examDeadline(ex, at) > Date.now()) { const t = setInterval(async () => { if (!v.isConnected || examDeadline(ex, at) <= Date.now()) return clearInterval(t); try { if (CLOUD) await Store.loadExam(ex.id); const now = Store.attempt(ex.id, at.userId); if (now && !now.submittedAt) { clearInterval(t); examFresh[ex.id] = Date.now(); examSeen = now.id; render(); } } catch (e) { /* tried again */ } }, 6000); onLeave(() => clearInterval(t)); }
       Store.loadBoard(ex.id).then(board => { const mine = board.find(r => r.user.id === at.userId), el = $('#rank', v); if (mine && el) el.innerHTML = `${icon('trophy', 18)} Rank ${mine.rank} of ${board.length}`; }, () => {});
       const again = $('#again', v); if (again) again.onclick = e => busy(e.currentTarget, async () => { await Store.begin(ex.id); examFresh[ex.id] = Date.now(); Sound.play('good'); render(); });
     },
   };
 }
+
+/* ---------- The E-Regional exam paper: what a student sees while sitting the exam ----------
+   Plain on purpose: white paper, near-black text, the Olympiad's deep blue on the two bars. It draws itself inside a root
+   of its own (a shadow root), so nothing in the site's styles can change it and it changes nothing outside.
+   - warnings first, one at a time, in English and Bangla
+   - one clock for the whole paper, and nothing stops it
+   - away from the page for 30 seconds or less is recorded; more than that ends the exam (the server decides, see attempt_beat)
+   - each student gets the questions and the options in an order of their own; answers are kept by the question and option
+     they belong to, so marking does not depend on the order
+   - a scientific calculator and a highlighter pen; no text can be selected or copied
+   (This file is put together by tools/exam_build.py from the lab page, examlab/index.html, and tools/exam_glue.js.) */
+const ExamPaper = (() => {
+  const AWAY_LIMIT = 30, bnDigits = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+  const CSS = `
+/* E-Regional exam portal, lab version. Plain white paper, near-black text, the Olympiad's deep blue on the bars and buttons. */
+:host{--blue:#0b3d8f;--navy:#052057;--ink:#14171f;--soft:#4b5363;--line:#d9dee8;--pale:#f4f6fa;--red:#c62828;--hl:#ffe45c;--bar:84px;--foot:64px}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.xp{position:fixed;inset:0;z-index:2000;overflow:auto;background:#fff;font-family:Inter,"Anek Bangla",system-ui,sans-serif;color:var(--ink);font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{min-height:100%}.rules,.end{min-height:100vh;min-height:100dvh}
+.pane.bare{display:none}.pane.bare + .pane{border:0;grid-column:1 / -1;max-width:760px;margin:0 auto;width:100%}
+.bn{font-family:"Anek Bangla",Inter,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+@media print{.xp{display:none!important}}
+
+/* ---------- the warnings before the exam: one at a time, plain ---------- */
+.rules{min-height:100%;display:grid;place-items:center;padding:28px 20px}
+.rule{width:min(640px,100%);text-align:center}
+.rule .sign{width:64px;height:64px;margin:0 auto 18px;display:block}
+.rule .step{color:var(--soft);font-size:.9rem;margin:0 0 10px}
+.rule h1{font-size:1.5rem;line-height:1.25;margin:0 0 14px}
+.rule p{margin:0 0 12px;font-size:1.06rem}
+.rule p.bn{font-size:1.12rem;line-height:1.6;color:#1d2230}
+.rule hr{border:0;border-top:1px solid var(--line);margin:18px auto;width:60%}
+.rule .agree{display:flex;gap:12px;align-items:flex-start;text-align:left;margin:22px auto 0;max-width:520px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.rule .agree input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--blue);flex:none}
+.rule .lab{margin:18px auto 0;max-width:520px;padding:12px 14px;border:1px dashed #aab4c6;border-radius:10px;text-align:left;font-size:.9rem;color:var(--soft)}
+.rule .lab label{display:flex;gap:8px;align-items:center;margin-top:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 26px;border-radius:999px;border:0;background:var(--blue);color:#fff;font-weight:600}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.line{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.rule .btn{margin-top:22px;min-width:180px}
+
+/* ---------- the exam screen ---------- */
+.exam{position:fixed;inset:0;display:grid;grid-template-rows:var(--bar) 1fr var(--foot)}
+.top,.foot{background:var(--navy);color:#fff;display:grid;align-items:center;padding:0 18px;position:relative;z-index:3}
+.top{grid-template-columns:1fr auto 1fr}
+.top::after,.foot::before{content:"";position:absolute;left:0;right:0;height:6px;background:repeating-linear-gradient(90deg,#9ad96f 0 40px,#fff 40px 46px,#5dc9d6 46px 86px,#fff 86px 92px,#ffd84d 92px 132px,#fff 132px 138px,#2f6db8 138px 178px,#fff 178px 184px)}
+.top::after{top:100%}.foot::before{bottom:100%}
+.paper{padding:6px 0}
+.foot .btn{white-space:nowrap}.next .sm{display:none}
+@media (max-width:640px){.next .lg{display:none}.next .sm{display:inline}}
+.top .who{font-family:"Anek Bangla",Inter,sans-serif;min-width:0}
+.top .who b{display:block;font-size:1.22rem;font-weight:700;line-height:1.2}
+.top .who p{margin:5px 0 0;display:flex;flex-wrap:wrap;gap:4px 16px;font-weight:600;font-size:.95rem;line-height:1.2}
+.top .who span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.top .who code{font:500 .9rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#5cc45c;color:#06245c;padding:6px 12px;border-radius:6px;letter-spacing:.02em}
+.timer{justify-self:center;display:flex;align-items:center;gap:8px;background:#fff;color:var(--red);font-weight:700;font-variant-numeric:tabular-nums;font-size:1.25rem;padding:6px 16px;border-radius:999px;min-width:118px;justify-content:center}
+.timer.bump{animation:bump .6s cubic-bezier(.3,1.6,.5,1)}
+.timer.beat{animation:beat .5s ease-out}
+@keyframes bump{30%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes beat{40%{transform:scale(1.06)}100%{transform:scale(1)}}
+.tools{justify-self:end;display:flex;gap:8px}
+.tool{width:44px;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;display:grid;place-items:center}
+.tool[aria-pressed="true"]{background:#fff;color:var(--navy)}
+.tool svg{width:22px;height:22px}
+.saved{position:absolute;right:18px;bottom:-30px;font-size:.78rem;color:var(--soft)}
+
+.paper{display:grid;grid-template-columns:1fr 1fr;min-height:0}
+.pane{overflow:auto;padding:32px clamp(18px,4vw,56px) 40px;min-height:0}
+.pane + .pane{border-left:1px solid var(--line)}
+.label{font-size:.78rem;font-weight:600;letter-spacing:.04em;color:var(--soft);margin:0 0 10px}
+.scen{font-size:1.06rem;line-height:1.7}
+.qno{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border-radius:8px;background:var(--navy);color:#fff;font-weight:700;font-size:.95rem;margin-bottom:14px}
+.q{font-size:1.12rem;font-weight:600;line-height:1.5;margin:0 0 20px}
+/* no text can be selected anywhere, so the phone's Copy / Translate / Look Up menu never appears.
+   The highlighter is a pen instead: switch it on, then tap or drag across words. */
+.w{border-radius:2px;transition:background-color .12s}
+.w.on{background:var(--hl);box-shadow:0 0 0 2px var(--hl)}
+.pen .hl{cursor:text}
+.pen .hl .w{touch-action:none;cursor:pointer}
+.penhint{display:none;font-size:.8rem;color:var(--soft);margin:-4px 0 12px}
+.pen .penhint{display:block}
+.opts{display:grid;gap:12px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:#fff;min-height:58px;transition:border-color .15s,background-color .15s}
+.opt:hover{border-color:#9fb0cf}
+.opt .k{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid #8a94a8;display:grid;place-items:center;font-weight:600;font-size:.92rem}
+.opt[aria-checked="true"]{border-color:var(--blue);background:#eef3fc;box-shadow:0 0 0 1px var(--blue) inset}
+.opt[aria-checked="true"] .k{background:var(--blue);border-color:var(--blue);color:#fff}
+
+.foot{grid-template-columns:1fr auto 1fr}
+.foot .btn{min-height:44px;padding:0 20px}
+.foot .back{justify-self:start;background:transparent;border:1.5px solid rgba(255,255,255,.55)}
+.foot .next{justify-self:end;background:#fff;color:var(--navy)}
+.foot .next.submit{background:#9ad96f;color:var(--navy)}
+.qbtn{background:#fff;color:var(--navy);border:0;border-radius:999px;min-height:40px;padding:0 18px;font-weight:600;display:flex;align-items:center;gap:6px}
+.qbtn svg{width:16px;height:16px;transition:transform .2s}
+.qbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
+
+/* the list of questions, opened from the middle of the bottom bar */
+.nav{position:fixed;left:50%;bottom:calc(var(--foot) + 12px);transform:translateX(-50%);width:min(520px,calc(100% - 24px));background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px -18px rgba(5,32,87,.45);padding:18px;z-index:5}
+.nav h2{font-size:1rem;margin:0 0 4px}
+.nav p{margin:0 0 14px;color:var(--soft);font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin-bottom:16px}
+.grid button{height:44px;border-radius:8px;border:1.5px dashed #9aa5ba;background:#fff;font-weight:600}
+.grid button.done{border:1.5px solid var(--blue);background:var(--blue);color:#fff}
+.grid button.now{outline:3px solid #9ad96f;outline-offset:1px}
+.nav .btn{width:100%}
+
+/* the red box: warnings during the exam */
+.alerts{position:fixed;right:18px;bottom:calc(var(--foot) + 14px);width:min(360px,calc(100% - 36px));display:grid;gap:10px;z-index:6;pointer-events:none}
+.alert{pointer-events:auto;background:#fff;border:2px solid var(--red);border-radius:12px;padding:12px 40px 12px 14px;color:#7f1414;box-shadow:0 14px 34px -14px rgba(120,10,10,.45);position:relative;animation:in .35s ease-out}
+.alert b{display:block;color:var(--red)}
+.alert span{display:block;font-size:.92rem}
+.alert .bn{font-size:.98rem}
+.alert button{position:absolute;right:8px;top:8px;width:28px;height:28px;border:0;background:transparent;color:var(--red);font-size:20px;line-height:1}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+
+/* the calculator: a small panel that can be dragged anywhere */
+.calc{position:fixed;top:calc(var(--bar) + 14px);right:18px;width:312px;background:#fff;border:1px solid #c7cfdd;border-radius:14px;box-shadow:0 24px 60px -20px rgba(5,32,87,.5);z-index:7;overflow:hidden;touch-action:none}
+.calc header{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 14px;background:var(--navy);color:#fff;cursor:move;font-weight:600;font-size:.92rem}
+.calc header button{border:0;background:transparent;color:#fff;width:32px;height:32px;font-size:20px}
+.screen{padding:10px 14px 6px;text-align:right;border-bottom:1px solid var(--line)}
+.screen .expr{min-height:22px;color:var(--soft);font-size:.9rem;word-break:break-all}
+.screen .val{font-size:1.6rem;font-weight:600;font-variant-numeric:tabular-nums;word-break:break-all;min-height:38px}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px}
+.keys button{height:42px;border-radius:8px;border:1px solid var(--line);background:var(--pale);font-weight:600;font-size:.95rem;touch-action:manipulation}
+.keys .n{background:#fff}
+.keys .op{background:#e7edf8;color:var(--navy)}
+.keys .eq{background:var(--blue);color:#fff;border-color:var(--blue)}
+.keys .ac{color:var(--red)}
+.keys .mode{font-size:.8rem}
+
+/* the end */
+.end{min-height:100%;display:grid;place-items:center;padding:28px 20px;text-align:center}
+.end .box{width:min(560px,100%)}
+.end .sign{width:64px;height:64px;margin:0 auto;display:block}
+.end h1{font-size:1.6rem;margin:12px 0 10px}
+.end p{margin:0 0 10px}
+.end .facts{display:flex;justify-content:center;gap:28px;margin:22px 0;padding:16px;border:1px solid var(--line);border-radius:12px}
+.end .facts b{display:block;font-size:1.5rem}
+.end .facts small{color:var(--soft)}
+
+/* phones and tablets held upright: one column, the scenario on top, then the question */
+@media (max-width:899px){
+  :host{--bar:104px;--foot:62px}
+  .xp{font-size:16px}
+  /* narrow screens: the name, the timer and the tools on one line; the registration number and region on a line of their own */
+  .top{padding:8px 12px;grid-template-columns:1fr auto auto;gap:6px 10px;align-content:center}
+  .top .who{display:contents}
+  .top .who b{font-size:1rem;grid-column:1;grid-row:1;align-self:center}
+  .top .who p{grid-column:1 / -1;grid-row:2;margin:0;font-size:.8rem;gap:4px 12px}
+  .top .who span{gap:6px}
+  .top .who code{font-size:.78rem;padding:5px 8px}
+  .top .timer{grid-column:2;grid-row:1}.top .tools{grid-column:3;grid-row:1}
+  .timer{font-size:1.06rem;padding:5px 12px;min-width:94px}
+  .tool{width:40px;height:40px}
+  .paper{display:block;overflow:auto}
+  .pane{overflow:visible;padding:22px 18px 18px}
+  .pane + .pane{border-left:0;border-top:2px dashed #b9c3d6;padding-bottom:36px}
+  .foot{padding:0 10px}
+  .foot .btn{padding:0 14px}
+  .alerts{right:12px;left:12px;width:auto;bottom:auto;top:calc(var(--bar) + 10px)}
+  .calc{left:50%;right:auto;transform:translateX(-50%);width:min(330px,calc(100% - 20px))}
+  .saved{display:none}
+}
+@media (prefers-reduced-motion:reduce){.timer.bump,.timer.beat,.alert{animation:none}}
+`;
+  const ICON = {
+    calc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg>',
+    pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 4.5 5 5L10 19H5v-5z"/><path d="M4 22h16" stroke="#ffe45c" stroke-width="3"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>',
+    sign: '<svg class="sign" viewBox="0 0 64 64"><path d="M32 6 60 56H4z" fill="#fff4f2" stroke="#c62828" stroke-width="4" stroke-linejoin="round"/><path d="M32 24v15" stroke="#c62828" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="47" r="3.2" fill="#c62828"/></svg>',
+  };
+  function seeded(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+    return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
+  function shuffled(n, rnd) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  let audio = null;
+  function sound(kind) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume();
+      const hit = (at, pitch, vol) => {
+        const t = audio.currentTime + at, out = audio.createGain(); out.gain.value = vol; out.connect(audio.destination);
+        [[1, 1], [2.76, .45], [5.4, .22], [8.9, .1]].forEach(([r, g]) => {          // the uneven overtones of struck glass
+          const o = audio.createOscillator(), e = audio.createGain(); o.type = 'sine'; o.frequency.value = pitch * r;
+          e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(g, t + 0.004); e.gain.exponentialRampToValueAtTime(0.0001, t + 0.9 / Math.sqrt(r));
+          o.connect(e).connect(out); o.start(t); o.stop(t + 1);
+        });
+        const len = Math.floor(audio.sampleRate * 0.03), buf = audio.createBuffer(1, len, audio.sampleRate), d = buf.getChannelData(0);   // a tiny crackle at the start
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+        const n = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain(); f.type = 'highpass'; f.frequency.value = 3500; g.gain.value = .35;
+        n.buffer = buf; n.connect(f).connect(g).connect(out); n.start(t);
+      };
+      if (kind === 'quarter') hit(0, 1320, .07);
+      else { hit(0, 1480, .075); hit(0.2, 1760, .07); }                               // five minutes: a little higher, and twice
+    } catch (e) { }
+  }
+  const RULES = [
+    { t: 'Turn on Do Not Disturb', e: 'Close every other app and turn on Do Not Disturb before you start. A phone call or another app takes you away from the exam, and that counts against you.',
+      b: 'শুরু করার আগে অন্য সব অ্যাপ বন্ধ করুন এবং ফোনে "ডু নট ডিস্টার্ব" চালু করুন। ফোন কল বা অন্য কোনো অ্যাপে গেলে আপনি পরীক্ষার পেজ ছেড়ে যান, আর সেটি আপনার বিপক্ষে যাবে।' },
+    { t: 'The clock never stops', e: 'The exam has a fixed start and end time. If you join within the first 10 minutes, the time you missed is added at the end; join later than that and your exam still ends at the fixed end time. Once you start, the timer runs until the end. It keeps running if you close the page, lose your internet connection or turn off your phone. Nothing pauses it.',
+      b: 'পরীক্ষার শুরু ও শেষের সময় নির্দিষ্ট। প্রথম ১০ মিনিটের মধ্যে যোগ দিলে হারানো সময়টুকু শেষে যোগ হবে; এর পরে যোগ দিলে পরীক্ষা নির্ধারিত সময়েই শেষ হবে। একবার শুরু করলে টাইমার শেষ পর্যন্ত চলবে। পেজ বন্ধ করলে, ইন্টারনেট চলে গেলে বা ফোন বন্ধ হলেও সময় চলতে থাকবে। কোনোভাবেই তা থামানো যাবে না।' },
+    { t: 'Do not leave the exam page', e: 'If you leave the exam page for more than 30 seconds (another app, another tab, a phone call, or closing the page), your exam ends at once and your answers are handed in. A shorter time away is recorded.',
+      b: '৩০ সেকেন্ডের বেশি পরীক্ষার পেজ ছেড়ে গেলে (অন্য অ্যাপ, অন্য ট্যাব, ফোন কল বা পেজ বন্ধ করা) আপনার পরীক্ষা সঙ্গে সঙ্গে শেষ হয়ে যাবে এবং উত্তরগুলো জমা হয়ে যাবে। এর চেয়ে কম সময়ের জন্য গেলে তা রেকর্ড করা হবে।' },
+    { t: 'Your answers save themselves', e: 'Every answer is saved the moment you pick it. You can go back and change any answer until time runs out. Pressing Submit hands in the whole paper and ends your exam.',
+      b: 'প্রতিটি উত্তর বাছাই করার সঙ্গে সঙ্গে সেভ হয়ে যায়। সময় শেষ হওয়ার আগ পর্যন্ত যেকোনো উত্তর বদলাতে পারবেন। "Submit" চাপলে পুরো উত্তরপত্র জমা হবে এবং পরীক্ষা শেষ হবে।' },
+    { t: 'Your own work only', e: 'Text cannot be copied. You have a scientific calculator and a yellow highlighter on screen. Help from anyone else, another device or an AI app is not allowed.',
+      b: 'লেখা কপি করা যাবে না। স্ক্রিনে একটি সায়েন্টিফিক ক্যালকুলেটর ও হলুদ হাইলাইটার আছে। অন্য কারো সাহায্য, অন্য ডিভাইস বা এআই অ্যাপ ব্যবহার করা নিষেধ।' },
+  ];
+  function buildCalc(box, close) {
+    let expr = '', ans = 0, deg = true, shown = '0', justDone = false;
+    const KEYS = [
+      ['sin', 'sin('], ['cos', 'cos('], ['tan', 'tan('], ['DEG', 'mode', 'mode'], ['AC', 'ac', 'ac'],
+      ['sin⁻¹', 'asin('], ['cos⁻¹', 'acos('], ['tan⁻¹', 'atan('], ['(', '('], [')', ')'],
+      ['ln', 'ln('], ['log', 'log('], ['√', '√('], ['x²', '^2'], ['xʸ', '^'],
+      ['π', 'π'], ['e', 'e'], ['n!', '!'], ['%', '%'], ['⌫', 'del', 'ac'],
+      ['7', '7', 'n'], ['8', '8', 'n'], ['9', '9', 'n'], ['÷', '÷', 'op'], ['×10ˣ', 'E'],
+      ['4', '4', 'n'], ['5', '5', 'n'], ['6', '6', 'n'], ['×', '×', 'op'], ['Ans', 'Ans'],
+      ['1', '1', 'n'], ['2', '2', 'n'], ['3', '3', 'n'], ['−', '−', 'op'], ['=', 'eq', 'eq'],
+      ['0', '0', 'n'], ['.', '.', 'n'], ['(−)', '−'], ['+', '+', 'op'], ['', ''],
+    ];
+    box.innerHTML = `<header id="cdrag"><span>Scientific calculator</span><button aria-label="Close calculator">×</button></header>
+      <div class="screen"><div class="expr" id="cexpr"></div><div class="val" id="cval">0</div></div>
+      <div class="keys">${KEYS.map(([l, v, c]) => l ? `<button class="${c || ''}" data-v="${esc(v)}">${l}</button>` : '<span></span>').join('')}</div>`;
+    const ex = $('#cexpr', box), val = $('#cval', box), modeBtn = box.querySelector('[data-v=mode]');
+    const show = () => { ex.textContent = expr; val.textContent = shown; modeBtn.textContent = deg ? 'DEG' : 'RAD'; };
+    box.querySelector('header button').onclick = close;
+    box.querySelector('.keys').addEventListener('click', e => {
+      const b = e.target.closest('[data-v]'); if (!b) return; const v = b.dataset.v;
+      if (v === 'mode') deg = !deg;
+      else if (v === 'ac') { expr = ''; shown = '0'; }
+      else if (v === 'del') { expr = expr.replace(/(asin\(|acos\(|atan\(|sin\(|cos\(|tan\(|log\(|ln\(|√\(|Ans|.)$/, ''); }
+      else if (v === 'eq') { try { const r = evaluate(expr, ans, deg); ans = r; shown = pretty(r); justDone = true; } catch (er) { shown = 'Error'; } show(); return; }
+      else { if (justDone && /^[0-9.πe(√a-z]/.test(v)) expr = ''; else if (justDone && /^[+−×÷^!%E]/.test(v)) expr = 'Ans'; expr += v; }
+      justDone = false;
+      try { if (expr) shown = pretty(evaluate(expr, ans, deg)); } catch (er) { }
+      show();
+    });
+    /* drag it by its title bar */
+    const head = $('#cdrag', box); let sx, sy, bx, by;
+    head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; const r = box.getBoundingClientRect(); sx = e.clientX; sy = e.clientY; bx = r.left; by = r.top; head.setPointerCapture(e.pointerId); box.style.transform = 'none'; box.style.right = 'auto'; box.style.left = bx + 'px'; box.style.top = by + 'px'; });
+    head.addEventListener('pointermove', e => { if (sx == null) return; const x = Math.min(innerWidth - 60, Math.max(-box.offsetWidth + 60, bx + e.clientX - sx)), y = Math.min(innerHeight - 50, Math.max(0, by + e.clientY - sy)); box.style.left = x + 'px'; box.style.top = y + 'px'; });
+    head.addEventListener('pointerup', () => { sx = null; });
+    show();
+  }
+  function pretty(x) { if (!isFinite(x)) throw new Error('bad'); if (Math.abs(x) < 1e-12) return '0'; const a = Math.abs(x); if (a >= 1e12 || a < 1e-6) return x.toExponential(8).replace(/\.?0+e/, 'e'); return String(+x.toPrecision(12)); }
+  function evaluate(src, ans, deg) {
+    const toks = []; let i = 0; const s = src.replace(/\s/g, '');
+    while (i < s.length) {
+      const r = s.slice(i), m = r.match(/^(\d+\.?\d*|\.\d+)/);
+      if (m) { toks.push({ t: 'n', v: parseFloat(m[0]) }); i += m[0].length; continue; }
+      const f = r.match(/^(asin|acos|atan|sin|cos|tan|log|ln|√)\(/); if (f) { toks.push({ t: 'f', v: f[1] }); toks.push({ t: '(' }); i += f[0].length; continue; }
+      if (r.startsWith('Ans')) { toks.push({ t: 'n', v: ans }); i += 3; continue; }
+      const c = s[i]; i++;
+      if (c === 'π') toks.push({ t: 'n', v: Math.PI }); else if (c === 'e') toks.push({ t: 'n', v: Math.E });
+      else if ('+−×÷^E'.includes(c)) toks.push({ t: 'o', v: c }); else if (c === '!' || c === '%') toks.push({ t: 'p', v: c });
+      else if (c === '(' || c === ')') toks.push({ t: c }); else throw new Error('bad');
+    }
+    let p = 0; const peek = () => toks[p], next = () => toks[p++];
+    const rad = x => deg ? x * Math.PI / 180 : x, back = x => deg ? x * 180 / Math.PI : x;
+    const fact = x => { if (x < 0 || x !== Math.floor(x) || x > 170) throw new Error('bad'); let r = 1; for (let k = 2; k <= x; k++) r *= k; return r; };
+    const F = { sin: x => Math.sin(rad(x)), cos: x => Math.cos(rad(x)), tan: x => { const r = Math.tan(rad(x)); if (Math.abs(r) > 1e15) throw new Error('bad'); return r; }, asin: x => back(Math.asin(x)), acos: x => back(Math.acos(x)), atan: x => back(Math.atan(x)), log: x => Math.log10(x), ln: x => Math.log(x), '√': x => Math.sqrt(x) };
+    function primary() {
+      const k = next(); if (!k) throw new Error('bad');
+      let v;
+      if (k.t === 'n') v = k.v;
+      else if (k.t === '(') { v = add(); if (peek() && peek().t === ')') next(); }      // a bracket left open closes itself at the end
+      else if (k.t === 'f') { next(); v = add(); if (peek() && peek().t === ')') next(); v = F[k.v](v); }
+      else if (k.t === 'o' && k.v === '−') v = -power();
+      else throw new Error('bad');
+      while (peek() && peek().t === 'p') { const q = next().v; v = q === '!' ? fact(v) : v / 100; }
+      if (peek() && (peek().t === 'n' || peek().t === '(' || peek().t === 'f')) v *= power();   // 2π, 3(4), 2sin(30)
+      return v;
+    }
+    function power() { let b = primary(); if (peek() && peek().t === 'o' && (peek().v === '^' || peek().v === 'E')) { const o = next().v, x = power(); b = o === '^' ? Math.pow(b, x) : b * Math.pow(10, x); } return b; }
+    function mul() { let v = power(); while (peek() && peek().t === 'o' && '×÷'.includes(peek().v)) { const o = next().v, x = power(); if (o === '÷' && x === 0) throw new Error('bad'); v = o === '×' ? v * x : v / x; } return v; }
+    function add() { let v = mul(); while (peek() && peek().t === 'o' && '+−'.includes(peek().v)) { const o = next().v, x = mul(); v = o === '+' ? v + x : v - x; } return v; }
+    const r = add(); if (p < toks.length) throw new Error('bad'); if (!isFinite(r)) throw new Error('bad'); return r;
+  }
+  /* ---------- putting it on the page: a root of its own, so the site's styles and the exam's never touch ---------- */
+  function mount(host) {
+    const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
+    root.innerHTML = `<style>${CSS}</style><div class="xp"><div id="app"></div></div>`;
+    return root;
+  }
+  function paperFor(seed, paper) {
+    const rnd = seeded(String(seed));
+    return shuffled(paper.length, rnd).map(qi => { const order = shuffled(paper[qi].o.length, rnd); return { qi, order: paper[qi].fixed ? paper[qi].o.map((_, k) => k) : order }; });
+  }
+  /* nothing can be selected or copied while the exam is on the screen */
+  function lock() {
+    const stop = e => { if (e.type === 'copy' || e.type === 'cut') { try { e.clipboardData.setData('text/plain', ''); } catch (er) { } } e.preventDefault(); };
+    const sel = () => { const s = window.getSelection(); if (s && !s.isCollapsed) s.removeAllRanges(); };
+    const key = e => { if ((e.ctrlKey || e.metaKey) && /^[acxpsu]$/i.test(e.key)) e.preventDefault(); if (e.key === 'PrintScreen') e.preventDefault(); };
+    const types = ['copy', 'cut', 'paste', 'contextmenu', 'dragstart', 'selectstart']; types.forEach(t => document.addEventListener(t, stop, true));
+    document.addEventListener('selectionchange', sel); document.addEventListener('keydown', key, true);
+    return () => { types.forEach(t => document.removeEventListener(t, stop, true)); document.removeEventListener('selectionchange', sel); document.removeEventListener('keydown', key, true); };
+  }
+
+  /* the warnings before the exam, one at a time; the last one has the tick and the Start button.
+     o: { note() -> a line about when the exam would end, start() -> starts the exam (may be async), back() } */
+  function warnings(host, o) {
+    const root = mount(host), app = root.getElementById('app'), $ = s => root.querySelector(s); let nt = 0;
+    const show = i => {
+      clearInterval(nt); const last = i === RULES.length - 1, r = RULES[i];
+      app.innerHTML = `<main class="rules"><section class="rule">${ICON.sign}<p class="step">Warning ${i + 1} of ${RULES.length}</p>
+        <h1>${esc(r.t)}</h1><p>${esc(r.e)}</p><hr><p class="bn" lang="bn">${esc(r.b)}</p>
+        ${last ? `<label class="agree"><input type="checkbox" id="ok"><span>I have read every rule and I will follow them.<br><span class="bn" lang="bn">আমি সব নিয়ম পড়েছি এবং মেনে চলব।</span></span></label><p id="endnote" style="margin:16px 0 0;color:var(--soft);font-size:.95rem"></p>` : ''}
+        <button class="btn" id="go"${last ? ' disabled' : ''}>${last ? 'Start the exam' : 'Next'}</button>
+        ${i === 0 && o.back ? '<p style="margin:14px 0 0"><button class="btn line" id="notnow">Not now</button></p>' : ''}</section></main>`;
+      const go = $('#go'), nn = $('#notnow'); if (nn) nn.onclick = o.back;
+      if (last) { const ok = $('#ok'); ok.onchange = () => { go.disabled = !ok.checked; }; const note = () => { const el = $('#endnote'); if (el) el.textContent = o.note ? o.note() : ''; }; nt = setInterval(note, 5000); note(); }
+      go.onclick = async () => { if (!last) return show(i + 1); go.disabled = true; clearInterval(nt); sound('none'); try { await o.start(); } catch (e) { go.disabled = false; window.alert(e && e.message ? e.message : 'The exam could not be started. Try again.'); } };
+    };
+    show(0);
+    return () => clearInterval(nt);
+  }
+  function message(host, title, en, bn) {
+    const root = mount(host); root.getElementById('app').innerHTML = `<main class="end"><section class="box">${ICON.sign}<h1>${esc(title)}</h1><p>${esc(en)}</p><p class="bn" lang="bn">${esc(bn)}</p></section></main>`;
+  }
+
+  /* the exam itself.
+     o: { key, seed, title, regNo, region, paper: [{ s, q, o: [4], fixed, bn }], answers: [by question], startedAt, endsAt (ms), offset (server clock minus this clock, ms),
+          answer(qi, oi), beat(payload) -> Promise<{ ended, blocked, secs, now }>, submit() -> Promise, done(reason) }
+     returns { saveState(good), stop() } */
+  function run(host, o) {
+    const root = mount(host), app = root.getElementById('app'), wrap = root.querySelector('.xp'), $ = (s, r = root) => r.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
+    const KEY = 'bgeo-exam-ui-' + o.key, ui = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+    ui.hl = ui.hl || {}; ui.alerted = ui.alerted || {}; ui.cur = ui.cur || 0;
+    const keepUi = () => { try { localStorage.setItem(KEY, JSON.stringify(ui)); } catch (e) { } };
+    const items = paperFor(o.seed, o.paper), n = items.length; if (ui.cur >= n) ui.cur = 0;
+    let offset = o.offset || 0, over = false, hlOn = false, hiddenAt = null, iv = 0, bt = 0, beating = false, ending = false, lastSec = -1, retryAt = 0; const offs = [lock()];
+    const now = () => Date.now() + offset, on = (t, type, fn, opt) => { t.addEventListener(type, fn, opt); offs.push(() => t.removeEventListener(type, fn, opt)); };
+    app.innerHTML = `<div class="exam">
+      <header class="top"><div class="who"><b>${esc(o.title)}</b><p><span>Registration Number: <code>${esc(o.regNo)}</code></span><span>Region: <code>${esc(o.region)}</code></span></p></div>
+        <div class="timer" id="timer" role="timer" aria-label="Time left">--:--</div>
+        <div class="tools"><button class="tool" id="hlb" aria-pressed="false" title="Highlighter" aria-label="Highlighter">${ICON.pen}</button><button class="tool" id="calcb" aria-pressed="false" title="Calculator" aria-label="Calculator">${ICON.calc}</button></div>
+        <span class="saved" id="saved" aria-live="polite"></span></header>
+      <div class="paper" id="paper">
+        <section class="pane"><p class="label">SCENARIO</p><p class="penhint">Highlighter on: tap or drag across words. Tap a yellow word to clear it.</p><div class="scen hl" id="scen" data-k="s"></div></section>
+        <section class="pane"><span class="qno" id="qno"></span><p class="q hl" id="q" data-k="q"></p><div class="opts" id="opts" role="radiogroup" aria-labelledby="q"></div></section>
+      </div>
+      <footer class="foot"><button class="btn back" id="back">Back</button>
+        <button class="qbtn" id="qbtn" aria-expanded="false"><span id="qcount"></span>${ICON.up}</button>
+        <button class="btn next" id="next">Next</button></footer>
+    </div>
+    <div class="nav" id="nav" hidden><h2>Your questions</h2><p id="navinfo"></p><div class="grid" id="grid"></div><button class="btn" id="submit">Submit the whole paper</button></div>
+    <div class="alerts" id="alerts" aria-live="assertive"></div>
+    <div class="calc" id="calc" hidden></div>`;
+    const timer = $('#timer'), paper = $('#paper'), nav = $('#nav'), alerts = $('#alerts');
+
+    /* the red box */
+    const note = (title, en, bn, stay, id) => {
+      if (id && $('#' + id)) return; const el = document.createElement('div'); el.className = 'alert'; el.setAttribute('role', 'alert'); if (id) el.id = id;
+      el.innerHTML = `<b>${esc(title)}</b><span>${esc(en)}</span>${bn ? `<span class="bn" lang="bn">${esc(bn)}</span>` : ''}${id ? '' : '<button aria-label="Close">×</button>'}`;
+      const x = $('button', el); if (x) x.onclick = () => el.remove(); alerts.prepend(el); if (!stay) setTimeout(() => el.remove(), 12000);
+    };
+
+    const words = (text, lit) => { const set = new Set(Array.isArray(lit) ? lit : []); let i = 0;
+      return String(text).split(/(\s+)/).map(t => /^\s+$/.test(t) || !t ? esc(t) : `<span class="w${set.has(i) ? ' on' : ''}" data-i="${i++}">${esc(t)}</span>`).join(''); };
+    const draw = () => {
+      const it = items[ui.cur], P = o.paper[it.qi], k = 'q' + it.qi, bn = P.bn || /[ঀ-৿]/.test(P.s + P.q);
+      $('#scen').innerHTML = words(P.s || '', ui.hl[k + 's']); $('#q').innerHTML = words(P.q, ui.hl[k + 'q']);
+      $('#scen').classList.toggle('bn', bn); $('#q').classList.toggle('bn', bn);
+      $('#scen').closest('.pane').classList.toggle('bare', !P.s);
+      $('#qno').textContent = ui.cur + 1;
+      $('#opts').innerHTML = it.order.map((oi, place) => `<button class="opt${bn ? ' bn' : ''}" role="radio" aria-checked="${o.answers[it.qi] === oi}" data-o="${oi}"><span class="k">${'ABCD'[place]}</span><span>${esc(P.o[oi])}</span></button>`).join('');
+      $('#qcount').textContent = `Question ${ui.cur + 1} of ${n}`; $('#back').disabled = ui.cur === 0;
+      const nx = $('#next'), last = ui.cur === n - 1; nx.innerHTML = last ? '<span class="lg">Review and submit</span><span class="sm">Review</span>' : 'Next'; nx.classList.toggle('submit', last);
+      $$('.pane').forEach(p => { p.scrollTop = 0; }); paper.scrollTop = 0; drawNav();
+    };
+    const drawNav = () => { const done = items.filter(it => o.answers[it.qi] != null).length;
+      $('#navinfo').textContent = `${done} of ${n} answered. Tap a number to go to that question.`;
+      $('#grid').innerHTML = items.map((it, i) => `<button class="${o.answers[it.qi] != null ? 'done' : ''}${i === ui.cur ? ' now' : ''}" data-go="${i}" aria-label="Question ${i + 1}${o.answers[it.qi] != null ? ', answered' : ''}">${i + 1}</button>`).join(''); };
+    const showNav = open => { nav.hidden = !open; $('#qbtn').setAttribute('aria-expanded', open); };
+    const saved = () => { const s = $('#saved'); s.textContent = 'Answer saved'; clearTimeout(saved.t); saved.t = setTimeout(() => { s.textContent = ''; }, 1600); };
+
+    $('#opts').onclick = e => { const b = e.target.closest('[data-o]'); if (!b || over) return; o.answers[items[ui.cur].qi] = +b.dataset.o; o.answer(items[ui.cur].qi, +b.dataset.o); saved(); draw(); };
+    $('#back').onclick = () => { if (ui.cur > 0) { ui.cur--; keepUi(); draw(); } };
+    $('#next').onclick = () => { if (ui.cur < n - 1) { ui.cur++; keepUi(); draw(); } else showNav(true); };
+    $('#qbtn').onclick = () => showNav(nav.hidden);
+    $('#grid').onclick = e => { const b = e.target.closest('[data-go]'); if (!b) return; ui.cur = +b.dataset.go; keepUi(); showNav(false); draw(); };
+    on(document, 'pointerdown', e => { const t = e.composedPath()[0]; if (!nav.hidden && t.closest && !t.closest('#nav') && !t.closest('#qbtn') && !t.closest('#next')) showNav(false); });
+    $('#submit').onclick = () => {
+      const done = items.filter(it => o.answers[it.qi] != null).length, left = n - done;
+      const msg = (left ? `You have answered ${done} of ${n} questions. ${left} ${left === 1 ? 'is' : 'are'} still empty.` : `You have answered all ${n} questions.`) + '\n\nSubmit the whole paper now? Your exam ends and you cannot change any answer afterwards.';
+      if (window.confirm(msg)) finish('submitted');
+    };
+
+    /* the highlighter pen */
+    const keepHl = box => { const it = items[ui.cur]; ui.hl['q' + it.qi + box.dataset.k] = [...box.querySelectorAll('.w.on')].map(w => +w.dataset.i); keepUi(); };
+    let drag = null;
+    const paint = w => { if (!drag || !w || w.closest('.hl') !== drag.box) return; const to = +w.dataset.i, lo = Math.min(drag.from, to), hi = Math.max(drag.from, to);
+      drag.box.querySelectorAll('.w').forEach((x, i) => x.classList.toggle('on', i >= lo && i <= hi ? drag.paint : drag.was[i])); };
+    paper.addEventListener('pointerdown', e => { if (!hlOn) return; const w = e.target.closest('.hl .w'); if (!w) return; e.preventDefault();
+      drag = { box: w.closest('.hl'), from: +w.dataset.i, paint: !w.classList.contains('on'), was: [...w.closest('.hl').querySelectorAll('.w')].map(x => x.classList.contains('on')) }; paint(w); });
+    on(window, 'pointermove', e => { if (drag) { const el = root.elementFromPoint(e.clientX, e.clientY); paint(el && el.closest && el.closest('.w')); } });
+    const drop = () => { if (drag) { keepHl(drag.box); drag = null; } }; on(window, 'pointerup', drop); on(window, 'pointercancel', drop);
+    $('#hlb').onclick = () => { hlOn = !hlOn; $('#hlb').setAttribute('aria-pressed', hlOn); wrap.classList.toggle('pen', hlOn); };
+    $('#calcb').onclick = () => { const c = $('#calc'), open = c.hidden; c.hidden = !open; $('#calcb').setAttribute('aria-pressed', open); if (open && !c.innerHTML) buildCalc(c, () => { c.hidden = true; $('#calcb').setAttribute('aria-pressed', false); }); };
+
+    /* the end: the screen is cleared and the site shows what happened */
+    const stop = reason => { if (over) return; over = true; clearInterval(iv); clearInterval(bt); offs.forEach(f => f()); try { localStorage.removeItem(KEY); } catch (e) { } o.done(reason); };
+    async function finish(why) {
+      if (over || ending) return; ending = true;
+      try { await o.submit(); stop(why); }
+      catch (e) { ending = false; if (why === 'submitted') window.alert((e && e.message ? e.message + ' ' : '') + 'Your answers are kept. Check your internet connection and submit again.'); }
+    }
+    /* reporting in: every few seconds, and whenever the page goes out of view or comes back */
+    const report = async payload => {
+      let r = null; try { r = await o.beat(payload || {}); } catch (e) { return null; }
+      if (!r || over) return r;
+      if (r.now) offset = new Date(r.now).getTime() - Date.now();
+      if (r.blocked) { over = true; clearInterval(iv); clearInterval(bt); offs.forEach(f => f()); message(host, 'Your exam is open on another device', 'You can take the exam on one device only. Go back to the device where you started it.', 'পরীক্ষা শুধু একটি ডিভাইসে দেওয়া যাবে। যে ডিভাইসে শুরু করেছিলেন, সেখানে ফিরে যান।'); }
+      else if (r.ended) stop(r.ended);
+      return r;
+    };
+    const onVis = async () => {
+      if (over) return;
+      if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); report({ hidden: true }); return; }
+      if (!hiddenAt) return; const secs = Math.round((Date.now() - hiddenAt) / 1000); hiddenAt = null; tick(); if (secs < 1) { report({}); return; }
+      const r = await report({ away: secs }); if (over) return;
+      if (!r && secs > AWAY_LIMIT) { for (let k = 0; k < 6 && !over; k++) { await new Promise(res => setTimeout(res, 2500)); const again = await report({ away: secs }); if (again) break; } }   // no connection at that moment: keep telling the server
+      if (!over) note('You left the exam page', `You were away for ${secs} seconds. This has been recorded. Leaving for more than ${AWAY_LIMIT} seconds ends your exam.`, `আপনি ${bnDigits(secs)} সেকেন্ড পরীক্ষার পেজের বাইরে ছিলেন। এটি রেকর্ড করা হয়েছে। ${bnDigits(AWAY_LIMIT)} সেকেন্ডের বেশি বাইরে থাকলে পরীক্ষা শেষ হয়ে যাবে।`, true);
+    };
+    on(document, 'visibilitychange', onVis);
+
+    /* the clock */
+    const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+    const total = o.endsAt - o.startedAt, quarter = total / 4, FIVE = 5 * 60000;
+    const bump = cls => { timer.classList.remove('bump', 'beat'); void timer.offsetWidth; timer.classList.add(cls); };
+    function tick() {
+      if (over) return; const left = o.endsAt - now(); timer.textContent = fmt(left);
+      if (left <= 0) { if (!ending && Date.now() >= retryAt) { retryAt = Date.now() + 2500; report({}); } return; }   // time is up: the server hands the paper in, and says so
+      const alertAt = (key, at, kind) => { if (ui.alerted[key] || left > at || left < at - 20000) return; ui.alerted[key] = true; keepUi(); const mins = Math.round(at / 60000); bump('bump'); sound(kind);
+        note(`${mins} minutes left`, `You have ${mins} minutes left. Check your answers before time runs out.`, `আর ${bnDigits(mins)} মিনিট বাকি। সময় শেষ হওয়ার আগে উত্তরগুলো দেখে নিন।`); };
+      if (Math.abs(quarter - FIVE) > 30000) alertAt('quarter', quarter, 'quarter'); alertAt('five', FIVE, 'five');
+      const sec = Math.ceil(left / 1000); if (sec !== lastSec && sec <= 60) bump('beat'); lastSec = sec;
+    }
+    draw(); iv = setInterval(tick, 250); tick();
+    bt = setInterval(() => { if (document.visibilityState === 'visible' && !hiddenAt && !beating) { beating = true; report({}).finally(() => { beating = false; }); } }, 5000);
+    return { stop: () => { over = true; clearInterval(iv); clearInterval(bt); offs.forEach(f => f()); },
+      saveState(good) { const el = $('#notsaved'); if (good) { if (el) el.remove(); } else note('Not saved yet', 'Your last answers have not reached the server. Check your internet connection. The site keeps trying.', 'আপনার শেষ উত্তরগুলো এখনো সার্ভারে পৌঁছায়নি। ইন্টারনেট সংযোগ দেখুন।', true, 'notsaved'); } };
+  }
+  return { warnings, run, message, paperFor };
+})();
 
 /* ---------- admin portal: its own screen, only for admin accounts ---------- */
 const ADMIN_TABS = [
@@ -6180,7 +6655,7 @@ ADMIN['admin-access'] = main => {
 };
 
 /* ---------- a list anyone can add to, edit and delete from ---------- */
-function crudPanel({ table, title, hint, addLabel, fields, row, sort, defaults, extra }) {
+function crudPanel({ table, title, hint, addLabel, fields, row, sort, defaults, extra, check }) {
   const el = document.createElement('section'); el.className = 'panel';
   const draw = () => {
     const rows = Store.all(table).slice(); if (sort) rows.sort(sort);
@@ -6189,12 +6664,12 @@ function crudPanel({ table, title, hint, addLabel, fields, row, sort, defaults, 
   };
   el.addEventListener('click', async e => {
     if (e.target.closest('[data-add]')) { await addWith(); return; }
-    const ed = e.target.closest('[data-edit]'); if (ed) { const r = Store.get(table, ed.dataset.edit), v = await formDialog({ title: 'Edit', fields, values: r, submit: 'Save changes' }); if (v) await busy(null, async () => { await Store.patch(table, r.id, v); toast('Changes saved', 'good'); draw(); }); return; }
+    const ed = e.target.closest('[data-edit]'); if (ed) { const r = Store.get(table, ed.dataset.edit), v = await formDialog({ title: 'Edit', fields, values: r, submit: 'Save changes', check }); if (v) await busy(null, async () => { await Store.patch(table, r.id, v); toast('Changes saved', 'good'); draw(); }); return; }
     const dl = e.target.closest('[data-del]'); if (dl && await confirmDialog('Delete this for good?', 'Delete', true)) busy(null, async () => { await Store.del(table, dl.dataset.del); toast('Deleted'); draw(); });
   });
   /* open the Add form, optionally with some boxes already filled in */
   async function addWith(pre) {
-    const base = { ...(defaults ? defaults() : {}), ...(pre || {}) }, v = await formDialog({ title: addLabel, fields, values: base, submit: 'Add' });
+    const base = { ...(defaults ? defaults() : {}), ...(pre || {}) }, v = await formDialog({ title: addLabel, fields, values: base, submit: 'Add', check });
     if (v) await busy(null, async () => { await Store.add(table, { ...base, ...v }); toast('Added', 'good'); draw(); });
   }
   draw(); el.redraw = draw; el.addWith = addWith; return el;
@@ -6210,8 +6685,8 @@ const NOTICE_TEMPLATES = [
     fields: [{ key: 'round', label: 'Which round', type: 'select', options: ROUNDS.slice(0, 2) }, { key: 'region', label: 'Region (leave empty if it is for everyone)' }, { key: 'date', label: 'Date', placeholder: 'For example: Saturday, 19 December 2026', required: true }, { key: 'time', label: 'Reporting time', placeholder: 'For example: 9:00 am', required: true }, { key: 'venue', label: 'Venue', required: true }, { key: 'bring', label: 'What to bring', placeholder: 'For example: registration card, school ID, pen' }],
     make: v => [`${v.round}${v.region ? ', ' + v.region : ''}: date and venue`, `The ${v.round}${v.region ? ' for ' + v.region : ''} will be held on ${v.date}.\n\nVenue: ${v.venue}\nReporting time: ${v.time}${v.bring ? '\nBring with you: ' + v.bring : ''}\n\nPlease arrive on time.`], tagFrom: 'round' },
   { name: 'E-Regional exam announced', tag: 'E-Regional',
-    fields: [{ key: 'exam', label: 'Name of the exam', required: true }, { key: 'opens', label: 'When it opens', placeholder: 'For example: Friday, 4 December, 6:00 pm', required: true }, { key: 'closes', label: 'When it closes', placeholder: 'For example: the same day, 8:00 pm', required: true }, { key: 'mins', label: 'Time allowed, in minutes', type: 'number', min: 1, required: true }],
-    make: v => [`Online exam: ${v.exam}`, `${v.exam} will be held on this website.\n\nOpens: ${v.opens}\nCloses: ${v.closes}\nTime allowed: ${v.mins} minutes\n\nLog in and open the exam portal (E-Regional exam, under Resources) to take it. The timer starts when you press Start and cannot be paused.`] },
+    fields: [{ key: 'exam', label: 'Name of the exam', required: true }, { key: 'opens', label: 'When it opens', placeholder: 'For example: Friday, 4 December, 6:00 pm', required: true }, { key: 'closes', label: 'When it closes', placeholder: 'For example: the same day, 8:00 pm', required: true }],
+    make: v => [`Online exam: ${v.exam}`, `${v.exam} will be held on this website.\n\nStarts: ${v.opens}\nEnds: ${v.closes}\n\nLog in and open the exam portal (E-Regional exam, under Resources) a few minutes before the start. If you join within the first 10 minutes, the time you missed is added at the end; after that your exam ends at the closing time. The clock cannot be paused, and leaving the exam page for more than 30 seconds ends your exam, so turn on Do Not Disturb first.`] },
   { name: 'Results are out', tag: 'Results',
     fields: [{ key: 'round', label: 'Which round', type: 'select', options: ROUNDS.slice(0, 2).concat('E-Regional round') }, { key: 'next', label: 'What happens next (optional)', type: 'textarea', rows: 3 }],
     make: v => [`Results: ${v.round}`, `The results of the ${v.round} are now on the Results page. Search for your name there.${v.next ? '\n\n' + v.next : ''}`] },
@@ -6365,38 +6840,42 @@ ADMIN['admin-dates'] = main => main.appendChild(crudPanel({
 function parseQuestions(text) {
   const out = [], errors = [];
   String(text).replace(/\r/g, '').split(/\n\s*\n/).map(b => b.trim()).filter(Boolean).forEach((block, bi) => {
-    const qLines = [], options = []; let answer = -1;
+    const qLines = [], sLines = [], options = []; let answer = -1, fixed = false, inS = false;
     block.split('\n').map(l => l.trim()).filter(Boolean).forEach(line => {
       const ans = line.match(/^(?:answer|ans|correct)\s*[:\-]?\s*\(?([A-Da-d])\)?\.?$/i);
       if (ans) { answer = 'ABCD'.indexOf(ans[1].toUpperCase()); return; }
+      if (/^keep\s+(the\s+)?(options?\s+)?(in\s+)?(this\s+)?order\.?$/i.test(line)) { fixed = true; return; }
+      const sc = line.match(/^(?:scenario|stem|উদ্দীপক)\s*[:\-]\s*(.*)$/i); if (sc) { inS = true; if (sc[1]) sLines.push(sc[1]); return; }
+      const qs = line.match(/^(?:question|প্রশ্ন)\s*[:\-]\s*(.+)$/i); if (qs) { inS = false; qLines.push(qs[1]); return; }
       const opt = line.match(/^(\*)?\s*\(?([A-Da-d])[\).:\-]\s*(\*)?\s*(.+?)\s*(\*)?$/);
       if (opt) { if (opt[1] || opt[3] || opt[5]) answer = options.length; options.push(opt[4]); return; }
-      if (!options.length) qLines.push(line.replace(/^(?:Q\s*)?\d+\s*[\).:\-]\s*/i, ''));
+      if (!options.length) (inS ? sLines : qLines).push(line.replace(/^(?:Q\s*)?\d+\s*[\).:\-]\s*/i, ''));
     });
     const q = qLines.join(' '), n = bi + 1;
     if (!q) errors.push(`Question ${n}: the question text is missing.`);
     else if (options.length !== 4) errors.push(`Question ${n}: found ${options.length} options, it needs exactly 4 (A to D).`);
     else if (answer < 0 || answer > 3) errors.push(`Question ${n}: put a star (*) in front of the correct option.`);
-    else out.push({ id: uid('q'), q, options, answer });
+    else out.push({ id: uid('q'), s: sLines.join(' '), q, options, answer, fixed });
   });
   return { questions: out, errors };
 }
 function questionsDialog(ex, after) {
-  const qFields = [{ key: 'q', label: 'Question', type: 'textarea', rows: 3, required: true }, ...'ABCD'.split('').map((L, i) => ({ key: 'o' + i, label: 'Option ' + L, required: true })),
-    { key: 'answer', label: 'Correct option', type: 'select', options: 'ABCD'.split('').map((L, i) => [i, 'Option ' + L]) }];
+  const qFields = [{ key: 's', label: 'Scenario (উদ্দীপক), if the question has one', type: 'textarea', rows: 4 }, { key: 'q', label: 'Question', type: 'textarea', rows: 2, required: true }, ...'ABCD'.split('').map((L, i) => ({ key: 'o' + i, label: 'Option ' + L, required: true })),
+    { key: 'answer', label: 'Correct option', type: 'select', options: 'ABCD'.split('').map((L, i) => [i, 'Option ' + L]) },
+    { key: 'fixed', label: 'Keep the options in this order (for "All of the above", "Both A and B")', type: 'checkbox' }];
   const d = openDialog({ title: 'Questions', html: `<p class="muted">${esc(ex.title)}</p><div id="q-list"></div><div class="dlg-actions"><button type="button" class="btn btn-quiet btn-sm" data-close>Done</button><button type="button" class="btn btn-quiet btn-sm" id="q-paste">Paste many questions</button><button type="button" class="btn btn-ocean btn-sm" id="q-add">${icon('plus', 18)} Add a question</button></div>` });
   const list = $('#q-list', d), saveQs = () => busy(null, async () => { await Store.patch('exams', ex.id, { questions: ex.questions }); after(); });
-  const draw = () => { list.innerHTML = ex.questions.map((q, i) => `<div class="rowi"><div class="grow"><h3>${i + 1}. ${esc(q.q)}</h3><p>Correct: ${'ABCD'[q.answer]}. ${esc(q.options[q.answer])}</p></div><div class="acts"><button type="button" class="mini" data-qe="${i}" aria-label="Edit question ${i + 1}">${icon('edit', 18)}</button><button type="button" class="mini del" data-qd="${i}" aria-label="Delete question ${i + 1}">${icon('trash', 18)}</button></div></div>`).join('') || '<p class="empty">No questions yet.</p>'; };
+  const draw = () => { list.innerHTML = ex.questions.map((q, i) => `<div class="rowi"><div class="grow"><h3>${i + 1}. ${esc(q.q)}</h3><p>Correct: ${'ABCD'[q.answer]}. ${esc(q.options[q.answer])}${q.s ? ' · has a scenario' : ''}${q.fixed ? ' · options keep their order' : ''}</p></div><div class="acts"><button type="button" class="mini" data-qe="${i}" aria-label="Edit question ${i + 1}">${icon('edit', 18)}</button><button type="button" class="mini del" data-qd="${i}" aria-label="Delete question ${i + 1}">${icon('trash', 18)}</button></div></div>`).join('') || '<p class="empty">No questions yet.</p>'; };
   const edit = async i => {
-    const q = i == null ? null : ex.questions[i], values = q ? { q: q.q, o0: q.options[0], o1: q.options[1], o2: q.options[2], o3: q.options[3], answer: q.answer } : { answer: 0 };
+    const q = i == null ? null : ex.questions[i], values = q ? { s: q.s || '', q: q.q, o0: q.options[0], o1: q.options[1], o2: q.options[2], o3: q.options[3], answer: q.answer, fixed: !!q.fixed } : { answer: 0 };
     const v = await formDialog({ title: q ? 'Edit question' : 'Add a question', fields: qFields, values, submit: q ? 'Save changes' : 'Add' }); if (!v) return;
-    const nq = { id: q ? q.id : uid('q'), q: v.q, options: [v.o0, v.o1, v.o2, v.o3], answer: +v.answer };
+    const nq = { id: q ? q.id : uid('q'), s: (v.s || '').trim(), q: v.q, options: [v.o0, v.o1, v.o2, v.o3], answer: +v.answer, fixed: !!v.fixed };
     if (q) ex.questions[i] = nq; else ex.questions.push(nq); saveQs(); draw();
   };
   $('#q-add', d).onclick = () => edit(null);
   $('#q-paste', d).onclick = () => {
-    const pd = openDialog({ title: 'Paste many questions', html: `<form class="form" novalidate><p class="muted">Write each question like this, with an empty line between questions and a star in front of the correct option.</p>
-      <pre class="eg">Which is the largest ocean?\nA) Atlantic\nB) Indian\nC) Arctic\n*D) Pacific\n\nWhich layer of the Earth is liquid?\nA) Crust\nB) Mantle\n*C) Outer core\nD) Inner core</pre>
+    const pd = openDialog({ title: 'Paste many questions', html: `<form class="form" novalidate><p class="muted">Write each question like this, with an empty line between questions and a star in front of the correct option. A scenario goes first, on a line that starts with Scenario: and then the question on a line that starts with Question: . Add a line saying Keep order when the options must not be shuffled.</p>
+      <pre class="eg">Which is the largest ocean?\nA) Atlantic\nB) Indian\nC) Arctic\n*D) Pacific\n\nWhich layer of the Earth is liquid?\nA) Crust\nB) Mantle\n*C) Outer core\nD) Inner core\n\nScenario: A river slows down as it reaches the sea and drops the mud it carries.\nQuestion: Which landform does this build?\nA) Canyon\n*B) Delta\nC) Both A and B\nD) None of these\nKeep order</pre>
       <div class="field"><label for="qp-text">Your questions</label><textarea id="qp-text" rows="10" required></textarea></div><p class="err" role="alert" hidden></p>
       <div class="dlg-actions"><button type="button" class="btn btn-quiet btn-sm" data-close>Cancel</button><button type="submit" class="btn btn-ocean btn-sm">Add these questions</button></div></form>` });
     $('form', pd).addEventListener('submit', e => {
@@ -6411,20 +6890,78 @@ function questionsDialog(ex, after) {
   });
   draw();
 }
+/* how an exam ended, in words */
+const ENDED = { submitted: 'Submitted', time: 'Time ran out', away: 'Ended: away over 30 s', removed: 'Ended by an admin' };
+const examLen = ex => Math.max(1, Math.round((new Date(ex.closesAt) - new Date(ex.opensAt)) / 60000));
+/* The live monitor: every student in the exam, read fresh from the database every few seconds. Main and second-level admins
+   can end one student's exam (their answers are handed in at once); only a main admin can let a student back in. */
+function monitorDialog(ex) {
+  const full = isMain(), seen = {}; let timer = 0, first = true;   // seen: when each student's page was last heard from, by this device's own clock
+  const d = openDialog({ title: 'Live monitor', html: `<p class="muted">${esc(ex.title)}. ${fmtDateTime(ex.opensAt)} to ${fmtDateTime(ex.closesAt)}. This list refreshes by itself every 5 seconds.</p>
+    <p id="mon-sum" aria-live="polite"></p><div class="tablewrap"><table class="mon"><thead><tr><th>Student</th><th>Status</th><th class="num">Answered</th><th>Joined</th><th>Ends</th><th>Times away</th><th></th></tr></thead><tbody id="mon-rows"><tr><td colspan="7">${QUIET_WAIT}</td></tr></tbody></table></div>
+    <p class="muted">Away means the exam page was out of view: another app or tab, a phone call, or the page was closed. 30 seconds or less is only recorded. More than 30 seconds ends the exam by itself.${full ? '' : ' Only a main admin can let a student back in.'}</p>
+    <div class="dlg-actions"><button type="button" class="btn btn-ocean btn-sm" data-close>Close</button></div>` });
+  d.classList.add('wide');
+  const rowsEl = $('#mon-rows', d), sum = $('#mon-sum', d), hm = t => new Date(t).toLocaleTimeString('en-GB', { timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
+  const draw = () => {
+    const now = Date.now(), list = Store.all('attempts').filter(a => a.examId === ex.id).sort((a, b) => (a.submittedAt ? 1 : 0) - (b.submittedAt ? 1 : 0) || ((b.awayLog || []).filter(x => x.secs).length - (a.awayLog || []).filter(x => x.secs).length) || new Date(a.startedAt) - new Date(b.startedAt));
+    const inNow = list.filter(a => !a.submittedAt).length;
+    sum.innerHTML = `<b>${plural(list.length, 'student')}</b> joined. <b>${inNow}</b> in the exam now, <b>${list.length - inNow}</b> finished.`;
+    rowsEl.innerHTML = list.map(a => {
+      const u = Store.get('users', a.userId) || {}, outs = (a.awayLog || []).filter(x => x.secs), longest = outs.reduce((m, x) => Math.max(m, x.secs), 0), done = a.answers.filter(x => x != null).length;
+      if (!seen[a.id] || seen[a.id].v !== a.lastSeen) seen[a.id] = { v: a.lastSeen, t: now };
+      const open = !a.submittedAt, away = open && a.awaySince, silent = open && !away && now - seen[a.id].t > 20000;
+      const st = open ? (away ? ['chip-soon', 'Away now'] : silent ? ['chip-soon', 'No signal'] : ['chip-live', 'In the exam']) : [a.ended === 'away' || a.ended === 'removed' ? 'chip-bad' : 'chip-done', ENDED[a.ended] || 'Finished'];
+      const canBack = full && a.ended === 'away' && new Date(a.deadline) > now;
+      return `<tr><td><b>${esc(u.regNo || '')}</b><br>${esc(u.name || 'Student')}<br><small class="muted">${esc(u.region || '')}</small></td>
+        <td><span class="chip ${st[0]}">${st[1]}</span>${a.submittedAt && a.score != null ? `<br><small class="muted">Score ${a.score} of ${ex.questions.length}</small>` : ''}</td>
+        <td class="num">${done} of ${a.answers.length}</td><td>${hm(a.startedAt)}</td><td>${hm(a.submittedAt || a.deadline)}</td>
+        <td>${outs.length ? `<b${outs.length >= 3 ? ' style="color:#a3271a"' : ''}>${plural(outs.length, 'time')}</b><br><small class="muted">longest ${longest} s</small><details><summary>See each</summary><small>${(a.awayLog || []).map(x => `${hm(x.at)}: ${x.secs ? `away ${x.secs} s` : x.back ? 'let back in' : x.removed ? 'ended by an admin' : ''}`).join('<br>')}</small></details>` : '<span class="muted">Never</span>'}</td>
+        <td>${open ? `<button type="button" class="btn btn-quiet btn-sm" data-end="${a.id}">End their exam</button>` : canBack ? `<button type="button" class="btn btn-quiet btn-sm" data-back="${a.id}">Let back in</button>` : ''}</td></tr>`;
+    }).join('') || '<tr><td colspan="7"><p class="empty">No student has started this exam yet.</p></td></tr>';
+  };
+  const load = async () => { if (!d.isConnected) return clearInterval(timer); if ($('details[open]', d) && !first) return; try { await Store.loadAttempts(ex.id); first = false; draw(); } catch (e) { if (first) { first = false; rowsEl.innerHTML = `<tr><td colspan="7"><p class="empty">${esc(e.message)}</p></td></tr>`; } } };
+  d.addEventListener('click', async e => {
+    const end = e.target.closest('[data-end]'), back = e.target.closest('[data-back]'); if (!end && !back) return;
+    const a = Store.get('attempts', (end || back).dataset.end || (end || back).dataset.back), u = (a && Store.get('users', a.userId)) || {}, who = `${u.name || 'this student'}${u.regNo ? ' (' + u.regNo + ')' : ''}`;
+    if (end) { if (!await confirmDialog(`End the exam for ${who}? The answers they have given are handed in at once, and they cannot continue.`, 'End their exam', true)) return; await busy(end, async () => { await Store.removeAttempt(a.id); toast('Their exam is ended and their answers are handed in', 'good'); }); }
+    else { if (!await confirmDialog(`Let ${who} back into the exam? They carry on with the answers they had. The clock was not stopped, so they only get the time that is left.`, 'Let back in')) return; await busy(back, async () => { await Store.readmit(a.id); toast('They can open the exam again now', 'good'); }); }
+    first = true; load();
+  });
+  d.addEventListener('close', () => clearInterval(timer)); timer = setInterval(load, 5000); load();
+}
+/* Try the exam as a student would see it: the real exam screen with this exam's own questions. Nothing is saved, no student
+   sees it, and it works while the exam is closed to students. The same rules run here, on this device only. */
+function tryExam(ex) {
+  const qs = ex.questions.filter(Boolean); if (!qs.length) return toast('Add the questions first, then try the exam.', 'bad');
+  const me = Store.me(), host = document.createElement('div'); host.id = 'exam-paper'; document.body.appendChild(host);
+  const len = Math.max(60000, new Date(ex.closesAt) - new Date(ex.opensAt)), close = () => host.remove();
+  ExamPaper.warnings(host, { back: close, note: () => 'This is a try-out for admins. Nothing is saved, and no student sees it.',
+    start: async () => {
+      const answers = qs.map(() => null), t0 = Date.now(); let outs = 0;
+      ExamPaper.run(host, { key: 'try-' + ex.id + '-' + t0, seed: me.regNo || me.id, title: ex.title, regNo: me.regNo || 'Admin try-out', region: me.region || 'Try-out',
+        paper: qs.map(q => ({ s: q.s || '', q: q.q, o: q.options, fixed: !!q.fixed })), answers, startedAt: t0, endsAt: t0 + len, offset: 0,
+        answer: () => {}, submit: async () => {},
+        beat: async p => { if (p.away >= 1) outs++; return Date.now() >= t0 + len ? { ended: 'time' } : p.away > 30 ? { ended: 'away' } : { ok: true }; },
+        done: why => { close(); const score = qs.reduce((n, q, i) => n + (answers[i] === q.answer ? 1 : 0), 0);
+          openDialog({ title: 'Try-out finished', html: `<p><b>${{ submitted: 'You submitted the paper.', time: 'Time ran out, so the paper was handed in.', away: 'The exam ended because you were away from the page for more than 30 seconds.' }[why] || 'The exam ended.'}</b></p><p>Score: ${score} of ${qs.length}. Times away from the page: ${outs}.</p><p class="muted">This was a try-out. Nothing was saved.</p><div class="dlg-actions"><button type="button" class="btn btn-ocean btn-sm" data-close>Close</button></div>` }); } });
+    } });
+}
 ADMIN['admin-exams'] = main => {
   const panel = crudPanel({
-    table: 'exams', title: 'E-Regional exam', addLabel: 'Add the exam', hint: 'This is the one online exam. Students take it in the exam portal. If more than one is published, the portal shows the one that is open now, or the next to open. Add the questions with the list button.',
-    fields: [{ key: 'title', label: 'Exam name', required: true }, { key: 'description', label: 'Short description', type: 'textarea', rows: 2 },
-      { key: 'opensAt', label: 'Opens (Bangladesh time)', type: 'datetime', required: true }, { key: 'closesAt', label: 'Closes (Bangladesh time)', type: 'datetime', required: true },
-      { key: 'minutes', label: 'Time allowed, in minutes', type: 'number', min: 1, max: 300, required: true },
-      { key: 'published', label: 'Published (students can see it)', type: 'checkbox' }, { key: 'review', label: 'Show the correct answers after hand-in', type: 'checkbox' }, { key: 'retake', label: 'Allow more than one try', type: 'checkbox' }],
-    defaults: () => ({ title: 'E-Regional round', description: 'The online round of the olympiad. You take it from home, on a phone or a computer.', opensAt: dAt(1, 18), closesAt: dAt(1, 20), minutes: 15, published: false, review: false, retake: false, questions: [] }),
+    table: 'exams', title: 'E-Regional exam', addLabel: 'Add the exam',
+    hint: 'The exam has a fixed start and end. A student who joins in the first 10 minutes gets the time they missed added at the end; one who joins later stops at the end time. Students see nothing (no countdown, no exam) until you tick Open to students, so setting the times alone starts nothing. Add the questions with the list button, press Try it to sit the exam yourself as a student would see it (nothing is saved), and watch the students with Live monitor. The correct answers stay in the database and are never sent to a student\'s device.',
+    fields: [{ key: 'title', label: 'Exam name (shown on the top bar of the exam)', required: true }, { key: 'description', label: 'Short description', type: 'textarea', rows: 2 },
+      { key: 'opensAt', label: 'Starts (Bangladesh time)', type: 'datetime', required: true }, { key: 'closesAt', label: 'Ends (Bangladesh time)', type: 'datetime', required: true },
+      { key: 'published', label: 'Open to students (they see the countdown, and the exam at the start time)', type: 'checkbox' }, { key: 'review', label: 'Show the correct answers after hand-in', type: 'checkbox' }, { key: 'retake', label: 'Allow more than one try', type: 'checkbox' }],
+    check: v => (new Date(v.closesAt) - new Date(v.opensAt) < 60000 ? 'The end time has to be after the start time.' : new Date(v.closesAt) - new Date(v.opensAt) > 6 * 3600000 ? 'The exam cannot be longer than 6 hours. Check the two times.' : ''),
+    defaults: () => ({ title: 'eRegional Exam - BdGeO 2027', description: 'The online round of the olympiad. You take it from home, on a phone or a computer.', opensAt: dAt(1, 18), closesAt: dAt(1, 19), published: false, review: false, retake: false, questions: [] }),
     sort: (a, b) => new Date(a.opensAt) - new Date(b.opensAt),
-    extra: ex => `<button type="button" class="mini" data-qs="${ex.id}" aria-label="Questions for ${esc(ex.title)}" title="Questions">${icon('list', 18)}</button>`,
-    row: ex => { const st = Store.examState(ex), tries = Store.all('attempts').filter(a => a.examId === ex.id && a.submittedAt).length;
-      return `<h3>${esc(ex.title)} <span class="chip ${st === 'live' ? 'chip-live' : st === 'soon' ? 'chip-soon' : 'chip-done'}">${{ draft: 'Not published', soon: 'Scheduled', live: 'Open now', done: 'Closed' }[st]}</span> ${sampleChip(ex)}</h3><p>${plural(ex.questions.length, 'question')}, ${plural(ex.minutes, 'minute')}, ${plural(tries, 'finished attempt')}</p><p>${fmtDateTime(ex.opensAt)} to ${fmtDateTime(ex.closesAt)}</p>`; },
+    extra: ex => `<button type="button" class="btn btn-quiet btn-sm" data-try="${ex.id}">Try it</button><button type="button" class="btn btn-quiet btn-sm" data-mon="${ex.id}">Live monitor</button><button type="button" class="mini" data-qs="${ex.id}" aria-label="Questions for ${esc(ex.title)}" title="Questions">${icon('list', 18)}</button>`,
+    row: ex => { const st = Store.examState(ex), mine = Store.all('attempts').filter(a => a.examId === ex.id), tries = mine.filter(a => a.submittedAt).length, inNow = mine.length - tries;
+      return `<h3>${esc(ex.title)} <span class="chip ${st === 'live' ? 'chip-live' : st === 'soon' ? 'chip-soon' : 'chip-done'}">${{ draft: 'Closed to students', soon: 'Open to students, not started', live: 'Running now', done: 'Over' }[st]}</span> ${sampleChip(ex)}</h3><p>${plural(ex.questions.length, 'question')}, ${plural(examLen(ex), 'minute')}${inNow ? `, ${plural(inNow, 'student')} in the exam` : ''}, ${plural(tries, 'finished paper')}</p><p>${fmtDateTime(ex.opensAt)} to ${fmtDateTime(ex.closesAt)}</p>`; },
   });
-  panel.addEventListener('click', e => { const b = e.target.closest('[data-qs]'); if (b) questionsDialog(Store.get('exams', b.dataset.qs), panel.redraw); });
+  panel.addEventListener('click', e => { const b = e.target.closest('[data-qs]'); if (b) return questionsDialog(Store.get('exams', b.dataset.qs), panel.redraw); const m = e.target.closest('[data-mon]'); if (m) return monitorDialog(Store.get('exams', m.dataset.mon)); const t = e.target.closest('[data-try]'); if (t) tryExam(Store.get('exams', t.dataset.try)); });
   main.appendChild(panel);
 };
 

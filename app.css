@@ -1657,3 +1657,10 @@ body.w3d .band-learn.sliding{overflow-x:clip;padding-top:clamp(70px,9vw,120px)}
 .sliding .door{flex:none;width:min(82vw,372px);min-height:230px}
 @media(max-width:700px){.slide-zone{height:calc(100svh - var(--bar-h,62px) + 900px)}}
 
+/* the exam's live monitor in the admin portal */
+dialog.dlg.wide{width:min(1080px,calc(100% - 24px))}
+table.mon td{vertical-align:top}table.mon details{margin-top:4px}table.mon summary{cursor:pointer;color:var(--ocean,#0b3d8f);font-size:.85rem}
+.chip-bad{background:#fde0db;color:#a3271a}
+.rowi .acts{flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:640px){.rowi:has([data-mon]){flex-wrap:wrap}.rowi:has([data-mon]) .acts{flex:1 1 100%;justify-content:flex-start}}
+
