@@ -183,6 +183,8 @@ const PAPER = [
 const $ = (s, r = document) => r.querySelector(s), app = $('#app');
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const KEY = 'bgeo-examlab-v1';
+/* each open copy of the exam (each device; in this lab, each browser tab) has its own name */
+const DEVICE = (() => { try { let d = sessionStorage.getItem('bgeo-exam-device'); if (!d) { d = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('bgeo-exam-device', d); } return d; } catch (e) { return 'one'; } })();
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
 const save = st => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } };
 const bnDigits = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
@@ -261,7 +263,7 @@ function showRules(i = 0) {
     if (!last) return showRules(i + 1);
     const mins = +document.querySelector('input[name=len]:checked').value, now = Date.now();
     sound('none');   // wakes the sound up while there is a tap to allow it (nothing is heard)
-    const st = { regNo: STUDENT.regNo, startedAt: now, endsAt: now + mins * 60000, mins, answers: {}, hl: {}, cur: 0, log: [], alerted: {}, lastSeen: now, hiddenAt: null, done: null };
+    const st = { regNo: STUDENT.regNo, startedAt: now, endsAt: now + mins * 60000, mins, device: DEVICE, answers: {}, hl: {}, cur: 0, log: [], alerted: {}, lastSeen: now, hiddenAt: null, done: null };
     save(st); runExam(st);
   };
 }
@@ -270,6 +272,9 @@ function showRules(i = 0) {
    2. The exam
    ===================================================================================================================== */
 function runExam(st) {
+  /* one student, one device: while the exam is open on one device, it cannot be opened on another */
+  if (st.device && st.device !== DEVICE && !st.done && Date.now() - Math.max(st.lastSeen, st.hiddenAt || 0) <= AWAY_LIMIT * 1000) return showBlocked();   // (after 30 seconds the away rule has ended the exam anyway)
+  if (st.device !== DEVICE) { st.device = DEVICE; save(st); }
   const items = paperFor(st.regNo), n = items.length;
   app.innerHTML = `<div class="exam">
     <header class="top"><div class="who"><b>E-Regional Exam 2027</b><small>${esc(STUDENT.regNo)} · ${esc(STUDENT.region)}</small></div>
@@ -502,6 +507,11 @@ function showEnd(st) {
   $('#again').onclick = () => { localStorage.removeItem(KEY); showRules(0); };
 }
 
+function showBlocked() {
+  app.innerHTML = `<main class="end"><section class="box">${ICON.sign}<h1>Your exam is open on another device</h1>
+    <p>You can take the exam on one device only. Go back to the device where you started it.</p>
+    <p class="bn" lang="bn">পরীক্ষা শুধু একটি ডিভাইসে দেওয়া যাবে। যে ডিভাইসে শুরু করেছিলেন, সেখানে ফিরে যান।</p></section></main>`;
+}
 /* ---------- open ---------- */
 const st0 = load();
 if (st0 && st0.done) showEnd(st0); else if (st0) runExam(st0); else showRules(0);
