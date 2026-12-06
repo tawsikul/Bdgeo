@@ -1582,3 +1582,78 @@ dialog.dlg{overscroll-behavior:contain}
 @media(prefers-reduced-motion:reduce){#view .pg-results .empty::before{animation:none}}
 
 
+/* ---------- the home page as an atlas: a test, on only while body has .w3d (src/05d-world.js) ---------- */
+/* the first screen: wind behind it */
+body.w3d{--paper-tone:#e8d4a4;--atlas-ink:#33230f;--sepia:#5a3d22;--trail:#a3321c}
+body.w3d .hero-screen{position:relative}
+body.w3d .hero-screen > .wrap{position:relative;z-index:1}
+.hero-flow{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+/* the journey: a tall stretch of page; inside it a screen-sized window stays put while the map rides past underneath */
+.ride{position:relative;height:calc(100vh + 2900px);background:var(--paper-tone) var(--paper) 0 0/512px auto}
+/* where the first screen meets the map there is no line: the first screen thins into the page's own blue, and the map comes up through it */
+.ride-fade{position:absolute;left:0;right:0;top:-170px;height:171px;z-index:5;pointer-events:none;background:linear-gradient(90deg,#01296f 0%,#17498e 52%,#336eb4 100%);-webkit-mask-image:linear-gradient(180deg,transparent,#000 92%);mask-image:linear-gradient(180deg,transparent,#000 92%)}
+.ride-pin{position:sticky;top:var(--bar-h,62px);height:calc(100vh - var(--bar-h,62px));height:calc(100svh - var(--bar-h,62px));overflow:hidden;background:var(--paper-tone)}
+.ride-top{position:absolute;inset:0 0 auto;height:min(46%,330px);z-index:3;pointer-events:none;opacity:var(--veil,1);background:linear-gradient(90deg,#01296f 0%,#17498e 52%,#336eb4 100%);-webkit-mask-image:linear-gradient(180deg,#000 6%,rgba(0,0,0,.55) 42%,transparent);mask-image:linear-gradient(180deg,#000 6%,rgba(0,0,0,.55) 42%,transparent)}
+.ride-foot{position:absolute;inset:auto 0 0;height:34%;z-index:3;pointer-events:none;opacity:var(--foot,0);background:linear-gradient(180deg,rgba(232,212,164,0),var(--paper-tone) 88%)}
+.ride-stage{position:absolute;left:0;top:0;width:3000px;height:2000px;transform-origin:0 0;will-change:transform}
+.ride-map{position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none}
+.ride-route{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ride-route path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* the trail: the way still to go is a row of faint ink dots; the way travelled is inked in the cartographer's red, in dashes, with a dark edge */
+.rr-all{stroke:var(--sepia);stroke-width:4.5;stroke-dasharray:.1 15;opacity:.6}
+.rr-reveal{stroke:#fff;stroke-width:34}
+.rr-edge{stroke:#4a1c0e;stroke-width:10;stroke-dasharray:26 15;opacity:.85}
+.rr-done{stroke:var(--trail);stroke-width:6.5;stroke-dasharray:26 15}
+.rr-ticks path{stroke:var(--sepia);stroke-width:2.2;opacity:.55}
+.rr-me circle:first-child{fill:rgba(163,50,28,.2);stroke:var(--trail);stroke-width:2;transform-origin:0 0;animation:rr-pulse 1.8s ease-in-out infinite}
+.rr-me circle:last-child{fill:var(--trail);stroke:#f6eeda;stroke-width:4}
+@keyframes rr-pulse{50%{transform:scale(1.45);opacity:.4}}
+.ride-stop{position:absolute;width:0;height:0}
+.ride-stop > i{position:absolute;left:-23px;top:-23px;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#f6eeda;border:2px solid var(--sepia);box-shadow:0 0 0 3px #f6eeda,0 0 0 4.5px var(--sepia),0 8px 14px rgba(60,35,10,.35);color:var(--sepia);font:700 1.15rem/1 var(--display,inherit);font-style:normal;transition:background-color .3s var(--ease),color .3s var(--ease),transform .5s var(--spring,var(--ease));transform:scale(calc(1 / var(--s,1)))}
+.ride-stop.on > i{background:var(--trail);color:#fbf3df;transform:scale(calc(1.12 / var(--s,1)))}
+/* each place's note: a paper label with an inked double rule, as on a map's legend */
+.ride-card{position:absolute;width:300px;padding:16px 18px 17px;background:#f8f0dc var(--paper) 0 0/512px auto;color:var(--atlas-ink);border:1.5px solid var(--sepia);outline:1px solid var(--sepia);outline-offset:-6px;border-radius:3px;box-shadow:0 16px 26px -14px rgba(60,35,10,.7);opacity:0;transform:scale(calc(.9 / var(--s,1))) translateY(14px);transition:opacity .45s var(--ease),transform .6s var(--spring,var(--ease))}
+.ride-stop.on .ride-card{opacity:1;transform:scale(calc(1 / var(--s,1)))}
+.ride-stop[data-sx="1"] .ride-card{left:44px;transform-origin:0 50%}
+.ride-stop[data-sx="-1"] .ride-card{right:44px;transform-origin:100% 50%}
+.ride-stop[data-sy="-1"] .ride-card{bottom:22px}
+.ride-stop[data-sy="1"] .ride-card{top:22px}
+.ride-card h3{font-size:1.28rem;margin:0 0 4px;color:#3a2413}
+.ride-card p{margin:0;line-height:1.42;font-size:.98rem;color:#4d3823}
+.ride-title{position:absolute;left:max(16px,calc(50% - 540px));top:30px;z-index:4;margin:0;color:#fff;text-shadow:0 2px 18px rgba(2,12,40,.7);transition:opacity .5s var(--ease),transform .6s var(--ease)}
+.ride-title.away{opacity:0;transform:translateY(-14px)}
+.ride-chip{position:absolute;right:max(16px,calc(50% - 540px));top:30px;z-index:4;padding:8px 14px;border-radius:999px;background:rgba(5,32,87,.82);color:#cfe0f7;font-weight:600;border:1px solid rgba(134,169,220,.5)}
+.ride-chip b{color:var(--lime)}
+@media(max-width:700px){.ride{height:calc(100vh + 2300px)}.ride-card{width:236px;padding:13px 14px}.ride-stop[data-sx] .ride-card{left:-118px;right:auto;transform-origin:50% 0}.ride-stop[data-sy] .ride-card{top:34px;bottom:auto}.ride-card h3{font-size:1.12rem}.ride-card p{font-size:.92rem}.ride-title{top:22px;font-size:1.5rem;max-width:62%}.ride-chip{top:24px;right:14px;padding:6px 11px;font-size:.9rem}}
+/* the news: the same sheet of paper carries on, set like a page of the atlas. Each story is a printed plate. */
+body.w3d .ground-light.atlas{position:relative;z-index:2;background:linear-gradient(180deg,rgba(232,212,164,0) 62%,rgba(126,88,42,.28)),var(--paper-tone) var(--paper) 0 0/512px auto;color:var(--atlas-ink);padding-top:clamp(34px,5vw,60px);padding-bottom:clamp(64px,8vw,100px)}
+body.w3d .ground-light.atlas::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(90,61,34,.085) 1px,transparent 1px),linear-gradient(90deg,rgba(90,61,34,.085) 1px,transparent 1px);background-size:132px 132px;background-position:50% 0;-webkit-mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent)}
+/* the paper's worn lower edge lies over the blue that follows */
+body.w3d .ground-light.atlas::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:70px;pointer-events:none;background:var(--paper-edge) 0 0/auto 100% repeat-x;filter:drop-shadow(0 16px 16px rgba(1,10,34,.5))}
+body.w3d .ground-light.atlas .wrap{position:relative}
+body.w3d .ground-light.atlas h2{color:#3a2413;padding-bottom:10px;background:linear-gradient(var(--sepia),var(--sepia)) 0 100%/100% 1.5px no-repeat,linear-gradient(var(--sepia),var(--sepia)) 0 calc(100% - 5px)/100% 1px no-repeat;max-width:none;padding-right:26px}
+body.w3d .ground-light.atlas .btn-quiet{background:transparent;color:var(--trail);border:1.5px solid var(--sepia);box-shadow:none}
+body.w3d .ground-light.atlas .btn-quiet:hover{background:#f8f0dc}
+body.w3d .ground-light.atlas .sheet{background:#f8f0dc;border:1px solid var(--sepia);border-radius:3px;color:var(--atlas-ink)}
+body.w3d .atlas .newsgrid{gap:clamp(22px,3vw,34px);margin-top:30px}
+body.w3d .atlas .news{position:relative;overflow:visible;background:#f9f2df;border:1px solid var(--sepia);border-radius:2px;color:var(--atlas-ink);box-shadow:0 0 0 5px #f9f2df,0 0 0 6px rgba(90,61,34,.55),0 22px 30px -16px rgba(60,35,10,.6);transform:rotate(-.8deg)}
+body.w3d .atlas .news:nth-child(2n){transform:rotate(.7deg)}
+body.w3d .atlas .news:nth-child(3n){transform:rotate(-.3deg)}
+body.w3d .atlas .news:hover{transform:rotate(0) translateY(-4px);border-color:var(--trail);box-shadow:0 0 0 5px #f9f2df,0 0 0 6px var(--trail),0 28px 34px -16px rgba(60,35,10,.65)}
+/* a map pin holds each plate to the sheet */
+body.w3d .atlas .news::before{content:"";position:absolute;left:50%;top:-13px;width:18px;height:18px;margin-left:-9px;border-radius:50%;z-index:2;background:radial-gradient(circle at 35% 30%,#e9866f,var(--trail) 55%,#5c170b);box-shadow:0 5px 6px rgba(40,20,5,.45)}
+body.w3d .atlas .news-pic{margin:10px 10px 0;border:1px solid var(--sepia);background:#d9c9a3;filter:sepia(.14) saturate(.96)}
+body.w3d .atlas .news-pic.none{background:#e3d3ad;color:var(--sepia)}
+body.w3d .atlas .news-body small{color:#7a5a36;font-style:italic}
+body.w3d .atlas .news-body b{color:#2b1b0c;font-size:1.18rem}
+body.w3d .atlas .news-snip{color:#5b4630}
+body.w3d .atlas .news:only-child{grid-column:1 / -1;width:min(100%,560px);margin:6px auto 0}
+@media(min-width:760px){body.w3d .atlas .news:only-child{grid-template-rows:none;grid-template-columns:1.15fr 1fr;align-items:center;width:min(100%,880px)}body.w3d .atlas .news:only-child .news-pic{margin:10px}body.w3d .atlas .news:only-child .news-body{padding:18px 22px 18px 10px}body.w3d .atlas .news:only-child .news-body b{font-size:1.5rem}}
+/* the three cards: back on the blue, coming in from the side as the page is scrolled */
+body.w3d .band-learn.sliding{overflow-x:clip;padding-top:clamp(70px,9vw,120px)}
+.slide-zone{position:relative;height:calc(100vh - var(--bar-h,62px) + 760px);height:calc(100svh - var(--bar-h,62px) + 760px)}
+.slide-pin{position:sticky;top:var(--bar-h,62px);height:calc(100vh - var(--bar-h,62px));height:calc(100svh - var(--bar-h,62px));display:grid;align-content:center;gap:8px}
+.sliding .doors{display:flex;gap:18px;width:max-content;margin-top:26px;will-change:transform}
+.sliding .door{flex:none;width:min(82vw,372px);min-height:230px}
+@media(max-width:700px){.slide-zone{height:calc(100svh - var(--bar-h,62px) + 900px)}}
+

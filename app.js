@@ -1558,7 +1558,7 @@ const versionName = m => { const v = VERSIONS.find(x => x[0] === m); return v ? 
 const phoneProblem = v => (/^(\+?88)?01[3-9]\d{8}$/.test(String(v || '').replace(/[\s-]/g, '')) ? '' : 'Check the contact number. It should look like 018XXXXXXXX (11 digits).');
 
 /* true on the real website, where pages have plain addresses (/about); false when the site is opened as a file */
-const PATHS = /^https?:$/.test(location.protocol);
+const PATHS = /^https?:$/.test(location.protocol) && !window.__BGEO_FILE;   // __BGEO_FILE: a preview that is served over https but is still one file with # addresses
 /* where the site's own files (sounds, the map, the map library) are fetched from */
 const ROOT = PATHS ? '/' : '';
 
@@ -2956,10 +2956,10 @@ const markSeen = k => { try { sessionStorage.setItem(k, '1'); } catch (e) { /* s
 const HeroSync = { rot: null, speed: 0, globe: null, live: false, kick: null };
 
 function siteIntro() {
-  /* The flight as a film of real places (media/enter-wide.mp4, media/enter-tall.mp4). It is being tried: it plays only when
-     the address ends in ?film=1, and then every time, so it can be watched again. Without that, nothing here is different. */
-  const FILM = /[?&]film=1(&|$)/.test(location.search);
-  if (reducedMotion() || (seenOnce('bgeo-intro') && !FILM) || routeName() !== 'home') return null;
+  /* The flight as a film of real places (media/enter-wide.mp4, media/enter-tall.mp4): every visitor sees it on their first
+     visit to the home page. An address ending in ?film=1 plays it again, every time. */
+  const FILM = true, AGAIN = /[?&]film=1(&|$)/.test(location.search);
+  if (reducedMotion() || (seenOnce('bgeo-intro') && !AGAIN) || routeName() !== 'home' || window.__BGEO_NOINTRO) return null;
   markSeen('bgeo-intro');
   /* The title screen waits for a tap; the tap is also what lets the browser play sound. Then a quick wash of leaf-light
      cuts to the forest floor and the flight out begins. */
@@ -4267,7 +4267,7 @@ PAGES.home = () => {
         ${news.length > 6 ? '<div style="margin-top:16px"><button type="button" class="btn btn-quiet btn-sm" id="news-more">Show older news</button></div>' : ''}
       </div>` : ''}
     </div></section>` : ''}
-    <section class="band"><div class="wrap">
+    <section class="band band-learn"><div class="wrap">
       <h2>Learn and take part</h2>
       <div class="doors">
         <a class="door" href="#${me ? (me.role === 'admin' ? 'admin' : 'dashboard') : 'login'}"><svg class="art" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke-width="3"><ellipse cx="70" cy="52" rx="54" ry="44"/><ellipse cx="72" cy="50" rx="40" ry="32"/><ellipse cx="74" cy="48" rx="26" ry="20"/><ellipse cx="76" cy="46" rx="12" ry="9"/></g></svg><h3>Participant dashboard</h3><p>${me ? 'Your admit card, study resources and notices.' : 'Registered students log in here for their admit card, study resources and notices.'}</p><span class="door-go">${me ? 'Open the dashboard' : 'Log in'} ${icon('next', 16)}</span></a>
@@ -4290,6 +4290,7 @@ PAGES.home = () => {
       let waiting = false; const onScroll = () => { if (waiting) return; waiting = true; requestAnimationFrame(() => { waiting = false; if (trail.isConnected) fill(); }); };
       fill(); window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll);
       onLeave(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); });
+      if (WORLD3D) onLeave(mountWorld(v));   // a test: the home page as one live 3D world (src/05d-world.js); off unless its flag is set
       const ng = $('#newsgrid', v);
       if (ng) {
         newsClicks(ng);
@@ -4871,6 +4872,131 @@ function sceneApply(holder, name) {
   const sc = sceneFor(name), el = document.createElement('div');
   holder.classList.add('pg-' + sc); el.className = 'scene'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = sceneSvg(sc); head.prepend(el);
   if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => el.classList.toggle('off', !e.isIntersecting))); io.observe(el); cleanups.push(() => io.disconnect()); }
+}
+
+/* ---------- The home page as an atlas (a test, on only when asked for: window.__BGEO_WORLD or ?world=1) ----------
+   The first screen stays as it is, with wind behind it. Below it the page becomes a cartographer's sheet:
+     the journey   the first screen's blue thins out and a hand-drawn map of one land appears under it. A window the size
+                   of the screen stays put while the map rides past, down and to the right, and a hand-inked trail draws
+                   itself from place to place: Register, Regional round, National round, Team Bangladesh.
+     the news      carries on on the same paper, set like a page of the atlas: each story a printed plate with its picture.
+                   The paper ends in a worn edge over the blue.
+     the three cards (dashboard, Explore the Earth, E-Regional round) come in from the side as the page is scrolled.
+   Partners, mountains and footer are unchanged. The menu, the logo and the headline are not touched.
+   (The 3D room, the pond and the clouds that were tried before are kept in site/parked, not in the page.) */
+const WORLD3D = (() => { try { return !!window.__BGEO_WORLD || /[?&]world=1(&|$)/.test(location.search); } catch (e) { return false; } })();
+
+function mountWorld(view) {
+  const home = $('.home', view), hero = $('.hero-screen', view), deep = $('.ground-deep', view), learn = $('.band-learn', view);
+  if (!home || !hero || !deep || !learn || reducedMotion()) return () => {};
+  const light = $('.ground-light', view), undo = [], phone = Math.min(window.innerWidth, window.innerHeight) < 600, b = document.body;
+  b.classList.add('w3d'); b.style.setProperty('--paper', `url("${ROOT}media/home/paper.webp")`); b.style.setProperty('--paper-edge', `url("${ROOT}media/home/paper-edge.webp")`);
+  undo.push(() => { b.classList.remove('w3d'); b.style.removeProperty('--paper'); b.style.removeProperty('--paper-edge'); });
+  undo.push(heroFlow(hero, phone));
+  /* what the old journey said, kept word for word, to say again on the map */
+  const steps = $$('.stop', deep).map(s => ({ title: ($('h3', s) || {}).textContent || '', text: ($('p', s) || {}).textContent || '' }));
+  deep.hidden = true; undo.push(() => { deep.hidden = false; });
+  const ride = document.createElement('section'); ride.className = 'ride'; ride.setAttribute('aria-label', 'From your classroom to Team Bangladesh');
+  home.insertBefore(ride, deep); undo.push(() => ride.remove());
+  undo.push(mountRide(ride, steps, ($('h2', deep) || {}).innerHTML || '', phone));
+  if (light) { light.classList.add('atlas'); undo.push(() => light.classList.remove('atlas')); }
+  undo.push(mountDoors(learn));
+  return () => { undo.reverse().forEach(f => { try { f(); } catch (e) {} }); };
+}
+
+/* ---------- the hero's background: wind ---------- */
+function heroFlow(hero, phone) {
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.className = 'hero-flow'; cv.setAttribute('aria-hidden', 'true'); hero.insertBefore(cv, hero.firstChild);
+  const N = phone ? 640 : 1500, parts = [], storms = [], cur = { x: -999, y: -999, k: 0, on: false, lx: 0, ly: 0, lt: 0 };
+  let W = 1, H = 1, dpr = 1, raf = 0, last = 0, t = 0, seen = true, gx = -999, gy = 0, gr = 0, alive = true;
+  const size = () => { const r = hero.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); dpr = Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 1.5); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const st = $('.stage', hero); if (st) { const s = st.getBoundingClientRect(); gx = s.left - r.left + s.width / 2; gy = s.top - r.top + s.height / 2; gr = Math.min(s.width, s.height) * .47; } };
+  const spawn = (p, anywhere) => { p.x = anywhere || Math.random() < .35 ? Math.random() * W : -10; p.y = Math.random() * H; p.px = p.x; p.py = p.y; p.max = 2.2 + Math.random() * 3.6; p.life = anywhere ? Math.random() * p.max : p.max; p.lime = Math.random() < .14; p.w = .7 + Math.random() * .9; };
+  for (let i = 0; i < N; i++) { const p = {}; parts.push(p); }
+  /* the wind at a point: a broad stream from the west that wanders, bends round the globe, and is wound up by any storm */
+  const wind = (x, y, o) => {
+    const a = Math.sin(x * .0021 + t * .06) * 1.1 + Math.sin(y * .0034 - t * .045 + 1.7) * .9 + Math.sin((x + y) * .0016 + t * .03) * .6;
+    let vx = 52 + 24 * Math.cos(a), vy = 34 * Math.sin(a);
+    if (gr > 0) { const dx = x - gx, dy = y - gy, r2 = dx * dx + dy * dy, R2 = gr * gr; if (r2 < R2 * 9) { const q = R2 / Math.max(r2, R2 * .55), r4 = Math.max(r2, R2 * .55); vy -= vx * q * 2 * dx * dy / r4; vx *= 1 - q * (dx * dx - dy * dy) / r4; if (r2 < R2) { const r = Math.sqrt(r2) || 1; vx += dx / r * 90; vy += dy / r * 90; } } }
+    for (const s of storms) { const dx = x - s.x, dy = y - s.y, r = Math.sqrt(dx * dx + dy * dy) || 1, q = r / s.r, sw = s.k * q * Math.exp(1 - q); vx += (-dy / r) * sw - dx / r * Math.abs(sw) * .22; vy += (dx / r) * sw - dy / r * Math.abs(sw) * .22; }
+    o.x = vx; o.y = vy; };
+  const v = { x: 0, y: 0 }, mine = { x: 0, y: 0, r: 150, k: 0 }; storms.push(mine);
+  const at = e => { const r = hero.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const onMove = e => { if (e.pointerType === 'touch') return; const [x, y] = at(e), now = performance.now(); if (cur.on && now - cur.lt < 120) { const sp = Math.hypot(x - cur.lx, y - cur.ly) / Math.max(1, now - cur.lt) * 1000; mine.k = Math.min(250, mine.k + sp * .035); } cur.lx = x; cur.ly = y; cur.lt = now; cur.on = true; cur.x = x; cur.y = y; };
+  const onDown = e => { if (e.pointerType !== 'touch') return; const [x, y] = at(e); storms.push({ x, y, r: 120, k: (storms.length % 2 ? -1 : 1) * 240, age: 0 }); if (storms.length > 5) storms.splice(1, 1); };
+  const onOut = () => { cur.on = false; };
+  hero.addEventListener('pointermove', onMove, { passive: true }); hero.addEventListener('pointerdown', onDown, { passive: true }); hero.addEventListener('pointerleave', onOut);
+  function frame(now) {
+    raf = 0; if (!alive || !seen || document.hidden) return; const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; t += dt;
+    mine.x += (cur.x - mine.x) * Math.min(1, dt * 9); mine.y += (cur.y - mine.y) * Math.min(1, dt * 9); mine.k = cur.on ? Math.max(70, mine.k * Math.exp(-dt * .9)) : mine.k * Math.exp(-dt * 2.5);
+    for (let i = storms.length - 1; i > 0; i--) { const s = storms[i]; s.age += dt; s.x += 30 * dt; s.k *= Math.exp(-dt * .55); if (s.age > 5) storms.splice(i, 1); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.075)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+    for (let i = 0; i < N; i++) { const p = parts[i]; if (!(p.life > 0) || p.x > W + 12 || p.y < -12 || p.y > H + 12) spawn(p, p.life === undefined);
+      wind(p.x, p.y, v); p.px = p.x; p.py = p.y; p.x += v.x * dt; p.y += v.y * dt; p.life -= dt;
+      const sp = Math.min(1, Math.hypot(v.x, v.y) / 170), a = Math.sin(Math.PI * Math.max(0, p.life) / p.max) * (.2 + .6 * sp);
+      g.strokeStyle = p.lime ? `rgba(176,232,122,${a.toFixed(3)})` : `rgba(206,228,255,${(a * .82).toFixed(3)})`; g.lineWidth = p.w; g.beginPath(); g.moveTo(p.px, p.py); g.lineTo(p.x, p.y); g.stroke(); }
+    raf = requestAnimationFrame(frame);
+  }
+  const wake = () => { if (!raf && alive) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  const io = window.IntersectionObserver ? new IntersectionObserver(es => { seen = es[0].isIntersecting; if (seen) wake(); }) : null; if (io) io.observe(hero);
+  const onVis = () => wake(); document.addEventListener('visibilitychange', onVis); window.addEventListener('resize', size);
+  size(); wake();
+  return () => { alive = false; cancelAnimationFrame(raf); if (io) io.disconnect(); document.removeEventListener('visibilitychange', onVis); window.removeEventListener('resize', size); hero.removeEventListener('pointermove', onMove); hero.removeEventListener('pointerdown', onDown); hero.removeEventListener('pointerleave', onOut); cv.remove(); };
+}
+
+/* ---------- the journey: a trail inked across a map of one land ---------- */
+function mountRide(ride, steps, title, phone) {
+  const MW = 3000, MH = 2000, AT = [[470, 410], [1170, 840], [1860, 1190], [2540, 1600]], side = [[1, -1], [-1, 1], [1, -1], [-1, -1]], NS = 'http://www.w3.org/2000/svg';
+  const PATH = 'M470,410 C600,470 640,640 800,690 S1060,720 1170,840 C1260,950 1420,930 1540,1010 S1760,1090 1860,1190 C1960,1300 2100,1330 2220,1400 S2440,1480 2540,1600';
+  /* the trail is drawn as a cartographer would ink it: by hand, so it wavers a little. The smooth line is walked in short
+     steps and each step is nudged a hair to one side or the other. */
+  const probe = document.createElementNS(NS, 'path'); probe.setAttribute('d', PATH); const L0 = probe.getTotalLength(); let sd = 5; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const pts = []; let drift = 0; for (let d = 0; d <= L0; d += 16) { const a = probe.getPointAtLength(d), c = probe.getPointAtLength(Math.min(L0, d + 2)), nx = -(c.y - a.y), ny = c.x - a.x, nl = Math.hypot(nx, ny) || 1; drift = drift * .86 + (rnd() - .5) * 2.6; pts.push([a.x + nx / nl * drift, a.y + ny / nl * drift]); }
+  const INK = 'M' + pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' L');
+  /* small survey marks along the way, as on an expedition map */
+  let ticks = ''; for (let i = 9; i < pts.length - 6; i += 13) { const [x, y] = pts[i], [x2, y2] = pts[i + 1], an = Math.atan2(y2 - y, x2 - x) * 57.2958; ticks += `<path transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${an.toFixed(1)})" d="M0,-13 L0,13 M-5,-13 L5,-13 M-5,13 L5,13"/>`; }
+  ride.innerHTML = `<div class="ride-fade" aria-hidden="true"></div><div class="ride-pin"><div class="ride-stage"><img class="ride-map" alt="" decoding="async" src="${ROOT}media/home/land-map${phone ? '-m' : ''}.webp">
+      <svg class="ride-route" viewBox="0 0 ${MW} ${MH}" aria-hidden="true"><defs><mask id="rr-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${MW}" height="${MH}"><path class="rr-reveal" d="${INK}"/></mask></defs>
+        <path class="rr-all" d="${INK}"/><g class="rr-ticks">${ticks}</g><g mask="url(#rr-mask)"><path class="rr-edge" d="${INK}"/><path class="rr-done" d="${INK}"/></g><g class="rr-me"><circle r="24"/><circle r="10"/></g></svg>
+      ${steps.slice(0, 4).map((s, i) => `<article class="ride-stop k${i + 1}" style="left:${AT[i][0]}px;top:${AT[i][1]}px" data-sx="${side[i][0]}" data-sy="${side[i][1]}"><i>${i + 1}</i><div class="ride-card"><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div></article>`).join('')}</div>
+    <div class="ride-top" aria-hidden="true"></div><div class="ride-foot" aria-hidden="true"></div><h2 class="ride-title">${title}</h2><div class="ride-chip" aria-hidden="true">Step <b>1</b> of ${Math.min(4, steps.length)}</div></div>`;
+  const pin = $('.ride-pin', ride), stage = $('.ride-stage', ride), reveal = $('.rr-reveal', ride), me = $('.rr-me', ride), cards = $$('.ride-stop', ride), chip = $('.ride-chip b', ride), head = $('.ride-title', ride);
+  const len = reveal.getTotalLength(); reveal.style.strokeDasharray = len; reveal.style.strokeDashoffset = len;
+  /* how far along the trail each place is */
+  const stopT = AT.map(([x, y]) => { let best = 0, bd = 1e9; for (let i = 0; i <= 400; i++) { const q = reveal.getPointAtLength(len * i / 400), d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = i / 400; } } return best; });
+  let raf = 0, cx = AT[0][0], cy = AT[0][1], tS = 0, alive = true, seen = false, s = 1;
+  function frame() {
+    raf = 0; if (!alive) return; const r = ride.getBoundingClientRect(), ph = pin.clientHeight, pw = pin.clientWidth, top = pin.getBoundingClientRect().top;
+    s = pw < 600 ? .62 : pw < 1000 ? .8 : pw > 1700 ? 1.2 : 1; stage.style.setProperty('--s', s);
+    const p = Math.max(0, Math.min(1, (top - r.top) / Math.max(1, r.height - ph))), tt = Math.max(0, Math.min(1, (p - .06) / .86));
+    tS += (tt - tS) * (window.__worldSnap ? 1 : .16); const q = reveal.getPointAtLength(len * tS);
+    cx += (q.x - cx) * (window.__worldSnap ? 1 : .2); cy += (q.y - cy) * (window.__worldSnap ? 1 : .2);
+    const x = Math.max(pw - MW * s, Math.min(0, pw * .5 - cx * s)), y = Math.max(ph - MH * s, Math.min(0, ph * .54 - cy * s));
+    stage.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${s})`;
+    reveal.style.strokeDashoffset = (len * (1 - tS)).toFixed(1); me.setAttribute('transform', `translate(${q.x.toFixed(1)},${q.y.toFixed(1)})`);
+    let n = 1; cards.forEach((c, i) => { const on = tS >= stopT[i] - .035; c.classList.toggle('on', on); if (on) n = i + 1; }); chip.textContent = n; head.classList.toggle('away', p > .12);
+    pin.style.setProperty('--veil', (1 - .6 * Math.min(1, p / .14)).toFixed(3)); pin.style.setProperty('--foot', Math.max(0, Math.min(1, (p - .9) / .1)).toFixed(3));   // the blue thins as the map is entered; at the end the map pales into plain paper
+    if (seen && (Math.abs(tt - tS) > .0005 || Math.hypot(q.x - cx, q.y - cy) > .3)) raf = requestAnimationFrame(frame);
+  }
+  const wake = () => { if (!raf && alive && seen) raf = requestAnimationFrame(frame); };
+  const io = window.IntersectionObserver ? new IntersectionObserver(es => { seen = es[0].isIntersecting; wake(); }, { rootMargin: '200px' }) : null; if (io) io.observe(ride); else seen = true;
+  window.addEventListener('scroll', wake, { passive: true }); window.addEventListener('resize', wake); frame();
+  return () => { alive = false; cancelAnimationFrame(raf); if (io) io.disconnect(); window.removeEventListener('scroll', wake); window.removeEventListener('resize', wake); };
+}
+
+/* ---------- the three cards come in from the side as the page is scrolled ---------- */
+function mountDoors(learn) {
+  const doors = $('.doors', learn), head = $('h2', learn); if (!doors || !head) return () => {};
+  const zone = document.createElement('div'), pin = document.createElement('div'), back = doors.nextSibling, parent = doors.parentNode; zone.className = 'slide-zone'; pin.className = 'slide-pin';
+  parent.insertBefore(zone, head); zone.appendChild(pin); pin.appendChild(head); pin.appendChild(doors); learn.classList.add('sliding');
+  let raf = 0, alive = true, xs = null;
+  const frame = () => { raf = 0; if (!alive) return; const r = zone.getBoundingClientRect(), ph = pin.offsetHeight, top = pin.getBoundingClientRect().top, p = Math.max(0, Math.min(1, (top - r.top) / Math.max(1, r.height - ph)));
+    const W = pin.clientWidth, T = doors.scrollWidth, x0 = window.innerWidth - pin.getBoundingClientRect().left + 24, x1 = T <= W ? (W - T) / 2 : W - T, u = Math.min(1, p / .84), e = 1 - Math.pow(1 - u, 2.2), want = x0 + (x1 - x0) * e;
+    xs = xs === null || window.__worldSnap ? want : xs + (want - xs) * .22; doors.style.transform = `translate3d(${xs.toFixed(1)}px,0,0)`;
+    if (Math.abs(want - xs) > .4) raf = requestAnimationFrame(frame); };
+  const wake = () => { if (!raf && alive) raf = requestAnimationFrame(frame); };
+  window.addEventListener('scroll', wake, { passive: true }); window.addEventListener('resize', wake); frame();
+  return () => { alive = false; cancelAnimationFrame(raf); window.removeEventListener('scroll', wake); window.removeEventListener('resize', wake); doors.style.transform = ''; learn.classList.remove('sliding'); parent.insertBefore(head, zone); parent.insertBefore(doors, back); zone.remove(); };
 }
 
 /* ---------- log in, register, my account ---------- */
@@ -7162,6 +7288,7 @@ async function boot() {
   };
   try { await Store.init(); }
   catch (e) { if (intro) intro.cancel(); $('#view').innerHTML = `<div class="wrap narrow"><header class="pagehead"><h1>Could not load the olympiad data</h1><p>${esc(e.message)}</p></header><p><a class="btn btn-lime" href="">Try again</a></p></div>`; return; }
+  if (typeof window.__BGEO_PREVIEW === 'function') { try { window.__BGEO_PREVIEW(Store); } catch (e) {} }   // a preview may put its own sample content in (never set on the real site)
   Store.onRecovery = recoveryDialog;
   /* moving between pages: a tsunami crosses the screen and the page changes underneath it.
      Inside the admin portal and between dashboard tabs the change is instant, since those are places to work in. */
