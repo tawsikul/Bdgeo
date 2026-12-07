@@ -4297,7 +4297,6 @@ PAGES.home = () => {
         <svg class="river river-h lit" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14C50 30 100 -2 150 14S250 30 300 14S370 -2 400 14"/></svg>
         ${STEPS.map((s, i) => `<div class="stop"><i>${i + 1}</i><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('')}
       </div>
-      <div class="tropic"><b>Tropic of Cancer, 23.4° N</b><p>This line of latitude runs right across the middle of Bangladesh.</p></div>
     </div></section>
     ${notices.length || news.length ? `<section class="band ground-light"><div class="wrap">
       ${notices.length ? `<div class="between"><h2>Latest notices</h2><a class="btn btn-quiet btn-sm" href="#notices">All notices ${icon('next', 16)}</a></div>
@@ -4331,7 +4330,7 @@ PAGES.home = () => {
       let waiting = false; const onScroll = () => { if (waiting) return; waiting = true; requestAnimationFrame(() => { waiting = false; if (trail.isConnected) fill(); }); };
       fill(); window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll);
       onLeave(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); });
-      if (ROAD && !WORLD3D) onLeave(mountRoad(v));   // a preview: the journey as a modern, scroll-driven roadmap (src/05e-road.js); off unless ?road=1
+      if (ROAD && !WORLD3D) onLeave(mountRoad(v));   // the journey as a modern, scroll-driven roadmap (src/05e-road.js)
       if (WORLD3D) onLeave(mountWorld(v));   // a test: the home page as one live 3D world (src/05d-world.js); off unless its flag is set
       const ng = $('#newsgrid', v);
       if (ng) {
@@ -5041,23 +5040,17 @@ function mountDoors(learn) {
   return () => { alive = false; cancelAnimationFrame(raf); window.removeEventListener('scroll', wake); window.removeEventListener('resize', wake); doors.style.transform = ''; learn.classList.remove('sliding'); parent.insertBefore(head, zone); parent.insertBefore(doors, back); zone.remove(); };
 }
 
-/* ---------- The journey as a modern roadmap that moves with the scroll (a preview: on only when asked for) ----------
-   Open the site with ?road=1 to see it (it stays on for that browser tab; ?road=0 turns it off). Nobody else sees it.
+/* ---------- The journey as a modern roadmap that moves with the scroll ----------
+   Live for every visitor. (Opening the site with ?road=0 shows the plain section instead, for that one load.)
    The section holds still on the screen while the page is scrolled. A line in the Olympiad's blue-to-lime fills in along
    its path with a bright dot riding its tip. Each numbered stop lights when the dot arrives and its card comes into focus;
    the cards already passed dim a little. Scrolling back up rewinds it.
      on a computer   the path comes in level from the edge of the screen and climbs, step by step, to Team Bangladesh;
                      each stop stands over the middle of its card, and the four cards sit in a row under it
      on a phone      the path runs straight down the left side, and only the card of the current step is open
-   The words are the ones the page already had. Nothing moves for a visitor who has asked their device for less motion:
-   they keep the ordinary section. Colours, type and easing are the site's own. */
-const ROAD = (() => {
-  try {
-    if (/[?&]road=0(&|$)/.test(BOOT_SEARCH)) { sessionStorage.removeItem('bgeo-road'); return false; }
-    if (window.__BGEO_ROAD || /[?&]road=1(&|$)/.test(BOOT_SEARCH)) { sessionStorage.setItem('bgeo-road', '1'); return true; }
-    return sessionStorage.getItem('bgeo-road') === '1';
-  } catch (e) { return false; }
-})();
+   The words are the ones the page already had. Nothing moves for a visitor who has asked their device for less motion,
+   or on a very short screen: they keep the plain section. Colours, type and easing are the site's own. */
+const ROAD = (() => { try { return !/[?&]road=0(&|$)/.test(BOOT_SEARCH); } catch (e) { return true; } })();
 
 function mountRoad(view) {
   const deep = $('.ground-deep', view), trail = $('#trail', view), h2 = deep && $('h2', deep);
@@ -5165,7 +5158,7 @@ function mountRoad(view) {
 }
 
 /* ---------- The light behind the page: a grid of dots and a few drifting specks that answer the cursor or a finger ----------
-   (part of the ?road=1 preview, see src/05e-road.js; nobody else sees it)
+   (live for every visitor; ?road=0 turns it off for one load, together with the roadmap of src/05e-road.js)
    The grid itself is ordinary CSS on the section, so it scrolls with the page for free. A canvas the size of the screen
    draws only what moves:
      - the dots near the cursor, or under a finger, brighten and lean away a little

@@ -1664,9 +1664,8 @@ table.mon td{vertical-align:top}table.mon details{margin-top:4px}table.mon summa
 .rowi .acts{flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:640px){.rowi:has([data-mon]){flex-wrap:wrap}.rowi:has([data-mon]) .acts{flex:1 1 100%;justify-content:flex-start}}
 
-/* ---------- the journey as a modern roadmap (a preview, see src/05e-road.js) ---------- */
+/* ---------- the journey as a modern roadmap (see src/05e-road.js) ---------- */
 .ground-deep.road-on{padding-top:0;padding-bottom:0}
-.ground-deep.road-on .tropic{display:none}
 .road-zone{position:relative;height:330vh}
 /* the blue fills the tallest the screen can be (a phone's toolbars come and go); what is read is laid out in the shortest */
 .road-pin{position:sticky;top:var(--bar-h,62px);height:calc(100vh - var(--bar-h,62px));height:calc(100lvh - var(--bar-h,62px));overflow:hidden}
@@ -1746,7 +1745,7 @@ body.road-live .hero-screen > .wrap{position:relative;z-index:1}
   .rd-v{left:22px}
 }
 
-/* ---------- the light behind the page that answers the cursor or a finger (a preview, see src/05f-field.js) ---------- */
+/* ---------- the light behind the page that answers the cursor or a finger (see src/05f-field.js) ---------- */
 .fx-host{isolation:isolate}.fx-rel{position:relative}
 .fx{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .fx canvas{position:sticky;top:0;display:block;width:100%;height:100vh;height:100lvh;max-height:100%}
