@@ -1329,6 +1329,8 @@ function span(ms) {
   return { d: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60 };
 }
 const shortSpan = ms => { const t = span(ms); return t.d ? `${t.d}d ${pad2(t.h)}h ${pad2(t.m)}m ${pad2(t.s)}s` : `${pad2(t.h)}h ${pad2(t.m)}m ${pad2(t.s)}s`; };
+/* the address's query as it was when the page arrived (the site tidies the address a moment later) */
+const BOOT_SEARCH = (() => { try { return location.search || ''; } catch (e) { return ''; } })();
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- icons ---------- */
@@ -4329,6 +4331,7 @@ PAGES.home = () => {
       let waiting = false; const onScroll = () => { if (waiting) return; waiting = true; requestAnimationFrame(() => { waiting = false; if (trail.isConnected) fill(); }); };
       fill(); window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll);
       onLeave(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); });
+      if (ROAD && !WORLD3D) onLeave(mountRoad(v));   // a preview: the journey as a modern, scroll-driven roadmap (src/05e-road.js); off unless ?road=1
       if (WORLD3D) onLeave(mountWorld(v));   // a test: the home page as one live 3D world (src/05d-world.js); off unless its flag is set
       const ng = $('#newsgrid', v);
       if (ng) {
@@ -5036,6 +5039,115 @@ function mountDoors(learn) {
   const wake = () => { if (!raf && alive) raf = requestAnimationFrame(frame); };
   window.addEventListener('scroll', wake, { passive: true }); window.addEventListener('resize', wake); frame();
   return () => { alive = false; cancelAnimationFrame(raf); window.removeEventListener('scroll', wake); window.removeEventListener('resize', wake); doors.style.transform = ''; learn.classList.remove('sliding'); parent.insertBefore(head, zone); parent.insertBefore(doors, back); zone.remove(); };
+}
+
+/* ---------- The journey as a modern roadmap that moves with the scroll (a preview: on only when asked for) ----------
+   Open the site with ?road=1 to see it (it stays on for that browser tab; ?road=0 turns it off). Nobody else sees it.
+   The section holds still on the screen while the page is scrolled. A line in the Olympiad's blue-to-lime fills in along
+   its path with a bright dot riding its tip. Each numbered stop lights when the dot arrives and its card comes into focus;
+   the cards already passed dim a little. Scrolling back up rewinds it.
+     on a computer   the path zigzags across the screen and the four cards sit in a row under it
+     on a phone      the path runs straight down the left side, and only the card of the current step is open
+   The words are the ones the page already had. Nothing moves for a visitor who has asked their device for less motion:
+   they keep the ordinary section. Colours, type and easing are the site's own. */
+const ROAD = (() => {
+  try {
+    if (/[?&]road=0(&|$)/.test(BOOT_SEARCH)) { sessionStorage.removeItem('bgeo-road'); return false; }
+    if (window.__BGEO_ROAD || /[?&]road=1(&|$)/.test(BOOT_SEARCH)) { sessionStorage.setItem('bgeo-road', '1'); return true; }
+    return sessionStorage.getItem('bgeo-road') === '1';
+  } catch (e) { return false; }
+})();
+
+function mountRoad(view) {
+  const deep = $('.ground-deep', view), trail = $('#trail', view), h2 = deep && $('h2', deep);
+  if (!deep || !trail || !h2 || reducedMotion() || window.innerHeight < 520) return () => {};
+  const steps = $$('.stop', trail).map(s => ({ title: ($('h3', s) || {}).textContent || '', text: ($('p', s) || {}).textContent || '' })), n = steps.length;
+  if (n < 2) return () => {};
+  const two = i => String(i).padStart(2, '0'), clamp = v => Math.max(0, Math.min(1, v));
+
+  const zone = document.createElement('div'); zone.className = 'road-zone';
+  zone.innerHTML = `<div class="road-pin">
+    <div class="road-bg" aria-hidden="true"><i class="rb a"></i><i class="rb b"></i><i class="rb c"></i><i class="rb-grid"></i></div>
+    <div class="wrap road-in">
+      <header class="road-head"><h2>${h2.innerHTML}</h2><p class="road-count" aria-hidden="true"><b>${two(1)}</b><span>of ${two(n)}</span></p></header>
+      <div class="road-map">
+        <div class="road-lane" aria-hidden="true">
+          <svg><defs><linearGradient id="road-g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0"><stop offset="0" stop-color="#2f8bff"/><stop offset=".55" stop-color="#5dc9d6"/><stop offset="1" stop-color="#9ad96f"/></linearGradient></defs>
+            <path class="rl-base"/><path class="rl-glow"/><path class="rl-lit"/></svg>
+          <span class="road-dot"></span>
+          ${steps.map((_, i) => `<span class="road-link"></span><i class="road-node">${i + 1}</i>`).join('')}
+        </div>
+        <ol class="road-cards">
+          <li class="road-rail" aria-hidden="true"><b></b></li><li class="road-dot rd-v" aria-hidden="true"></li>
+          ${steps.map((s, i) => `<li class="road-card"><i class="rc-node" aria-hidden="true">${i + 1}</i><h3>${esc(s.title)}</h3><div class="rc-body"><p>${esc(s.text)}</p></div></li>`).join('')}
+        </ol>
+      </div>
+    </div></div>`;
+  const oldPad = deep.style.paddingTop; deep.classList.add('road-on'); trail.hidden = true; h2.hidden = true; deep.insertBefore(zone, deep.firstChild);
+
+  const pin = $('.road-pin', zone), lane = $('.road-lane', zone), svg = $('svg', lane), grad = $('#road-g', svg), paths = $$('path', svg), lit = paths[2];
+  const nodes = $$('.road-node', lane), links = $$('.road-link', lane), dot = $('.road-dot', lane), cards = $$('.road-card', zone), list = $('.road-cards', zone);
+  const rail = $('.road-rail', zone), railFill = $('b', rail), dotV = $('.rd-v', zone), pips = $$('.rc-node', zone), count = $('.road-count b', zone);
+  const blobs = $$('.rb', zone), grid = $('.rb-grid', zone), wide = window.matchMedia('(min-width:740px)');
+  let W = 0, H = 0, total = 1, marks = [], idx = -2, cur = 0, target = 0, raf = 0, alive = true, vmax = 1000;
+
+  /* the path across a computer screen, drawn in real pixels: it comes in from the left edge and swings through each stop */
+  function layout() {
+    vmax = Math.max(window.innerWidth, window.innerHeight);
+    if (!wide.matches) { marks = steps.map((_, i) => i / (n - 1)); return; }
+    W = lane.clientWidth; H = lane.clientHeight; if (!W || !H) return;
+    const X = steps.map((_, i) => (i + 0.5) / n * W), Y = steps.map((_, i) => (i % 2 ? 0.26 : 0.74) * H), k = W / n * 0.46;
+    let d = `M ${-0.04 * W} ${H * 0.5} C ${X[0] * 0.3} ${H * 0.5}, ${X[0] - k} ${Y[0]}, ${X[0]} ${Y[0]}`;
+    for (let i = 1; i < n; i++) d += ` S ${X[i] - k} ${Y[i]}, ${X[i]} ${Y[i]}`;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); grad.setAttribute('x2', W); paths.forEach(p => p.setAttribute('d', d));
+    total = lit.getTotalLength(); paths.slice(1).forEach(p => { p.style.strokeDasharray = total; });
+    /* how far along the line each stop sits (the line only ever moves to the right, so a simple search finds it) */
+    marks = X.map(x => { let lo = 0, hi = total; for (let j = 0; j < 22; j++) { const mid = (lo + hi) / 2; if (lit.getPointAtLength(mid).x < x) lo = mid; else hi = mid; } return hi / total; });
+    nodes.forEach((el, i) => { el.style.left = X[i] + 'px'; el.style.top = Y[i] + 'px'; });
+    links.forEach((el, i) => { el.style.left = X[i] + 'px'; el.style.top = Y[i] + 20 + 'px'; });
+  }
+
+  function draw(p) {
+    const now = marks.reduce((a, m, i) => (p >= m - 0.006 ? i : a), -1);
+    if (now !== idx) {
+      idx = now;
+      cards.forEach((c, i) => { c.classList.toggle('on', i <= now); c.classList.toggle('now', i === now); });
+      nodes.forEach((el, i) => el.classList.toggle('on', i <= now)); links.forEach((el, i) => el.classList.toggle('on', i <= now)); pips.forEach((el, i) => el.classList.toggle('on', i <= now));
+      count.textContent = two(Math.max(0, now) + 1);
+    }
+    if (wide.matches) {
+      paths[1].style.strokeDashoffset = paths[2].style.strokeDashoffset = total * (1 - p);
+      const pt = lit.getPointAtLength(total * p); dot.style.transform = `translate3d(${pt.x.toFixed(1)}px,${pt.y.toFixed(1)}px,0)`; dot.style.opacity = p > 0.004 ? 1 : 0;
+    } else {
+      /* the straight line of a phone: measured each time, because the open card changes where the stops sit */
+      const box = list.getBoundingClientRect(), ys = pips.map(el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2 - box.top; });
+      const f = p * (n - 1), i = Math.min(n - 2, Math.floor(f)), y = ys[i] + (ys[i + 1] - ys[i]) * (f - i), len = Math.max(1, ys[n - 1] - ys[0]);
+      rail.style.top = ys[0] + 'px'; rail.style.height = len + 'px'; railFill.style.clipPath = `inset(0 0 ${(len - (y - ys[0])).toFixed(1)}px 0)`;
+      dotV.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`;
+    }
+    /* the light behind it drifts from blue towards lime as the journey goes on */
+    blobs[0].style.transform = `translate3d(${(p * 0.2 * vmax).toFixed(1)}px,${(p * 0.1 * vmax).toFixed(1)}px,0)`;
+    blobs[1].style.transform = `translate3d(${(-p * 0.24 * vmax).toFixed(1)}px,${(-p * 0.08 * vmax).toFixed(1)}px,0)`;
+    blobs[2].style.transform = `translate3d(${(-p * 0.12 * vmax).toFixed(1)}px,${(p * 0.07 * vmax).toFixed(1)}px,0)`; blobs[2].style.opacity = (p * p).toFixed(3);
+    grid.style.transform = `translate3d(0,${(-p * 28).toFixed(1)}px,0)`;
+  }
+
+  /* where the scroll is: the line starts a little after the section sticks and is complete a little before it lets go */
+  const read = () => { const r = zone.getBoundingClientRect(), top = parseFloat(getComputedStyle(pin).top) || 0, span = Math.max(1, r.height - pin.offsetHeight); return clamp((clamp((top - r.top) / span) - 0.03) / 0.85); };
+  const frame = () => {
+    raf = 0; if (!alive || !zone.isConnected) return;
+    target = read(); cur += (target - cur) * 0.16; if (Math.abs(target - cur) < 0.0006) cur = target;   // a short glide after the finger, so the dot never jumps
+    draw(cur); if (cur !== target) raf = requestAnimationFrame(frame);
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  const resize = () => { layout(); idx = -2; cur = read(); draw(cur); };
+  layout(); cur = read(); draw(cur);
+  window.addEventListener('scroll', kick, { passive: true }); window.addEventListener('resize', resize);
+  const late = setTimeout(resize, 600); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (alive) resize(); });
+  return () => {
+    alive = false; cancelAnimationFrame(raf); clearTimeout(late); window.removeEventListener('scroll', kick); window.removeEventListener('resize', resize);
+    zone.remove(); deep.classList.remove('road-on'); deep.style.paddingTop = oldPad; trail.hidden = false; h2.hidden = false;
+  };
 }
 
 /* ---------- log in, register, my account ---------- */
