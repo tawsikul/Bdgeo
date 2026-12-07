@@ -1668,14 +1668,20 @@ table.mon td{vertical-align:top}table.mon details{margin-top:4px}table.mon summa
 .ground-deep.road-on{padding-top:0;padding-bottom:0}
 .ground-deep.road-on .tropic{display:none}
 .road-zone{position:relative;height:330vh}
-.road-pin{position:sticky;top:var(--bar-h,62px);height:calc(100vh - var(--bar-h,62px));height:calc(100svh - var(--bar-h,62px));overflow:hidden}
+/* the blue fills the tallest the screen can be (a phone's toolbars come and go); what is read is laid out in the shortest */
+.road-pin{position:sticky;top:var(--bar-h,62px);height:calc(100vh - var(--bar-h,62px));height:calc(100lvh - var(--bar-h,62px));overflow:hidden}
 .road-bg{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#052057 0%,#04173d 52%,#052057 100%)}
 .road-bg::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.1) 1px,transparent 1.5px);background-size:28px 28px;-webkit-mask-image:radial-gradient(120% 85% at 50% 42%,#000 25%,transparent 76%);mask-image:radial-gradient(120% 85% at 50% 42%,#000 25%,transparent 76%)}
 .rb{position:absolute;border-radius:50%;will-change:transform,opacity}
 .rb.a{width:78vmax;height:78vmax;left:-30vmax;top:-34vmax;background:radial-gradient(closest-side,rgba(47,139,255,.46),rgba(47,139,255,0))}
 .rb.b{width:66vmax;height:66vmax;right:-26vmax;bottom:-32vmax;background:radial-gradient(closest-side,rgba(93,201,214,.3),rgba(93,201,214,0))}
 .rb.c{width:52vmax;height:52vmax;right:-12vmax;top:-18vmax;opacity:0;background:radial-gradient(closest-side,rgba(154,217,111,.3),rgba(154,217,111,0))}
-.road-in{position:relative;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);padding:clamp(18px,4vh,44px) 0 clamp(16px,3.4vh,36px)}
+/* the first screen's blue deepens into the roadmap's, and the roadmap's light fades in below its top edge: no line between them */
+body.road-live .hero-screen{position:relative}
+body.road-live .hero-screen::after{content:"";position:absolute;left:0;right:0;bottom:0;height:min(52vh,460px);background:linear-gradient(180deg,rgba(5,32,87,0) 0%,rgba(5,32,87,.55) 55%,#052057 100%);pointer-events:none;z-index:0}
+body.road-live .hero-screen > .wrap{position:relative;z-index:1}
+.rb-top{position:absolute;left:0;right:0;top:0;height:min(30vh,260px);background:linear-gradient(180deg,#052057 0%,rgba(5,32,87,0) 100%)}
+.road-in{position:relative;height:100%;max-height:calc(100svh - var(--bar-h,62px));display:grid;grid-template-rows:auto minmax(0,1fr);padding:clamp(18px,4vh,44px) 0 clamp(16px,3.4vh,36px)}
 .road-head h2{max-width:20ch;margin:0}
 .road-map{display:grid;min-height:0}
 .road-cards{list-style:none;margin:0;padding:0;position:relative}
@@ -1696,14 +1702,17 @@ table.mon td{vertical-align:top}table.mon details{margin-top:4px}table.mon summa
 .road-dot{position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(154,217,111,.2),0 0 26px 9px rgba(93,201,214,.72);will-change:transform;pointer-events:none}
 @media(min-width:740px){
   .road-map{grid-template-rows:auto auto;align-content:center}
-  .road-lane{position:relative;height:clamp(150px,27vh,270px)}
+  .road-lane{position:relative;height:clamp(170px,31vh,310px)}
   .road-lane svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
   .road-lane path{fill:none;stroke-linecap:round}
-  .rl-base{stroke:rgba(160,198,245,.4);stroke-width:2.6;stroke-dasharray:.1 11}
-  .rl-halo{stroke:url(#road-g);stroke-width:30;opacity:.07}
-  .rl-glow{stroke:url(#road-g);stroke-width:13;opacity:.2}
-  .rl-lit{stroke:url(#road-g);stroke-width:3.6}
-  .rl-tip{stroke:#fff;stroke-width:3.6;opacity:0;transition:opacity .2s linear}
+  .rl-base{stroke:rgba(160,198,245,.42);stroke-width:2.4;stroke-dasharray:.1 10}
+  .rl-next{stroke:rgba(154,217,111,.5);stroke-width:2.4;stroke-dasharray:.1 10}
+  .road-lane path.rl-area{fill:url(#road-a);stroke:none}
+  .rl-glow{stroke:url(#road-g);stroke-width:11;opacity:.18}
+  .rl-lit{stroke:url(#road-g);stroke-width:3.2}
+  .rl-tip{stroke:#fff;stroke-width:3.2;opacity:0;transition:opacity .2s linear}
+  .road-node.top{width:52px;height:52px;margin:-26px 0 0 -26px;font-size:1.12rem}
+  .road-node.top.on{box-shadow:0 0 0 7px rgba(154,217,111,.18),0 0 0 15px rgba(154,217,111,.07),0 10px 30px rgba(154,217,111,.42)}
   .road-node{position:absolute;margin:-22px 0 0 -22px;z-index:1}
   .road-link{position:absolute;bottom:-14px;width:1.5px;margin-left:-.75px;background:linear-gradient(180deg,rgba(154,217,111,.85),rgba(93,201,214,.5));transform:scaleY(0);transform-origin:50% 0;transition:transform .55s var(--ease)}
   .road-link.on{transform:none}

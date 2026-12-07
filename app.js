@@ -5046,8 +5046,8 @@ function mountDoors(learn) {
    The section holds still on the screen while the page is scrolled. A line in the Olympiad's blue-to-lime fills in along
    its path with a bright dot riding its tip. Each numbered stop lights when the dot arrives and its card comes into focus;
    the cards already passed dim a little. Scrolling back up rewinds it.
-     on a computer   the path comes in from the edge of the screen and swings gently from stop to stop; each stop stands
-                     over the middle of its card, and the four cards sit in a row under it
+     on a computer   the path comes in level from the edge of the screen and climbs, step by step, to Team Bangladesh;
+                     each stop stands over the middle of its card, and the four cards sit in a row under it
      on a phone      the path runs straight down the left side, and only the card of the current step is open
    The words are the ones the page already had. Nothing moves for a visitor who has asked their device for less motion:
    they keep the ordinary section. Colours, type and easing are the site's own. */
@@ -5068,15 +5068,20 @@ function mountRoad(view) {
 
   const zone = document.createElement('div'); zone.className = 'road-zone';
   zone.innerHTML = `<div class="road-pin">
-    <div class="road-bg" aria-hidden="true"><i class="rb a"></i><i class="rb b"></i><i class="rb c"></i></div>
+    <div class="road-bg" aria-hidden="true"><i class="rb a"></i><i class="rb b"></i><i class="rb c"></i><i class="rb-top"></i></div>
     <div class="wrap road-in">
       <header class="road-head"><h2>${h2.innerHTML}</h2></header>
       <div class="road-map">
         <div class="road-lane" aria-hidden="true">
-          <svg><defs><linearGradient id="road-g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0"><stop offset="0" stop-color="#2f8bff"/><stop offset=".55" stop-color="#5dc9d6"/><stop offset="1" stop-color="#9ad96f"/></linearGradient></defs>
-            <path class="rl-base"/><path class="rl-halo"/><path class="rl-glow"/><path class="rl-lit"/><path class="rl-tip"/></svg>
+          <svg><defs>
+              <linearGradient id="road-g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0"><stop offset="0" stop-color="#2f8bff"/><stop offset=".55" stop-color="#5dc9d6"/><stop offset="1" stop-color="#9ad96f"/></linearGradient>
+              <linearGradient id="road-a" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="300"><stop offset="0" stop-color="#5dc9d6" stop-opacity=".34"/><stop offset="1" stop-color="#2f8bff" stop-opacity="0"/></linearGradient>
+              <linearGradient id="road-mg" gradientUnits="userSpaceOnUse" x1="-90" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+              <mask id="road-m" maskUnits="userSpaceOnUse" x="-6000" y="-400" width="12000" height="2000"><rect x="-6000" y="-400" width="12000" height="2000" fill="url(#road-mg)"/></mask>
+            </defs>
+            <path class="rl-area" mask="url(#road-m)"/><path class="rl-next"/><path class="rl-base"/><path class="rl-glow"/><path class="rl-lit"/><path class="rl-tip"/></svg>
           <span class="road-dot"></span>
-          ${steps.map((_, i) => `<span class="road-link"></span><i class="road-node">${i + 1}</i>`).join('')}
+          ${steps.map((_, i) => `<span class="road-link"></span><i class="road-node${i === n - 1 ? ' top' : ''}">${i + 1}</i>`).join('')}
         </div>
         <ol class="road-cards">
           <li class="road-rail" aria-hidden="true"><b></b></li><li class="road-dot rd-v" aria-hidden="true"></li>
@@ -5084,9 +5089,9 @@ function mountRoad(view) {
         </ol>
       </div>
     </div></div>`;
-  const oldPad = deep.style.paddingTop; deep.classList.add('road-on'); trail.hidden = true; h2.hidden = true; deep.insertBefore(zone, deep.firstChild);
+  const oldPad = deep.style.paddingTop; deep.classList.add('road-on'); document.body.classList.add('road-live'); trail.hidden = true; h2.hidden = true; deep.insertBefore(zone, deep.firstChild);
 
-  const pin = $('.road-pin', zone), lane = $('.road-lane', zone), svg = $('svg', lane), grad = $('#road-g', svg), paths = $$('path', svg), lit = paths[3], tip = paths[4], TIP = 86;
+  const pin = $('.road-pin', zone), lane = $('.road-lane', zone), svg = $('svg', lane), grad = $('#road-g', svg), lit = $('.rl-lit', svg), glow = $('.rl-glow', svg), base = $('.rl-base', svg), tip = $('.rl-tip', svg), area = $('.rl-area', svg), next = $('.rl-next', svg), fade = $('#road-a', svg), veil = $('#road-mg', svg), TIP = 86;
   const nodes = $$('.road-node', lane), links = $$('.road-link', lane), dot = $('.road-dot', lane), cards = $$('.road-card', zone), list = $('.road-cards', zone);
   const rail = $('.road-rail', zone), railFill = $('b', rail), dotV = $('.rd-v', zone), pips = $$('.rc-node', zone);
   const blobs = $$('.rb', zone), wide = window.matchMedia('(min-width:740px)');
@@ -5099,14 +5104,18 @@ function mountRoad(view) {
     vmax = Math.max(window.innerWidth, window.innerHeight);
     if (!wide.matches) { marks = steps.map((_, i) => i / (n - 1)); return; }
     W = lane.clientWidth; H = lane.clientHeight; if (!W || !H) return;
-    /* each stop stands exactly over the middle of its card; the line comes in from the edge of the screen and swings gently */
+    /* each stop stands exactly over the middle of its card, and each one a step higher than the last: the line comes in
+       level from the edge of the screen and climbs, stop by stop, to Team Bangladesh. A dotted line carries on up and out
+       of the screen: what comes after. The space under the line fills with a soft light as the line is drawn. */
     const box = lane.getBoundingClientRect(), X = cards.map(c => { const r = c.getBoundingClientRect(); return r.left + r.width / 2 - box.left; });
-    const gap = X[1] - X[0], amp = Math.min(H * 0.33, gap * 0.4), Y = steps.map((_, i) => H / 2 + (i % 2 ? -amp : amp)), k = gap * 0.5, x0 = -box.left - 30;
-    let d = `M ${x0} ${H / 2} C ${x0 + (X[0] - x0) * 0.45} ${H / 2}, ${X[0] - k} ${Y[0]}, ${X[0]} ${Y[0]}`;
-    for (let i = 1; i < n; i++) d += ` S ${X[i] - k} ${Y[i]}, ${X[i]} ${Y[i]}`;
-    grad.setAttribute('x1', x0);
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); grad.setAttribute('x2', W); paths.forEach(p => p.setAttribute('d', d));
-    total = lit.getTotalLength(); paths.slice(1, 4).forEach(p => { p.style.strokeDasharray = total; });
+    const gap = X[1] - X[0], rise = H * 0.66 / (n - 1), Y = steps.map((_, i) => H * 0.84 - rise * i), k = gap * 0.5, x0 = -box.left - 30, xEnd = window.innerWidth - box.left + 30, L = n - 1;
+    let d = `M ${x0} ${Y[0]} L ${X[0]} ${Y[0]}`;
+    for (let i = 1; i < n; i++) d += ` C ${X[i - 1] + k} ${Y[i - 1]}, ${X[i] - k} ${Y[i]}, ${X[i]} ${Y[i]}`;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); grad.setAttribute('x1', x0); grad.setAttribute('x2', W);
+    [base, glow, lit, tip].forEach(p => p.setAttribute('d', d));
+    area.setAttribute('d', `${d} L ${X[L]} ${H + 14} L ${x0} ${H + 14} Z`); fade.setAttribute('y1', Y[L]); fade.setAttribute('y2', H + 14);
+    next.setAttribute('d', `M ${X[L]} ${Y[L]} C ${X[L] + k} ${Y[L]}, ${xEnd - k} ${Y[L] - rise * 0.8}, ${xEnd} ${Y[L] - rise * 0.8}`);
+    total = lit.getTotalLength(); [glow, lit].forEach(p => { p.style.strokeDasharray = total; });
     /* how far along the line each stop sits (the line only ever moves to the right, so a simple search finds it) */
     marks = X.map(x => { let lo = 0, hi = total; for (let j = 0; j < 22; j++) { const mid = (lo + hi) / 2; if (lit.getPointAtLength(mid).x < x) lo = mid; else hi = mid; } return hi / total; });
     nodes.forEach((el, i) => { el.style.left = X[i] + 'px'; el.style.top = Y[i] + 'px'; });
@@ -5121,9 +5130,9 @@ function mountRoad(view) {
       nodes.forEach((el, i) => el.classList.toggle('on', i <= now)); links.forEach((el, i) => el.classList.toggle('on', i <= now)); pips.forEach((el, i) => el.classList.toggle('on', i <= now));
     }
     if (wide.matches) {
-      paths[1].style.strokeDashoffset = paths[2].style.strokeDashoffset = paths[3].style.strokeDashoffset = total * (1 - p);
+      glow.style.strokeDashoffset = lit.style.strokeDashoffset = total * (1 - p);
       const at = total * p, len = Math.min(TIP, at); tip.style.strokeDasharray = `${len.toFixed(1)} ${(total + TIP).toFixed(1)}`; tip.style.strokeDashoffset = (-(at - len)).toFixed(1); tip.style.opacity = p > 0.004 && p < 0.999 ? 1 : 0;
-      const pt = lit.getPointAtLength(total * p); dot.style.transform = `translate3d(${pt.x.toFixed(1)}px,${pt.y.toFixed(1)}px,0)`; dot.style.opacity = p > 0.004 ? 1 : 0;
+      const pt = lit.getPointAtLength(total * p); veil.setAttribute('x1', (pt.x - 110).toFixed(1)); veil.setAttribute('x2', pt.x.toFixed(1)); dot.style.transform = `translate3d(${pt.x.toFixed(1)}px,${pt.y.toFixed(1)}px,0)`; dot.style.opacity = p > 0.004 ? 1 : 0;
     } else {
       /* the straight line of a phone: measured each time, because the open card changes where the stops sit */
       const box = list.getBoundingClientRect(), ys = pips.map(el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2 - box.top; });
@@ -5151,7 +5160,7 @@ function mountRoad(view) {
   const late = setTimeout(resize, 600); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (alive) resize(); });
   return () => {
     alive = false; cancelAnimationFrame(raf); clearTimeout(late); window.removeEventListener('scroll', kick); window.removeEventListener('resize', resize);
-    field(); zone.remove(); deep.classList.remove('road-on'); deep.style.paddingTop = oldPad; trail.hidden = false; h2.hidden = false;
+    field(); zone.remove(); deep.classList.remove('road-on'); document.body.classList.remove('road-live'); deep.style.paddingTop = oldPad; trail.hidden = false; h2.hidden = false;
   };
 }
 
