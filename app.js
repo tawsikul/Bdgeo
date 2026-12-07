@@ -5741,7 +5741,7 @@ function examResult(ex, at, st) {
         <div class="ticket-facts"><span>${icon('clock', 18)} ${Math.floor(at.secs / 60)} min ${at.secs % 60} s</span><span id="rank"></span></div>
         <div class="btnrow">${canRetake ? '<button type="button" class="btn btn-ocean" id="again">Try again</button>' : ''}<button type="button" class="btn btn-quiet" id="board">Leaderboard</button><a class="btn btn-quiet" href="#dashboard">Back to my dashboard</a></div>
       </section>
-      ${canReview ? `<section class="sheet"><h2>Check your answers</h2><div class="review">${ex.questions.map((q, i) => `<div class="stack"><p class="qtext">${i + 1}. ${esc(q.q)}</p><div class="opts">${q.options.map((o, k) => `<button type="button" class="opt ${k === q.answer ? 'right' : at.answers[i] === k ? 'wrong' : ''}" disabled><span class="key">${'ABCD'[k]}</span><span>${esc(o)}${k === q.answer ? ' (correct)' : at.answers[i] === k ? ' (your answer)' : ''}</span></button>`).join('')}</div>${at.answers[i] == null ? '<small class="muted">You did not answer this one.</small>' : ''}</div>`).join('')}</div></section>` : '<p class="note onblue" style="margin-top:16px">The correct answers for this exam are not shown.</p>'}
+      ${canReview ? `<section class="sheet"><h2>Check your answers</h2><div class="review">${ex.questions.map((q, i) => `<div class="stack"><p class="qtext">${i + 1}. ${esc(q.q)}</p><div class="opts">${q.options.map((o, k) => `<button type="button" class="opt ${k === q.answer ? 'right' : at.answers[i] === k ? 'wrong' : ''}" disabled><span class="key">${'ABCD'[k]}</span><span>${esc(o)}${k === q.answer ? ' (correct)' : at.answers[i] === k ? ' (your answer)' : ''}</span></button>`).join('')}</div>${at.answers[i] == null ? '<small class="muted">You did not answer this one.</small>' : ''}</div>`).join('')}</div></section>` : `<p class="note onblue" style="margin-top:16px">${ex.review && !canRetake ? 'The correct answers will show here after the exam is over for everybody.' : 'The correct answers for this exam are not shown.'}</p>`}
     </div>`,
     mount(v) {
       $('#board', v).onclick = () => boardDialog(ex);
@@ -6161,7 +6161,10 @@ button{font:inherit;color:inherit;cursor:pointer}
       catch (e) { ending = false; if (why === 'submitted') window.alert((e && e.message ? e.message + ' ' : '') + 'Your answers are kept. Check your internet connection and submit again.'); }
     }
     /* reporting in: every few seconds, and whenever the page goes out of view or comes back */
-    const report = async payload => {
+    /* reports go out one after another, in the order they happened (a report waits at most 4 seconds for the one before it),
+       so a slow "went out of view" can never land after the "came back" that followed it */
+    let line = Promise.resolve();
+    const send = async payload => {
       let r = null; try { r = await o.beat(payload || {}); } catch (e) { return null; }
       if (!r || over) return r;
       if (r.now) offset = new Date(r.now).getTime() - Date.now();
@@ -6169,6 +6172,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       else if (r.ended) stop(r.ended);
       return r;
     };
+    const report = payload => { const mine = Promise.race([line, new Promise(res => setTimeout(res, 4000))]).then(() => send(payload)); line = mine.catch(() => null); return mine; };
     const onVis = async () => {
       if (over) return;
       if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); report({ hidden: true }); return; }
@@ -6899,7 +6903,7 @@ function monitorDialog(ex) {
   const full = isMain(), seen = {}; let timer = 0, first = true;   // seen: when each student's page was last heard from, by this device's own clock
   const d = openDialog({ title: 'Live monitor', html: `<p class="muted">${esc(ex.title)}. ${fmtDateTime(ex.opensAt)} to ${fmtDateTime(ex.closesAt)}. This list refreshes by itself every 5 seconds.</p>
     <p id="mon-sum" aria-live="polite"></p><div class="tablewrap"><table class="mon"><thead><tr><th>Student</th><th>Status</th><th class="num">Answered</th><th>Joined</th><th>Ends</th><th>Times away</th><th></th></tr></thead><tbody id="mon-rows"><tr><td colspan="7">${QUIET_WAIT}</td></tr></tbody></table></div>
-    <p class="muted">Away means the exam page was out of view: another app or tab, a phone call, or the page was closed. 30 seconds or less is only recorded. More than 30 seconds ends the exam by itself.${full ? '' : ' Only a main admin can let a student back in.'}</p>
+    <p class="muted">Away means the exam page was out of view: another app or tab, a phone call, or the page was closed. 30 seconds or less is only recorded. More than 30 seconds ends the exam by itself. No signal means the page stayed open but nothing was heard from it for over 30 seconds: usually a lost connection, so judge it together with the rest.${full ? '' : ' Only a main admin can let a student back in.'}</p>
     <div class="dlg-actions"><button type="button" class="btn btn-ocean btn-sm" data-close>Close</button></div>` });
   d.classList.add('wide');
   const rowsEl = $('#mon-rows', d), sum = $('#mon-sum', d), hm = t => new Date(t).toLocaleTimeString('en-GB', { timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
@@ -6908,7 +6912,8 @@ function monitorDialog(ex) {
     const inNow = list.filter(a => !a.submittedAt).length;
     sum.innerHTML = `<b>${plural(list.length, 'student')}</b> joined. <b>${inNow}</b> in the exam now, <b>${list.length - inNow}</b> finished.`;
     rowsEl.innerHTML = list.map(a => {
-      const u = Store.get('users', a.userId) || {}, outs = (a.awayLog || []).filter(x => x.secs), longest = outs.reduce((m, x) => Math.max(m, x.secs), 0), done = a.answers.filter(x => x != null).length;
+      const u = Store.get('users', a.userId) || {}, log = a.awayLog || [], outs = log.filter(x => x.secs), longest = outs.reduce((m, x) => Math.max(m, +x.secs || 0), 0), done = a.answers.filter(x => x != null).length;
+      const moved = log.filter(x => x.moved).length, quiet = log.filter(x => x.silent).length;
       if (!seen[a.id] || seen[a.id].v !== a.lastSeen) seen[a.id] = { v: a.lastSeen, t: now };
       const open = !a.submittedAt, away = open && a.awaySince, silent = open && !away && now - seen[a.id].t > 20000;
       const st = open ? (away ? ['chip-soon', 'Away now'] : silent ? ['chip-soon', 'No signal'] : ['chip-live', 'In the exam']) : [a.ended === 'away' || a.ended === 'removed' ? 'chip-bad' : 'chip-done', ENDED[a.ended] || 'Finished'];
@@ -6916,7 +6921,7 @@ function monitorDialog(ex) {
       return `<tr><td><b>${esc(u.regNo || '')}</b><br>${esc(u.name || 'Student')}<br><small class="muted">${esc(u.region || '')}</small></td>
         <td><span class="chip ${st[0]}">${st[1]}</span>${a.submittedAt && a.score != null ? `<br><small class="muted">Score ${a.score} of ${ex.questions.length}</small>` : ''}</td>
         <td class="num">${done} of ${a.answers.length}</td><td>${hm(a.startedAt)}</td><td>${hm(a.submittedAt || a.deadline)}</td>
-        <td>${outs.length ? `<b${outs.length >= 3 ? ' style="color:#a3271a"' : ''}>${plural(outs.length, 'time')}</b><br><small class="muted">longest ${longest} s</small><details><summary>See each</summary><small>${(a.awayLog || []).map(x => `${hm(x.at)}: ${x.secs ? `away ${x.secs} s` : x.back ? 'let back in' : x.removed ? 'ended by an admin' : ''}`).join('<br>')}</small></details>` : '<span class="muted">Never</span>'}</td>
+        <td>${outs.length ? `<b${outs.length >= 3 ? ' style="color:#a3271a"' : ''}>${plural(outs.length, 'time')}</b><br><small class="muted">longest ${longest} s</small>` : '<span class="muted">Never</span>'}${moved ? `<br><small style="color:#a3271a">Opened on another device: ${plural(moved, 'time')}</small>` : ''}${quiet ? `<br><small class="muted">No signal: ${plural(quiet, 'time')}</small>` : ''}${log.length ? `<details><summary>See each</summary><small>${log.map(x => `${hm(x.at)}: ${x.secs ? `away ${+x.secs || 0} s` : x.silent ? `no signal for ${+x.silent || 0} s (page open, nothing heard)` : x.moved ? 'opened on another device' : x.back ? 'let back in' : x.removed ? 'ended by an admin' : ''}`).join('<br>')}</small></details>` : ''}</td>
         <td>${open ? `<button type="button" class="btn btn-quiet btn-sm" data-end="${a.id}">End their exam</button>` : canBack ? `<button type="button" class="btn btn-quiet btn-sm" data-back="${a.id}">Let back in</button>` : ''}</td></tr>`;
     }).join('') || '<tr><td colspan="7"><p class="empty">No student has started this exam yet.</p></td></tr>';
   };
