@@ -2311,7 +2311,7 @@ const Store = (() => {
       const mine = rows.map(mapAttempt);   // a paper whose time is over is handed in by the database (attempt_beat, exam_sweep), by its own clock, never by this device's
       db.attempts = db.attempts.filter(a => !(a.examId === id && a.userId === u.id)).concat(mine);
       let key = null;
-      if (u.role === 'admin' || (ex.review && mine.some(a => a.submittedAt))) key = ok(await sb.rpc('exam_review', { p_exam: id }));
+      if (u.role === 'admin') key = ok(await sb.rpc('exam_review', { p_exam: id }));   // the correct answers go to exam admins only; a student never sees answers or marks
       if (q) ex.questions = q.questions.map((qq, i) => ({ ...qq, answer: key ? key[i] : undefined }));
     },
     begin(examId) {
@@ -2362,7 +2362,9 @@ const Store = (() => {
       if (!CLOUD) { db.attempts.filter(a => a.examId === examId && !a.submittedAt && a.deadline && Date.now() >= new Date(a.deadline)).forEach(a => localClose(a, 'time')); return; }
       try { ok(await sb.rpc('exam_sweep', { p_exam: examId })); } catch (e) { /* the list is still read */ }
       const rows = ok(await sb.from('attempts').select('*').eq('exam_id', examId));
-      db.attempts = db.attempts.filter(a => a.examId !== examId).concat(rows.map(mapAttempt));
+      /* marks are kept apart from the papers, where only exam admins can read them */
+      const marks = new Map((ok(await sb.from('attempt_marks').select('attempt_id,score').eq('exam_id', examId)) || []).map(m => [m.attempt_id, m.score]));
+      db.attempts = db.attempts.filter(a => a.examId !== examId).concat(rows.map(r => ({ ...mapAttempt(r), score: marks.has(r.id) ? marks.get(r.id) : null })));
     },
     /* a main or second-level admin ends one student's exam: what they answered is handed in at once */
     async removeAttempt(attemptId) {
@@ -5452,7 +5454,7 @@ DASH.dashboard = () => {
   const ex = Store.eRegional(), exState = ex ? Store.examState(ex) : '', exDone = ex ? done.find(a => a.examId === ex.id) : null;
   const track = trackOf(u), held = cardHeld(u), freed = cardFreed(u), showCards = !held && (freed || s.cardsOpen);
   /* the online exam, for the students who take it */
-  const exText = !ex ? 'The online round has not been scheduled yet. Watch Notices for the date.' : exDone ? `You handed in the exam on ${fmtDateTime(exDone.submittedAt)}. Your score is ${exDone.score} of ${ex.questions.length}.` : exState === 'live' ? `The exam is running now and ends at ${fmtDateTime(ex.closesAt)}. Open the exam portal to start.` : exState === 'soon' ? `The exam opens on ${fmtDateTime(ex.opensAt)}, Bangladesh time.` : 'The exam is closed.';
+  const exText = !ex ? 'The online round has not been scheduled yet. Watch Notices for the date.' : exDone ? `You handed in the exam on ${fmtDateTime(exDone.submittedAt)}. The results will be published later, for everyone at the same time.` : exState === 'live' ? `The exam is running now and ends at ${fmtDateTime(ex.closesAt)}. Open the exam portal to start.` : exState === 'soon' ? `The exam opens on ${fmtDateTime(ex.opensAt)}, Bangladesh time.` : 'The exam is closed.';
   const exPanel = big => `<section class="sheet${big ? ' ex-main' : ''}"><h2>E-Regional round</h2>${big ? `<p style="margin-top:8px">You are registered from <b>${esc(u.district)}</b>, so your Regional round is the <b>E-Regional exam</b>. You take it online, in the exam portal, from home. There is no admit card for this round.</p>` : ''}
             ${big && ex && !exDone && exState === 'soon' ? miniCd('The exam starts in', ex.opensAt) : big && ex && !exDone && exState === 'live' ? miniCd('The exam closes in', ex.closesAt) : ''}
             <p class="muted" style="margin-top:8px">${exText}</p>
@@ -5732,22 +5734,20 @@ function examRun(ex, at) {
 }
 function examResult(ex, at, st) {
   const n = ex.questions.length, canRetake = ex.retake && st === 'live';
-  const canReview = !canRetake && ex.review && n > 0 && ex.questions.every(q => q && q.answer != null);   // no answers while another try is possible
   return {
-    html: `<div class="wrap narrow xwrap">${pageHead(ex.title, 'Your result')}
+    html: `<div class="wrap narrow xwrap">${pageHead(ex.title, 'Handed in')}
       ${at.ended === 'away' ? '<section class="sheet" role="alert" style="border:2px solid #e8604c;color:#a3271a"><b>Your exam ended because you were away from the exam page for more than 30 seconds.</b> The answers you had given were handed in.<br><span lang="bn">৩০ সেকেন্ডের বেশি পরীক্ষার পেজের বাইরে থাকায় আপনার পরীক্ষা শেষ হয়ে গেছে। দেওয়া উত্তরগুলো জমা হয়েছে।</span></section>' : at.ended === 'removed' ? '<section class="sheet" role="alert" style="border:2px solid #e8604c;color:#a3271a"><b>The organisers ended your exam.</b> The answers you had given were handed in.<br><span lang="bn">আয়োজকরা আপনার পরীক্ষা শেষ করে দিয়েছেন। দেওয়া উত্তরগুলো জমা হয়েছে।</span></section>' : at.ended === 'time' ? '<section class="sheet"><b>Time ran out.</b> Your paper was handed in with the answers you had given.</section>' : ''}
       <section class="sheet stack">
-        <p class="score">${at.score}<small> / ${n}</small></p>
-        <div class="ticket-facts"><span>${icon('clock', 18)} ${Math.floor(at.secs / 60)} min ${at.secs % 60} s</span><span id="rank"></span></div>
-        <div class="btnrow">${canRetake ? '<button type="button" class="btn btn-ocean" id="again">Try again</button>' : ''}<button type="button" class="btn btn-quiet" id="board">Leaderboard</button><a class="btn btn-quiet" href="#dashboard">Back to my dashboard</a></div>
+        <h2>Your paper is handed in</h2>
+        <p>Your answers are saved. Marks are not shown here. The results will be published later, for everyone at the same time. Watch Notices.</p>
+        <p lang="bn">আপনার উত্তরপত্র জমা হয়েছে। এখানে নম্বর দেখানো হয় না। ফলাফল পরে সবার জন্য একসাথে প্রকাশ করা হবে।</p>
+        <div class="ticket-facts"><span>${icon('clock', 18)} Time used: ${Math.floor(at.secs / 60)} min ${at.secs % 60} s</span></div>
+        <div class="btnrow">${canRetake ? '<button type="button" class="btn btn-ocean" id="again">Try again</button>' : ''}<a class="btn btn-quiet" href="#dashboard">Back to my dashboard</a></div>
       </section>
-      ${canReview ? `<section class="sheet"><h2>Check your answers</h2><div class="review">${ex.questions.map((q, i) => `<div class="stack"><p class="qtext">${i + 1}. ${esc(q.q)}</p><div class="opts">${q.options.map((o, k) => `<button type="button" class="opt ${k === q.answer ? 'right' : at.answers[i] === k ? 'wrong' : ''}" disabled><span class="key">${'ABCD'[k]}</span><span>${esc(o)}${k === q.answer ? ' (correct)' : at.answers[i] === k ? ' (your answer)' : ''}</span></button>`).join('')}</div>${at.answers[i] == null ? '<small class="muted">You did not answer this one.</small>' : ''}</div>`).join('')}</div></section>` : `<p class="note onblue" style="margin-top:16px">${ex.review && !canRetake ? 'The correct answers will show here after the exam is over for everybody.' : 'The correct answers for this exam are not shown.'}</p>`}
     </div>`,
     mount(v) {
-      $('#board', v).onclick = () => boardDialog(ex);
       /* if a main admin lets this student back in, the exam opens again by itself */
       if (at.ended === 'away' && examDeadline(ex, at) > Date.now()) { const t = setInterval(async () => { if (!v.isConnected || examDeadline(ex, at) <= Date.now()) return clearInterval(t); try { if (CLOUD) await Store.loadExam(ex.id); const now = Store.attempt(ex.id, at.userId); if (now && !now.submittedAt) { clearInterval(t); examFresh[ex.id] = Date.now(); examSeen = now.id; render(); } } catch (e) { /* tried again */ } }, 6000); onLeave(() => clearInterval(t)); }
-      Store.loadBoard(ex.id).then(board => { const mine = board.find(r => r.user.id === at.userId), el = $('#rank', v); if (mine && el) el.innerHTML = `${icon('trophy', 18)} Rank ${mine.rank} of ${board.length}`; }, () => {});
       const again = $('#again', v); if (again) again.onclick = e => busy(e.currentTarget, async () => { await Store.begin(ex.id); examFresh[ex.id] = Date.now(); Sound.play('good'); render(); });
     },
   };
@@ -6316,7 +6316,7 @@ function personDialog(p, after) {
       ${full ? '<dt>Fees</dt><dd id="pd-fee"></dd>' : ''}
       <dt>Admit card</dt><dd id="pd-rule"></dd>
       <dt>Attendance</dt><dd id="pd-att"></dd>
-      <dt>E-Regional exam</dt><dd>${tries.map(a => { const ex = Store.get('exams', a.examId); return ex ? `${esc(ex.title)}: ${a.score}/${ex.questions.length}` : ''; }).filter(Boolean).join('<br>') || 'None finished'}</dd></dl>
+      <dt>E-Regional exam</dt><dd>${tries.map(a => { const ex = Store.get('exams', a.examId); return ex ? `${esc(ex.title)}: ${a.score == null ? 'handed in' : a.score + '/' + ex.questions.length}` : ''; }).filter(Boolean).join('<br>') || 'None finished'}</dd></dl>
     <div class="cardprev" id="pd-card"></div>
     <div class="dlg-actions">${full ? '<button type="button" class="btn btn-danger btn-sm" data-rm>Remove participant</button><button type="button" class="btn btn-quiet btn-sm" data-ed>Edit details</button>' : ''}<button type="button" class="btn btn-quiet btn-sm" data-att>Mark present</button>${full && (p.selected || []).length ? '<button type="button" class="btn btn-quiet btn-sm" data-unsel>Clear selection</button>' : ''}${full ? '<button type="button" class="btn btn-ocean btn-sm" data-sel>Mark as selected</button>' : ''}</div>` });
   const pdCard = $('#pd-card', d), paintCards = () => { pdCard.innerHTML = ''; if (hasNationalCard(p)) pdCard.appendChild(drawCard(p, 'national')); pdCard.appendChild(drawCard(p, 'regional')); };
@@ -6955,10 +6955,10 @@ function tryExam(ex) {
 ADMIN['admin-exams'] = main => {
   const panel = crudPanel({
     table: 'exams', title: 'E-Regional exam', addLabel: 'Add the exam',
-    hint: 'The exam has a fixed start and end. A student who joins in the first 10 minutes gets the time they missed added at the end; one who joins later stops at the end time. Students see nothing (no countdown, no exam) until you tick Open to students, so setting the times alone starts nothing. Add the questions with the list button, press Try it to sit the exam yourself as a student would see it (nothing is saved), and watch the students with Live monitor. The correct answers stay in the database and are never sent to a student\'s device.',
+    hint: 'The exam has a fixed start and end. A student who joins in the first 10 minutes gets the time they missed added at the end; one who joins later stops at the end time. Students see nothing (no countdown, no exam) until you tick Open to students, so setting the times alone starts nothing. Add the questions with the list button, press Try it to sit the exam yourself as a student would see it (nothing is saved), and watch the students with Live monitor. Students never see their marks or the correct answers: they only hand in. You see the marks in Live monitor, and you publish them from the Results section when you are ready.',
     fields: [{ key: 'title', label: 'Exam name (shown on the top bar of the exam)', required: true }, { key: 'description', label: 'Short description', type: 'textarea', rows: 2 },
       { key: 'opensAt', label: 'Starts (Bangladesh time)', type: 'datetime', required: true }, { key: 'closesAt', label: 'Ends (Bangladesh time)', type: 'datetime', required: true },
-      { key: 'published', label: 'Open to students (they see the countdown, and the exam at the start time)', type: 'checkbox' }, { key: 'review', label: 'Show the correct answers after hand-in', type: 'checkbox' }, { key: 'retake', label: 'Allow more than one try', type: 'checkbox' }],
+      { key: 'published', label: 'Open to students (they see the countdown, and the exam at the start time)', type: 'checkbox' }, { key: 'retake', label: 'Allow more than one try', type: 'checkbox' }],
     check: v => (new Date(v.closesAt) - new Date(v.opensAt) < 60000 ? 'The end time has to be after the start time.' : new Date(v.closesAt) - new Date(v.opensAt) > 6 * 3600000 ? 'The exam cannot be longer than 6 hours. Check the two times.' : ''),
     defaults: () => ({ title: 'eRegional Exam - BdGeO 2027', description: 'The online round of the olympiad. You take it from home, on a phone or a computer.', opensAt: dAt(1, 18), closesAt: dAt(1, 19), published: false, review: false, retake: false, questions: [] }),
     sort: (a, b) => new Date(a.opensAt) - new Date(b.opensAt),
