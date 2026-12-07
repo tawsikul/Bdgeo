@@ -5046,7 +5046,8 @@ function mountDoors(learn) {
    The section holds still on the screen while the page is scrolled. A line in the Olympiad's blue-to-lime fills in along
    its path with a bright dot riding its tip. Each numbered stop lights when the dot arrives and its card comes into focus;
    the cards already passed dim a little. Scrolling back up rewinds it.
-     on a computer   the path zigzags across the screen and the four cards sit in a row under it
+     on a computer   the path comes in from the edge of the screen and swings gently from stop to stop; each stop stands
+                     over the middle of its card, and the four cards sit in a row under it
      on a phone      the path runs straight down the left side, and only the card of the current step is open
    The words are the ones the page already had. Nothing moves for a visitor who has asked their device for less motion:
    they keep the ordinary section. Colours, type and easing are the site's own. */
@@ -5063,17 +5064,17 @@ function mountRoad(view) {
   if (!deep || !trail || !h2 || reducedMotion() || window.innerHeight < 520) return () => {};
   const steps = $$('.stop', trail).map(s => ({ title: ($('h3', s) || {}).textContent || '', text: ($('p', s) || {}).textContent || '' })), n = steps.length;
   if (n < 2) return () => {};
-  const two = i => String(i).padStart(2, '0'), clamp = v => Math.max(0, Math.min(1, v));
+  const clamp = v => Math.max(0, Math.min(1, v));
 
   const zone = document.createElement('div'); zone.className = 'road-zone';
   zone.innerHTML = `<div class="road-pin">
-    <div class="road-bg" aria-hidden="true"><i class="rb a"></i><i class="rb b"></i><i class="rb c"></i><i class="rb-grid"></i></div>
+    <div class="road-bg" aria-hidden="true"><i class="rb a"></i><i class="rb b"></i><i class="rb c"></i></div>
     <div class="wrap road-in">
-      <header class="road-head"><h2>${h2.innerHTML}</h2><p class="road-count" aria-hidden="true"><b>${two(1)}</b><span>of ${two(n)}</span></p></header>
+      <header class="road-head"><h2>${h2.innerHTML}</h2></header>
       <div class="road-map">
         <div class="road-lane" aria-hidden="true">
           <svg><defs><linearGradient id="road-g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0"><stop offset="0" stop-color="#2f8bff"/><stop offset=".55" stop-color="#5dc9d6"/><stop offset="1" stop-color="#9ad96f"/></linearGradient></defs>
-            <path class="rl-base"/><path class="rl-glow"/><path class="rl-lit"/></svg>
+            <path class="rl-base"/><path class="rl-halo"/><path class="rl-glow"/><path class="rl-lit"/><path class="rl-tip"/></svg>
           <span class="road-dot"></span>
           ${steps.map((_, i) => `<span class="road-link"></span><i class="road-node">${i + 1}</i>`).join('')}
         </div>
@@ -5085,10 +5086,12 @@ function mountRoad(view) {
     </div></div>`;
   const oldPad = deep.style.paddingTop; deep.classList.add('road-on'); trail.hidden = true; h2.hidden = true; deep.insertBefore(zone, deep.firstChild);
 
-  const pin = $('.road-pin', zone), lane = $('.road-lane', zone), svg = $('svg', lane), grad = $('#road-g', svg), paths = $$('path', svg), lit = paths[2];
+  const pin = $('.road-pin', zone), lane = $('.road-lane', zone), svg = $('svg', lane), grad = $('#road-g', svg), paths = $$('path', svg), lit = paths[3], tip = paths[4], TIP = 86;
   const nodes = $$('.road-node', lane), links = $$('.road-link', lane), dot = $('.road-dot', lane), cards = $$('.road-card', zone), list = $('.road-cards', zone);
-  const rail = $('.road-rail', zone), railFill = $('b', rail), dotV = $('.rd-v', zone), pips = $$('.rc-node', zone), count = $('.road-count b', zone);
-  const blobs = $$('.rb', zone), grid = $('.rb-grid', zone), wide = window.matchMedia('(min-width:740px)');
+  const rail = $('.road-rail', zone), railFill = $('b', rail), dotV = $('.rd-v', zone), pips = $$('.rc-node', zone);
+  const blobs = $$('.rb', zone), wide = window.matchMedia('(min-width:740px)');
+  /* the light that answers the cursor or a finger (src/05f-field.js) */
+  const field = mountField($('.road-bg', zone), { tone: 'deep', pinned: true });
   let W = 0, H = 0, total = 1, marks = [], idx = -2, cur = 0, target = 0, raf = 0, alive = true, vmax = 1000;
 
   /* the path across a computer screen, drawn in real pixels: it comes in from the left edge and swings through each stop */
@@ -5096,15 +5099,18 @@ function mountRoad(view) {
     vmax = Math.max(window.innerWidth, window.innerHeight);
     if (!wide.matches) { marks = steps.map((_, i) => i / (n - 1)); return; }
     W = lane.clientWidth; H = lane.clientHeight; if (!W || !H) return;
-    const X = steps.map((_, i) => (i + 0.5) / n * W), Y = steps.map((_, i) => (i % 2 ? 0.26 : 0.74) * H), k = W / n * 0.46;
-    let d = `M ${-0.04 * W} ${H * 0.5} C ${X[0] * 0.3} ${H * 0.5}, ${X[0] - k} ${Y[0]}, ${X[0]} ${Y[0]}`;
+    /* each stop stands exactly over the middle of its card; the line comes in from the edge of the screen and swings gently */
+    const box = lane.getBoundingClientRect(), X = cards.map(c => { const r = c.getBoundingClientRect(); return r.left + r.width / 2 - box.left; });
+    const gap = X[1] - X[0], amp = Math.min(H * 0.33, gap * 0.4), Y = steps.map((_, i) => H / 2 + (i % 2 ? -amp : amp)), k = gap * 0.5, x0 = -box.left - 30;
+    let d = `M ${x0} ${H / 2} C ${x0 + (X[0] - x0) * 0.45} ${H / 2}, ${X[0] - k} ${Y[0]}, ${X[0]} ${Y[0]}`;
     for (let i = 1; i < n; i++) d += ` S ${X[i] - k} ${Y[i]}, ${X[i]} ${Y[i]}`;
+    grad.setAttribute('x1', x0);
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); grad.setAttribute('x2', W); paths.forEach(p => p.setAttribute('d', d));
-    total = lit.getTotalLength(); paths.slice(1).forEach(p => { p.style.strokeDasharray = total; });
+    total = lit.getTotalLength(); paths.slice(1, 4).forEach(p => { p.style.strokeDasharray = total; });
     /* how far along the line each stop sits (the line only ever moves to the right, so a simple search finds it) */
     marks = X.map(x => { let lo = 0, hi = total; for (let j = 0; j < 22; j++) { const mid = (lo + hi) / 2; if (lit.getPointAtLength(mid).x < x) lo = mid; else hi = mid; } return hi / total; });
     nodes.forEach((el, i) => { el.style.left = X[i] + 'px'; el.style.top = Y[i] + 'px'; });
-    links.forEach((el, i) => { el.style.left = X[i] + 'px'; el.style.top = Y[i] + 20 + 'px'; });
+    links.forEach((el, i) => { el.style.left = X[i] + 'px'; el.style.top = Y[i] + 22 + 'px'; });
   }
 
   function draw(p) {
@@ -5113,10 +5119,10 @@ function mountRoad(view) {
       idx = now;
       cards.forEach((c, i) => { c.classList.toggle('on', i <= now); c.classList.toggle('now', i === now); });
       nodes.forEach((el, i) => el.classList.toggle('on', i <= now)); links.forEach((el, i) => el.classList.toggle('on', i <= now)); pips.forEach((el, i) => el.classList.toggle('on', i <= now));
-      count.textContent = two(Math.max(0, now) + 1);
     }
     if (wide.matches) {
-      paths[1].style.strokeDashoffset = paths[2].style.strokeDashoffset = total * (1 - p);
+      paths[1].style.strokeDashoffset = paths[2].style.strokeDashoffset = paths[3].style.strokeDashoffset = total * (1 - p);
+      const at = total * p, len = Math.min(TIP, at); tip.style.strokeDasharray = `${len.toFixed(1)} ${(total + TIP).toFixed(1)}`; tip.style.strokeDashoffset = (-(at - len)).toFixed(1); tip.style.opacity = p > 0.004 && p < 0.999 ? 1 : 0;
       const pt = lit.getPointAtLength(total * p); dot.style.transform = `translate3d(${pt.x.toFixed(1)}px,${pt.y.toFixed(1)}px,0)`; dot.style.opacity = p > 0.004 ? 1 : 0;
     } else {
       /* the straight line of a phone: measured each time, because the open card changes where the stops sit */
@@ -5129,7 +5135,6 @@ function mountRoad(view) {
     blobs[0].style.transform = `translate3d(${(p * 0.2 * vmax).toFixed(1)}px,${(p * 0.1 * vmax).toFixed(1)}px,0)`;
     blobs[1].style.transform = `translate3d(${(-p * 0.24 * vmax).toFixed(1)}px,${(-p * 0.08 * vmax).toFixed(1)}px,0)`;
     blobs[2].style.transform = `translate3d(${(-p * 0.12 * vmax).toFixed(1)}px,${(p * 0.07 * vmax).toFixed(1)}px,0)`; blobs[2].style.opacity = (p * p).toFixed(3);
-    grid.style.transform = `translate3d(0,${(-p * 28).toFixed(1)}px,0)`;
   }
 
   /* where the scroll is: the line starts a little after the section sticks and is complete a little before it lets go */
@@ -5140,15 +5145,134 @@ function mountRoad(view) {
     draw(cur); if (cur !== target) raf = requestAnimationFrame(frame);
   };
   const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
-  const resize = () => { layout(); idx = -2; cur = read(); draw(cur); };
+  const resize = () => { if (!alive) return; layout(); idx = -2; cur = read(); draw(cur); };
   layout(); cur = read(); draw(cur);
   window.addEventListener('scroll', kick, { passive: true }); window.addEventListener('resize', resize);
   const late = setTimeout(resize, 600); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (alive) resize(); });
   return () => {
     alive = false; cancelAnimationFrame(raf); clearTimeout(late); window.removeEventListener('scroll', kick); window.removeEventListener('resize', resize);
-    zone.remove(); deep.classList.remove('road-on'); deep.style.paddingTop = oldPad; trail.hidden = false; h2.hidden = false;
+    field(); zone.remove(); deep.classList.remove('road-on'); deep.style.paddingTop = oldPad; trail.hidden = false; h2.hidden = false;
   };
 }
+
+/* ---------- The light behind the page: a grid of dots and a few drifting specks that answer the cursor or a finger ----------
+   (part of the ?road=1 preview, see src/05e-road.js; nobody else sees it)
+   The grid itself is ordinary CSS on the section, so it scrolls with the page for free. A canvas the size of the screen
+   draws only what moves:
+     - the dots near the cursor, or under a finger, brighten and lean away a little
+     - a tap or a click sends one soft ring out through the dots
+     - a few fine specks drift slowly, are nudged aside by the cursor, and are pushed by the ring
+   It is used on the blue roadmap and on every pale area of the public site, the dashboard and the exam portal's own pages.
+   The admin portal and the exam paper have none. Kept light on purpose: a few dozen small circles a frame, half the frame
+   rate when nothing is touching it, nothing at all while it is off the screen, and none for a visitor who asked their
+   device for less motion. */
+const FX = { fields: new Set(), ptr: { x: -9999, y: -9999, live: false, until: 0 }, pulses: [], raf: 0, last: 0, odd: false, wired: false };
+
+function fxWire() {
+  if (FX.wired) return; FX.wired = true;
+  const P = FX.ptr, at = (x, y) => { P.x = x; P.y = y; P.live = true; }, opt = { passive: true };
+  let down = null;
+  window.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { at(e.clientX, e.clientY); P.until = Infinity; } }, opt);
+  window.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; if (e.pointerType === 'touch') { at(e.clientX, e.clientY); P.until = Infinity; } }, opt);
+  /* a tap or a click (not the start of a scroll) sends a ring out */
+  window.addEventListener('pointerup', e => {
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12 && performance.now() - down.t < 450) { FX.pulses.push({ x: e.clientX, y: e.clientY, t: performance.now() }); if (FX.pulses.length > 4) FX.pulses.shift(); }
+    down = null; if (e.pointerType === 'touch') P.until = performance.now() + 380;
+  }, opt);
+  window.addEventListener('touchmove', e => { const t = e.touches[0]; if (t) { at(t.clientX, t.clientY); P.until = Infinity; } }, opt);
+  const lift = () => { P.until = performance.now() + 380; };
+  window.addEventListener('touchend', lift, opt); window.addEventListener('touchcancel', lift, opt); window.addEventListener('pointercancel', () => { down = null; }, opt);
+  document.documentElement.addEventListener('pointerleave', () => { P.until = performance.now() + 200; }, opt); window.addEventListener('blur', () => { P.until = 0; });
+}
+
+function fxLoop(now) {
+  FX.raf = 0; if (!FX.fields.size) return;
+  const dt = Math.min(0.05, (now - (FX.last || now)) / 1000); FX.last = now; FX.odd = !FX.odd;
+  const P = FX.ptr; if (P.live && now > P.until) P.live = false;
+  FX.pulses = FX.pulses.filter(q => now - q.t < 1100);
+  const busy = P.live || FX.pulses.length > 0;
+  FX.fields.forEach(f => { if (f.seen && (busy || f.s > 0.01 || FX.odd)) f.draw(now, busy || f.s > 0.01 ? dt : dt * 2); });
+  if (!document.hidden) FX.raf = requestAnimationFrame(fxLoop);
+}
+const fxKick = () => { if (!FX.raf && FX.fields.size && !document.hidden) { FX.last = 0; FX.raf = requestAnimationFrame(fxLoop); } };
+document.addEventListener('visibilitychange', fxKick);
+
+/* host: the section that carries the background. o.tone 'deep' (on blue) or 'light' (on the pale ground); o.pinned: the host
+   is already the size of the screen and stays put (the roadmap). Returns the function that takes the effect away again. */
+function mountField(host, o) {
+  if (!host || reducedMotion() || host.querySelector(':scope > .fx')) return () => {};
+  fxWire();
+  const STEP = 28, deep = o.tone === 'deep', fx = document.createElement('div'), cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+  if (!ctx) return () => {};
+  fx.className = 'fx' + (o.pinned ? ' fx-pin' : ''); fx.setAttribute('aria-hidden', 'true'); fx.appendChild(cv);
+  const cls = ['fx-host', 'fx-' + o.tone].concat(getComputedStyle(host).position === 'static' ? ['fx-rel'] : []); host.classList.add(...cls); host.appendChild(fx);
+  const small = Math.min(window.innerWidth, window.innerHeight) < 600, dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
+  const dotInk = deep ? '205,236,255' : '11,61,143', inks = deep ? ['154,217,111', '93,201,214', '255,255,255'] : ['47,109,184', '11,61,143', '93,201,214'];
+  let w = 0, h = 0, specks = [], lastTop = null;
+  const f = { seen: false, s: 0, draw };
+  const size = () => {
+    const cw = cv.clientWidth, ch = cv.clientHeight; if (!cw || !ch) return; w = cw; h = ch; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    const want = Math.max(10, Math.min(30, Math.round(w * h / 42000)));
+    while (specks.length < want) { const a = Math.random() * 6.283, v = 5 + Math.random() * 8; specks.push({ x: Math.random() * w, y: Math.random() * h, bx: Math.cos(a) * v, by: Math.sin(a) * v * 0.7 - 2, ex: 0, ey: 0, r: 1.1 + Math.random() * 1.7, a: (deep ? 0.2 : 0.14) + Math.random() * (deep ? 0.34 : 0.2), ph: Math.random() * 6.283, ink: inks[specks.length % inks.length], z: 0.2 + Math.random() * 0.5 }); }
+    specks.length = want;
+  };
+  function draw(now, dt) {
+    if (!w) size(); if (!w) return;
+    const c = cv.getBoundingClientRect(), hr = host.getBoundingClientRect(), ox = hr.left - c.left + STEP / 2, oy = hr.top - c.top + STEP / 2, P = FX.ptr, px = P.x - c.left, py = P.y - c.top;
+    const near = P.live && px > -160 && py > -160 && px < w + 160 && py < h + 160;
+    f.s += ((near ? 1 : 0) - f.s) * Math.min(1, dt * 7);
+    /* the page moved under the specks: they follow a little, so they feel a layer further back */
+    const moved = lastTop == null ? 0 : hr.top - lastTop; lastTop = hr.top;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    /* the dots near the cursor or the finger */
+    if (f.s > 0.01) {
+      const R = small ? 120 : 150, i0 = Math.floor((px - R - ox) / STEP), i1 = Math.ceil((px + R - ox) / STEP), j0 = Math.floor((py - R - oy) / STEP), j1 = Math.ceil((py + R - oy) / STEP);
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const gx = ox + i * STEP, gy = oy + j * STEP, dx = gx - px, dy = gy - py, d = Math.hypot(dx, dy); if (d >= R || gy < 0 || gy > h) continue;
+        const k = (1 - d / R) * (1 - d / R) * f.s, push = d > 0.5 ? 5 * k / d : 0;
+        ctx.fillStyle = `rgba(${dotInk},${((deep ? 0.85 : 0.5) * k).toFixed(3)})`; ctx.beginPath(); ctx.arc(gx + dx * push, gy + dy * push, 1 + 1.7 * k, 0, 6.283); ctx.fill();
+      }
+    }
+    /* the ring of a tap */
+    for (const q of FX.pulses) {
+      const age = (now - q.t) / 1000, life = 1 - age / 1.1, qx = q.x - c.left, qy = q.y - c.top, r = 30 + age * 330, B = 30; if (life <= 0) continue;
+      const i0 = Math.floor((qx - r - B - ox) / STEP), i1 = Math.ceil((qx + r + B - ox) / STEP), j0 = Math.max(Math.floor((qy - r - B - oy) / STEP), Math.floor(-oy / STEP)), j1 = Math.min(Math.ceil((qy + r + B - oy) / STEP), Math.ceil((h - oy) / STEP));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const gx = ox + i * STEP, gy = oy + j * STEP, d = Math.hypot(gx - qx, gy - qy), off = Math.abs(d - r); if (off >= B) continue;
+        const k = (1 - off / B) * life * life;
+        ctx.fillStyle = `rgba(${dotInk},${((deep ? 0.8 : 0.46) * k).toFixed(3)})`; ctx.beginPath(); ctx.arc(gx, gy, 1 + 1.5 * k, 0, 6.283); ctx.fill();
+      }
+      for (const p of specks) { const dx = p.x - qx, dy = p.y - qy, d = Math.hypot(dx, dy) || 1; if (Math.abs(d - r) < 22) { p.ex += dx / d * 26 * life; p.ey += dy / d * 26 * life; } }
+    }
+    /* the specks */
+    for (const p of specks) {
+      if (f.s > 0.01) { const dx = p.x - px, dy = p.y - py, d = Math.hypot(dx, dy) || 1; if (d < 110) { const k = (1 - d / 110) * 220 * f.s * dt; p.ex += dx / d * k; p.ey += dy / d * k; } }
+      const damp = Math.pow(0.08, dt); p.ex *= damp; p.ey *= damp;
+      p.x += (p.bx + p.ex) * dt; p.y += (p.by + p.ey) * dt + moved * p.z;
+      if (p.x < -8) p.x += w + 16; else if (p.x > w + 8) p.x -= w + 16; if (p.y < -8) p.y += h + 16; else if (p.y > h + 8) p.y -= h + 16;
+      ctx.fillStyle = `rgba(${p.ink},${(p.a * (0.72 + 0.28 * Math.sin(now / 900 + p.ph))).toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+    }
+  }
+  const io = new IntersectionObserver(es => { f.seen = es[es.length - 1].isIntersecting; if (f.seen) fxKick(); }, { rootMargin: '60px' }); io.observe(fx);
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(size) : null; if (ro) ro.observe(cv); window.addEventListener('resize', size);
+  size(); FX.fields.add(f); fxKick();
+  return () => { FX.fields.delete(f); io.disconnect(); if (ro) ro.disconnect(); window.removeEventListener('resize', size); fx.remove(); host.classList.remove(...cls); };
+}
+
+/* the pale areas: whichever are on the page right now get the effect, and lose it when they go. Never the admin portal. */
+function startFields() {
+  const live = new Map(); let wait = 0;
+  const sync = () => {
+    wait = 0;
+    live.forEach((off, el) => { if (!el.isConnected) { off(); live.delete(el); } });
+    if (document.body.classList.contains('is-admin')) return;
+    $$('#site .page-light, #site .ground-light, #dash .page-light, #examp .page-light').forEach(el => { if (!live.has(el) && !el.closest('#admin')) live.set(el, mountField(el, { tone: 'light' })); });
+  };
+  const later = () => { if (!wait) wait = setTimeout(sync, 140); };
+  const mo = new MutationObserver(later); ['#site', '#dash', '#examp'].forEach(q => { const el = document.querySelector(q); if (el) mo.observe(el, { childList: true, subtree: true }); });
+  sync();
+}
+if (ROAD && !reducedMotion()) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(startFields, 0)); else setTimeout(startFields, 0); }
 
 /* ---------- log in, register, my account ---------- */
 const logoImg = new Image(); logoImg.src = LOGO_FULL;
