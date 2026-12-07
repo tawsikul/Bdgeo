@@ -1993,8 +1993,13 @@ const SUPA = { url: 'https://wbnrpdphtktkugyzmlce.supabase.co', key: 'sb_publish
 const WANT_CLOUD = SUPA.url.indexOf('https://') === 0;
 /* where a confirmation or password email sends the person back to: the home page */
 const SITE_HOME = PATHS ? location.origin + '/' : location.origin + location.pathname;
-const CLOUD = WANT_CLOUD && !!(window.supabase && window.supabase.createClient);
-const sb = CLOUD ? window.supabase.createClient(SUPA.url, SUPA.key) : null;
+const REAL_CLOUD = WANT_CLOUD && !!(window.supabase && window.supabase.createClient);
+const sbReal = REAL_CLOUD ? window.supabase.createClient(SUPA.url, SUPA.key) : null;
+/* CLOUD and sb change only while an admin runs a simulation (Store.simStart): the site then behaves like its offline
+   preview, and sb is this stand-in, which refuses every call. So nothing in a simulation can reach the online database:
+   no reading, no saving, no email, no upload, no password change. */
+const SIM_SB = new Proxy({}, { get() { throw new Error('This is a simulation. Nothing is sent or saved.'); } });
+let CLOUD = REAL_CLOUD, sb = sbReal;
 /* registration numbers are digits only: the year, the number of the olympiad, then the student's own serial */
 const REG_PREFIX = '202701';
 const regSerial = no => { const d = String(no || '').replace(/\D/g, ''); return +(d.length > 6 ? d.slice(6) : d) || 0; };
@@ -2002,10 +2007,11 @@ const KINDS = ['notices', 'resources', 'events', 'team', 'faq', 'results', 'news
 
 const Store = (() => {
   const KEY = 'bgeo-preview-db', SKEY = 'bgeo-preview-session';
-  let db = null, session = null, saveChain = Promise.resolve(), settingChain = Promise.resolve();
+  let db = null, session = null, sim = null, saveChain = Promise.resolve(), settingChain = Promise.resolve();
   const boards = {};
   const read = k => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } };
-  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* preview keeps working in memory */ } };
+  const write = (k, v) => { if (sim) return;   // a simulation lives in memory only
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* preview keeps working in memory */ } };
   const save = () => { if (!CLOUD) write(KEY, db); };
   const me = () => db.users.find(u => u.id === session) || null;
   const get = (t, id) => db[t].find(r => r.id === id);
@@ -2088,7 +2094,9 @@ const Store = (() => {
       const questions = q ? q.questions.map((qq, i) => ({ ...qq, answer: k ? k.answers[i] : undefined })) : Array.from({ length: e.data.n || 0 }, () => null);
       return { ...e.data, id: e.id, questions };
     });
-    db = fresh; session = authed && fresh.users.some(u => u.id === sess.user.id) ? sess.user.id : null;
+    const sid = authed && fresh.users.some(u => u.id === sess.user.id) ? sess.user.id : null;
+    if (sim) { sim.real.db = fresh; sim.real.session = sid; return false; }   // a read that was already on its way when a simulation began: kept for afterwards
+    db = fresh; session = sid;
     /* what every visitor may see is kept in this browser, so the next visit can draw the page at once while fresh data loads behind it */
     const pub = pubOf(fresh), was = lastPub; lastPub = JSON.stringify(pub);
     if (!authed) write(PUBKEY, pub);
@@ -2219,8 +2227,8 @@ const Store = (() => {
       if (CLOUD) ok(await sb.from('profiles').update({ ...clean, ...cloud }).eq('id', id));
       Object.assign(u, clean, local); u.category = categoryFor(clean.klass); save();
     },
-    async resetPassword(email) { ok(await sb.auth.resetPasswordForEmail(String(email).trim(), { redirectTo: SITE_HOME })); },
-    async setPassword(pw) { ok(await sb.auth.updateUser({ password: pw })); },
+    async resetPassword(email) { if (sim) return; ok(await sb.auth.resetPasswordForEmail(String(email).trim(), { redirectTo: SITE_HOME })); },   // in a simulation: no email goes out
+    async setPassword(pw) { if (sim) return; ok(await sb.auth.updateUser({ password: pw })); },   // in a simulation: the admin's own password is never touched
 
     /* generic rows */
     all: t => db[t],
@@ -2642,6 +2650,64 @@ const Store = (() => {
       db.users = db.users.filter(u => u.id !== id); db.payments = db.payments.filter(x => x.userId !== id); db.cardRules = db.cardRules.filter(x => x.userId !== id); db.attempts = db.attempts.filter(a => a.userId !== id); db.messages = db.messages.filter(m => m.userId !== id); save();
     },
   };
+  /* ----- simulation: an admin looks at the site as a visitor or a student would see it -----
+     The pages are the real ones, drawn by the same code from the site's real notices, news, dates, settings and exams, as
+     they are right now: nothing is switched on or changed to make a situation look better. What is made up is only who is
+     looking: an invented student in a chosen situation, or a copy of one real participant's own records (which the admin
+     can already read in the portal). The copy lives in this browser's memory and is never saved.
+     what: { kind } with kind visitor | new | regional | out | unpaid | pending | paid | national | national-paid |
+           exam-soon | exam-live | exam-done, or { kind: 'user', id } for a real participant */
+  function simWorld(what, src) {
+    const kind = what.kind, copy = v => JSON.parse(JSON.stringify(v == null ? null : v)), now = Date.now(), iso = t => new Date(t).toISOString();
+    const d = { v: 7, settings: { regOpen: true, cardsOpen: true, contactEmail: '', contactPhone: '', facebook: '', ...(copy(src.settings) || {}), seq: 9000 }, users: [], attempts: [], messages: [], emails: [], attendance: [], payments: [], cardRules: [], added: [], ambassadors: [] };
+    KINDS.forEach(k => { d[k] = copy(src[k]) || []; }); d.exams = copy(src.exams) || [];
+    if (kind === 'visitor') return { db: d, session: null };
+    if (kind === 'user') {
+      /* one real participant, exactly as their records stand */
+      const r = (src.users || []).find(x => x.id === what.id && x.role === 'participant'); if (!r) throw new Error('That participant was not found.');
+      const mine = t => copy((src[t] || []).filter(x => x.userId === r.id));
+      d.users = [copy(r)]; d.attempts = mine('attempts'); d.messages = mine('messages'); d.attendance = mine('attendance'); d.payments = mine('payments'); d.cardRules = mine('cardRules');
+      return { db: d, session: r.id };
+    }
+    const S = d.settings, list = Array.isArray(S.cardDistricts) ? S.cardDistricts : ['Dhaka'];
+    const venue = list[0] || 'Dhaka', online = ['Rajshahi', 'Chattogram', 'Khulna', 'Sylhet'].find(x => !list.includes(x)) || 'Rajshahi';
+    const inPerson = ['unpaid', 'pending', 'paid'].includes(kind), where = inPerson ? venue : online;
+    const u = { id: 'sim-student', role: 'participant', level: '', ref: '', name: 'Sample Student', email: 'student@example.com', phone: '01700000000', institution: 'Sample High School', klass: 9, category: categoryFor(9), region: where, district: where,
+      regNo: REG_PREFIX + '9001', createdAt: iso(now - 9 * 864e5), selected: [], dob: '2012-03-14', gender: '', medium: '', guardianName: '', guardianPhone: '', address: '', sample: true };
+    d.users = [u]; const say = (title, body, k, ago) => d.messages.push({ id: uid('m'), userId: u.id, title, body, kind: k, at: iso(now - ago) });
+    say('Welcome to BGeO', 'Your registration is complete. Watch the Notices page for dates and venues.', 'info', 9 * 864e5);
+    const pick = (round, ago) => { u.selected.push({ round, at: iso(now - ago) }); say(`You are selected: ${round}`, `Congratulations ${u.name}. You have been selected for the ${round} of the Bangladesh Geography Olympiad. Details will follow in Notices.`, 'selected', ago); };
+    /* a payment is on record only where the site, as it is set up today, asks this student for that fee */
+    const fee = round => (S.feesOn ? Math.max(0, Math.round(+S[round === 'national' ? 'feeNational' : 'feeRegional'] || 0)) : 0);
+    const pay = (round, status, ago) => { if (fee(round) > 0) d.payments.push({ id: uid('p'), userId: u.id, round, amount: fee(round), method: 'bKash', sender: '01700000000', trx: 'SIM' + String(now).slice(-7), info: {}, status, note: '', at: iso(now - ago), checkedAt: status === 'paid' ? iso(now - ago + 36e5) : null }); };
+    if (kind === 'pending') pay('regional', 'pending', 2 * 864e5);
+    if (kind === 'paid') pay('regional', 'paid', 2 * 864e5);
+    if (kind === 'regional') pick('Regional round', 3 * 864e5);
+    if (kind === 'out') S.roundsDone = { ...(S.roundsDone || {}), regional: true };   // the situation itself: the round has been closed and this student was not selected
+    if (kind === 'national' || kind === 'national-paid') { pick('Regional round', 20 * 864e5); pick('National round', 3 * 864e5); if (kind === 'national-paid') pay('national', 'paid', 864e5); }
+    if (kind.indexOf('exam-') === 0) {
+      /* the exam: the real paper (its name, its length, its questions) when this admin can read one, else ten sample
+         questions. Only its start time is moved, because the time is the situation being looked at. */
+      const whole = e => e.questions && e.questions.length && e.questions.every(q => q && q.answer != null), real = d.exams.filter(whole).sort((a, b) => b.questions.length - a.questions.length)[0];
+      const ex = real || copy(seed().exams[0]), len = Math.min(6 * 36e5, Math.max(10 * 6e4, new Date(ex.closesAt) - new Date(ex.opensAt) || 36e5));
+      const open = kind === 'exam-soon' ? now + 10 * 6e4 : kind === 'exam-live' ? now - 6e4 : now - 30 * 6e4;
+      Object.assign(ex, { id: 'sim-' + uid('x'), published: true, retake: false, review: false, opensAt: iso(open), closesAt: iso(open + len), minutes: Math.round(len / 6e4) }); if (!real) ex.title = 'eRegional Exam (sample questions)';
+      d.exams = [ex];
+      if (kind === 'exam-done') d.attempts.push({ id: uid('a'), examId: ex.id, userId: u.id, startedAt: iso(open + 6e4), deadline: iso(open + 6e4 + len), submittedAt: iso(now - 4 * 6e4), answers: ex.questions.map(q => q.answer), score: null, secs: 25 * 60, ended: 'submitted', awayLog: [], lastSeen: iso(now - 4 * 6e4), awaySince: null, readmit: false });
+    }
+    return { db: d, session: u.id };
+  }
+  Object.defineProperty(api, 'sim', { get: () => (sim ? sim.what : null) });
+  /* the admin's own data, also while a simulation is on: for the list of simulations to choose from */
+  api.simBase = () => (sim ? sim.real.db : db);
+  /* start a simulation, or switch to another one. Only an admin's page offers it, and it gives no access to anything: the
+     online database never hears of it. simStop (or reloading the page) puts the admin's own view back. */
+  api.simStart = what => {
+    if (!sim) { const u = me(), l = u && u.role === 'admin' ? api.level() : ''; if (l !== 'main' && l !== 'manager') throw new Error('Only an admin can start a simulation.'); }
+    const real = sim ? sim.real : { db, session, cloud: CLOUD }, made = simWorld(what, real.db);
+    sim = { what, real }; CLOUD = false; sb = SIM_SB; db = made.db; session = made.session; api.saveFailed = false; api.onSaveState = null;
+  };
+  api.simStop = () => { if (!sim) return; db = sim.real.db; session = sim.real.session; CLOUD = sim.real.cloud; sb = sbReal; sim = null; };
   if (CLOUD) sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { api.recovery = true; if (api.onRecovery) setTimeout(api.onRecovery, 0); } });
   return api;
 })();
@@ -6444,13 +6510,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* ---------- admin portal: its own screen, only for admin accounts ---------- */
 const ADMIN_TABS = [
   ['admin', 'Overview', 'compass'], ['admin-people', 'Participants', 'people'], ['admin-ca', 'Campus ambassadors', 'people'], ['admin-attend', 'Attendance', 'check'], ['admin-pay', 'Payments', 'wallet'], ['admin-notices', 'Notices', 'page'], ['admin-news', 'News', 'list'], ['admin-resources', 'Resources', 'book'],
-  ['admin-home', 'Home page', 'image'], ['admin-dates', 'Dates', 'calendar'], ['admin-exams', 'E-Regional exam', 'edit'], ['admin-results', 'Results', 'trophy'], ['admin-emails', 'Emails', 'mail'], ['admin-site', 'Site', 'gear'], ['admin-access', 'Portal access', 'lock'],
+  ['admin-home', 'Home page', 'image'], ['admin-dates', 'Dates', 'calendar'], ['admin-exams', 'E-Regional exam', 'edit'], ['admin-results', 'Results', 'trophy'], ['admin-emails', 'Emails', 'mail'], ['admin-site', 'Site', 'gear'], ['admin-access', 'Portal access', 'lock'], ['admin-sim', 'Simulation', 'user'],
 ];
 /* how the sections are grouped in the side menu */
 const ADMIN_GROUPS = [
   ['Olympiad', ['admin', 'admin-people', 'admin-ca', 'admin-attend', 'admin-pay', 'admin-exams', 'admin-results']],
   ['Website', ['admin-notices', 'admin-news', 'admin-resources', 'admin-home', 'admin-dates']],
   ['Settings', ['admin-emails', 'admin-site', 'admin-access']],
+  ['Check', ['admin-sim']],
 ];
 /* Three levels of admin, and what each may open. The database enforces the same limits; this only decides what is shown.
      main    : everything
@@ -7206,6 +7273,94 @@ ADMIN['admin-exams'] = main => {
   });
   panel.addEventListener('click', e => { const b = e.target.closest('[data-qs]'); if (b) return questionsDialog(Store.get('exams', b.dataset.qs), panel.redraw); const m = e.target.closest('[data-mon]'); if (m) return monitorDialog(Store.get('exams', m.dataset.mon)); const t = e.target.closest('[data-try]'); if (t) tryExam(Store.get('exams', t.dataset.try)); });
   main.appendChild(panel);
+};
+
+/* ---------- simulation: look at the site as a visitor or a student sees it ----------
+   For finding mistakes without making a test account. The pages are the real ones, drawn from the site's real content and
+   settings as they are now; only the person looking is made up (or is a copy of one real participant's records).
+   While it is on, nothing is read from, sent to or saved in the database (see Store.simStart), so nothing an admin does in
+   it reaches a real account. A bar at the bottom of the screen says so and ends it. Main admins and managers only. */
+const SIM_SETS = [
+  ['The public site', [['visitor', 'Visitor, not logged in', 'home', 'The site as anyone sees it. You can also try registering: the account is made up and is gone when the simulation ends.']]],
+  ['A student', [
+    ['new', 'New participant', 'dashboard', 'Has just registered, from a district that takes the E-Regional round online.'],
+    ['regional', 'Selected for the Regional round', 'dashboard', 'Has the selection message and the Selected mark.'],
+    ['out', 'Not selected', 'dashboard', 'The Regional round has been closed and this student was not selected.']]],
+  ['Fees and the Regional admit card', [
+    ['unpaid', 'Has not paid', 'dashboard', 'From a district that sits the Regional round in person, with no payment yet.'],
+    ['pending', 'Payment sent, waiting to be checked', 'dashboard', 'Has sent a transaction ID that no admin has checked yet.'],
+    ['paid', 'Paid', 'dashboard', 'The Regional fee is paid and checked.']]],
+  ['National round', [
+    ['national', 'Selected for the National round, not paid', 'dashboard', 'Selected for the Regional and the National round. The National fee is not paid.'],
+    ['national-paid', 'Selected for the National round, paid', 'dashboard', 'Selected, and the National fee is paid and checked.']]],
+  ['E-Regional exam', [
+    ['exam-soon', 'Before the exam starts', 'eregional', 'The exam opens in 10 minutes: the countdown page.'],
+    ['exam-live', 'The exam is running', 'eregional', 'The exam opened a minute ago. Read the warnings, sit the paper and hand it in, as a student would.'],
+    ['exam-done', 'After handing in', 'eregional', 'The paper is handed in: what a student sees afterwards.']]],
+];
+const simName = what => { if (!what) return ''; if (what.kind === 'user') return what.label || 'A participant'; for (const [, list] of SIM_SETS) for (const it of list) if (it[0] === what.kind) return it[1]; return what.kind; };
+const simRoute = what => { if (what.kind === 'user') return 'dashboard'; for (const [, list] of SIM_SETS) for (const it of list) if (it[0] === what.kind) return it[2]; return 'home'; };
+/* what the site's settings, as they are today, mean for a group of simulations: said plainly, so nobody takes a setting for a bug */
+function simNotes() {
+  const base = Store.simBase(), st = base.settings || {}, list = Array.isArray(st.cardDistricts) ? st.cardDistricts : ['Dhaka'], n = {};
+  const amt = k => Math.max(0, Math.round(+st[k] || 0)), f = { on: !!st.feesOn, regional: amt('feeRegional'), national: amt('feeNational') };
+  const where = !list.length ? 'every district' : list.length === 1 ? `${list[0]} district` : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]} districts`;
+  n['Fees and the Regional admit card'] = (!f.on ? 'Fees are switched off on the site right now, so these three students are not asked to pay and will look the same.' : !f.regional ? 'The Regional fee is 0 right now, so these three students are not asked to pay and will look the same.' : `The Regional fee is ${f.regional} taka, for students of ${where}.`)
+    + (st.cardsOpen === false ? ' Admit cards are closed right now, so no Regional card shows.' : '');
+  n['National round'] = !f.on ? 'Fees are switched off right now, so both of these students are not asked to pay.' : !f.national ? 'The National fee is 0 right now, so both of these students are not asked to pay.' : `The National fee is ${f.national} taka.`;
+  const whole = (base.exams || []).filter(e => e.questions && e.questions.length && e.questions.every(q => q && q.answer != null)).sort((a, b) => b.questions.length - a.questions.length)[0];
+  n['E-Regional exam'] = whole ? `Uses your real exam, "${whole.title}", with its ${plural(whole.questions.length, 'question')} and its own length. Only the start time is moved. Students never see this.` : 'No exam with questions has been added yet, so this uses ten sample questions.';
+  return n;
+}
+/* the page being left tidies up first (its timers, an exam paper on the screen), while the world it belongs to is still there */
+const simTidy = () => { $$('dialog[open]').forEach(d => d.close()); cleanups.forEach(f => { try { f(); } catch (e) { /* keep going */ } }); cleanups = []; const x = $('#exam-paper'); if (x) x.remove(); };
+function simEnter(what) {
+  simTidy();
+  try { Store.simStart(what); } catch (e) { return toast(e.message, 'bad'); }
+  simBar(); const to = simRoute(what); if (routeName() === to) render(); else go(to);
+  window.scrollTo(0, 0);
+}
+function simLeave() { simTidy(); Store.simStop(); simBar(); if (routeName() === 'admin-sim') render(); else go('admin-sim'); toast('Simulation ended. You are back as yourself.', 'good'); }
+/* the list of simulations: on the admin page, and in the box the bar's Change button opens */
+function simList(pick) {
+  const notes = simNotes(), box = document.createElement('div'), qid = uid('simq'); box.className = 'sim-list';
+  box.innerHTML = SIM_SETS.map(([title, list]) => `<section><h3>${esc(title)}</h3>${notes[title] ? `<p class="muted sim-note">${esc(notes[title])}</p>` : ''}
+      ${list.map(([k, name, , text]) => `<div class="rowi"><div class="grow"><h4>${esc(name)}</h4><p>${esc(text)}</p></div><div class="acts"><button type="button" class="btn btn-ocean btn-sm" data-sim="${k}">View</button></div></div>`).join('')}</section>`).join('')
+    + `<section><h3>A real participant</h3><p class="muted sim-note">See the site exactly as one student sees it now, from their own records. Nothing you do here changes their account.</p>
+      <div class="field"><label for="${qid}">Find by name, registration number or email</label><input type="search" id="${qid}" class="sim-q" placeholder="Type at least 2 letters or digits" autocomplete="off"></div><div class="sim-found"></div></section>`;
+  const q = $('.sim-q', box), found = $('.sim-found', box), people = () => (Store.simBase().users || []).filter(u => u.role === 'participant');
+  const look = () => {
+    const t = q.value.trim().toLowerCase(); if (t.length < 2) { found.innerHTML = ''; return; }
+    const hits = people().filter(u => [u.name, u.regNo, u.email, u.institution].some(x => String(x || '').toLowerCase().includes(t))).slice(0, 8);
+    found.innerHTML = hits.map(u => `<div class="rowi"><div class="grow"><h4>${esc(u.name || 'No name')}</h4><p>${esc(u.regNo || '')}${u.district ? ' · ' + esc(u.district) : ''}${u.institution ? ' · ' + esc(u.institution) : ''}</p></div><div class="acts"><button type="button" class="btn btn-ocean btn-sm" data-simuser="${esc(u.id)}">View as</button></div></div>`).join('') || '<p class="empty">No participant matches that.</p>';
+  };
+  q.addEventListener('input', look);
+  box.addEventListener('click', e => {
+    const b = e.target.closest('[data-sim]'), ub = e.target.closest('[data-simuser]');
+    if (b) pick({ kind: b.dataset.sim });
+    if (ub) { const u = people().find(x => x.id === ub.dataset.simuser); if (u) pick({ kind: 'user', id: u.id, label: `${u.name || 'Participant'} (${u.regNo || 'no number'})` }); }
+  });
+  return box;
+}
+/* the bar that stays on the screen for as long as a simulation is on */
+function simBar() {
+  let bar = $('#simbar'); const what = Store.sim; document.body.classList.toggle('is-sim', !!what);
+  if (!what) { if (bar) bar.remove(); return; }
+  if (!bar) {
+    bar = document.createElement('div'); bar.id = 'simbar'; bar.setAttribute('role', 'status'); document.body.appendChild(bar);
+    bar.addEventListener('click', e => {
+      if (e.target.closest('[data-simend]')) return simLeave();
+      if (e.target.closest('[data-simswap]')) { const d = openDialog({ title: 'Change the simulation', html: '<p class="muted">Nothing in a simulation is saved or sent.</p><div class="sim-slot"></div><div class="dlg-actions"><button type="button" class="btn btn-quiet btn-sm" data-close>Cancel</button></div>' }); d.classList.add('wide'); $('.sim-slot', d).appendChild(simList(simEnter)); }
+    });
+  }
+  bar.innerHTML = `<i aria-hidden="true"></i><span class="sb-what"><b>Simulation</b><span>${esc(simName(what))}</span></span><button type="button" data-simswap>Change</button><button type="button" data-simend>End</button>`;
+}
+ADMIN['admin-sim'] = main => {
+  const el = document.createElement('section'); el.className = 'panel'; main.appendChild(el);
+  el.innerHTML = `<div class="panel-head"><h2>Simulation</h2></div>
+    <p class="muted">See the site as a visitor or a student sees it, without making a test account. The pages are the real ones, with the site's real notices, dates, settings and exam as they are now, so a mistake you see here is a mistake students see. Only the person looking is made up.</p>
+    <p class="muted">While a simulation is on, nothing is saved and nothing is sent: no payment, no exam paper, no email and no password change reaches the database. A bar at the bottom of the screen stays on until you press End. Reloading the page also ends it.</p>`;
+  el.appendChild(simList(simEnter));
 };
 
 /* ---------- results ---------- */

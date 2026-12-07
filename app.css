@@ -1752,3 +1752,16 @@ body.road-live .hero-screen > .wrap{position:relative;z-index:1}
 .fx.fx-pin{z-index:0}.fx.fx-pin canvas{position:absolute;inset:0;height:100%;max-height:none}
 .fx-light{background-image:radial-gradient(rgba(11,61,143,.12) 1px,transparent 1.5px);background-size:28px 28px}
 
+/* ---------- simulation (admin portal, see src/07-admin.js) ---------- */
+.sim-list{display:grid;gap:18px}.sim-list section{display:grid;gap:4px}
+.sim-list h3{font-size:1.02rem;margin:0}.sim-list h4{font-size:1rem;margin:0}.sim-list .rowi p{margin:2px 0 0;color:var(--ink-soft,#4b6088);font-size:.94rem}
+.sim-note{margin:0 0 4px;font-size:.92rem}.sim-list .field{margin-top:6px}
+#simbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tab-h,0px) + 14px);z-index:88;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 168px);padding:6px 6px 6px 14px;border-radius:999px;background:#1c1405;color:#fff;border:1.5px solid var(--sun,#ffd84d);box-shadow:0 10px 30px rgba(0,0,0,.38);font:600 .9rem/1.2 var(--body)}
+#simbar i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--sun,#ffd84d);box-shadow:0 0 0 4px rgba(255,216,77,.22)}
+#simbar .sb-what{display:flex;gap:6px;min-width:0;white-space:nowrap}#simbar .sb-what b{color:var(--sun,#ffd84d)}#simbar .sb-what span{overflow:hidden;text-overflow:ellipsis}
+#simbar button{flex:none;border:0;border-radius:999px;padding:8px 13px;min-height:36px;font:700 .86rem var(--body);cursor:pointer;background:rgba(255,255,255,.14);color:#fff}
+#simbar [data-simend]{background:var(--sun,#ffd84d);color:#1c1405}
+#simbar button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+body:has(#exam-paper) #simbar{display:none}
+@media(max-width:560px){#simbar{max-width:calc(100vw - 150px);padding-left:11px;gap:6px}#simbar .sb-what b{display:none}#simbar button{padding:8px 10px}}
+
