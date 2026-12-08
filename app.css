@@ -1765,3 +1765,17 @@ body.road-live .hero-screen > .wrap{position:relative;z-index:1}
 body:has(#exam-paper) #simbar{display:none}
 @media(max-width:560px){#simbar{max-width:calc(100vw - 150px);padding-left:11px;gap:6px}#simbar .sb-what b{display:none}#simbar button{padding:8px 10px}}
 
+/* ---------- the redrawn title screen (a preview, ?gate=2; see src/03b-intro.js) ---------- */
+.gate2 .gate-ui::before,.gate2 .gate-ui::after{content:none}
+.gate2 .gate-ui > .fx{z-index:-1}
+.gate2 .gate{bottom:max(7vh,40px);bottom:max(7svh,40px);gap:14px;letter-spacing:0}
+.gate-btn{display:inline-flex;align-items:center;gap:10px;min-height:58px;padding:0 28px 0 34px;border-radius:999px;background:linear-gradient(135deg,#c4f18c 0%,#95de6d 48%,#52d2a2 100%);color:#04214f;font:800 1.14rem/1 var(--display);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(10,80,60,.22),0 16px 36px -12px rgba(84,200,120,.8);animation:gateGlow 2.8s var(--ease) infinite}
+.gate-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@keyframes gateGlow{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(10,80,60,.22),0 16px 36px -12px rgba(84,200,120,.8),0 0 0 0 rgba(154,217,111,.28)}55%{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(10,80,60,.22),0 16px 36px -12px rgba(84,200,120,.8),0 0 0 12px rgba(154,217,111,0)}}
+.gate-note{font:500 .86rem/1 var(--body);color:#b9cdee}
+.gate2 .gate:focus-visible{outline:none}.gate2 .gate:focus-visible .gate-btn{outline:3px solid #fff;outline-offset:3px}
+.gate2 .gate-pin span{left:16px;bottom:14px;padding:8px 12px 9px;border-radius:12px;background:rgba(5,24,72,.74);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 26px -12px rgba(0,10,40,.8)}
+.gate2 .gate-pin span::before{content:none}
+.gate2 .gate-pin i::after{animation:none;opacity:.55;inset:-4px}
+@media(max-height:520px){.gate2 .gate{bottom:18px}.gate2 .gate-note{display:none}.gate-btn{min-height:46px;padding:0 20px 0 24px;font-size:1rem}}
+
