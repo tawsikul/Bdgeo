@@ -3073,9 +3073,9 @@ function siteIntro() {
   /* The title screen waits for a tap; the tap is also what lets the browser play sound. Then a quick wash of leaf-light
      cuts to the forest floor and the flight out begins. */
   const el = document.createElement('div'); el.className = 'intro';
-  el.innerHTML = `${FILM ? '<video class="intro-film" muted playsinline preload="auto" aria-hidden="true"></video>' : ''}<canvas aria-hidden="true"></canvas><div class="gate-ui"><div class="gate-title" aria-hidden="true">${heroMark('gm', 'gate-mark')}</div>
+  el.innerHTML = `${GATE2 ? '<div class="gate-bg" aria-hidden="true"><i class="gb a"></i><i class="gb b"></i><i class="gb c"></i><i class="gb-grid"></i></div>' : ''}${FILM ? '<video class="intro-film" muted playsinline preload="auto" aria-hidden="true"></video>' : ''}<canvas aria-hidden="true"></canvas><div class="gate-ui"><div class="gate-title" aria-hidden="true">${heroMark('gm', 'gate-mark')}${GATE2 ? '<p class="gate-sub">The 1st Bangladesh Geography Olympiad 2027</p>' : ''}</div>
     <div class="gate-pin" aria-hidden="true"><i></i><span><b>Dhaka</b>23.8° N, 90.4° E</span></div>
-    ${GATE2 ? `<p class="gate" role="button" tabindex="0"><span class="gate-btn">${window.matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Click' : 'Tap'} to enter<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.500l6.500 6.500-6.500 6.500"/></svg></span><span class="gate-note">Plays with sound</span></p>`
+    ${GATE2 ? `<p class="gate" role="button" tabindex="0">${window.matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Click' : 'Tap'} to enter</p>`
       : '<i class="gate-corner tl"></i><i class="gate-corner tr"></i><i class="gate-corner bl"></i><i class="gate-corner br"></i>\n    <p class="gate" role="button" tabindex="0"><i class="gate-ring" aria-hidden="true"></i>Tap to enter</p>'}</div><p class="intro-skip">Tap to skip</p>`;
   if (GATE2) el.classList.add('gate2');
   document.body.appendChild(el); document.body.classList.add('intro-on', 'intro-globe');
@@ -3352,30 +3352,54 @@ function siteIntro() {
   const stars = []; for (let i = 0; i < 90; i++) stars.push([R(), R(), 0.5 + R() * 1.1, R() * 6.28, 0.6 + R() * 1.4]);
   const ORBITS = [{ rx: 1.46, ry: 0.4, tilt: -0.33, speed: 0.55, at: 0.6, color: '154,217,111' }, { rx: 1.78, ry: 0.56, tilt: 0.42, speed: -0.34, at: 3.4, color: '255,255,255' }];
   const DHAKA = 23.8 * Math.PI / 180;
-  /* the redrawn title screen: deep blue with soft light behind the Earth and a fine grid of dots, in the same manner as the
-     roadmap. No stars, no orbits, no frame. The still part is painted once; the dots and specks that answer the cursor or
-     a finger are the site's own background effect (src/05f-field.js), kept off the Earth itself. */
-  const back = document.createElement('canvas'); let backFor = '', gateFx = null;
-  function paintBack(cx, cy, Rg) {
-    back.width = Math.round(W * dpr); back.height = Math.round(H * dpr); const c = back.getContext('2d'), M = Math.max(W, H); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#04173d'); bg.addColorStop(0.55, '#062a6e'); bg.addColorStop(1, '#0b3d8f'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
-    const blob = (x, y, r, ink, a) => { const q = c.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${ink},${a})`); q.addColorStop(1, `rgba(${ink},0)`); c.fillStyle = q; c.fillRect(x - r, y - r, r * 2, r * 2); };
-    blob(W * 0.08, H * 0.04, M * 0.72, '47,139,255', 0.42); blob(W * 0.96, H * 0.92, M * 0.62, '93,201,214', 0.24); blob(W * 0.9, H * 0.1, M * 0.42, '154,217,111', 0.1); blob(cx, cy, Rg * 2.4, '86,160,255', 0.26);
-    for (let y = 14; y < H; y += 28) for (let x = 14; x < W; x += 28) {
-      if (Math.hypot(x - cx, y - cy) < Rg * 1.04) continue;
-      const a = 0.17 * clamp(1.2 - Math.pow((x - cx) / (W * 0.72), 2) - Math.pow((y - cy) / (H * 0.66), 2)); if (a < 0.008) continue;
-      c.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`; c.beginPath(); c.arc(x, y, 1, 0, 6.2832); c.fill();
-    }
-    const fx = gateUi.querySelector(':scope > .fx'); if (fx) fx.style.webkitMaskImage = fx.style.maskImage = `radial-gradient(circle ${(Rg * 1.04).toFixed(0)}px at ${cx.toFixed(0)}px ${cy.toFixed(0)}px,transparent 99%,#000 100%)`;
+  /* the redrawn title screen (the preview). What it adds, in place of the stars, orbits and frame:
+       - the sun coming up behind the Earth: a glow at the upper right edge, a thin bright rim of light along that side, the
+         far side falling into shade, and one faint streak of light through the sun
+       - a background that is alive: three large soft lights drifting slowly over deep blue (done in CSS, so it costs the
+         phone nothing), the roadmap's grid of dots, and the dots and specks that answer the cursor or a finger
+       - depth: the Earth, the lettering and the lights each shift a little, at different rates, with the cursor or the
+         finger, and breathe very slowly when nothing touches the screen
+     "Tap to enter" is plain text that fades in and out. */
+  let gateFx = null, par = [0, 0], parTo = [0, 0], holeFor = '';
+  const bgEl = el.querySelector('.gate-bg'), titleEl = el.querySelector('.gate-title');
+  if (GATE2) {
+    const lean = (x, y) => { parTo = [clamp(x / window.innerWidth) * 2 - 1, clamp(y / window.innerHeight) * 2 - 1]; };
+    el.addEventListener('pointermove', e => lean(e.clientX, e.clientY), { passive: true });
+    el.addEventListener('touchmove', e => { const t = e.touches[0]; if (t) lean(t.clientX, t.clientY); }, { passive: true });
   }
+  const SUN = Math.PI + 0.62, sx = Math.cos(SUN), sy = Math.sin(SUN);   // where the light comes from: up and to the left, the side the Earth is already lit from
   function drawGate2() {
-    const cx = W / 2, cy = gateY(), Rg = Rgate(), key = W + 'x' + H + 'x' + Math.round(cy) + 'x' + Math.round(Rg);
+    /* the gentle lean: towards the cursor or finger, plus a slow breath of its own */
+    const wantX = parTo[0] * 0.75 + 0.25 * sin(idle * 0.23), wantY = parTo[1] * 0.75 + 0.25 * Math.cos(idle * 0.17);
+    par[0] += (wantX - par[0]) * 0.06; par[1] += (wantY - par[1]) * 0.06;
+    const Rg = Rgate() * (tall() ? 1.14 : 1), cx = W / 2 + par[0] * 9, cy = gateY() + par[1] * 7;
     if (!gateFx) gateFx = mountField(gateUi, { tone: 'deep', pinned: true });
-    if (key !== backFor) { backFor = key; paintBack(cx, cy, Rg); }
-    g.clearRect(0, 0, W, H); g.drawImage(back, 0, 0, W, H);
-    const halo = g.createRadialGradient(cx, cy, Rg * 0.94, cx, cy, Rg * 1.3); halo.addColorStop(0, 'rgba(160,212,255,.42)'); halo.addColorStop(0.35, 'rgba(160,212,255,.13)'); halo.addColorStop(1, 'rgba(160,212,255,0)');
-    g.fillStyle = halo; g.beginPath(); g.arc(cx, cy, Rg * 1.3, 0, 6.2832); g.fill();
+    const key = W + 'x' + H + 'x' + Math.round(Rg);
+    if (key !== holeFor) { holeFor = key; const fx = gateUi.querySelector(':scope > .fx'); if (fx) fx.style.webkitMaskImage = fx.style.maskImage = `radial-gradient(circle ${(Rg * 1.04 + 12).toFixed(0)}px at ${(W / 2).toFixed(0)}px ${gateY().toFixed(0)}px,transparent 99%,#000 100%)`; }
+    if (bgEl) bgEl.style.transform = `translate3d(${(-par[0] * 16).toFixed(1)}px,${(-par[1] * 12).toFixed(1)}px,0)`;
+    if (titleEl) titleEl.style.transform = `translateX(-50%) translate3d(${(par[0] * 4).toFixed(1)}px,${(par[1] * 3).toFixed(1)}px,0)`;
+    g.clearRect(0, 0, W, H);
+    /* the sun behind the upper right edge, and the air round the Earth */
+    const lx = cx + sx * Rg * 0.97, ly = cy + sy * Rg * 0.97;
+    const sun = g.createRadialGradient(lx, ly, 0, lx, ly, Rg * 1.25); sun.addColorStop(0, 'rgba(214,236,255,.62)'); sun.addColorStop(0.22, 'rgba(150,205,255,.3)'); sun.addColorStop(0.6, 'rgba(110,180,255,.08)'); sun.addColorStop(1, 'rgba(110,180,255,0)');
+    g.fillStyle = sun; g.fillRect(lx - Rg * 1.25, ly - Rg * 1.25, Rg * 2.5, Rg * 2.5);
+    const halo = g.createRadialGradient(cx, cy, Rg * 0.95, cx, cy, Rg * 1.22); halo.addColorStop(0, 'rgba(150,205,255,.34)'); halo.addColorStop(0.4, 'rgba(150,205,255,.1)'); halo.addColorStop(1, 'rgba(150,205,255,0)');
+    g.fillStyle = halo; g.beginPath(); g.arc(cx, cy, Rg * 1.22, 0, 6.2832); g.fill();
     globe.paint(gateRot); globe.drawTo(g, cx, cy, Rg, W, H);
+    /* the far side in shade */
+    g.save(); g.beginPath(); g.arc(cx, cy, Rg * 1.002, 0, 6.2832); g.clip();
+    const sh = g.createRadialGradient(cx + sx * Rg * 0.5, cy + sy * Rg * 0.5, Rg * 0.35, cx + sx * Rg * 0.12, cy + sy * Rg * 0.12, Rg * 1.18); sh.addColorStop(0, 'rgba(2,10,38,0)'); sh.addColorStop(0.55, 'rgba(2,10,38,.1)'); sh.addColorStop(1, 'rgba(2,10,38,.6)');
+    g.fillStyle = sh; g.fillRect(cx - Rg, cy - Rg, Rg * 2, Rg * 2); g.restore();
+    /* the rim of light along the sunlit edge, brightest facing the sun and thinning out to nothing */
+    g.lineCap = 'round';
+    for (let i = -11; i < 11; i++) { const a0 = SUN + i * 0.085, k = Math.cos(i / 11 * 1.5708); if (k <= 0) continue;
+      g.strokeStyle = `rgba(190,226,255,${(0.16 * k * k).toFixed(3)})`; g.lineWidth = 7; g.beginPath(); g.arc(cx, cy, Rg, a0, a0 + 0.09); g.stroke();
+      g.strokeStyle = `rgba(240,250,255,${(0.9 * k * k).toFixed(3)})`; g.lineWidth = 1.8; g.beginPath(); g.arc(cx, cy, Rg - 0.4, a0, a0 + 0.09); g.stroke(); }
+    /* one faint, short streak of light through the sun */
+    const st = g.createLinearGradient(lx - Rg * 0.85, 0, lx + Rg * 0.85, 0); st.addColorStop(0, 'rgba(210,235,255,0)'); st.addColorStop(0.5, 'rgba(225,242,255,.34)'); st.addColorStop(1, 'rgba(210,235,255,0)');
+    g.fillStyle = st; g.fillRect(lx - Rg * 0.85, ly - 0.8, Rg * 1.7, 1.6); g.globalAlpha = 0.3; g.fillRect(lx - Rg * 0.6, ly - 2.5, Rg * 1.2, 5); g.globalAlpha = 1;
+    const spark = g.createRadialGradient(lx, ly, 0, lx, ly, Rg * 0.16); spark.addColorStop(0, 'rgba(255,255,255,.95)'); spark.addColorStop(0.3, 'rgba(225,242,255,.4)'); spark.addColorStop(1, 'rgba(225,242,255,0)');
+    g.fillStyle = spark; g.beginPath(); g.arc(lx, ly, Rg * 0.16, 0, 6.2832); g.fill();
     const d = globe.at(DHAKA, gateRot);
     pin.style.transform = `translate(${(cx + d[0] * Rg).toFixed(1)}px,${(cy + d[1] * Rg).toFixed(1)}px)`; pin.style.opacity = d[2] > 0.25 ? '' : '0';
   }
@@ -3500,7 +3524,7 @@ function siteIntro() {
   const quit = () => { el.classList.add('skipping'); Sound.hush(); setTimeout(end, 240); };
   const skip = () => { if (skipped || finished || revealed) return; skipped = true; if (landed) quit(); };
   function begin() {
-    if (started) return; started = true; el.classList.add('going'); gate.classList.add('gone'); setTimeout(() => { if (gateFx) gateFx(); gateUi.remove(); }, 400);
+    if (started) return; started = true; el.classList.add('going'); gate.classList.add('gone'); setTimeout(() => { if (gateFx) gateFx(); gateUi.remove(); if (bgEl) bgEl.remove(); }, 400);
     Sound.unlock();
     if (film && film.getAttribute('src') && !film.error) {   // the film: it starts now, under the opening light, and its sound joins it when it is really running
       filmOn = true; el.classList.add('filming'); Sound.play('tap'); if (filmData) Sound.prime(filmData);
