@@ -1766,16 +1766,26 @@ body:has(#exam-paper) #simbar{display:none}
 @media(max-width:560px){#simbar{max-width:calc(100vw - 150px);padding-left:11px;gap:6px}#simbar .sb-what b{display:none}#simbar button{padding:8px 10px}}
 
 /* ---------- the redrawn title screen (a preview, ?gate=2; see src/03b-intro.js) ---------- */
+.intro.gate2{background:#04173d}
+.gate-bg{position:absolute;inset:-24px;overflow:hidden;background:linear-gradient(180deg,#03122f 0%,#052057 46%,#0a3a86 100%);transition:opacity .35s var(--ease);will-change:transform}
+.intro.going .gate-bg{opacity:0}
+.gb{position:absolute;border-radius:50%;will-change:transform}
+.gb.a{width:92vmax;height:92vmax;left:-38vmax;top:-44vmax;background:radial-gradient(closest-side,rgba(47,139,255,.5),rgba(47,139,255,0));animation:gbA 26s ease-in-out infinite alternate}
+.gb.b{width:80vmax;height:80vmax;right:-34vmax;bottom:-40vmax;background:radial-gradient(closest-side,rgba(93,201,214,.34),rgba(93,201,214,0));animation:gbB 31s ease-in-out infinite alternate}
+.gb.c{width:60vmax;height:60vmax;right:-16vmax;top:-12vmax;background:radial-gradient(closest-side,rgba(154,217,111,.2),rgba(154,217,111,0));animation:gbC 22s ease-in-out infinite alternate}
+@keyframes gbA{to{transform:translate3d(16vmax,10vmax,0) scale(1.12)}}
+@keyframes gbB{to{transform:translate3d(-18vmax,-9vmax,0) scale(.9)}}
+@keyframes gbC{to{transform:translate3d(-12vmax,14vmax,0) scale(1.18)}}
+.gb-grid{position:absolute;inset:24px;background-image:radial-gradient(rgba(255,255,255,.13) 1px,transparent 1.5px);background-size:28px 28px;-webkit-mask-image:radial-gradient(95% 70% at 50% 54%,#000 20%,transparent 78%);mask-image:radial-gradient(95% 70% at 50% 54%,#000 20%,transparent 78%)}
 .gate2 .gate-ui::before,.gate2 .gate-ui::after{content:none}
 .gate2 .gate-ui > .fx{z-index:-1}
-.gate2 .gate{bottom:max(7vh,40px);bottom:max(7svh,40px);gap:14px;letter-spacing:0}
-.gate-btn{display:inline-flex;align-items:center;gap:10px;min-height:58px;padding:0 28px 0 34px;border-radius:999px;background:linear-gradient(135deg,#c4f18c 0%,#95de6d 48%,#52d2a2 100%);color:#04214f;font:800 1.14rem/1 var(--display);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(10,80,60,.22),0 16px 36px -12px rgba(84,200,120,.8);animation:gateGlow 2.8s var(--ease) infinite}
-.gate-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-@keyframes gateGlow{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(10,80,60,.22),0 16px 36px -12px rgba(84,200,120,.8),0 0 0 0 rgba(154,217,111,.28)}55%{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(10,80,60,.22),0 16px 36px -12px rgba(84,200,120,.8),0 0 0 12px rgba(154,217,111,0)}}
-.gate-note{font:500 .86rem/1 var(--body);color:#b9cdee}
-.gate2 .gate:focus-visible{outline:none}.gate2 .gate:focus-visible .gate-btn{outline:3px solid #fff;outline-offset:3px}
+.gate-sub{margin:12px 0 0;text-align:center;color:#c6d9f7;font:600 clamp(.82rem,2.3vw,1rem)/1.3 var(--body);letter-spacing:.01em;animation:gateIn .7s var(--ease) .45s both}
+/* "Tap to enter": plain words that fade in and out, like "Tap to skip" */
+.gate2 .gate{bottom:max(8vh,52px);bottom:max(8svh,52px);display:block;text-align:center;font:600 1.14rem/1 var(--body);letter-spacing:.06em;color:#fff;text-shadow:0 2px 14px rgba(2,12,44,.6);animation:gateIn .6s var(--ease) .5s both,gateFade 2.6s ease-in-out 1.2s infinite alternate}
+@keyframes gateFade{from{opacity:1}to{opacity:.34}}
+.gate2 .gate:focus-visible{outline:2px solid #fff;outline-offset:8px;border-radius:6px}
 .gate2 .gate-pin span{left:16px;bottom:14px;padding:8px 12px 9px;border-radius:12px;background:rgba(5,24,72,.74);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 26px -12px rgba(0,10,40,.8)}
 .gate2 .gate-pin span::before{content:none}
 .gate2 .gate-pin i::after{animation:none;opacity:.55;inset:-4px}
-@media(max-height:520px){.gate2 .gate{bottom:18px}.gate2 .gate-note{display:none}.gate-btn{min-height:46px;padding:0 20px 0 24px;font-size:1rem}}
+@media(max-height:520px){.gate2 .gate{bottom:20px}.gate-sub{display:none}}
 
