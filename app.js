@@ -3065,8 +3065,9 @@ const HeroSync = { rot: null, speed: 0, globe: null, live: false, kick: null };
 function siteIntro() {
   /* The flight as a film of real places (media/enter-wide.mp4, media/enter-tall.mp4): every visitor sees it on their first
      visit to the home page. An address ending in ?film=1 plays it again, every time. */
-  /* Being tried: the second film, a designed, drawn-looking one where the camera pulls back in one even move
-     (media/enter2-wide.mp4, media/enter2-tall.mp4). Only an address ending in ?film=2 plays it. */
+  /* Being tried: the second film, in game graphics: the camera flies backward at one height through jungle, desert, pyramids,
+     mountains, plains and a beach, then rises into cloud (media/enter2-wide.mp4, media/enter2-tall.mp4). Only an address
+     ending in ?film=2 plays it. */
   const FILM2 = /[?&]film=2(&|$)/.test(BOOT_SEARCH);
   const FILM = true, AGAIN = FILM2 || /[?&]film=1(&|$)/.test(location.search);
   /* a preview of the redrawn title screen: an address ending in ?gate=2 shows it, every time. Nobody else sees it yet. */
@@ -3444,11 +3445,11 @@ function siteIntro() {
   };
   const wash = a => { if (a > 0) { g.fillStyle = `rgba(226,244,206,${a})`; g.fillRect(0, 0, W, H); } };   // the light between the leaves
   /* ---- the film ---- */
-  const film = FILM ? el.querySelector('video') : null, FILM_WHITE = FILM2 ? 9.3 : 9.23, FILM_END = FILM2 ? 9.8 : 9.73;   // the film climbs into cloud over its last half second
+  const film = FILM ? el.querySelector('video') : null, FILM_WHITE = FILM2 ? 7.5 : 9.23, FILM_END = FILM2 ? 8.04 : 9.73;   // the film climbs into cloud over its last half second
   let filmData = null, filmOn = false, filmOver = false, filmSound = false, lightUp = 0, lightDown = 0, waited = 0;
   if (film) { try { const conn = navigator.connection; if (conn && conn.saveData) throw new Error('saving data');
-    film.src = ROOT + 'media/' + (FILM2 ? 'enter2' : 'enter') + (window.innerWidth / window.innerHeight < 0.62 ? '-tall.mp4' : '-wide.mp4') + (FILM2 ? '?v=1' : '?v=2'); film.load();   // a tall cut for phones, a wide one for everything else
-    fetch(ROOT + 'media/' + (FILM2 ? 'enter2.mp3?v=1' : 'enter.mp3?v=2')).then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { filmData = b; }).catch(() => {}); } catch (e) { /* no film: the drawn flight plays */ } }
+    film.src = ROOT + 'media/' + (FILM2 ? 'enter2' : 'enter') + (window.innerWidth / window.innerHeight < 0.62 ? '-tall.mp4' : '-wide.mp4') + '?v=2'; film.load();   // a tall cut for phones, a wide one for everything else
+    fetch(ROOT + 'media/' + (FILM2 ? 'enter2.mp3' : 'enter.mp3') + '?v=2').then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { filmData = b; }).catch(() => {}); } catch (e) { /* no film: the drawn flight plays */ } }
   /* The light that opens the film. It grows out of Dhaka's pin until it fills the screen; then, once the film is running, it
      thins away with its heart sliding up to where the jungle's sun is, so the light becomes the film's own sun rays. */
   const light = (up, down) => {
