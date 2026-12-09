@@ -5454,13 +5454,32 @@ function lostGuess(typed) {
   }
   return best && PAGES[best] || best === 'dashboard' || best === 'eregional' ? best : null;
 }
+const lostFig = pin => `<div class="lost-fig" aria-hidden="true"><i class="lost-halo"></i><canvas class="lost-globe"></canvas><span class="lost-pole">90° N</span><i class="lost-axis"></i><div class="lost-pin">${pin}<b>404° N</b></div></div>`;
+const LOST_PIN = '<svg viewBox="0 0 24 30" width="22" height="28" aria-hidden="true"><path d="M12 29.2C12 29.2 22 18.6 22 11.4a10 10 0 1 0-20 0C2 18.6 12 29.2 12 29.2z" fill="#ffc94d"/><circle cx="12" cy="11.2" r="3.8" fill="#04214f"/></svg>';
+function lostMount(v) {
+  const cv = $('.lost-globe', v); if (cv) onLeave(mountGlobe(cv, 0.9));
+  if (typeof ROAD !== 'undefined' && ROAD) onLeave(mountField($('.lost', v), { tone: 'deep' }));   // the same quiet light that follows a finger or the pointer elsewhere on the site
+}
+function lostNope() {
+  return { html: `<section class="lost lost-nope"><div class="wrap lost-grid">
+      ${LOST_NOPE_PIC ? `<div class="lost-fig lost-pic" aria-hidden="true"><img src="${ROOT}media/${LOST_NOPE_PIC}" alt="" width="640" height="640" decoding="async"></div>` : lostFig(LOST_PIN)}
+      <div class="lost-say">
+        <h1 lang="bn">তুমি অ্যাডমিন না ছোট ভাই</h1>
+        <p class="lost-lead" lang="en">Ur not admin lil bro</p>
+        <div class="btnrow"><a class="btn btn-lime" href="#home">Back to home</a></div>
+      </div></div></section>`, mount: lostMount };
+}
+/* Someone who types /admin (the portal is not there: see ADMIN_KEY in 04-ui.js) gets told so, in Bangla and in English, both at once
+   whatever language the site is set to. LOST_NOPE_PIC is the picture for that page (a file under media/), once there is one;
+   until then it wears the globe. */
+const LOST_NOPE_PIC = '';
 function lostPage(name) {
+  if (/^\/admin(-[a-z0-9-]*)?\/?$/i.test(location.pathname)) return lostNope();
   let path = location.pathname; try { path = decodeURIComponent(path); } catch (e) { /* shown as it is */ }
   const last = path.split('/').filter(Boolean).pop() || name, guess = lostGuess(last), shown = path.length > 46 ? path.slice(0, 44) + '…' : path;
-  const pin = '<svg viewBox="0 0 24 30" width="22" height="28" aria-hidden="true"><path d="M12 29.2C12 29.2 22 18.6 22 11.4a10 10 0 1 0-20 0C2 18.600 12 29.2 12 29.2z" fill="#ffc94d"/><circle cx="12" cy="11.2" r="3.8" fill="#04214f"/></svg>';
   return {
     html: `<section class="lost"><div class="wrap lost-grid">
-      <div class="lost-fig" aria-hidden="true"><i class="lost-halo"></i><canvas class="lost-globe"></canvas><span class="lost-pole">90° N</span><i class="lost-axis"></i><div class="lost-pin">${pin}<b>404° N</b></div></div>
+      ${lostFig(LOST_PIN)}
       <div class="lost-say">
         <h1>This page is off the map</h1>
         <p class="lost-lead">Latitude ends at 90°. You have reached 404°, where there is no page.</p>
@@ -5470,11 +5489,7 @@ function lostPage(name) {
         <div class="btnrow"><a class="btn btn-lime" href="#home">Back to home</a><a class="btn btn-ghost" href="#sitemap">See all pages</a></div>
         <p class="lost-tell"><span>Followed a link on this site?</span> <a href="#contact">Tell us</a> <span>so we can fix it.</span></p>
       </div></div></section>`,
-    mount(v) {
-      const cv = $('.lost-globe', v); if (cv) onLeave(mountGlobe(cv, 0.9));
-      if (typeof ROAD !== 'undefined' && ROAD) onLeave(mountField($('.lost', v), { tone: 'deep' }));   // the same quiet light that follows a finger or the pointer elsewhere on the site
-      const h = $('h1', v); if (h) { h.setAttribute('tabindex', '-1'); }
-    } };
+    mount: lostMount };
 }
 
 /* ---------- log in, register, my account ---------- */
