@@ -5462,7 +5462,7 @@ function lostMount(v) {
 }
 function lostNope() {
   return { html: `<section class="lost lost-nope"><div class="wrap lost-grid">
-      ${LOST_NOPE_PIC ? `<div class="lost-fig lost-pic" aria-hidden="true"><img src="${ROOT}media/${LOST_NOPE_PIC}" alt="" width="640" height="640" decoding="async"></div>` : lostFig(LOST_PIN)}
+      ${LOST_NOPE_PIC ? `<div class="lost-fig lost-pic" aria-hidden="true"><img src="${ROOT}media/${LOST_NOPE_PIC}" alt="" width="720" height="900" decoding="async"></div>` : lostFig(LOST_PIN)}
       <div class="lost-say">
         <h1 lang="bn">তুমি <span lang="en">Admin</span> না ছোট ভাই</h1>
         <p class="lost-lead" lang="en">Ur not admin lil bro</p>
@@ -5471,8 +5471,8 @@ function lostNope() {
 }
 /* Someone who types /admin (the portal is not there: see ADMIN_KEY in 04-ui.js) gets told so, in Bangla and in English, both at once
    whatever language the site is set to. LOST_NOPE_PIC is the picture for that page (a file under media/), once there is one;
-   until then it wears the globe. */
-const LOST_NOPE_PIC = '';
+   without one it wears the globe. */
+const LOST_NOPE_PIC = 'notadmin.webp';   // a picture made for this site (a gorilla who is not impressed), 720 by 900
 function lostPage(name) {
   if (/^\/admin(-[a-z0-9-]*)?\/?$/i.test(location.pathname)) return lostNope();
   let path = location.pathname; try { path = decodeURIComponent(path); } catch (e) { /* shown as it is */ }
