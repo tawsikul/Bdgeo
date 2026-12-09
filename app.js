@@ -5464,7 +5464,7 @@ function lostNope() {
   return { html: `<section class="lost lost-nope"><div class="wrap lost-grid">
       ${LOST_NOPE_PIC ? `<div class="lost-fig lost-pic" aria-hidden="true"><img src="${ROOT}media/${LOST_NOPE_PIC}" alt="" width="640" height="640" decoding="async"></div>` : lostFig(LOST_PIN)}
       <div class="lost-say">
-        <h1 lang="bn">তুমি অ্যাডমিন না ছোট ভাই</h1>
+        <h1 lang="bn">তুমি <span lang="en">Admin</span> না ছোট ভাই</h1>
         <p class="lost-lead" lang="en">Ur not admin lil bro</p>
         <div class="btnrow"><a class="btn btn-lime" href="#home">Back to home</a></div>
       </div></div></section>`, mount: lostMount };
