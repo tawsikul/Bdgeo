@@ -1617,6 +1617,11 @@ const Lang = (() => {
     'Results appear here as soon as the organisers publish them.': 'আয়োজকেরা প্রকাশ করলেই ফলাফল এখানে দেখা যাবে।', 'No results have been published yet.': 'এখনো কোনো ফলাফল প্রকাশ হয়নি।',
     'The people and organisations behind the olympiad.': 'অলিম্পিয়াডের পেছনের মানুষ ও প্রতিষ্ঠান।', 'Quick answers to what students ask most.': 'শিক্ষার্থীরা যা সবচেয়ে বেশি জানতে চায়, তার ঝটপট উত্তর।', 'No questions yet.': 'এখনো কোনো প্রশ্ন নেই।',
     'Reach the organisers with questions about registration, rounds or results.': 'রেজিস্ট্রেশন, রাউন্ড বা ফলাফল নিয়ে প্রশ্ন থাকলে আয়োজকদের জানাও।', 'Address': 'ঠিকানা', 'Email': 'ইমেইল', 'Phone': 'ফোন',
+    /* the page for an address that is no page */
+    'This page is off the map': 'এই পাতাটি মানচিত্রের বাইরে', 'Latitude ends at 90°. You have reached 404°, where there is no page.': 'অক্ষাংশ শেষ হয় ৯০°-তে। তুমি পৌঁছে গেছ ৪০৪°-তে, যেখানে কোনো পাতা নেই।',
+    'This address is not on our website. It may be mistyped, or the page may have moved.': 'এই ঠিকানাটি আমাদের ওয়েবসাইটে নেই। হয়তো ঠিকানা লিখতে ভুল হয়েছে, অথবা পাতাটি সরিয়ে নেওয়া হয়েছে।',
+    'You opened': 'তুমি খুলেছ', 'Did you mean': 'তুমি কি খুঁজছিলে', 'Back to home': 'হোমে ফিরে যাও', 'See all pages': 'সব পাতা দেখো',
+    'Followed a link on this site?': 'এই সাইটের কোনো লিংক থেকে এখানে এসেছ?', 'Tell us': 'আমাদের জানাও', 'so we can fix it.': 'আমরা ঠিক করে দেব।', '90° N': '৯০° উ', '404° N': '৪০৪° উ',
     'Every page on this website.': 'এই ওয়েবসাইটের সব পাতা।', 'Olympiad': 'অলিম্পিয়াড', 'Take part': 'অংশ নাও', 'Learn': 'শেখো', 'Small print': 'নিয়মকানুন',
     /* registration */
     '1st Bangladesh Geography Olympiad 2027': '১ম বাংলাদেশ জিওগ্রাফি অলিম্পিয়াড ২০২৭', 'Registration Form': 'রেজিস্ট্রেশন ফর্ম', 'Full Name': 'পূর্ণ নাম', 'Date of Birth': 'জন্ম তারিখ', 'Institution': 'শিক্ষাপ্রতিষ্ঠান',
@@ -3930,7 +3935,10 @@ const cleanRoute = s => { try { s = decodeURIComponent(s); } catch (e) { /* use 
 /* the address of a page ends in a slash (/about/): that is the form the web server itself answers with, so no link inside
    the site is ever sent on to a second address */
 const urlOf = name => (!PATHS ? '#' + name : name === 'home' ? '/' : '/' + name + '/');
-const routeName = () => (PATHS ? cleanRoute(location.pathname.replace(/^\/+|\/+$/g, '').replace(/^(index|404)\.html$/, '')) : (location.hash || '').replace(/^#/, '').split('?')[0]) || 'home';
+/* An address that is no page of this site gets the "off the map" page (05g-lost.js). One that cannot even be a page name, such as
+   /a/b or /404.html, is called LOST here; a plain wrong name, such as /abot, keeps its own name and is found missing when drawn. */
+const LOST = 'not-found';
+const routeName = () => { if (!PATHS) return (location.hash || '').replace(/^#/, '').split('?')[0] || 'home'; const raw = location.pathname.replace(/^\/+|\/+$/g, '').replace(/^index\.html$/, ''); return raw ? cleanRoute(raw) || LOST : 'home'; };
 /* set by boot(): what happens when the address changes (the page turn, then the new page) */
 let onRoute = () => render();
 function go(name) {
@@ -3950,6 +3958,7 @@ if (PATHS) {
   const tidy = () => {
     const h = (location.hash || '').slice(1);
     if (h && !cleanRoute(h)) return false;
+    if (!h && routeName() === LOST) return false;   // an address that is no page keeps what the visitor typed
     const want = urlOf(h ? h : routeName()); if (h || location.pathname !== want) { setRoute(h ? h : routeName()); return !!h; }
     return false;
   };
@@ -4020,15 +4029,16 @@ function render() {
   const isDash = !isAdmin && isDashRoute(name) && !!Store.me();
   document.body.classList.toggle('is-admin', isAdmin); document.body.classList.toggle('is-dash', isDash || isPortal);
   /* the admin portal and the personal pages are kept out of search engines */
-  { let m = document.querySelector('meta[name="robots"]'); const hide = isAdmin || isDashRoute(name) || isPortal; if (hide && !m) { m = document.createElement('meta'); m.name = 'robots'; document.head.appendChild(m); } if (m) m.content = hide ? 'noindex, nofollow' : 'index, follow'; }
+  const lost = PATHS && !isAdmin && !isPortal && !isDashRoute(name) && !PAGES[name];   // an address that is no page of this site
+  { let m = document.querySelector('meta[name="robots"]'); const hide = isAdmin || isDashRoute(name) || isPortal || lost; if (hide && !m) { m = document.createElement('meta'); m.name = 'robots'; document.head.appendChild(m); } if (m) m.content = hide ? 'noindex, nofollow' : 'index, follow'; }
   if (isAdmin || isDash || isPortal) { const c = document.head.querySelector('link[rel="canonical"]'); if (c && SEO.origin) c.setAttribute('href', SEO.origin + '/' + name + '/'); }
   $('#site').hidden = isAdmin || isDash || isPortal; $('#admin').hidden = !isAdmin; $('#dash').hidden = !isDash; $('#examp').hidden = !isPortal;
   if (isPortal) { renderPortal(name); window.scrollTo(0, 0); return; }
   if (isAdmin) { renderAdmin(name); window.scrollTo(0, 0); return; }
   if (isDash) { renderDash(DASH_ALIAS[name] || name); window.scrollTo(0, 0); setTimeout(mailMyCard, 600); return; }
   const view = $('#view');
-  if (PATHS && !isDashRoute(name) && !PAGES[name]) setRoute('home');   // an address that is no page of this site shows the home page, under the home address
-  const page = isDashRoute(name) ? PAGES.dashgate() : (PAGES[name] || PAGES.home)();
+  /* an address that is no page of this site says so, and keeps the address the visitor typed (the server has already answered 404) */
+  const page = lost ? lostPage(name) : isDashRoute(name) ? PAGES.dashgate() : (PAGES[name] || PAGES.home)();
   /* a fresh holder for every page, so one page's tap handlers can never fire on the next */
   /* every page but the home page and the countdown is a blue title band over a pale body */
   const holder = document.createElement('div'); holder.className = name === 'countdown' || name === 'explore' || !(isDashRoute(name) || (PAGES[name] && name !== 'home')) ? 'page' : 'page page-light'; holder.innerHTML = dueStrip() + page.html; view.replaceChildren(holder);
@@ -4037,8 +4047,9 @@ function render() {
   if (page.mount) page.mount(holder);
   sceneApply(holder, name);   // the page's own place, drawn behind its title band
   arriveOnScroll(holder);
-  syncChrome(isDashRoute(name) ? (DASH_ALIAS[name] || name) : PAGES[name] ? name : 'home');
-  seoApply(isDashRoute(name) || PAGES[name] ? name : 'home');
+  syncChrome(lost ? LOST : isDashRoute(name) ? (DASH_ALIAS[name] || name) : PAGES[name] ? name : 'home');
+  if (lost) { document.title = 'Page not found | Bangladesh Geography Olympiad'; const c = document.head.querySelector('link[rel="canonical"]'); if (c) c.remove(); }
+  else seoApply(isDashRoute(name) || PAGES[name] ? name : 'home');
   if (page.seo) seoOne(page.seo);
   window.scrollTo(0, 0);
   setTimeout(mailMyCard, 600);
@@ -5400,6 +5411,58 @@ function startFields() {
   sync();
 }
 if (ROAD && !reducedMotion()) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(startFields, 0)); else setTimeout(startFields, 0); }
+
+/* ---------- off the map: the page for an address that is no page of this site ----------
+   Any address this site has no page for (a mistyped one, an old link) lands here. The server has already answered "404, not found"
+   and the page is kept out of search engines (see render in 04-ui.js); this is what the visitor sees. It keeps the address they
+   typed, says plainly that it is not here, offers the page they most likely meant, and shows the way home.
+   The picture is the idea: latitude ends at 90° N, the North Pole, so a pin at "404° N" floats above the site's own turning Earth,
+   past the pole, off the map. */
+const LOST_PAGES = {   // page: [its name on the site, what people type when they mean it]
+  home: ['Home', 'home index main start'], about: ['About', 'about aboutus about-us'], syllabus: ['Syllabus', 'syllabus topics'], team: ['Team', 'team people partners committee'],
+  faq: ['Questions and answers', 'faq faqs questions help'], contact: ['Contact', 'contact contactus contact-us support'], register: ['Registration', 'register registration signup sign-up join apply'],
+  login: ['Login', 'login log-in signin sign-in'], 'admit-card': ['Admit card', 'admit-card admitcard admit card'], notices: ['Notice', 'notices notice announcements'], news: ['News', 'news blog stories'],
+  countdown: ['Schedule', 'countdown schedule dates calendar timeline'], results: ['Results', 'results result marks score'], explore: ['Explore the Earth', 'explore earth globe map'],
+  eregional: ['E-Regional exam', 'eregional e-regional regional quiz'], dashboard: ['Dashboard', 'dashboard profile'], privacy: ['Privacy Policy', 'privacy privacy-policy'], terms: ['Terms of Use', 'terms terms-of-use conditions'],
+  legal: ['Legal', 'legal'], sitemap: ['Site Map', 'sitemap site-map'] };
+/* how many letters must change to turn one word into the other */
+function lostGap(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; }
+  return row[b.length];
+}
+/* the page the visitor most likely meant, or nothing when no page is close */
+function lostGuess(typed) {
+  const t = String(typed || '').toLowerCase().replace(/\.(html?|php|aspx?)$/, '').replace(/[^a-z0-9-]/g, ''); if (t.length < 3) return null;
+  let best = null, bestGap = 99;
+  for (const page of Object.keys(LOST_PAGES)) for (const w of LOST_PAGES[page][1].split(' ')) {
+    const gap = t.startsWith(w) || (w.startsWith(t) && t.length >= 4) ? 0.5 : lostGap(t, w);
+    if (gap <= Math.max(1, Math.floor(w.length / 3)) && gap < bestGap) { best = page; bestGap = gap; }
+  }
+  return best && PAGES[best] || best === 'dashboard' || best === 'eregional' ? best : null;
+}
+function lostPage(name) {
+  let path = location.pathname; try { path = decodeURIComponent(path); } catch (e) { /* shown as it is */ }
+  const last = path.split('/').filter(Boolean).pop() || name, guess = lostGuess(last), shown = path.length > 46 ? path.slice(0, 44) + '…' : path;
+  const pin = '<svg viewBox="0 0 24 30" width="22" height="28" aria-hidden="true"><path d="M12 29.2C12 29.2 22 18.6 22 11.4a10 10 0 1 0-20 0C2 18.600 12 29.2 12 29.2z" fill="#ffc94d"/><circle cx="12" cy="11.2" r="3.8" fill="#04214f"/></svg>';
+  return {
+    html: `<section class="lost"><div class="wrap lost-grid">
+      <div class="lost-fig" aria-hidden="true"><i class="lost-halo"></i><canvas class="lost-globe"></canvas><span class="lost-pole">90° N</span><i class="lost-axis"></i><div class="lost-pin">${pin}<b>404° N</b></div></div>
+      <div class="lost-say">
+        <h1>This page is off the map</h1>
+        <p class="lost-lead">Latitude ends at 90°. You have reached 404°, where there is no page.</p>
+        <p>This address is not on our website. It may be mistyped, or the page may have moved.</p>
+        <p class="lost-typed"><span>You opened</span> <code>${esc(shown)}</code></p>
+        ${guess ? `<p class="lost-mean"><span>Did you mean</span> <a href="#${guess}">${esc(LOST_PAGES[guess][0])}</a>?</p>` : ''}
+        <div class="btnrow"><a class="btn btn-lime" href="#home">Back to home</a><a class="btn btn-ghost" href="#sitemap">See all pages</a></div>
+        <p class="lost-tell"><span>Followed a link on this site?</span> <a href="#contact">Tell us</a> <span>so we can fix it.</span></p>
+      </div></div></section>`,
+    mount(v) {
+      const cv = $('.lost-globe', v); if (cv) onLeave(mountGlobe(cv, 0.9));
+      if (typeof ROAD !== 'undefined' && ROAD) onLeave(mountField($('.lost', v), { tone: 'deep' }));   // the same quiet light that follows a finger or the pointer elsewhere on the site
+      const h = $('h1', v); if (h) { h.setAttribute('tabindex', '-1'); }
+    } };
+}
 
 /* ---------- log in, register, my account ---------- */
 const logoImg = new Image(); logoImg.src = LOGO_FULL;
