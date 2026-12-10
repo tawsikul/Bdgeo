@@ -1929,18 +1929,31 @@ body:has(#exam-paper) #simbar{display:none}
 .xa-in{overflow:hidden}
 .xa-turn{position:relative;z-index:2}
 
-/* ---------- the longer fall (05i-journey2.js): names pinned to the globe, and the rivers ---------- */
-.xj-names,.xj-rivers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
-.xj-rivers{opacity:0}
-.xj-rivers path{fill:none;stroke:#7fe3ff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(80,200,255,.9))}
-.xj-l{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity}
-.xj-l i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.28),0 0 10px rgba(0,0,0,.8)}
-.xj-l span{position:absolute;left:12px;top:-12px;white-space:nowrap;padding:3px 9px 4px;border-radius:8px;background:rgba(2,10,30,.74);border:1px solid rgba(255,255,255,.3);color:#fff;font:700 .82rem/1.25 var(--body)}
-.xj-l small{display:block;font:500 .72rem/1.25 var(--body);color:#b9cbe8}
-.xj-l.left span{left:auto;right:12px;text-align:right}
-.xj-l.up span{top:auto;bottom:12px;left:-14px}
-.xj-l.down span{top:12px;left:-14px}
-@media(max-width:759px){.xj-l span{font-size:.72rem;padding:2px 7px 3px}.xj-l small{display:none}}
+/* ---------- the longer fall (05i-journey2.js): photographs of real scenery, and thin lines that name things ---------- */
+.xj-names{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.xj-pics{position:absolute;pointer-events:none}
+.xj-pic{position:absolute;inset:0;opacity:0;visibility:hidden;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent,#000 20%);mask-image:linear-gradient(to right,transparent,#000 20%)}
+.xj-pics.tall .xj-pic{-webkit-mask-image:linear-gradient(to top,transparent,#000 22%);mask-image:linear-gradient(to top,transparent,#000 22%)}
+.xj-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%;will-change:transform}
+.xj-pic .xj-c{opacity:0;transition:opacity .3s ease}
+.xj-pic.named .xj-c{opacity:1}
+/* a name pointed at a thing: a dot on the thing, a thin line, the name at the end of the line */
+.xj-c{position:absolute;left:0;top:0;width:0;height:0;color:#fff}
+.xj-names .xj-c{opacity:0;will-change:transform,opacity}
+.xj-c i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.3),0 0 8px rgba(0,0,0,.9)}
+.xj-ld{position:absolute;left:3px;top:-14px;overflow:visible;fill:none;stroke:#fff;stroke-width:1.5;filter:drop-shadow(0 0 2px rgba(0,0,0,.9))}
+.xj-c span{position:absolute;left:46px;top:-11px;white-space:nowrap;font:700 .9rem/1.2 var(--body);text-shadow:0 1px 2px #000,0 0 10px rgba(0,0,0,.95),0 0 3px #000}
+.xj-c small{display:block;font:500 .76rem/1.25 var(--body);color:#e3ecfb}
+.xj-c.w1 .xj-ld{left:auto;right:3px;transform:scaleX(-1)}
+.xj-c.w1 span{left:auto;right:46px;text-align:right}
+.xj-c.w2 .xj-ld{top:-27px}.xj-c.w2 span{top:-37px}
+.xj-c.w3 .xj-ld{top:-1px}.xj-c.w3 span{top:15px}
+.xj-c.free .xj-ld{left:0;top:0;width:1px;height:1px}
+.xj-c.free span{left:0;top:0}
 .xj-scrim{display:none}
-@media(max-width:759px){.xj2 .xj-scrim{display:block;position:absolute;left:0;right:0;bottom:0;height:60%;background:linear-gradient(to top,rgba(1,4,13,.97) 52%,rgba(1,4,13,0));pointer-events:none}}
+@media(max-width:759px){
+  .xj2 .xj-scrim{display:block;position:absolute;left:0;right:0;bottom:0;height:60%;background:linear-gradient(to top,rgba(1,4,13,.97) 52%,rgba(1,4,13,0));pointer-events:none}
+  .xj-c span{font-size:.74rem;left:42px}.xj-c.w1 span{right:42px}.xj-c small{display:none}
+}
+.xj-dim{position:absolute;inset:0;background:#01040d;opacity:0;pointer-events:none}
 
