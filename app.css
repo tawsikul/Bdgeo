@@ -1965,4 +1965,11 @@ html.lenis,html.lenis body{height:auto}
 .xk-host{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;touch-action:pan-y;cursor:grab}
 .xk-host:active{cursor:grabbing}
 .xk-gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* ---------- the Privacy Policy (05l-privacy.js): numbered sections, lists and one table ---------- */
+.policy h3{margin:16px 0 6px;font-size:1.02rem}
+.policy ul,.policy ol{margin:0 0 10px;padding-left:22px;max-width:70ch}
+.policy li{margin:0 0 6px}
+.policy li ul{margin-top:6px}
+.policy table td{vertical-align:top}
+.policy .tablewrap{margin:0 0 12px}
 
