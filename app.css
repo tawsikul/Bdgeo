@@ -1833,3 +1833,109 @@ body:has(#exam-paper) #simbar{display:none}
 @media(max-width:859px) and (max-height:700px){.lost-fig.lost-pic{width:min(46vw,190px)}}
 .lost-pic img{display:block;width:100%;height:100%;object-fit:cover;border-radius:28px;box-shadow:0 24px 50px -22px rgba(2,16,46,.7)}
 
+/* ---------- Explore the Earth, second part: the atlas (05h-atlas.js; being tried at ?explore=2) ----------
+   Five sections on the night sky of the page: light for the hologram, paper for everything you can pick up. */
+.xa{display:grid;gap:clamp(64px,11vw,128px);margin-bottom:clamp(56px,9vw,100px);color:#eaf2ff}
+.xa-sec{display:grid;gap:clamp(20px,3.6vw,34px);min-width:0}
+.xa-head{display:grid;gap:8px;max-width:38rem}
+.xa-head h2{font-size:clamp(1.75rem,5.6vw,2.7rem);letter-spacing:-.01em}
+.xa-head p{color:#b9cbe8;font-size:1.05rem}
+.xa-holo-grid,.xa-core-grid{display:grid;gap:clamp(18px,4vw,48px);align-items:center}
+.xa-read{display:grid;gap:14px;min-width:0}
+.xa-chips{display:flex;flex-wrap:wrap;gap:8px}
+.xa-chips button{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.26);background:rgba(2,10,30,.6);color:#eaf2ff;font:600 .95rem/1.1 var(--body);cursor:pointer;transition:background-color .18s ease,color .18s ease,border-color .18s ease,transform .14s var(--ease)}
+.xa-chips button:active{transform:scale(.97)}
+.xa-chips button.on{background:var(--sun);border-color:var(--sun);color:#04214f}
+.xa-chips button i{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.4)}
+.xa-panel{padding:18px 20px 20px;border-radius:18px;background:rgba(8,20,48,.74);border:1px solid rgba(111,227,255,.24);display:grid;gap:10px;min-height:260px;align-content:start}
+.xa-panel h3{font-size:1.45rem}
+.xa-panel p{color:#c9d8ef}
+.xa-dl{display:grid;margin:0}
+.xa-dl div{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.xa-dl dt{color:#9fb6d9;font-size:.95rem}
+.xa-dl dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+/* 1. the hologram */
+.xa-holo{position:relative;width:min(100%,520px);aspect-ratio:1/1.1;margin-inline:auto;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.xa-holo:active{cursor:grabbing}
+.xa-holo canvas{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 6px rgba(111,227,255,.5))}
+.xa-scan{position:absolute;left:8%;right:8%;top:4%;aspect-ratio:1;border-radius:50%;overflow:hidden;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(111,227,255,.07) 0 1px,transparent 1px 4px)}
+.xa-scan::after{content:"";position:absolute;left:0;right:0;top:0;height:18%;background:linear-gradient(to bottom,transparent,rgba(160,240,255,.2),transparent);transform:translateY(-120%)}
+.xa-beam{position:absolute;left:50%;bottom:3.5%;width:66%;height:26%;transform:translateX(-50%);background:linear-gradient(to top,rgba(111,227,255,.3),rgba(111,227,255,0) 88%);clip-path:polygon(40% 100%,60% 100%,100% 0,0 0);pointer-events:none}
+.xa-base{position:absolute;left:50%;bottom:2%;width:24%;height:3.4%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#d9fbff,#49b9e6 62%,rgba(47,109,184,0) 100%);box-shadow:0 0 22px 4px rgba(111,227,255,.45);pointer-events:none}
+/* 2. the paper-cut core */
+.xa-box{position:relative;width:min(76vw,430px);aspect-ratio:1;margin:clamp(18px,5vw,34px) auto;perspective:900px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.xa-stack{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .35s var(--ease)}
+.xa-sheet{position:absolute;inset:0;width:100%;height:100%;border-radius:24px;overflow:hidden;transform:translateZ(calc(var(--z) * 32px));filter:drop-shadow(0 16px 13px rgba(0,0,0,.62));transition:filter .25s ease}
+svg.xa-sheet path{fill:var(--c);stroke:rgba(255,255,255,.5);stroke-width:1.6;filter:url(#xa-paper)}
+svg.xa-sheet text,.xa-s3 span{font:700 13px/1 var(--body);fill:rgba(4,22,56,.82);color:rgba(60,20,4,.85);text-anchor:middle;letter-spacing:.01em}
+.xa-s3 span{position:absolute;left:0;right:0;top:50%;margin-top:-7px;text-align:center;font-size:clamp(.72rem,2.6vw,.86rem)}
+.xa-s3{background:radial-gradient(circle,#fff 0,#fff1c4 14%,#f8c14b 30%,#d9661f 46%,#7a2a10 70%)}
+.xa-glow{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,244,200,.9),rgba(255,190,80,0))}
+.xa-box[data-on="0"] .xa-sheet:not([style*="--z:3;"]),.xa-box[data-on="1"] .xa-sheet:not([style*="--z:2;"]),.xa-box[data-on="2"] .xa-sheet:not([style*="--z:1;"]),.xa-box[data-on="3"] .xa-sheet:not([style*="--z:0;"]){filter:drop-shadow(0 16px 13px rgba(0,0,0,.62)) saturate(.78) brightness(.8)}
+/* 3. the air */
+.xa-air{position:relative;display:grid;border-radius:22px;overflow:hidden;background:#050a22;padding-top:18px}
+.xa-strip{position:relative;padding:30px clamp(18px,4vw,38px) 44px;margin-top:-16px;background:var(--bg);color:var(--xa-ink,#eaf2ff);will-change:transform}
+.xa-strip:nth-child(1){--bg:#0b1238}.xa-strip:nth-child(2){--bg:#152867}.xa-strip:nth-child(3){--bg:#21489a}.xa-strip:nth-child(4){--bg:#3a7fc9}.xa-strip:nth-child(5){--bg:#9bd0f0;--xa-ink:#04214f}
+.xa-torn{position:absolute;left:0;right:0;top:-27px;width:100%;height:28px;filter:drop-shadow(0 -5px 5px rgba(0,0,0,.3))}
+.xa-torn path{fill:var(--bg)}
+.xa-strip-in{display:grid;gap:8px;max-width:60rem}
+.xa-strip h3{font-size:1.5rem;color:inherit}
+.xa-strip p{color:inherit}
+.xa-strip b{font-weight:700;font-variant-numeric:tabular-nums;opacity:.86}
+.xa-strip ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:4px 0 0;padding:0}
+.xa-strip li{padding:6px 12px;border-radius:999px;border:1px solid currentColor;font-size:.9rem;font-weight:600;opacity:.92}
+.xa-ground{position:relative;margin-top:-34px;color:#0d3b16}
+.xa-ground svg{display:block;width:100%;height:60px;filter:drop-shadow(0 -5px 5px rgba(0,0,0,.28))}
+.xa-ground path{fill:#6ea85a}
+.xa-ground span{position:absolute;left:clamp(18px,4vw,38px);bottom:6px;font-weight:700;font-size:.9rem}
+/* 4. the oceans */
+.xa-shelf{display:flex;flex-direction:column;gap:10px}
+.xa-book{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:linear-gradient(150deg,var(--a),var(--b));box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 16px 30px -22px rgba(0,0,0,.9)}
+.xa-spine{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:58px;padding:10px 18px;background:none;border:0;color:#fff;font:800 1.2rem/1.1 var(--display);cursor:pointer;text-align:left;border-bottom:3px double rgba(255,255,255,.28)}
+.xa-spine small{font:600 .85rem/1.1 var(--body);opacity:.85;font-variant-numeric:tabular-nums}
+.xa-page{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease)}
+.xa-page>div{min-height:0;overflow:hidden;display:grid;gap:10px;padding:0 18px;opacity:0;transition:opacity .25s ease}
+.xa-book.open .xa-page{grid-template-rows:1fr}
+.xa-book.open .xa-page>div{opacity:1;padding:16px 18px 20px}
+.xa-page h3{font-size:1.5rem}
+.xa-page p{color:#eaf2ff}
+/* 5. the records */
+#xa-rec{overflow-x:clip}
+.xa-hand{position:relative;height:clamp(350px,92vw,410px);touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:20px}
+.xa-card{position:absolute;left:50%;bottom:22px;width:min(72vw,292px);margin-left:calc(min(72vw,292px) / -2);min-height:300px;padding:20px 20px 22px;border-radius:20px;background:linear-gradient(165deg,#fdf8ea,#efe2c2);color:#1b2a4a;display:grid;gap:6px;align-content:start;transform-origin:50% 250%;transition:transform .36s var(--ease),opacity .25s ease;box-shadow:0 22px 34px -20px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,255,255,.6);cursor:pointer}
+.xa-card.front{cursor:default}
+.xa-card small{font:700 .86rem/1.2 var(--body);color:#8a5a12}
+.xa-card b{font:800 clamp(1.7rem,6.6vw,2.2rem)/1.05 var(--display);color:#0b3d8f;font-variant-numeric:tabular-nums}
+.xa-card h3{font-size:1.3rem;color:#04214f}
+.xa-card em{font-style:normal;font-weight:600;color:#3d4d6e;font-size:.95rem}
+.xa-card p{margin-top:6px;padding-top:10px;border-top:1px dashed rgba(27,42,74,.3);color:#2a3a5c;font-size:.98rem}
+.xa-turn{display:flex;align-items:center;justify-content:center;gap:18px}
+.xa-turn span{min-width:4.5rem;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;color:#b9cbe8}
+.xa-arrow{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.3);background:rgba(2,10,30,.6);color:#fff;cursor:pointer;transition:transform .14s var(--ease),background-color .18s ease}
+.xa-arrow:active{transform:scale(.94)}
+@media(hover:hover){.xa-chips button:not(.on):hover,.xa-arrow:hover{background:rgba(47,109,184,.5)}}
+@media(min-width:760px){
+  .xa-shelf{flex-direction:row;min-height:360px}
+  .xa-book{flex:0 1 74px;flex-direction:row;transition:flex-grow .45s var(--ease)}
+  .xa-book.open{flex:1 1 74px}
+  .xa-spine{flex:none;width:74px;min-height:0;writing-mode:vertical-rl;justify-content:space-between;padding:18px 10px;border-bottom:0;border-right:3px double rgba(255,255,255,.28)}
+  .xa-page{grid-template-rows:1fr;grid-template-columns:0fr;transition:grid-template-columns .45s var(--ease);min-width:0}
+  .xa-book.open .xa-page{grid-template-columns:1fr}
+  .xa-page>div{min-width:0;align-content:center}
+  .xa-book:not(.open) .xa-page>div{padding:0}
+  .xa-book.open .xa-page>div{padding:24px 28px;min-width:22rem}
+  .xa-strip-in{grid-template-columns:minmax(0,15rem) minmax(0,1fr);column-gap:32px}
+  .xa-strip-in h3{grid-column:1}.xa-strip-in b{grid-column:1}.xa-strip-in p,.xa-strip-in ul{grid-column:2}
+  .xa-strip-in p{grid-row:1 / span 2}
+}
+@media(min-width:900px){.xa-holo-grid,.xa-core-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){
+  .xa-holo.live .xa-scan::after{animation:xaScan 3.8s linear infinite}
+  .xa-holo.live canvas{animation:xaFlick 6s steps(1) infinite}
+  .xa-glow{animation:xaPulse 3.4s ease-in-out infinite alternate}
+  @keyframes xaScan{from{transform:translateY(-120%)}to{transform:translateY(680%)}}
+  @keyframes xaFlick{0%,100%{opacity:1}47%{opacity:.93}49%{opacity:1}82%{opacity:.96}84%{opacity:1}}
+  @keyframes xaPulse{from{opacity:.65;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
+}
+@media(prefers-reduced-motion:reduce){.xa-stack,.xa-card,.xa-page,.xa-page>div,.xa-book{transition:none}}
+
