@@ -5498,9 +5498,9 @@ function lostPage(name) {
    Under the fall through space (05b-explore.js) and above the quiz come five things to handle, each one a different way of holding
    what a geography student should know:
      1. a hologram of the Earth made of points of light: pick a continent and it turns to face you and lights up, with its figures;
-     2. the inside of the Earth as a paper-cut light box: four sheets of paper with holes, lit from the core, tilting as you move;
-     3. the air, as torn strips of paper stacked from the ground to space, sliding over each other as the page scrolls;
-     4. the five oceans as the spines of five books: open one;
+     2. eight kinds of landscape as photographs standing in a ring that turns;
+     3. the air, layer by layer, over one tall picture of the sky from the ground to space;
+     4. the five oceans as a curved wall of photographs: slide it;
      5. the records (highest, deepest, longest...) as a hand of cards you turn through.
    Light on purpose: no pictures are downloaded but the Earth map the page already has; the hologram is the only thing that keeps
    drawing and it stops when it is off the screen; everything else moves only when touched or scrolled. With "reduce motion" nothing
@@ -5517,12 +5517,16 @@ const XA_CONT = [
   ['Europe', 52, 18, '10.2 million km²', 'about 745 million', 'Mount Elbrus, 5,642 m', 'Volga, 3,530 km', 'The Ural Mountains and the Caucasus divide it from Asia; the two together are one landmass, Eurasia.'],
   ['Australia and Oceania', -24, 135, '8.5 million km²', 'about 46 million', 'Puncak Jaya, 4,884 m', 'Murray, 2,508 km', 'The smallest continent. The Great Barrier Reef, about 2,300 km long, is the largest coral reef system.'],
 ];
-/* [name, how deep it starts and ends, what it is, how hot, what to remember, colour of its paper] */
-const XA_LAYERS = [
-  ['Crust', '0 to 5–70 km', 'Solid rock', 'up to about 900°C at its base', 'The thin skin we live on: 5 to 10 km under the oceans, 30 to 70 km under the continents. It is broken into plates that move a few centimetres a year.', '#7fb46a'],
-  ['Mantle', 'down to 2,900 km', 'Hot rock that flows very slowly', 'about 1,000 to 3,700°C', 'About 84% of the Earth by volume. Its slow flow moves the plates above it, which builds mountains and causes earthquakes and volcanoes.', '#e2733b'],
-  ['Outer core', '2,900 to 5,150 km', 'Liquid iron and nickel', 'about 4,000 to 5,000°C', 'The only liquid layer. Its moving metal makes the magnetic field that turns a compass and shields us from the solar wind.', '#f4b63f'],
-  ['Inner core', '5,150 to 6,371 km', 'Solid iron and nickel', 'about 5,200°C', 'About as hot as the surface of the Sun, yet solid, because the pressure is more than three million times the air pressure at sea level.', '#fff1c4'],
+/* [name, what it is, an example, a figure worth knowing, one more thing]; its picture is media/atlas/land<n>.webp */
+const XA_LAND = [
+  ['Fold mountains', 'Rock pushed up where two plates of the crust collide.', 'The Himalayas', 'Mount Everest, 8,849 m', 'The Himalayas are still rising, a few millimetres a year. The Ganges and the Brahmaputra both begin in their snow and ice.'],
+  ['Sand desert', 'A desert is land that gets less than 250 mm of rain a year.', 'The Sahara', '9.2 million km²', 'Dunes cover only about a quarter of the Sahara. The rest is bare rock and gravel.'],
+  ['Tropical rainforest', 'Hot, wet forest near the Equator, with more than 2,000 mm of rain a year.', 'The Amazon', 'about 5.5 million km²', 'Rainforests cover a small part of the land, yet about half of all kinds of land plants and animals live in them.'],
+  ['River delta', 'New land built from the mud a river drops where it meets the sea.', 'The Bengal Delta', 'about 100,000 km²', 'The largest delta on Earth. The Padma, the Jamuna and the Meghna built it, and most of Bangladesh stands on it.'],
+  ['Glacier', 'Snow packed into ice over thousands of years, so heavy that it flows slowly downhill.', 'The Antarctic ice sheet', 'up to 4.8 km thick', 'If all the ice on Antarctica melted, the sea would rise by about 58 metres.'],
+  ['Volcano', 'An opening where molten rock from inside the Earth reaches the surface.', 'The Ring of Fire', 'about 1,350 active volcanoes', 'About three quarters of them stand around the Pacific Ocean, along the edges of its plates.'],
+  ['Coral reef', 'Rock built by tiny animals, the corals, in warm, shallow, clear sea.', 'The Great Barrier Reef', 'about 2,300 km long', 'Reefs cover less than 1% of the sea floor, yet about a quarter of all kinds of sea life live on them.'],
+  ['Mangrove forest', 'Trees that grow in salty mud between the tides on tropical coasts.', 'The Sundarbans', 'about 10,000 km²', 'The largest mangrove forest on Earth. Its tangled roots break the waves of cyclones before they reach the land.'],
 ];
 /* from space down to the ground: [name, heights, what happens there, what you would meet] */
 const XA_AIR = [
@@ -5578,24 +5582,42 @@ function xaContOf(lat, lon) {
   }
   return 0;
 }
-/* a circle cut by hand: a path that wobbles a little around radius r */
-function xaCut(r, seed) {
-  const n = 22, pts = []; let s = seed * 9301 + 49297;
-  const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
-  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, rr = r * (0.985 + rnd() * 0.03); pts.push([200 + Math.cos(a) * rr, 200 + Math.sin(a) * rr]); }
-  let d = `M${((pts[n - 1][0] + pts[0][0]) / 2).toFixed(1)} ${((pts[n - 1][1] + pts[0][1]) / 2).toFixed(1)}`;
-  for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; d += `Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${((p[0] + q[0]) / 2).toFixed(1)} ${((p[1] + q[1]) / 2).toFixed(1)}`; }
-  return d + 'Z';
-}
-/* a torn top edge for a strip of paper, as the top of a shape 1000 wide */
-function xaTear(seed) {
-  let s = seed * 7919 + 13, d = 'M0 40'; const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
-  for (let x = 0; x <= 1000; x += 40) d += `L${x} ${(10 + rnd() * 22).toFixed(1)}`;
-  return d + 'L1000 40Z';
+/* Cards standing on a circle. Seen from outside it is a full ring that turns (the landscapes); seen from inside it is a curved
+   wall (the oceans). Drag it, tap a card, or use the arrows; it comes to rest with one card facing you, and says which. */
+function xaArc(stage, opt) {
+  const ring = $('.xa-ring', stage), cards = $$('.xa-face', ring), n = cards.length, still = reducedMotion(), mid = (n - 1) / 2;
+  const at = i => (opt.inside ? (mid - i) : i) * opt.step;                       // where card i stands on the circle, in degrees (on a wall seen from inside, left to right)
+  const wrap = d => { d %= 360; return d > 180 ? d - 360 : d < -180 ? d + 360 : d; };
+  let ang = 0, to = null, drag = false, lx = 0, moved = 0, front = -1, raf = 0, seen = false, last = 0, touched = false, r = 0;
+  function paint() {
+    ring.style.transform = opt.inside ? `translateZ(${r}px) rotateY(${ang.toFixed(2)}deg)` : `translateZ(${-r}px) rotateX(-9deg) rotateY(${ang.toFixed(2)}deg)`;
+    let best = 0, bestD = 999;
+    cards.forEach((c, i) => { const d = Math.abs(wrap(at(i) + ang)); if (d < bestD) { bestD = d; best = i; } const far = Math.min(1, d / (opt.inside ? 70 : 150)); c.children[1].style.opacity = (far * (opt.inside ? 0.55 : 0.72)).toFixed(3); c.classList.toggle('near', d < 80); });
+    if (best !== front) { front = best; cards.forEach((c, i) => c.classList.toggle('front', i === best)); opt.onFront(best); }
+  }
+  const lay = () => { r = cards[0].offsetWidth * opt.radius; cards.forEach((c, i) => { c.style.transform = `rotateY(${at(i)}deg) translateZ(${opt.inside ? -r : r}px)`; }); paint(); };
+  const lim = a => (opt.inside ? Math.max(-at(0), Math.min(-at(n - 1), a)) : a);
+  const tick = t => {
+    raf = 0; const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t;
+    if (to !== null && !drag) { const d = opt.inside ? to - ang : wrap(to - ang); ang += d * Math.min(1, dt * 7); if (Math.abs(d) < 0.05) { ang += d; to = null; } }
+    else if (!drag && !touched && opt.spin && !still) ang -= opt.spin * dt;
+    paint(); if (seen && (to !== null || drag || (!touched && opt.spin && !still))) raf = requestAnimationFrame(tick);
+  };
+  const wake = () => { if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const go = i => { touched = true; const k = opt.inside ? Math.max(0, Math.min(n - 1, i)) : ((i % n) + n) % n; to = lim(-at(k)); if (still || !seen) { ang = to; to = null; paint(); } else wake(); };
+  stage.addEventListener('pointerdown', e => { drag = true; touched = true; lx = e.clientX; moved = 0; to = null; try { stage.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } wake(); });
+  stage.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - lx; lx = e.clientX; moved += Math.abs(dx); ang = lim(ang + dx * (opt.inside ? -0.16 : 0.3)); if (still) paint(); });
+  const up = () => { if (!drag) return; drag = false; let best = 0, bestD = 999; cards.forEach((c, i) => { const d = Math.abs(opt.inside ? at(i) + ang : wrap(at(i) + ang)); if (d < bestD) { bestD = d; best = i; } }); to = opt.inside ? lim(-at(best)) : ang - wrap(at(best) + ang); if (still) { ang = to; to = null; paint(); } else wake(); };
+  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  cards.forEach((c, i) => { c.addEventListener('click', () => { if (moved < 8) go(i); }); });
+  stage.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { go(front - 1); e.preventDefault(); } if (e.key === 'ArrowRight') { go(front + 1); e.preventDefault(); } });
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => { seen = es[0].isIntersecting; wake(); }, { rootMargin: '60px' }) : null;
+  if (io) io.observe(stage); else seen = true;
+  window.addEventListener('resize', lay); lay();
+  return { go, step: d => go(front + d), off() { if (raf) cancelAnimationFrame(raf); raf = 0; seen = false; if (io) io.disconnect(); window.removeEventListener('resize', lay); } };
 }
 const xaRows = rows => `<dl class="xa-dl">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 function xp2Html() {
-  const holes = [150, 108, 66];   // the hole in each sheet, from the top sheet (crust) down
   return `<div class="xa">
     <section class="xa-sec xa-holo-sec" id="xa-holo">
       <div class="xa-head"><h2>The planet in your hands</h2><p>A model of the Earth made of light. Drag it to turn it, or pick a continent and it will turn to face you.</p></div>
@@ -5607,32 +5629,24 @@ function xp2Html() {
         </div>
       </div>
     </section>
-    <section class="xa-sec" id="xa-core">
-      <div class="xa-head"><h2>Cut out of paper, down to the core</h2><p>Four layers, one inside the other. Tilt it, then touch a layer.</p></div>
-      <div class="xa-core-grid">
-        <div class="xa-box" id="xa-box"><div class="xa-stack">
-          <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="xa-paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .3 -.02" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in" result="gi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gi"/></feMerge></filter></svg>
-          <div class="xa-sheet xa-s3" style="--z:0;--c:${XA_LAYERS[3][5]}"><i class="xa-glow"></i><span>${XA_LAYERS[3][0]}</span></div>
-          ${[2, 1, 0].map(i => `<svg class="xa-sheet" style="--z:${3 - i};--c:${XA_LAYERS[i][5]}" viewBox="0 0 400 400" aria-hidden="true"><path fill-rule="evenodd" d="M-40 -40H440V440H-40Z${xaCut(holes[i], i + 3)}"/><text x="200" y="${[30, 76, 118][i]}">${XA_LAYERS[i][0]}</text></svg>`).join('')}
-        </div></div>
-        <div class="xa-read">
-          <div class="xa-chips" role="group" aria-label="Choose a layer">${XA_LAYERS.map((l, i) => `<button type="button" data-l="${i}"${i ? '' : ' class="on"'}><i style="background:${l[5]}"></i>${l[0]}</button>`).join('')}</div>
-          <div class="xa-panel" id="xa-layer" aria-live="polite"></div>
-        </div>
-      </div>
+    <section class="xa-sec" id="xa-land">
+      <div class="xa-head"><h2>Eight faces of the land</h2><p>Turn the ring. Each card is one kind of landscape a geographer has to know.</p></div>
+      <div class="xa-stage xa-out" id="xa-ring" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Kinds of landscape"><div class="xa-ring">${XA_LAND.map((l, i) => `<figure class="xa-face"><img src="${ROOT}media/atlas/land${i}.webp" alt="" width="600" height="796" loading="lazy" decoding="async" draggable="false"><i class="xa-shade"></i><figcaption>${l[0]}</figcaption></figure>`).join('')}</div></div>
+      <div class="xa-turn"><button type="button" class="xa-arrow" data-ring="-1" aria-label="Previous landscape">${icon('back', 20)}</button><div class="xa-panel xa-panel-wide" id="xa-land-panel" aria-live="polite"></div><button type="button" class="xa-arrow" data-ring="1" aria-label="Next landscape">${icon('next', 20)}</button></div>
     </section>
     <section class="xa-sec" id="xa-air">
       <div class="xa-head"><h2>The air, layer by layer</h2><p>From the edge of space down to the ground you stand on.</p></div>
-      <div class="xa-air">${XA_AIR.map((a, i) => `<article class="xa-strip" style="--i:${i}"><svg class="xa-torn" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path d="${xaTear(i + 1)}"/></svg><div class="xa-strip-in"><h3>${a[0]}</h3><b>${a[1]}</b><p>${a[2]}</p><ul>${a[3].map(t => `<li>${t}</li>`).join('')}</ul></div></article>`).join('')}<div class="xa-ground" aria-hidden="true"><svg viewBox="0 0 1000 60" preserveAspectRatio="none"><path d="M0 60V34L90 12L170 30L260 6L360 32L470 16L560 36L680 10L790 30L880 14L1000 34V60Z"/></svg><span>Sea level</span></div></div>
+      <div class="xa-air"><img class="xa-sky" src="${ROOT}media/atlas/sky.webp" alt="" width="720" height="1286" loading="lazy" decoding="async">${XA_AIR.map((a, i) => `<article class="xa-strip"><span class="xa-alt">${['10,000 km', '600 km', '85 km', '50 km', '12 km'][i]}</span><div class="xa-strip-in"><h3>${a[0]}</h3><b>${a[1]}</b><p>${a[2]}</p><ul>${a[3].map(t => `<li>${t}</li>`).join('')}</ul></div></article>`).join('')}<span class="xa-alt xa-alt-0">Sea level, 0 km</span></div>
     </section>
     <section class="xa-sec" id="xa-seas">
-      <div class="xa-head"><h2>Five oceans on one shelf</h2><p>One connected body of salt water, with five names. Open a book.</p></div>
-      <div class="xa-shelf" role="group" aria-label="The five oceans">${XA_SEAS.map((o, i) => `<div class="xa-book${i ? '' : ' open'}" style="--a:${o[5]};--b:${o[6]}"><button type="button" class="xa-spine" aria-expanded="${i ? 'false' : 'true'}"><span>${o[0]}</span><small>${o[1]}</small></button><div class="xa-page"><div><h3>${o[0]} Ocean</h3>${xaRows([['Area', o[1]], ['Average depth', o[2]], ['Deepest point', o[3]]])}<p>${o[4]}</p></div></div></div>`).join('')}</div>
+      <div class="xa-head"><h2>Five oceans, one water</h2><p>One connected body of salt water with five names. Slide the wall, or tap an ocean.</p></div>
+      <div class="xa-stage xa-in" id="xa-wall" tabindex="0" role="group" aria-roledescription="carousel" aria-label="The five oceans"><div class="xa-ring">${XA_SEAS.map((o, i) => `<figure class="xa-face"><img src="${ROOT}media/atlas/sea${i}.webp" alt="" width="600" height="796" loading="lazy" decoding="async" draggable="false"><i class="xa-shade"></i><figcaption>${o[0]}<small>${o[1]}</small></figcaption></figure>`).join('')}</div></div>
+      <div class="xa-turn"><button type="button" class="xa-arrow" data-wall="-1" aria-label="Previous ocean">${icon('back', 20)}</button><div class="xa-panel xa-panel-wide" id="xa-sea-panel" aria-live="polite"></div><button type="button" class="xa-arrow" data-wall="1" aria-label="Next ocean">${icon('next', 20)}</button></div>
     </section>
     <section class="xa-sec" id="xa-rec">
       <div class="xa-head"><h2>The record holders</h2><p>A hand of cards. Swipe it, or use the arrows.</p></div>
       <div class="xa-hand" id="xa-hand" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Records of the Earth">${XA_RECORDS.map((r, i) => `<article class="xa-card" data-i="${i}"><small>${r[0]}</small><b>${r[1]}</b><h3>${r[2]}</h3><em>${r[3]}</em><p>${r[4]}</p></article>`).join('')}</div>
-      <div class="xa-turn"><button type="button" class="xa-arrow" data-d="-1" aria-label="Previous record">${icon('back', 20)}</button><span id="xa-count" aria-live="polite"></span><button type="button" class="xa-arrow" data-d="1" aria-label="Next record">${icon('next', 20)}</button></div>
+      <div class="xa-turn xa-turn-c"><button type="button" class="xa-arrow" data-d="-1" aria-label="Previous record">${icon('back', 20)}</button><span id="xa-count" aria-live="polite"></span><button type="button" class="xa-arrow" data-d="1" aria-label="Next record">${icon('next', 20)}</button></div>
     </section>
   </div>`;
 }
@@ -5694,39 +5708,30 @@ function xp2Mount(v) {
   if (io) io.observe(holo); else { seen = true; }
   const onSize = () => { W = 0; size(); if (still || !seen) draw(0); }; window.addEventListener('resize', onSize);
   show(-1);
-  /* ---- 2. the paper-cut core ---- */
-  const box = $('#xa-box', v), stack = $('.xa-stack', v), layerPanel = $('#xa-layer', v);
-  const layer = i => {
-    $$('#xa-core .xa-chips button', v).forEach(b => b.classList.toggle('on', +b.dataset.l === i)); const l = XA_LAYERS[i];
-    layerPanel.innerHTML = `<h3>${l[0]}</h3>${xaRows([['Depth', l[1]], ['Made of', l[2]], ['Temperature', l[3]]])}<p>${l[4]}</p>`; box.dataset.on = i;
-    if (typeof Lang !== 'undefined' && Lang.apply) { try { Lang.apply(layerPanel); } catch (e) { /* stays in English */ } }
-  };
-  $$('#xa-core .xa-chips button', v).forEach(b => { b.onclick = () => { layer(+b.dataset.l); tap(); }; });
-  box.addEventListener('click', e => { const r = box.getBoundingClientRect(), d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) / (r.width / 2); layer(d < 0.33 ? 3 : d < 0.54 ? 2 : d < 0.75 ? 1 : 0); tap(); });
-  const lean = (x, y) => { stack.style.transform = `rotateX(${(-y * 13).toFixed(2)}deg) rotateY(${(x * 15).toFixed(2)}deg)`; };
-  const boxMove = e => { const r = box.getBoundingClientRect(); lean(((e.clientX - r.left) / r.width - 0.5) * 2, ((e.clientY - r.top) / r.height - 0.5) * 2); };
-  if (!still) { box.addEventListener('pointermove', boxMove); box.addEventListener('pointerleave', () => lean(0.45, -0.4)); lean(0.45, -0.4); }
-  else stack.style.transform = 'rotateX(5deg) rotateY(7deg)';
-  layer(0);
-  /* ---- 3. the air: the strips slide over each other as the page scrolls ---- */
-  const air = $('.xa-air', v), strips = $$('.xa-strip', v); let airTick = false;
-  const slide = () => { airTick = false; const r = air.getBoundingClientRect(), vh = window.innerHeight; if (r.bottom < -100 || r.top > vh + 100) return; const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2))); strips.forEach((s, i) => { s.style.transform = `translate3d(0,${(p * (strips.length - 1 - i) * 16).toFixed(1)}px,0)`; }); };
+  const say = (panel, html) => { panel.innerHTML = html; if (typeof Lang !== 'undefined' && Lang.apply) { try { Lang.apply(panel); } catch (e) { /* stays in English */ } } };
+  /* ---- 2. the ring of landscapes ---- */
+  const landPanel = $('#xa-land-panel', v), ringArc = xaArc($('#xa-ring', v), { step: 360 / XA_LAND.length, radius: 1.5, spin: 5, onFront: i => { const l = XA_LAND[i]; say(landPanel, `<h3>${l[0]}</h3><p>${l[1]}</p>${xaRows([['Best known', l[2]], ['Worth knowing', l[3]]])}<p>${l[4]}</p>`); } });
+  $$('[data-ring]', v).forEach(b => { b.onclick = () => { ringArc.step(+b.dataset.ring); tap(); }; });
+  /* ---- 3. the air: the sky behind the layers drifts a little as the page scrolls ---- */
+  const air = $('.xa-air', v), sky = $('.xa-sky', v); let airTick = false;
+  const slide = () => { airTick = false; const r = air.getBoundingClientRect(), vh = window.innerHeight; if (r.bottom < -100 || r.top > vh + 100) return; const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2))); sky.style.transform = `translate3d(0,${(p * -4).toFixed(2)}%,0)`; };
   const onScroll = () => { if (!airTick) { airTick = true; requestAnimationFrame(slide); } };
   if (!still) { window.addEventListener('scroll', onScroll, { passive: true }); slide(); }
-  /* ---- 4. the oceans: one book open at a time ---- */
-  $$('.xa-book', v).forEach(b => { $('.xa-spine', b).onclick = () => { $$('.xa-book', v).forEach(o => { const on = o === b; o.classList.toggle('open', on); $('.xa-spine', o).setAttribute('aria-expanded', on ? 'true' : 'false'); }); tap(); }; });
+  /* ---- 4. the wall of oceans ---- */
+  const seaPanel = $('#xa-sea-panel', v), wallArc = xaArc($('#xa-wall', v), { step: 27, radius: 2.14, inside: true, onFront: i => { const o = XA_SEAS[i]; say(seaPanel, `<h3>${o[0]} Ocean</h3>${xaRows([['Area', o[1]], ['Average depth', o[2]], ['Deepest point', o[3]]])}<p>${o[4]}</p>`); } });
+  $$('[data-wall]', v).forEach(b => { b.onclick = () => { wallArc.step(+b.dataset.wall); tap(); }; });
   /* ---- 5. the records: a hand of cards ---- */
   const hand = $('#xa-hand', v), cards = $$('.xa-card', v), count = $('#xa-count', v); let cur = 0, hx = null, moved = 0;
   const deal = () => { cards.forEach((c, i) => { const d = i - cur, far = Math.abs(d) > 3; c.style.transform = `rotate(${(d * 11).toFixed(1)}deg) translateY(${(Math.abs(d) * 6).toFixed(0)}px) scale(${d === 0 ? 1 : 0.94})`; c.style.opacity = far ? 0 : d === 0 ? 1 : 0.62 - Math.abs(d) * 0.08; c.style.zIndex = 20 - Math.abs(d); c.classList.toggle('front', d === 0); c.setAttribute('aria-hidden', d === 0 ? 'false' : 'true'); }); count.textContent = `${cur + 1} / ${cards.length}`; };
   const turn = d => { const next = Math.max(0, Math.min(cards.length - 1, cur + d)); if (next !== cur) { cur = next; deal(); tap(); } };
-  $$('.xa-arrow', v).forEach(b => { b.onclick = () => turn(+b.dataset.d); });
+  $$('.xa-arrow[data-d]', v).forEach(b => { b.onclick = () => turn(+b.dataset.d); });
   hand.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { turn(-1); e.preventDefault(); } if (e.key === 'ArrowRight') { turn(1); e.preventDefault(); } });
   hand.addEventListener('pointerdown', e => { hx = e.clientX; moved = 0; });
   hand.addEventListener('pointermove', e => { if (hx === null) return; const d = e.clientX - hx; if (Math.abs(d) > 46) { turn(d < 0 ? 1 : -1); hx = e.clientX; moved = 1; } });
   const handUp = () => { hx = null; }; hand.addEventListener('pointerup', handUp); hand.addEventListener('pointercancel', handUp); hand.addEventListener('pointerleave', handUp);
   cards.forEach((c, i) => { c.onclick = () => { if (!moved && i !== cur) turn(i > cur ? 1 : -1); }; });
   deal();
-  onLeave(() => { if (raf) cancelAnimationFrame(raf); raf = 0; seen = false; if (io) io.disconnect(); window.removeEventListener('resize', onSize); window.removeEventListener('scroll', onScroll); });
+  onLeave(() => { if (raf) cancelAnimationFrame(raf); raf = 0; seen = false; if (io) io.disconnect(); window.removeEventListener('resize', onSize); window.removeEventListener('scroll', onScroll); ringArc.off(); wallArc.off(); });
 }
 
 /* ---------- log in, register, my account ---------- */

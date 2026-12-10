@@ -1852,7 +1852,7 @@ body:has(#exam-paper) #simbar{display:none}
 .xa-panel p{color:#c9d8ef}
 .xa-dl{display:grid;margin:0}
 .xa-dl div{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1)}
-.xa-dl dt{color:#9fb6d9;font-size:.95rem}
+.xa-dl dt{color:#9fb6d9;font-size:.95rem;flex:none}
 .xa-dl dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 /* 1. the hologram */
 .xa-holo{position:relative;width:min(100%,520px);aspect-ratio:1/1.1;margin-inline:auto;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
@@ -1862,43 +1862,37 @@ body:has(#exam-paper) #simbar{display:none}
 .xa-scan::after{content:"";position:absolute;left:0;right:0;top:0;height:18%;background:linear-gradient(to bottom,transparent,rgba(160,240,255,.2),transparent);transform:translateY(-120%)}
 .xa-beam{position:absolute;left:50%;bottom:3.5%;width:66%;height:26%;transform:translateX(-50%);background:linear-gradient(to top,rgba(111,227,255,.3),rgba(111,227,255,0) 88%);clip-path:polygon(40% 100%,60% 100%,100% 0,0 0);pointer-events:none}
 .xa-base{position:absolute;left:50%;bottom:2%;width:24%;height:3.4%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#d9fbff,#49b9e6 62%,rgba(47,109,184,0) 100%);box-shadow:0 0 22px 4px rgba(111,227,255,.45);pointer-events:none}
-/* 2. the paper-cut core */
-.xa-box{position:relative;width:min(76vw,430px);aspect-ratio:1;margin:clamp(18px,5vw,34px) auto;perspective:900px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.xa-stack{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .35s var(--ease)}
-.xa-sheet{position:absolute;inset:0;width:100%;height:100%;border-radius:24px;overflow:hidden;transform:translateZ(calc(var(--z) * 32px));filter:drop-shadow(0 16px 13px rgba(0,0,0,.62));transition:filter .25s ease}
-svg.xa-sheet path{fill:var(--c);stroke:rgba(255,255,255,.5);stroke-width:1.6;filter:url(#xa-paper)}
-svg.xa-sheet text,.xa-s3 span{font:700 13px/1 var(--body);fill:rgba(4,22,56,.82);color:rgba(60,20,4,.85);text-anchor:middle;letter-spacing:.01em}
-.xa-s3 span{position:absolute;left:0;right:0;top:50%;margin-top:-7px;text-align:center;font-size:clamp(.72rem,2.6vw,.86rem)}
-.xa-s3{background:radial-gradient(circle,#fff 0,#fff1c4 14%,#f8c14b 30%,#d9661f 46%,#7a2a10 70%)}
-.xa-glow{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,244,200,.9),rgba(255,190,80,0))}
-.xa-box[data-on="0"] .xa-sheet:not([style*="--z:3;"]),.xa-box[data-on="1"] .xa-sheet:not([style*="--z:2;"]),.xa-box[data-on="2"] .xa-sheet:not([style*="--z:1;"]),.xa-box[data-on="3"] .xa-sheet:not([style*="--z:0;"]){filter:drop-shadow(0 16px 13px rgba(0,0,0,.62)) saturate(.78) brightness(.8)}
-/* 3. the air */
-.xa-air{position:relative;display:grid;border-radius:22px;overflow:hidden;background:#050a22;padding-top:18px}
-.xa-strip{position:relative;padding:30px clamp(18px,4vw,38px) 44px;margin-top:-16px;background:var(--bg);color:var(--xa-ink,#eaf2ff);will-change:transform}
-.xa-strip:nth-child(1){--bg:#0b1238}.xa-strip:nth-child(2){--bg:#152867}.xa-strip:nth-child(3){--bg:#21489a}.xa-strip:nth-child(4){--bg:#3a7fc9}.xa-strip:nth-child(5){--bg:#9bd0f0;--xa-ink:#04214f}
-.xa-torn{position:absolute;left:0;right:0;top:-27px;width:100%;height:28px;filter:drop-shadow(0 -5px 5px rgba(0,0,0,.3))}
-.xa-torn path{fill:var(--bg)}
+/* 2 and 4. photographs standing on a circle: a ring seen from outside (--w is one card's width), a wall seen from inside */
+#xa-land,#xa-seas{overflow-x:clip}
+.xa-stage{position:relative;height:calc(var(--w) * 1.86);perspective:1250px;perspective-origin:50% 38%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;border-radius:18px;outline-offset:4px}
+.xa-stage:active{cursor:grabbing}
+.xa-out{--w:clamp(128px,35vw,244px)}
+.xa-in{--w:clamp(150px,43vw,236px);height:calc(var(--w) * 1.52);perspective:880px;perspective-origin:50% 50%}
+.xa-ring{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.xa-face{position:absolute;left:50%;top:56%;width:var(--w);aspect-ratio:3/4;margin:calc(var(--w) * -.667) 0 0 calc(var(--w) * -.5);border-radius:14px;overflow:hidden;background:#0a1630;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.16)}
+.xa-in .xa-face{top:50%;border-radius:8px;width:calc(var(--w) - 8px);margin-left:calc(var(--w) * -.5 + 4px)}
+.xa-face.front{box-shadow:0 0 0 2px var(--sun),0 24px 40px -18px rgba(0,0,0,.9)}
+.xa-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.xa-shade{position:absolute;inset:0;background:#020818;opacity:0;pointer-events:none}
+.xa-face figcaption{position:absolute;left:0;right:0;bottom:0;padding:38px 12px 12px;background:linear-gradient(to top,rgba(2,8,24,.9),rgba(2,8,24,0));color:#fff;font:800 clamp(.9rem,3vw,1.08rem)/1.15 var(--display);transition:opacity .2s ease}
+.xa-face figcaption small{display:block;margin-top:3px;font:600 .78rem/1.2 var(--body);opacity:.86;font-variant-numeric:tabular-nums}
+.xa-face:not(.near) figcaption{opacity:0}
+.xa-panel-wide{min-height:0;width:100%;max-width:640px;margin-inline:auto}
+/* 3. the air: the layers lie over one tall picture of the sky, space at the top and the ground at the bottom */
+.xa-air{position:relative;display:grid;border-radius:22px;overflow:hidden;background:#050a22;isolation:isolate}
+.xa-sky{position:absolute;left:0;top:-5%;width:100%;height:110%;object-fit:cover;z-index:-1;will-change:transform}
+.xa-strip{position:relative;padding:30px clamp(18px,4vw,38px) 32px;border-top:1px dashed rgba(255,255,255,.45);background:linear-gradient(to right,rgba(3,9,30,.84),rgba(3,9,30,.6) 62%,rgba(3,9,30,.22));color:#fff}
+.xa-strip:first-of-type{border-top:0}
+.xa-alt{position:absolute;right:clamp(12px,3vw,26px);top:0;transform:translateY(-50%);z-index:1;padding:3px 10px;border-radius:999px;background:#fff;color:#04214f;font:700 .78rem/1.35 var(--body);font-variant-numeric:tabular-nums;white-space:nowrap}
+.xa-strip:first-of-type .xa-alt{top:12px;transform:none}
+.xa-alt-0{top:auto;bottom:12px;transform:none}
 .xa-strip-in{display:grid;gap:8px;max-width:60rem}
 .xa-strip h3{font-size:1.5rem;color:inherit}
 .xa-strip p{color:inherit}
-.xa-strip b{font-weight:700;font-variant-numeric:tabular-nums;opacity:.86}
+.xa-strip b{font-weight:700;font-variant-numeric:tabular-nums;opacity:.9}
 .xa-strip ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:4px 0 0;padding:0}
-.xa-strip li{padding:6px 12px;border-radius:999px;border:1px solid currentColor;font-size:.9rem;font-weight:600;opacity:.92}
-.xa-ground{position:relative;margin-top:-34px;color:#0d3b16}
-.xa-ground svg{display:block;width:100%;height:60px;filter:drop-shadow(0 -5px 5px rgba(0,0,0,.28))}
-.xa-ground path{fill:#6ea85a}
-.xa-ground span{position:absolute;left:clamp(18px,4vw,38px);bottom:6px;font-weight:700;font-size:.9rem}
-/* 4. the oceans */
-.xa-shelf{display:flex;flex-direction:column;gap:10px}
-.xa-book{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:linear-gradient(150deg,var(--a),var(--b));box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 16px 30px -22px rgba(0,0,0,.9)}
-.xa-spine{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:58px;padding:10px 18px;background:none;border:0;color:#fff;font:800 1.2rem/1.1 var(--display);cursor:pointer;text-align:left;border-bottom:3px double rgba(255,255,255,.28)}
-.xa-spine small{font:600 .85rem/1.1 var(--body);opacity:.85;font-variant-numeric:tabular-nums}
-.xa-page{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease)}
-.xa-page>div{min-height:0;overflow:hidden;display:grid;gap:10px;padding:0 18px;opacity:0;transition:opacity .25s ease}
-.xa-book.open .xa-page{grid-template-rows:1fr}
-.xa-book.open .xa-page>div{opacity:1;padding:16px 18px 20px}
-.xa-page h3{font-size:1.5rem}
-.xa-page p{color:#eaf2ff}
+.xa-strip li{padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:rgba(3,9,30,.5);font-size:.9rem;font-weight:600}
+.xa-strip:last-of-type{padding-bottom:54px}
 /* 5. the records */
 #xa-rec{overflow-x:clip}
 .xa-hand{position:relative;height:clamp(350px,92vw,410px);touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:20px}
@@ -1909,33 +1903,29 @@ svg.xa-sheet text,.xa-s3 span{font:700 13px/1 var(--body);fill:rgba(4,22,56,.82)
 .xa-card h3{font-size:1.3rem;color:#04214f}
 .xa-card em{font-style:normal;font-weight:600;color:#3d4d6e;font-size:.95rem}
 .xa-card p{margin-top:6px;padding-top:10px;border-top:1px dashed rgba(27,42,74,.3);color:#2a3a5c;font-size:.98rem}
-.xa-turn{display:flex;align-items:center;justify-content:center;gap:18px}
+.xa-turn{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.xa-turn .xa-panel{grid-column:1 / -1;order:2}
+.xa-turn .xa-arrow:first-child{justify-self:end}
+.xa-turn-c{display:flex;align-items:center;justify-content:center;gap:18px}
 .xa-turn span{min-width:4.5rem;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;color:#b9cbe8}
 .xa-arrow{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.3);background:rgba(2,10,30,.6);color:#fff;cursor:pointer;transition:transform .14s var(--ease),background-color .18s ease}
 .xa-arrow:active{transform:scale(.94)}
 @media(hover:hover){.xa-chips button:not(.on):hover,.xa-arrow:hover{background:rgba(47,109,184,.5)}}
 @media(min-width:760px){
-  .xa-shelf{flex-direction:row;min-height:360px}
-  .xa-book{flex:0 1 74px;flex-direction:row;transition:flex-grow .45s var(--ease)}
-  .xa-book.open{flex:1 1 74px}
-  .xa-spine{flex:none;width:74px;min-height:0;writing-mode:vertical-rl;justify-content:space-between;padding:18px 10px;border-bottom:0;border-right:3px double rgba(255,255,255,.28)}
-  .xa-page{grid-template-rows:1fr;grid-template-columns:0fr;transition:grid-template-columns .45s var(--ease);min-width:0}
-  .xa-book.open .xa-page{grid-template-columns:1fr}
-  .xa-page>div{min-width:0;align-content:center}
-  .xa-book:not(.open) .xa-page>div{padding:0}
-  .xa-book.open .xa-page>div{padding:24px 28px;min-width:22rem}
+  .xa-turn:not(.xa-turn-c){grid-template-columns:48px minmax(0,640px) 48px;justify-content:center;align-items:center;gap:18px}
+  .xa-turn:not(.xa-turn-c) .xa-panel{grid-column:auto;order:0}
   .xa-strip-in{grid-template-columns:minmax(0,15rem) minmax(0,1fr);column-gap:32px}
   .xa-strip-in h3{grid-column:1}.xa-strip-in b{grid-column:1}.xa-strip-in p,.xa-strip-in ul{grid-column:2}
   .xa-strip-in p{grid-row:1 / span 2}
 }
-@media(min-width:900px){.xa-holo-grid,.xa-core-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(min-width:900px){.xa-holo-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){
   .xa-holo.live .xa-scan::after{animation:xaScan 3.8s linear infinite}
   .xa-holo.live canvas{animation:xaFlick 6s steps(1) infinite}
-  .xa-glow{animation:xaPulse 3.4s ease-in-out infinite alternate}
   @keyframes xaScan{from{transform:translateY(-120%)}to{transform:translateY(680%)}}
   @keyframes xaFlick{0%,100%{opacity:1}47%{opacity:.93}49%{opacity:1}82%{opacity:.96}84%{opacity:1}}
-  @keyframes xaPulse{from{opacity:.65;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
 }
-@media(prefers-reduced-motion:reduce){.xa-stack,.xa-card,.xa-page,.xa-page>div,.xa-book{transition:none}}
+@media(prefers-reduced-motion:reduce){.xa-card,.xa-face figcaption{transition:none}}
+.xa-in{overflow:hidden}
+.xa-turn{position:relative;z-index:2}
 
