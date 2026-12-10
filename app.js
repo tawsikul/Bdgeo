@@ -4856,7 +4856,7 @@ function earthJourney(v, X) {   // X: the longer fall being tried (05i-journey2.
     const sig = p.toFixed(2); if (sig !== lastCap) { lastCap = sig;
       caps.forEach((c, i) => { const d = p - i, o = Math.max(0, 1 - Math.abs(d) / 0.42); c.style.opacity = o.toFixed(3); c.style.transform = `translate3d(0,${(-d * 46).toFixed(1)}px,0)`; c.classList.toggle('on', o > 0.5); c.querySelectorAll('button').forEach(b => { b.tabIndex = o > 0.5 ? 0 : -1; }); });
       pin.style.setProperty('--p', (p / (N - 1)).toFixed(4)); name.textContent = caps[Math.round(p)].dataset.name; }
-    const km = Math.round((k[0] - 1) * 6371 / 10) * 10, s = km.toLocaleString('en-US'); if (s !== lastAlt) { lastAlt = s; alt.textContent = s; }
+    const km = Math.round((k[0] - 1) * 6371 / 10) * 10, s = X && X.alt ? X.alt(k) : km.toLocaleString('en-US'); if (s !== lastAlt) { lastAlt = s; alt.textContent = s; }
   }
   let gl = null; try { gl = canvas.getContext('webgl', { antialias: false, alpha: false }) || canvas.getContext('experimental-webgl'); } catch (e) { gl = null; }
   const plain = () => { wrap.classList.add('nogl'); const onS = () => words(progress(), at(progress())); window.addEventListener('scroll', onS, { passive: true }); onS(); onLeave(() => window.removeEventListener('scroll', onS)); };
@@ -5743,9 +5743,10 @@ function xp2Mount(v) {
    and the weather to the shape of the land, its rivers and the lights of its cities, and at last below the ground.
    What is new in the picture: a sharper map of the Earth (NASA's Blue Marble, 4096 across on a computer and 2048 on a phone), real
    clouds in place of made-up ones, the lights of the night side (NASA's Black Marble), and a cyclone turning in the Bay of Bengal.
-   What is new on top of it: names pinned to places. Each is a point on the globe (latitude, longitude) that is put on the screen
-   with the camera's own arithmetic every time the picture is drawn, so a name stays on its place while the planet turns, and
-   goes out when its place turns away. The rivers are lines drawn the same way.
+   Once the camera has dived to the Bay of Bengal the globe gives way to real scenery: six photographs made for this site (a
+   cyclone from above, the clouds from 12 km up, a Himalayan valley, a delta river, a river city, and a cut through the ground),
+   each with the things worth knowing pointed out on it by a thin line and a name, as in a textbook figure. The same lines name
+   the continents on the globe and the layers of the cut-open planet.
    The three pictures are in media/atlas/ (earth4k.jpg, earth2k.jpg, clouds2k.jpg, night2k.jpg), from the open-source packages
    three-globe and globe.gl, which carry NASA's public pictures. */
 const XJ2_FRAG = (() => {
@@ -5764,66 +5765,71 @@ const XJ2_FRAG = (() => {
         s += texture2D(uNight, tuv).rgb * vec3(1.0, 0.84, 0.56) * (1.0 - day) * (1.0 - cl) * 3.2 * uNightOn * uNightAmt;`);
   return ok ? s : null;
 })();
-/* as XJ_KEYS, with four more numbers at the end: the longitude held in front of the camera, how much cloud, the cyclone, the city lights */
+/* as XJ_KEYS, with five more numbers at the end: the longitude held in front of the camera, how much cloud, the cyclone, the city
+   lights, and the height above the ground to show, in km */
 const XJ2_KEYS = [
-  [6.2, 118, 8, 0.62, 0.02, 0, 0.34, 0, 0, 0, 0, 1, 62, 1, 0, 0],
-  [3.1, 30, 12, 0.62, 0.02, 0, 0.5, 1, 0, 0, 0, 1, 62, 0.9, 0, 0],
-  [2.3, 26, 6, 0.74, 0.02, 0, 0.78, 1, 0, 0, 0, 1.3, 78, 1.25, 0, 0],
-  [1.9, 20, 15, 0.96, 0.02, 0, 0.92, 1, 0, 0, 0, 1.2, 88, 1.05, 1, 0],
-  [1.85, 18, 30, 1.0, 0.02, 0, 0.92, 1, 0, 0, 0, 1, 84, 0.12, 0, 0],
-  [1.72, 16, 25, 1.06, 0.02, 0, 0.95, 1, 0, 0, 0, 1, 86, 0.08, 0, 0],
-  [2.3, 176, 24, 0.66, 0.02, 0, 0.78, 1, 0, 0, 0, 1.1, 100, 0.2, 0, 1],
-  [3.1, 30, 13, 0.62, 0.02, 0, 0.5, 0, 1, 0, 0, 1, 62, 1, 0, 0],
-  [5.2, 44, 8, 0.5, 0.02, 0, 0.3, 0, 0, 0, 0, 1, 62, 1, 0, 0],
+  [6.2, 118, 8, 0.62, 0.02, 0, 0.34, 0, 0, 0, 0, 1, 62, 1, 0, 0, 33130],
+  [3.1, 30, 12, 0.62, 0.02, 0, 0.5, 1, 0, 0, 0, 1, 62, 0.9, 0, 0, 13380],
+  [1.34, 20, 15, 0.5, 0.02, 0, 0.3, 1, 0, 0, 0, 1.2, 88, 1.05, 1, 0, 400],
+  [1.2, 20, 18, 0.5, 0.02, 0, 0.3, 1, 0, 0, 0, 1.2, 88, 1.1, 1, 0, 12],
+  [1.16, 18, 28, 0.5, 0.02, 0, 0.3, 1, 0, 0, 0, 1, 86, 0.4, 0, 0, 5],
+  [1.13, 16, 24, 0.5, 0.02, 0, 0.3, 1, 0, 0, 0, 1, 90, 0.2, 0, 0, 1],
+  [1.11, 16, 24, 0.5, 0.02, 0, 0.3, 1, 0, 0, 0, 1, 90, 0.2, 0, 0, 0.3],
+  [1.1, 16, 24, 0.5, 0.02, 0, 0.3, 1, 0, 0, 0, 1, 90, 0.2, 0, 0, 0],
+  [3.1, 30, 13, 0.62, 0.02, 0, 0.5, 0, 1, 0, 0, 1, 62, 1, 0, 0, 13380],
+  [5.2, 44, 8, 0.5, 0.02, 0, 0.3, 0, 0, 0, 0, 1, 62, 1, 0, 0, 26630],
 ];
 const XJ2_SCENES = [
-  ['Deep space', 'h1', 'Explore the Earth', 'Scroll, and fall towards the only planet we know has life on it: first from space, then down through the clouds to the land, and at last below the ground.', []],
+  ['Deep space', 'h1', 'Explore the Earth', 'Scroll, and fall towards the only planet we know has life on it: first from space, then down through the weather and the clouds to the land, and at last below the ground.', []],
   ['From space', 'h2', 'Land and sea', 'From here the planet reads like a map: seven continents, and one ocean with five names. Water covers about 71% of the surface.', ['71% water, 29% land', '12,742 km wide', 'One turn every 24 hours']],
-  ['The clouds', 'h2', 'Reading the clouds', 'Clouds show where air is rising. A belt of them circles the Earth near the Equator, where the Sun heats the most. Over the great deserts the air sinks, and the sky stays clear.', ['High clouds (cirrus): 6 to 12 km up', 'Middle clouds: 2 to 6 km', 'Low clouds (stratus, cumulus): below 2 km', 'Storm clouds (cumulonimbus): up to 15 km tall']],
-  ['The weather', 'h2', 'A storm in the Bay', 'Warm sea feeds tropical cyclones. The Bay of Bengal narrows like a funnel towards a low, flat coast, so a storm pushes the sea far inland: its storm surges are among the most dangerous on Earth.', ['Hurricane-force wind: 119 km/h or more', 'Needs sea water of 26.5°C or warmer', 'The monsoon brings about 80% of Bangladesh\'s rain, June to September']],
-  ['The land', 'h2', 'The shape of the land', 'Where the plate that carries India pushes into Asia, the crust has folded into the Himalayas and lifted the Tibetan Plateau. South of them, the rivers have spread their mud into one of the largest plains on Earth.', ['Himalayas: about 2,400 km long', 'Tibetan Plateau: about 4,500 m high', 'Thar Desert: about 200,000 km²']],
-  ['The rivers', 'h2', 'Three rivers, one delta', 'The Ganges and the Brahmaputra both begin in Himalayan ice, far apart, and meet in Bangladesh, where they are called the Padma and the Jamuna. With the Meghna they built the largest delta on Earth.', ['Ganges: about 2,500 km', 'Brahmaputra: about 2,900 km', 'Indus: about 3,200 km', 'Bangladesh: 23.7° N, 90.4° E']],
-  ['The cities', 'h2', 'What people built', 'On the night side the land is drawn in light. Every dot is a town; the lines are coasts, river valleys and roads. More than half of all people now live in cities.', ['Tokyo: about 37 million people in one urban area', 'Dhaka: more than 20 million', 'Dark land: desert, mountain, forest']],
-  ['Below the ground', 'h2', 'Cut it open', 'Under your feet: a thin crust, a mantle of slowly flowing rock, an outer core of liquid iron, and a solid inner core about as hot as the surface of the Sun.', ['Crust: 5 to 70 km', 'Mantle: about 2,900 km', 'Outer core: about 2,200 km', 'Inner core: about 1,220 km radius']],
+  ['The weather', 'h2', 'A storm in the Bay', 'Warm sea feeds tropical cyclones. The Bay of Bengal narrows like a funnel towards a low, flat coast, so a storm pushes the sea far inland: its storm surges are among the most dangerous on Earth.', ['Hurricane-force wind: 119 km/h or more', 'Needs sea water of 26.5°C or warmer', 'It turns anticlockwise north of the Equator']],
+  ['The clouds', 'h2', 'Reading the clouds', 'Clouds are named by their height and their shape. The giant in the middle is a cumulonimbus, a thunderstorm. It grows until it meets the calm air of the stratosphere, and there it spreads flat, like an anvil.', ['High clouds: 6 to 12 km up', 'Middle clouds: 2 to 6 km', 'Low clouds: below 2 km', 'The monsoon brings about 80% of Bangladesh\'s rain']],
+  ['The land', 'h2', 'How the land is shaped', 'Plates push the mountains up; ice and water carry them away. A glacier grinds out its valley, its meltwater becomes a river, and far downstream that river spreads its mud into a plain.', ['Himalayas: about 2,400 km long', 'Mount Everest: 8,849 m', 'Glaciers hold about 69% of the fresh water on Earth']],
+  ['The rivers', 'h2', 'Rivers that build land', 'In the dry season the great rivers of Bangladesh shrink into many channels around islands of sand called chars. In the monsoon they fill the whole bed and spread new mud over the floodplain: that is how the delta was built.', ['Ganges (Padma): about 2,500 km', 'Brahmaputra (Jamuna): about 2,900 km', 'The Bengal Delta: the largest on Earth']],
+  ['The cities', 'h2', 'What people built', 'A river is a road, a harbour and a water supply at once, so cities grow on its banks. Bridges, highways, ports and power lines tie a city to the land around it. More than half of all people now live in cities.', ['Padma Bridge: 6.15 km, opened in 2022', 'Dhaka: more than 20 million people', 'Tokyo: about 37 million in one urban area']],
+  ['Below the ground', 'h2', 'Just under your feet', 'The ground has layers too. Topsoil, dark with rotted plants, feeds every crop. Under it lies the subsoil, then sand and gravel that hold groundwater, and under everything the solid bedrock.', ['Topsoil: often only 10 to 30 cm deep', 'Hundreds of years to make 1 cm of soil', 'Groundwater: most of Bangladesh\'s drinking water']],
+  ['Inside the Earth', 'h2', 'Cut it open', 'Deeper still: a thin crust, a mantle of slowly flowing rock, an outer core of liquid iron, and a solid inner core about as hot as the surface of the Sun.', ['Crust: 5 to 70 km', 'Mantle: about 2,900 km', 'Outer core: about 2,200 km', 'Inner core: about 1,220 km radius']],
   ['Back in orbit', 'h2', 'Now prove it', `${(GEO.total + QUIZ_POOL.length).toLocaleString('en-US')} questions are waiting below.`, []],
 ];
-/* names pinned to the globe: [scene, latitude, longitude, name, a second line, 1 to put the words on the left of the dot] */
-const XJ2_NAMES = [
-  [1, 6, 22, 'Africa'], [1, 50, 18, 'Europe', '', 1], [1, 46, 88, 'Asia'], [1, -24, 78, 'Indian Ocean'], [1, 16, 63, 'Arabian Sea', '', 1], [1, 0, 50, 'Equator', '0°'], [1, 23.44, 30, 'Tropic of Cancer', '23.4° N', 1],
-  [2, 3, 82, 'Rain belt of the Equator', 'warm air rises: cloud every day'], [2, 23, 47, 'Clear desert sky', 'air sinks: almost no cloud', 1], [2, 20, 93, 'Monsoon cloud', 'wet wind from the sea'], [2, -44, 78, 'Storm belt of the south', 'the westerly winds'],
-  [3, 15, 88, 'Tropical cyclone', 'turns anticlockwise north of the Equator'], [3, 8.5, 73, 'South-west monsoon', 'June to September', 1], [3, 28.5, 84, 'The Himalayas', 'a wall that stops the rain clouds', 1], [3, 22.3, 91.8, 'Low coast of Bangladesh', 'where the surge comes ashore'],
-  [4, 28.3, 84, 'Himalayas'], [4, 33, 88, 'Tibetan Plateau'], [4, 27, 71, 'Thar Desert', '', 1], [4, 17, 77, 'Deccan Plateau', '', 1], [4, 43, 104, 'Gobi Desert'], [4, 26.3, 80.5, 'Ganges Plain', '', 1], [4, 35.6, 70.5, 'Hindu Kush', '', 1], [4, 22.6, 90.3, 'Bengal Delta'],
-  [5, 25.5, 82.3, 'Ganges', '', 1], [5, 29.4, 88.5, 'Brahmaputra', 'the Tsangpo in Tibet'], [5, 25.7, 89.7, 'Jamuna', '', 2], [5, 24.2, 88.7, 'Padma', '', 1], [5, 24.3, 91.5, 'Meghna'], [5, 29.5, 71.2, 'Indus', '', 1], [5, 16.5, 89.5, 'Bay of Bengal'],
-  [6, 23.8, 90.4, 'Dhaka'], [6, 28.6, 77.2, 'Delhi', '', 1], [6, 19.1, 72.9, 'Mumbai', '', 1], [6, 22.6, 88.4, 'Kolkata', '', 1], [6, 31.2, 121.5, 'Shanghai'], [6, 35.7, 139.7, 'Tokyo'], [6, 39.9, 116.4, 'Beijing', '', 1], [6, 13.75, 100.5, 'Bangkok'], [6, -6.2, 106.8, 'Jakarta'], [6, 24.9, 67, 'Karachi', '', 1],
+/* names on the globe: [scene, latitude, longitude, name, a second line, which way the line goes: 0 right, 1 left, 2 up, 3 down] */
+const XJ2_NAMES = [[1, 6, 22, 'Africa', '', 3], [1, 50, 18, 'Europe', '', 1], [1, 46, 88, 'Asia', '', 2], [1, -24, 78, 'Indian Ocean', '', 3], [1, 16, 63, 'Arabian Sea', '', 1], [1, 0, 52, 'Equator', '0°', 0], [1, 23.44, 30, 'Tropic of Cancer', '23.4° N', 1]];
+/* the scenery: [scene, picture, [across %, down %, name, a second line, which way the line goes]...] */
+const XJ2_PICS = [
+  [2, 'scene1.webp', [[50, 49, 'Eye', 'calm, clear, 30 to 60 km wide', 0], [41, 40, 'Eyewall', 'the strongest wind and rain', 1], [76, 24, 'Rainband', 'a spiral arm of thunderstorms', 2], [22, 74, 'Open sea', 'warm water feeds the storm', 3]]],
+  [3, 'scene0.webp', [[30, 10, 'Cirrus', 'thin ice cloud, 6 to 12 km up', 0], [72, 31, 'Anvil', 'flattened under the stratosphere', 2], [40, 50, 'Cumulonimbus', 'a thunderstorm tower', 1], [66, 74, 'Cumulus', 'fair-weather cloud, below 2 km', 0]]],
+  [4, 'scene2.webp', [[13, 6, 'Peak', 'rock folded up by two plates', 0], [26, 33, 'Glacier', 'a slow river of ice', 1], [37, 64, 'Meltwater river', 'milky with ground rock', 1], [78, 60, 'Terraced foothills', 'steps cut for farming', 2], [88, 29, 'Plain', 'built from the river\'s mud', 2]]],
+  [5, 'scene3.webp', [[13, 27, 'Oxbow lake', 'a bend the river left behind', 0], [53, 41, 'Char', 'an island of sand, farmed in the dry season', 2], [28, 82, 'Main channel', 'brown with silt', 0], [79, 46, 'Embankment', 'a bank of earth against floods', 1], [8, 47, 'Floodplain', 'rice fields on river mud', 3]]],
+  [6, 'scene4.webp', [[46, 53, 'Bridge', 'joins the two banks', 2], [11, 83, 'Highway', '', 0], [62, 70, 'River port', 'cargo comes and goes by water', 0], [92, 27, 'Power line', 'electricity from far away', 1], [34, 30, 'City blocks', 'thousands of homes', 2]]],
+  [7, 'scene5.webp', [[50, 7, 'Grass and roots', '', 0], [30, 21, 'Topsoil', 'dark, rich in rotted plants', 0], [58, 41, 'Subsoil', 'clay, sand and stones', 0], [36, 66, 'Wet sand and gravel', 'holds the groundwater', 0], [60, 90, 'Bedrock', 'solid rock under everything', 0]]],
 ];
-/* rivers as places along their course: [latitude, longitude]... */
-const XJ2_RIVERS = [
-  [[30.9, 79.1], [29.95, 78.2], [28.4, 79.4], [26.45, 80.35], [25.43, 81.85], [25.32, 83.0], [25.6, 85.1], [25.3, 87.0], [24.8, 87.9], [24.37, 88.6], [23.75, 89.75], [23.23, 90.65], [22.3, 91.0]],
-  [[30.4, 82.0], [29.3, 85.2], [29.3, 88.9], [29.25, 91.8], [29.6, 94.9], [28.1, 95.3], [27.5, 94.9], [26.6, 93.0], [26.18, 91.75], [26.0, 90.0], [25.2, 89.7], [24.45, 89.75], [23.75, 89.75]],
-  [[24.8, 93.0], [24.85, 92.5], [24.7, 91.9], [24.05, 91.0], [23.23, 90.65]],
-  [[31.2, 81.8], [32.5, 79.7], [34.15, 77.6], [35.3, 75.6], [35.7, 74.6], [34.0, 72.8], [32.0, 71.4], [29.2, 70.8], [27.7, 68.85], [25.4, 68.3], [24.0, 67.4]],
-];
+const XJ2_LEAD = ['M0 14H38', 'M0 14H38', 'M0 27L16 1H38', 'M0 1L16 27H38'];   // the thin line from a dot to its name: straight, straight (mirrored), up, down
+function xj2Call(t, sub, way) { return `<i></i><svg class="xj-ld" viewBox="0 0 38 28" width="38" height="28"><path d="${XJ2_LEAD[way || 0]}"/></svg><span>${t}${sub ? `<small>${sub}</small>` : ''}</span>`; }
 function xj2(v) {
   if (!XJ2_FRAG) return undefined;
-  const pin = $('.xj-pin', v), layer = document.createElement('div'); layer.className = 'xj-names'; layer.setAttribute('aria-hidden', 'true');
-  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'xj-rivers');
-  const paths = XJ2_RIVERS.map(() => { const p = document.createElementNS(NS, 'path'); svg.appendChild(p); return p; });
-  const inside = [['Inner core', 'solid iron and nickel', 0.1], ['Outer core', 'liquid iron and nickel', 0.37], ['Mantle', 'hot rock that flows slowly', 0.76], ['Crust', 'the thin skin we live on', 1.0]];
-  const mk = (t, sub, side) => { const d = document.createElement('div'); d.className = 'xj-l' + (side === 1 ? ' left' : side === 2 ? ' up' : side === 3 ? ' down' : ''); d.innerHTML = `<i></i><span>${t}${sub ? `<small>${sub}</small>` : ''}</span>`; layer.appendChild(d); return d; };
-  const names = XJ2_NAMES.map(n => ({ s: n[0], la: n[1] * Math.PI / 180, lo: n[2] * Math.PI / 180, el: mk(n[3], n[4], n[5]), on: false }));
-  const cores = inside.map((c, i) => ({ r: c[2], el: mk(c[0], c[1], [1, 2, 3, 0][i]), on: false }));
-  const canvas = $('#xj-gl', v), scrim = document.createElement('div'); scrim.className = 'xj-scrim'; canvas.after(scrim); scrim.after(svg); svg.after(layer); $('#xj', v).classList.add('xj2');
+  const wrap = $('#xj', v), pin = $('.xj-pin', v), canvas = $('#xj-gl', v), mkDiv = c => { const d = document.createElement('div'); d.className = c; d.setAttribute('aria-hidden', 'true'); return d; };
+  const scrim = mkDiv('xj-scrim'), dim = mkDiv('xj-dim'), picsBox = mkDiv('xj-pics'), layer = mkDiv('xj-names'); canvas.after(scrim); scrim.after(dim); dim.after(picsBox); picsBox.after(layer); wrap.classList.add('xj2');
+  const cls = way => 'xj-c w' + (way || 0);
+  const pics = XJ2_PICS.map(([s, file, marks], i) => { const d = mkDiv('xj-pic'); d.innerHTML = `<img src="${ROOT}media/atlas/${file}" alt="" width="1168" height="876" decoding="async"${i ? ' loading="lazy"' : ''}>` + marks.map(m => `<div class="${cls(m[4])}" style="left:${m[0]}%;top:${m[1]}%">${xj2Call(m[2], m[3], m[4])}</div>`).join(''); picsBox.appendChild(d); return { s, el: d, o: -1, last: i === XJ2_PICS.length - 1 }; });
+  const names = XJ2_NAMES.map(n => { const d = mkDiv(cls(n[5])); d.innerHTML = xj2Call(n[3], n[4], n[5]); layer.appendChild(d); return { s: n[0], la: n[1] * Math.PI / 180, lo: n[2] * Math.PI / 180, el: d, on: false }; });
+  const cores = [['Inner core', 'solid iron and nickel', 0.1], ['Outer core', 'liquid iron and nickel', 0.37], ['Mantle', 'hot rock that flows slowly', 0.76], ['Crust', 'the thin skin we live on', 1.0]].map(c => { const d = mkDiv('xj-c free'); d.innerHTML = `<i></i><svg class="xj-ld"><path/></svg><span>${c[0]}<small>${c[1]}</small></span>`; layer.appendChild(d); return { r: c[2], el: d, path: d.querySelector('path'), span: d.querySelector('span'), on: false }; });
   const hide = o => { if (o.on) { o.on = false; o.el.style.opacity = 0; } };
   const put = (o, x, y, a) => { o.on = true; o.el.style.opacity = a.toFixed(2); o.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; };
+  const cl = x => Math.max(0, Math.min(1, x));
+  /* where the photographs sit: the whole picture is always in view, at the right on a wide screen and at the top on a tall one */
+  const fit = () => { const w = pin.clientWidth, h = pin.clientHeight, tall = h > w * 1.05; let bw, bh, left, top; if (tall) { bh = w * 0.75 <= h * 0.6 ? w * 0.75 : h * 0.5; bw = bh * 4 / 3; left = (w - bw) / 2; top = 0; } else { bw = Math.min(h * 4 / 3, w * 0.66); bh = bw * 3 / 4; left = w - bw; top = (h - bh) / 2; }
+    picsBox.style.cssText = `left:${left.toFixed(0)}px;top:${top.toFixed(0)}px;width:${bw.toFixed(0)}px;height:${bh.toFixed(0)}px`; picsBox.classList.toggle('tall', tall); };
+  window.addEventListener('resize', fit); fit();
   return {
     keys: XJ2_KEYS, frag: XJ2_FRAG, uniforms: ['uCloud', 'uNight', 'uCloudOn', 'uNightOn', 'uCloudAmt', 'uCyc', 'uNightAmt'],
     map: small => 'media/atlas/' + (small ? 'earth2k.jpg' : 'earth4k.jpg'),
+    alt: k => { const km = k[16]; return km >= 100 ? (Math.round(km / 10) * 10).toLocaleString('en-US') : km >= 10 ? String(Math.round(km)) : String(Math.round(km * 10) / 10); },
     /* the clouds and the night lights, each on its own slot; until one arrives it counts for nothing */
     textures(gl, U, small, kick) {
       [['uCloud', 'uCloudOn', 'clouds2k.jpg', 1], ['uNight', 'uNightOn', 'night2k.jpg', 2]].forEach(([u, on, file, unit]) => {
         const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         gl.uniform1i(U[u], unit); gl.uniform1f(U[on], 0); gl.activeTexture(gl.TEXTURE0);
+        if (unit === 2) return;   // the night lights are not shown in this version of the fall
         const im = new Image(); im.onload = () => { try { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
           gl.uniform1f(U[on], 1); } catch (e) { /* the picture stays out */ } gl.activeTexture(gl.TEXTURE0); kick(); };
@@ -5831,8 +5837,11 @@ function xj2(v) {
       });
     },
     before(gl, U, k) { gl.uniform1f(U.uCloudAmt, k[13]); gl.uniform1f(U.uCyc, k[14]); gl.uniform1f(U.uNightAmt, k[15]); },
-    /* after each picture: every name is put where its place now is on the screen */
     after(c) {
+      /* the photographs: each comes in over the one before it, so the globe is never seen between two of them */
+      let most = 0;
+      pics.forEach(pc => { const o = Math.min(cl((c.p - (pc.s - 0.6)) / 0.22), pc.last ? cl((pc.s + 0.58 - c.p) / 0.24) : cl((pc.s + 0.9 - c.p) / 0.2)); if (Math.abs(o - pc.o) > 0.004) { pc.o = o; pc.el.style.opacity = o.toFixed(3); pc.el.style.visibility = o > 0 ? 'visible' : 'hidden'; pc.el.classList.toggle('named', Math.abs(c.p - pc.s) < 0.3); } most = Math.max(most, o); if (o > 0) pc.el.firstElementChild.style.transform = `scale(${(1.07 - 0.07 * cl(1 - Math.abs(c.p - pc.s) * 1.6)).toFixed(4)})`; });
+      if (most !== dim._o) { dim._o = most; dim.style.opacity = most.toFixed(3); }   // behind a photograph the globe goes dark
       const k = c.k, dist = k[0] * (c.tall ? 1.12 : 1), pt = k[2] * Math.PI / 180, cy = Math.cos(c.yaw), sy = Math.sin(c.yaw), cp = Math.cos(pt), sp = Math.sin(pt);
       const ro = [dist * sy * cp, dist * sp, dist * cy * cp], f = [-ro[0] / dist, -ro[1] / dist, -ro[2] / dist];
       let r = [-f[2], 0, f[0]]; const rl = Math.hypot(r[0], r[2]) || 1; r = [r[0] / rl, 0, r[2] / rl];
@@ -5840,14 +5849,14 @@ function xj2(v) {
       const sx = c.tall ? k[5] : k[3], sY = c.tall ? k[6] : k[4], m = Math.min(c.w, c.h) / 2, rot = c.yaw - c.lon, cr = Math.cos(rot), sr = Math.sin(rot);
       const world = (la, lo) => { const x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo); return [x * cr + z * sr, y, z * cr - x * sr]; };
       const screen = p => { const vx = p[0] - ro[0], vy = p[1] - ro[1], vz = p[2] - ro[2], z = vx * f[0] + vy * f[1] + vz * f[2]; return [c.w / 2 + ((vx * r[0] + vy * r[1] + vz * r[2]) / z * 2.4142 + sx) * m, c.h / 2 - ((vx * u[0] + vy * u[1] + vz * u[2]) / z * 2.4142 + sY) * m]; };
-      const facing = p => (p[0] * ro[0] + p[1] * ro[1] + p[2] * ro[2] - 1) / (dist - 1);          // 1 straight under the camera, 0 at the edge of the planet
-      const near = s => Math.max(0, Math.min(1, (0.5 - Math.abs(c.p - s)) / 0.26));
-      names.forEach(n => { const a = near(n.s); if (a <= 0.01) return hide(n); const p = world(n.la, n.lo), fc = facing(p); if (fc < 0.06) return hide(n); const q = screen(p); if (c.tall && q[1] > c.h * 0.5) return hide(n);   // on a phone the lower half belongs to the words
-        put(n, q[0], q[1], a * Math.min(1, (fc - 0.06) / 0.12)); });
-      const aR = near(5); if (aR > 0.01) { svg.style.opacity = aR.toFixed(2); XJ2_RIVERS.forEach((line, i) => { let d = '', pen = false; line.forEach(g => { const p = world(g[0] * Math.PI / 180, g[1] * Math.PI / 180); if (facing(p) < 0.03) { pen = false; return; } const q = screen(p); d += (pen ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); pen = true; }); paths[i].setAttribute('d', d); }); } else if (svg.style.opacity !== '0') svg.style.opacity = '0';
-      const aC = near(7) * Math.min(1, k[8] * 1.4); if (aC > 0.01) { const A = c.yaw + 0.42 + k[8] * 0.82, dx = Math.sin(A), dz = Math.cos(A); cores.forEach(o => { const q = screen([dx * o.r, 0, dz * o.r]); put(o, q[0], q[1], aC); }); } else cores.forEach(hide);
+      const facing = p => (p[0] * ro[0] + p[1] * ro[1] + p[2] * ro[2] - 1) / (dist - 1);
+      const near = s => cl((0.5 - Math.abs(c.p - s)) / 0.26);
+      names.forEach(n => { const a = near(n.s); if (a <= 0.01) return hide(n); const p = world(n.la, n.lo), fc = facing(p); if (fc < 0.06) return hide(n); const q = screen(p); put(n, q[0], q[1], a * Math.min(1, (fc - 0.06) / 0.12)); });
+      /* the layers of the cut-open planet: every line runs out to one tidy column beside it */
+      const aC = near(8) * cl(k[8] * 1.4); if (aC > 0.01) { const A = c.yaw + 0.42 + k[8] * 0.82, dx = Math.sin(A), dz = Math.cos(A), q = cores.map(o => screen([dx * o.r, 0, dz * o.r])), gap = c.tall ? (c.w < 600 ? 30 : 42) : 46, col = Math.min(c.w - (c.tall ? 150 : 250), q[3][0] + (c.tall ? 14 : 44)), mid = q[0][1];
+        cores.forEach((o, i) => { const ex = col - q[i][0], ey = mid + (i - 1.5) * gap - q[i][1]; o.path.setAttribute('d', `M0 0L${(ex - 16).toFixed(1)} ${ey.toFixed(1)}H${ex.toFixed(1)}`); o.span.style.transform = `translate(${(ex + 6).toFixed(1)}px,${(ey - 11).toFixed(1)}px)`; put(o, q[i][0], q[i][1], aC); }); } else cores.forEach(hide);
     },
-    off() { layer.remove(); svg.remove(); scrim.remove(); },
+    off() { layer.remove(); picsBox.remove(); scrim.remove(); dim.remove(); window.removeEventListener('resize', fit); },
   };
 }
 
