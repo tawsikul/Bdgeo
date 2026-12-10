@@ -1336,6 +1336,9 @@ const shortSpan = ms => { const t = span(ms); return t.d ? `${t.d}d ${pad2(t.h)}
 const BOOT_SEARCH = (() => { let s = ''; try { s = location.search || ''; } catch (e) { return ''; }
   try { const m = /[?&]explore=(\d)(&|$)/.exec(s); if (m) sessionStorage.setItem('bgeo-try-explore', m[1]); else { const k = sessionStorage.getItem('bgeo-try-explore'); if (k === '1' || k === '2') s += (s ? '&' : '?') + 'explore=' + k; } } catch (e) { /* no storage: the address alone decides */ }
   return s; })();
+/* The admin portal's plain look, being tried: an address ending in ?adm=2 turns it on for as long as the tab stays open, ?adm=1
+   turns it off again. Nobody else sees it yet. */
+const ADM2 = (() => { try { const m = /[?&]adm=(\d)(&|$)/.exec(location.search || ''); if (m) sessionStorage.setItem('bgeo-try-adm', m[1]); const on = sessionStorage.getItem('bgeo-try-adm') === '2'; if (on) document.documentElement.classList.add('adm2'); return on; } catch (e) { return false; } })();
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- icons ---------- */
@@ -8350,18 +8353,18 @@ function donutHtml(parts, noun) {
 }
 /* bars lying down, longest first or in the order given: one hue, because they measure one thing */
 function hbarsHtml(rows, color = CH[0]) {
-  const max = Math.max(1, ...rows.map(r => r[1])); if (!rows.some(r => r[1] > 0)) return chNone;
+  const max = Math.max(1, ...rows.map(r => r[1])); if (!rows.some(r => r[1] > 0)) return chNone; if (ADM2) color = CH[0];   // the plain look: every one-measure chart wears the same blue
   return `<div class="hb">${rows.map(([l, n], i) => `<div class="hb-row" style="--i:${i}"><span>${esc(l)}</span><div class="hb-track"><i style="width:${(n / max * 100).toFixed(1)}%;background:${color}"></i></div><b>${chNum(n)}</b></div>`).join('')}</div>`;
 }
 /* standing bars for a short run of steps (the classes), each with its count on top */
 function colsHtml(rows, color = CH[2]) {
-  const max = Math.max(1, ...rows.map(r => r[1])); if (!rows.some(r => r[1] > 0)) return chNone;
+  const max = Math.max(1, ...rows.map(r => r[1])); if (!rows.some(r => r[1] > 0)) return chNone; if (ADM2) color = CH[0];
   return `<div class="cols" role="img" aria-label="${esc(rows.map(r => `${r[0]}: ${r[1]}`).join(', '))}">${rows.map(([l, n], i) => `<div class="col" style="--i:${i}"><b>${n ? chNum(n) : ''}</b><i style="height:${(n / max * 100).toFixed(1)}%;background:${color}"></i><span>${esc(l)}</span></div>`).join('')}</div>`;
 }
 /* one line that only climbs: every account made so far, day by day. The pointer shows any day's figure. */
-function lineHtml(days) {
+function lineHtml(days, W = 640, H = 230) {
   if (days.length < 2) return '<p class="muted">The line appears once sign-ups cover more than one day.</p>';
-  const W = 640, H = 230, L = 44, Rr = 52, T = 14, B = 28, end = days[days.length - 1].n, pow = Math.pow(10, Math.floor(Math.log10(Math.max(1, end)))), top = [1, 2, 4, 5, 10].map(m => m * pow).find(v => v >= end) || end;
+  const L = 44, Rr = 52, T = 14, B = 28, end = days[days.length - 1].n, pow = Math.pow(10, Math.floor(Math.log10(Math.max(1, end)))), top = [1, 2, 4, 5, 10].map(m => m * pow).find(v => v >= end) || end;
   const x = i => L + (W - L - Rr) * i / (days.length - 1), y = v => T + (H - T - B) * (1 - v / top), path = days.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.n).toFixed(1)}`).join(' '), last = days.length - 1;
   return `<div class="ln" data-pts="${esc(JSON.stringify(days.map(p => [p.day, p.n, p.add])))}" data-box="${[W, H, L, Rr, T, B, top].join(',')}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Accounts made: ${days[0].n} on ${esc(days[0].day)}, rising to ${end} on ${esc(days[last].day)}">
     <defs><linearGradient id="ln-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${CH[0]}" stop-opacity=".3"/><stop offset="1" stop-color="${CH[0]}" stop-opacity="0"/></linearGradient></defs>
@@ -8370,6 +8373,15 @@ function lineHtml(days) {
     <circle cx="${x(last).toFixed(1)}" cy="${y(end).toFixed(1)}" r="4.5" fill="${CH[0]}" stroke="#fff" stroke-width="2"/><text class="ln-end" x="${(x(last) + 9).toFixed(1)}" y="${(y(end) + 5).toFixed(1)}">${chNum(end)}</text>
     <text class="ln-tick" x="${L}" y="${H - 7}">${esc(days[0].day)}</text><text class="ln-tick" x="${W - Rr}" y="${H - 7}" text-anchor="end">${esc(days[last].day)}</text>
     <g class="ln-hover" visibility="hidden"><line class="ln-cross" y1="${T}" y2="${H - B}"/><circle r="5" fill="${CH[0]}" stroke="#fff" stroke-width="2"/></g></svg><div class="ln-tip" hidden></div></div>`;
+}
+/* The same line under a plain heading, for the admin portal's plain look: the figure so far, what the last seven days added, and
+   three buttons that choose how far back the line goes. */
+const lncBox = () => (window.innerWidth >= 900 ? [1040, 290] : window.innerWidth >= 560 ? [640, 240] : [360, 210]);   // drawn at about the size it is shown, so its small print stays small
+function lineCard(days) {
+  if (days.length < 2) return lineHtml(days);
+  const end = days[days.length - 1].n, week = days.slice(-7).reduce((s, d) => s + d.add, 0), spans = [[7, '7D'], [30, '30D'], [90, '90D']].filter(([n], i) => i === 0 || days.length > n * 0.5 || n === 90);
+  return `<div class="lnc" data-days="${esc(JSON.stringify(days))}"><div class="lnc-head"><div><b class="lnc-n">${chNum(end)}</b><span class="lnc-d ${week ? 'up' : ''}">${week ? '+' + chNum(week) : 'No change'}</span><span class="lnc-w">in the last 7 days</span></div>
+    <div class="lnc-tabs" role="group" aria-label="How far back">${spans.map(([n, l]) => `<button type="button" data-span="${n}" aria-pressed="${n === 90}">${l}</button>`).join('')}</div></div><div class="lnc-plot">${lineHtml(days, ...lncBox())}</div></div>`;
 }
 /* what the pointer does on the charts, and the numbers that count up when the page opens */
 function chartsLive(root) {
@@ -8385,8 +8397,10 @@ function chartsLive(root) {
       tip.hidden = false; tip.innerHTML = `<b>${chNum(pts[i][1])}</b> accounts by ${esc(pts[i][0])}<small>${pts[i][2] ? '+' + chNum(pts[i][2]) + ' that day' : 'none that day'}</small>`; tip.style.left = Math.max(70, Math.min(r.width - 70, X / W * r.width)) + 'px'; tip.style.top = Y / H * r.height + 'px'; };
     svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show); svg.addEventListener('pointerleave', () => { g.setAttribute('visibility', 'hidden'); tip.hidden = true; });
   });
+  root.querySelectorAll('.lnc').forEach(card => { if (card.__on) return; card.__on = true; const days = JSON.parse(card.dataset.days), plot = card.querySelector('.lnc-plot');
+    card.querySelectorAll('[data-span]').forEach(b => { b.onclick = () => { card.querySelectorAll('[data-span]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); plot.innerHTML = lineHtml(days.slice(-Math.max(2, +b.dataset.span)), ...lncBox()); chartsLive(plot); }; }); });
   const ups = [...root.querySelectorAll('[data-count]')]; if (!ups.length) return;
-  if (reducedMotion()) { ups.forEach(el => { el.textContent = chNum(+el.dataset.count); }); return; }
+  if (ADM2 || reducedMotion()) { ups.forEach(el => { el.textContent = chNum(+el.dataset.count); }); return; }
   const t0 = performance.now(), tick = now => { const p = Math.min(1, (now - t0) / 800), e = 1 - Math.pow(1 - p, 3); ups.forEach(el => { if (el.isConnected) el.textContent = chNum(Math.round(+el.dataset.count * e)); }); if (p < 1) requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 }
@@ -8416,9 +8430,10 @@ ADMIN.admin = main => {
     ${doneN === steps.length ? '' : `<section class="panel"><div class="panel-head"><h2>Set up your site</h2><b>${doneN} of ${steps.length} done</b></div>
       <div class="meter" role="img" aria-label="${doneN} of ${steps.length} setup steps done"><i style="width:${Math.round(doneN / steps.length * 100)}%"></i></div>
       <div>${steps.map(x => `<div class="rowi todo ${x.done ? 'done' : ''}"><span class="tick ${x.done ? 'on' : ''}">${icon('check', 18)}</span><div class="grow"><h3>${x.title}</h3>${x.done ? '' : `<p>${x.why}</p>`}</div>${x.done ? '' : `<a class="btn btn-ocean btn-sm" href="${x.href}">${x.go}</a>`}</div>`).join('')}</div></section>`}
-    <div class="kpis">${tiles.map(([label, n, note, ic, hue], i) => `<div class="kpi" style="--hue:${CH[hue]};--i:${i}"><span class="kpi-ic">${icon(ic, 20)}</span><span class="kpi-l">${label}</span><b data-count="${n}">0</b><small>${note}</small></div>`).join('')}</div>
+    <div class="kpis">${tiles.map(([label, n, note, ic, hue], i) => (ADM2 ? `<div class="kpi"><span class="kpi-l">${label}</span><b>${chNum(n)}</b><small${/^\+/.test(note) ? ' class="up"' : ''}>${note}</small></div>`
+      : `<div class="kpi" style="--hue:${CH[hue]};--i:${i}"><span class="kpi-ic">${icon(ic, 20)}</span><span class="kpi-l">${label}</span><b data-count="${n}">0</b><small>${note}</small></div>`)).join('')}</div>
     <div class="dash-grid">
-      ${panel('Accounts made', lineHtml(signupDays(ps)), `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`, true)}
+      ${panel('Accounts made', (ADM2 ? lineCard : lineHtml)(signupDays(ps)), `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`, true)}
       ${panel('By category', donutHtml(countBy(ps, 'category', ['Junior', 'Secondary', 'Higher secondary']).map(([label, n], i) => ({ label, n, color: CH[i] })), 'students'))}
       ${panel('By class', colsHtml([6, 7, 8, 9, 10, 11, 12].map(k => ['Class ' + k, ps.filter(p => +p.klass === k).length])))}
       ${panel('By division', hbarsHtml(countBy(ps, 'region', DIVISIONS).sort((a, b) => b[1] - a[1])))}
@@ -8427,7 +8442,7 @@ ADMIN.admin = main => {
       ${full && s.feesOn ? panel('Regional fees', donutHtml([{ label: 'Paid', n: paid, color: CH_STATE.good }, { label: 'Waiting to be checked', n: pending, color: CH_STATE.warn }, { label: 'Not accepted', n: refused, color: CH_STATE.bad }, { label: 'Not paid yet', n: owing, color: CH_STATE.none }], 'students'), `<a class="btn btn-quiet btn-sm" href="#admin-pay">Payments</a>`) : ''}
       ${full ? panel('Top campus ambassadors', cas.length ? hbarsHtml(cas.map(a => [a.name, brought[a.code] || 0]).sort((a, b) => b[1] - a[1]).slice(0, 6), CH[2]) : '<p class="muted">No ambassadors yet.</p>', `<a class="btn btn-quiet btn-sm" href="#admin-ca">Ambassadors</a>`) : ''}
       ${panel('Next date', next ? `<p><b>${esc(next.label)}</b> ${sampleChip(next)}<br><span class="muted">${fmtDateTime(next.at)}, in ${shortSpan(new Date(next.at) - Date.now()).replace(/ \d+m \d+s$/, '')}. The public countdown points at this date.</span></p>` : '<p class="muted">No upcoming date is set, so the countdown page is empty.</p>', `<a class="btn btn-quiet btn-sm" href="#admin-dates">Change dates</a>`)}
-      ${panel('Newest sign-ups', `<div>${ps.slice(0, 5).map(p => `<div class="rowi"><div class="grow"><h3>${esc(p.name)} ${sampleChip(p)}</h3><p>${esc(p.regNo)}, Class ${esc(p.klass)}, ${esc(placeOf(p))}</p></div><small class="muted">${fmtDate(p.createdAt)}</small></div>`).join('') || '<p class="empty">Nobody has registered yet.</p>'}</div>`, `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`)}
+      ${ADM2 ? panel('Newest sign-ups', ps.length ? `<div class="tablewrap"><table style="min-width:0"><thead><tr><th>Name</th><th>ID</th><th>Class</th><th>Place</th><th>Joined</th></tr></thead><tbody>${ps.slice(0, 6).map(p => `<tr><td><b>${esc(p.name)}</b> ${sampleChip(p)}</td><td class="num">${esc(p.regNo)}</td><td>${esc(p.klass)}</td><td>${esc(placeOf(p))}</td><td>${fmtDate(p.createdAt)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Nobody has registered yet.</p>', `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`, true) : panel('Newest sign-ups', `<div>${ps.slice(0, 5).map(p => `<div class="rowi"><div class="grow"><h3>${esc(p.name)} ${sampleChip(p)}</h3><p>${esc(p.regNo)}, Class ${esc(p.klass)}, ${esc(placeOf(p))}</p></div><small class="muted">${fmtDate(p.createdAt)}</small></div>`).join('') || '<p class="empty">Nobody has registered yet.</p>'}</div>`, `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`)}
     </div>`;
   chartsLive(main);
 };
