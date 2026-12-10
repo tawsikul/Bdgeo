@@ -1929,3 +1929,18 @@ body:has(#exam-paper) #simbar{display:none}
 .xa-in{overflow:hidden}
 .xa-turn{position:relative;z-index:2}
 
+/* ---------- the longer fall (05i-journey2.js): names pinned to the globe, and the rivers ---------- */
+.xj-names,.xj-rivers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.xj-rivers{opacity:0}
+.xj-rivers path{fill:none;stroke:#7fe3ff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(80,200,255,.9))}
+.xj-l{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity}
+.xj-l i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.28),0 0 10px rgba(0,0,0,.8)}
+.xj-l span{position:absolute;left:12px;top:-12px;white-space:nowrap;padding:3px 9px 4px;border-radius:8px;background:rgba(2,10,30,.74);border:1px solid rgba(255,255,255,.3);color:#fff;font:700 .82rem/1.25 var(--body)}
+.xj-l small{display:block;font:500 .72rem/1.25 var(--body);color:#b9cbe8}
+.xj-l.left span{left:auto;right:12px;text-align:right}
+.xj-l.up span{top:auto;bottom:12px;left:-14px}
+.xj-l.down span{top:12px;left:-14px}
+@media(max-width:759px){.xj-l span{font-size:.72rem;padding:2px 7px 3px}.xj-l small{display:none}}
+.xj-scrim{display:none}
+@media(max-width:759px){.xj2 .xj-scrim{display:block;position:absolute;left:0;right:0;bottom:0;height:60%;background:linear-gradient(to top,rgba(1,4,13,.97) 52%,rgba(1,4,13,0));pointer-events:none}}
+

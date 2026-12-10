@@ -4608,7 +4608,7 @@ PAGES.explore = () => ({
     <div class="xj" id="xj"><div class="xj-pin">
       <canvas id="xj-gl" role="img" aria-label="The Earth seen from space. As the page scrolls, the camera falls towards it, passes the night side and Bangladesh, and the planet opens to show its core."></canvas>
       <div class="xj-shade" aria-hidden="true"></div>
-      ${XJ_SCENES.map(([name, tag, head, text, chips], i) => `<section class="xj-cap" data-name="${name}"><${tag}>${head}</${tag}><p>${text}</p>${chips.length ? `<div class="xj-chips">${chips.map(c => `<span>${c}</span>`).join('')}</div>` : ''}${i === 0 ? `<p class="xj-cue">${icon('down', 20)} Scroll</p>` : i === XJ_SCENES.length - 1 ? `<div><button type="button" class="btn btn-lime" id="xj-quiz">Take the quiz ${icon('down', 18)}</button></div>` : ''}</section>`).join('')}
+      ${(EXPLORE2 && XJ2_FRAG ? XJ2_SCENES : XJ_SCENES).map(([name, tag, head, text, chips], i) => `<section class="xj-cap" data-name="${name}"><${tag}>${head}</${tag}><p>${text}</p>${chips.length ? `<div class="xj-chips">${chips.map(c => `<span>${c}</span>`).join('')}</div>` : ''}${i === 0 ? `<p class="xj-cue">${icon('down', 20)} Scroll</p>` : i === (EXPLORE2 && XJ2_FRAG ? XJ2_SCENES : XJ_SCENES).length - 1 ? `<div><button type="button" class="btn btn-lime" id="xj-quiz">Take the quiz ${icon('down', 18)}</button></div>` : ''}</section>`).join('')}
       <div class="xj-hud" aria-hidden="true"><span id="xj-name"></span><b><i id="xj-alt">0</i> km</b><small>above the surface</small></div>
       <div class="xj-bar" aria-hidden="true"></div>
     </div></div>
@@ -4618,7 +4618,7 @@ PAGES.explore = () => ({
     </div></div>
   </div>`,
   mount(v) {
-    earthJourney(v);
+    earthJourney(v, EXPLORE2 ? xj2(v) : undefined);
     if (EXPLORE2) xp2Mount(v);   // the atlas under the journey, being tried (05h-atlas.js)
     $('#xj-quiz', v).onclick = () => { $('#xp-quiz', v).scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); Sound.play('tap'); };
     $('#qf', v).bank = GEO.total + QUIZ_POOL.length; $('#qf', v).sample = n => GEO.deal(n);   // for the tests
@@ -4842,14 +4842,15 @@ const XJ_KEYS = [
   [3.1, 30, 13, 0.62, 0.02, 0, 0.34, 0, 1, 0, 0, 1],
   [5.2, 44, 8, 0.5, 0.02, 0, 0.3, 0, 0, 0, 0, 1],
 ];
-function earthJourney(v) {
-  const wrap = $('#xj', v), pin = $('.xj-pin', v), canvas = $('#xj-gl', v), caps = $$('.xj-cap', v), alt = $('#xj-alt', v), name = $('#xj-name', v), N = XJ_KEYS.length;
+function earthJourney(v, X) {   // X: the longer fall being tried (05i-journey2.js); without it, the seven scenes above
+  const KEYS = X ? X.keys : XJ_KEYS;
+  const wrap = $('#xj', v), pin = $('.xj-pin', v), canvas = $('#xj-gl', v), caps = $$('.xj-cap', v), alt = $('#xj-alt', v), name = $('#xj-name', v), N = KEYS.length;
   const still = reducedMotion(), small = window.matchMedia('(pointer:coarse)').matches || window.innerWidth < 760, rad = d => d * Math.PI / 180;
   wrap.style.setProperty('--n', N);
   /* where the scroll has got to, as a scene number with a fraction; each scene rests a little before the camera moves on */
   const progress = () => { const r = wrap.getBoundingClientRect(), room = r.height - pin.offsetHeight; return Math.max(0, Math.min(1, room > 0 ? -r.top / room : 0)) * (N - 1); };
   const ease = x => { x = Math.max(0, Math.min(1, (x - 0.16) / 0.68)); return x * x * x * (x * (x * 6 - 15) + 10); };
-  const at = p => { const i = Math.min(N - 2, Math.floor(p)), f = ease(p - i), a = XJ_KEYS[i], b = XJ_KEYS[i + 1]; return a.map((x, k) => x + (b[k] - x) * f); };
+  const at = p => { const i = Math.min(N - 2, Math.floor(p)), f = ease(p - i), a = KEYS[i], b = KEYS[i + 1]; return a.map((x, k) => x + (b[k] - x) * f); };
   let lastCap = '', lastAlt = '';
   function words(p, k) {
     const sig = p.toFixed(2); if (sig !== lastCap) { lastCap = sig;
@@ -4861,30 +4862,32 @@ function earthJourney(v) {
   const plain = () => { wrap.classList.add('nogl'); const onS = () => words(progress(), at(progress())); window.addEventListener('scroll', onS, { passive: true }); onS(); onLeave(() => window.removeEventListener('scroll', onS)); };
   if (!gl) return plain();
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
-  const vs = sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }'), fs = sh(gl.FRAGMENT_SHADER, XJ_FRAG), prog = gl.createProgram();
+  const vs = sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }'), fs = sh(gl.FRAGMENT_SHADER, X ? X.frag : XJ_FRAG), prog = gl.createProgram();
   if (!vs || !fs) return plain();
   gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return plain();
   gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const U = {}; ['uRes', 'uT', 'uRot', 'uCut', 'uAur', 'uMark', 'uAtm', 'uTex', 'uLow', 'uCam', 'uSun', 'uShift', 'uMap'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
+  const U = {}; ['uRes', 'uT', 'uRot', 'uCut', 'uAur', 'uMark', 'uAtm', 'uTex', 'uLow', 'uCam', 'uSun', 'uShift', 'uMap'].concat(X ? X.uniforms : []).forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
   { const s = [0.18, 0.22, 1], l = Math.hypot(...s); gl.uniform3f(U.uSun, s[0] / l, s[1] / l, s[2] / l); gl.uniform1f(U.uLow, small ? 1 : 0); gl.uniform1i(U.uMap, 0); }
   /* the map: the same picture the home page's globe uses. Until it arrives the planet is plain sea and cloud. */
   let texOn = 0, texAt = 0; const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([12, 40, 86, 255]));
   const img = new Image(); img.onload = () => { try { gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     texOn = 1; texAt = performance.now(); canvas.dataset.map = '1'; kick(); } catch (e) { /* a picture the browser will not hand to WebGL (the preview opened as a file): the planet stays plain */ } };
-  img.src = ROOT + 'media/earthmap.jpg';
+  img.src = ROOT + (X ? X.map(small) : 'media/earthmap.jpg');
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  if (X) X.textures(gl, U, small, () => kick());
   /* how many pixels are drawn: fewer on a phone, and fewer still on a device that cannot keep up */
   const top = Math.min(window.devicePixelRatio || 1, small ? 1 : 1.5); let scale = small ? top * 0.8 : top, slow = 0, fast = 0;
   const size = () => { const w = Math.max(2, Math.round(canvas.clientWidth * scale)), h = Math.max(2, Math.round(canvas.clientHeight * scale)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); } };
   const t0 = performance.now(); let on = false, raf = 0, last = 0, skip = false, dead = false;
   function draw(now) {
     size(); const p = progress(), k = at(p), tall = canvas.height > canvas.width * 1.05, time = still ? 0 : (now - t0) / 1000;
-    const free = 62 + time * 2.4, lon = free + ((((90.4 - free) % 360) + 540) % 360 - 180) * k[7], yaw = rad(k[1]) + (still ? 0 : Math.sin(time * 0.1) * 0.03);
+    const free = 62 + time * 2.4, lon = free + (((((X ? k[12] : 90.4) - free) % 360) + 540) % 360 - 180) * k[7], yaw = rad(k[1]) + (still ? 0 : Math.sin(time * 0.1) * 0.03);
     gl.uniform2f(U.uRes, canvas.width, canvas.height); gl.uniform1f(U.uT, time); gl.uniform3f(U.uCam, k[0] * (tall ? 1.12 : 1), yaw, rad(k[2])); gl.uniform1f(U.uRot, yaw - rad(lon));
     gl.uniform2f(U.uShift, tall ? k[5] : k[3], tall ? k[6] : k[4]); gl.uniform1f(U.uCut, k[8]); gl.uniform1f(U.uAur, k[9]); gl.uniform1f(U.uMark, k[10]); gl.uniform1f(U.uAtm, k[11]);
-    gl.uniform1f(U.uTex, texOn ? Math.min(1, (now - texAt) / 700) : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); words(p, k); canvas.dataset.frames = (+canvas.dataset.frames || 0) + 1;
+    gl.uniform1f(U.uTex, texOn ? Math.min(1, (now - texAt) / 700) : 0); if (X) X.before(gl, U, k); gl.drawArrays(gl.TRIANGLES, 0, 3); words(p, k);
+    if (X) X.after({ p, k, yaw, lon: rad(lon), tall, w: canvas.clientWidth, h: canvas.clientHeight }); canvas.dataset.frames = (+canvas.dataset.frames || 0) + 1;
   }
   function frame(now) {
     raf = 0; if (!on || dead) return; raf = requestAnimationFrame(frame);
@@ -4899,7 +4902,7 @@ function earthJourney(v) {
   document.addEventListener('visibilitychange', vis); window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', kick);
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; wrap.classList.add('nogl'); });
   kick();
-  onLeave(() => { dead = true; cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener('visibilitychange', vis); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', kick); const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); });
+  onLeave(() => { dead = true; if (X) X.off(); cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener('visibilitychange', vis); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', kick); const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); });
 }
 
 /* ---------- A place for every page ----------
@@ -5732,6 +5735,120 @@ function xp2Mount(v) {
   cards.forEach((c, i) => { c.onclick = () => { if (!moved && i !== cur) turn(i > cur ? 1 : -1); }; });
   deal();
   onLeave(() => { if (raf) cancelAnimationFrame(raf); raf = 0; seen = false; if (io) io.disconnect(); window.removeEventListener('resize', onSize); window.removeEventListener('scroll', onScroll); ringArc.off(); wallArc.off(); });
+}
+
+/* ---------- Explore the Earth: the longer fall (being tried with the atlas: only an address ending in ?explore=2) ----------
+   The same camera and the same drawing program as 05b-explore.js, taught three more things and given nine scenes in place of seven,
+   in the order a geography lesson goes: from space (the whole planet, then land and sea with their names), down through the clouds
+   and the weather to the shape of the land, its rivers and the lights of its cities, and at last below the ground.
+   What is new in the picture: a sharper map of the Earth (NASA's Blue Marble, 4096 across on a computer and 2048 on a phone), real
+   clouds in place of made-up ones, the lights of the night side (NASA's Black Marble), and a cyclone turning in the Bay of Bengal.
+   What is new on top of it: names pinned to places. Each is a point on the globe (latitude, longitude) that is put on the screen
+   with the camera's own arithmetic every time the picture is drawn, so a name stays on its place while the planet turns, and
+   goes out when its place turns away. The rivers are lines drawn the same way.
+   The three pictures are in media/atlas/ (earth4k.jpg, earth2k.jpg, clouds2k.jpg, night2k.jpg), from the open-source packages
+   three-globe and globe.gl, which carry NASA's public pictures. */
+const XJ2_FRAG = (() => {
+  let s = XJ_FRAG, ok = true; const rep = (a, b) => { if (s.indexOf(a) < 0) ok = false; s = s.replace(a, b); };
+  rep('uniform sampler2D uMap;', 'uniform sampler2D uMap, uCloud, uNight; uniform float uCloudOn, uNightOn, uCloudAmt, uCyc, uNightAmt;');
+  rep('float cl = smoothstep(0.5, 0.72, fbm(pe * 4.4 + vec3(uT * 0.01, 0.0, uT * 0.004))) * 0.86;',
+    `float clp = smoothstep(0.5, 0.72, fbm(pe * 4.4 + vec3(uT * 0.01, 0.0, uT * 0.004))) * 0.86;
+        float clt = smoothstep(0.16, 0.78, texture2D(uCloud, tuv + vec2(uT * 0.0005, 0.0)).r);
+        vec3 cc = vec3(0.96534, 0.25882, 0.03371), ce = normalize(cross(vec3(0.0, 1.0, 0.0), cc)), cn = cross(cc, ce);
+        float cd = acos(clamp(dot(pe, cc), -1.0, 1.0)), ca = atan(dot(pe, cn), dot(pe, ce));
+        float arms = 0.5 + 0.5 * sin(ca * 2.0 + log(cd * 70.0 + 1.0) * 5.2 + uT * 0.4);
+        float cyc = smoothstep(0.1, 0.014, cd) * (0.3 + 0.7 * arms) * smoothstep(0.0035, 0.01, cd) + smoothstep(0.034, 0.013, cd) * smoothstep(0.0035, 0.01, cd) * 0.55;
+        float cl = clamp(mix(clp, clt, uCloudOn) * uCloudAmt + cyc * uCyc, 0.0, 0.97);`);
+  rep('s = mix(s, vec3(0.04 + 1.02 * day * (0.25 + 0.75 * max(nl, 0.0))), cl);',
+    `s = mix(s, vec3(0.04 + 1.02 * day * (0.25 + 0.75 * max(nl, 0.0))), cl);
+        s += texture2D(uNight, tuv).rgb * vec3(1.0, 0.84, 0.56) * (1.0 - day) * (1.0 - cl) * 3.2 * uNightOn * uNightAmt;`);
+  return ok ? s : null;
+})();
+/* as XJ_KEYS, with four more numbers at the end: the longitude held in front of the camera, how much cloud, the cyclone, the city lights */
+const XJ2_KEYS = [
+  [6.2, 118, 8, 0.62, 0.02, 0, 0.34, 0, 0, 0, 0, 1, 62, 1, 0, 0],
+  [3.1, 30, 12, 0.62, 0.02, 0, 0.5, 1, 0, 0, 0, 1, 62, 0.9, 0, 0],
+  [2.3, 26, 6, 0.74, 0.02, 0, 0.78, 1, 0, 0, 0, 1.3, 78, 1.25, 0, 0],
+  [1.9, 20, 15, 0.96, 0.02, 0, 0.92, 1, 0, 0, 0, 1.2, 88, 1.05, 1, 0],
+  [1.85, 18, 30, 1.0, 0.02, 0, 0.92, 1, 0, 0, 0, 1, 84, 0.12, 0, 0],
+  [1.72, 16, 25, 1.06, 0.02, 0, 0.95, 1, 0, 0, 0, 1, 86, 0.08, 0, 0],
+  [2.3, 176, 24, 0.66, 0.02, 0, 0.78, 1, 0, 0, 0, 1.1, 100, 0.2, 0, 1],
+  [3.1, 30, 13, 0.62, 0.02, 0, 0.5, 0, 1, 0, 0, 1, 62, 1, 0, 0],
+  [5.2, 44, 8, 0.5, 0.02, 0, 0.3, 0, 0, 0, 0, 1, 62, 1, 0, 0],
+];
+const XJ2_SCENES = [
+  ['Deep space', 'h1', 'Explore the Earth', 'Scroll, and fall towards the only planet we know has life on it: first from space, then down through the clouds to the land, and at last below the ground.', []],
+  ['From space', 'h2', 'Land and sea', 'From here the planet reads like a map: seven continents, and one ocean with five names. Water covers about 71% of the surface.', ['71% water, 29% land', '12,742 km wide', 'One turn every 24 hours']],
+  ['The clouds', 'h2', 'Reading the clouds', 'Clouds show where air is rising. A belt of them circles the Earth near the Equator, where the Sun heats the most. Over the great deserts the air sinks, and the sky stays clear.', ['High clouds (cirrus): 6 to 12 km up', 'Middle clouds: 2 to 6 km', 'Low clouds (stratus, cumulus): below 2 km', 'Storm clouds (cumulonimbus): up to 15 km tall']],
+  ['The weather', 'h2', 'A storm in the Bay', 'Warm sea feeds tropical cyclones. The Bay of Bengal narrows like a funnel towards a low, flat coast, so a storm pushes the sea far inland: its storm surges are among the most dangerous on Earth.', ['Hurricane-force wind: 119 km/h or more', 'Needs sea water of 26.5°C or warmer', 'The monsoon brings about 80% of Bangladesh\'s rain, June to September']],
+  ['The land', 'h2', 'The shape of the land', 'Where the plate that carries India pushes into Asia, the crust has folded into the Himalayas and lifted the Tibetan Plateau. South of them, the rivers have spread their mud into one of the largest plains on Earth.', ['Himalayas: about 2,400 km long', 'Tibetan Plateau: about 4,500 m high', 'Thar Desert: about 200,000 km²']],
+  ['The rivers', 'h2', 'Three rivers, one delta', 'The Ganges and the Brahmaputra both begin in Himalayan ice, far apart, and meet in Bangladesh, where they are called the Padma and the Jamuna. With the Meghna they built the largest delta on Earth.', ['Ganges: about 2,500 km', 'Brahmaputra: about 2,900 km', 'Indus: about 3,200 km', 'Bangladesh: 23.7° N, 90.4° E']],
+  ['The cities', 'h2', 'What people built', 'On the night side the land is drawn in light. Every dot is a town; the lines are coasts, river valleys and roads. More than half of all people now live in cities.', ['Tokyo: about 37 million people in one urban area', 'Dhaka: more than 20 million', 'Dark land: desert, mountain, forest']],
+  ['Below the ground', 'h2', 'Cut it open', 'Under your feet: a thin crust, a mantle of slowly flowing rock, an outer core of liquid iron, and a solid inner core about as hot as the surface of the Sun.', ['Crust: 5 to 70 km', 'Mantle: about 2,900 km', 'Outer core: about 2,200 km', 'Inner core: about 1,220 km radius']],
+  ['Back in orbit', 'h2', 'Now prove it', `${(GEO.total + QUIZ_POOL.length).toLocaleString('en-US')} questions are waiting below.`, []],
+];
+/* names pinned to the globe: [scene, latitude, longitude, name, a second line, 1 to put the words on the left of the dot] */
+const XJ2_NAMES = [
+  [1, 6, 22, 'Africa'], [1, 50, 18, 'Europe', '', 1], [1, 46, 88, 'Asia'], [1, -24, 78, 'Indian Ocean'], [1, 16, 63, 'Arabian Sea', '', 1], [1, 0, 50, 'Equator', '0°'], [1, 23.44, 30, 'Tropic of Cancer', '23.4° N', 1],
+  [2, 3, 82, 'Rain belt of the Equator', 'warm air rises: cloud every day'], [2, 23, 47, 'Clear desert sky', 'air sinks: almost no cloud', 1], [2, 20, 93, 'Monsoon cloud', 'wet wind from the sea'], [2, -44, 78, 'Storm belt of the south', 'the westerly winds'],
+  [3, 15, 88, 'Tropical cyclone', 'turns anticlockwise north of the Equator'], [3, 8.5, 73, 'South-west monsoon', 'June to September', 1], [3, 28.5, 84, 'The Himalayas', 'a wall that stops the rain clouds', 1], [3, 22.3, 91.8, 'Low coast of Bangladesh', 'where the surge comes ashore'],
+  [4, 28.3, 84, 'Himalayas'], [4, 33, 88, 'Tibetan Plateau'], [4, 27, 71, 'Thar Desert', '', 1], [4, 17, 77, 'Deccan Plateau', '', 1], [4, 43, 104, 'Gobi Desert'], [4, 26.3, 80.5, 'Ganges Plain', '', 1], [4, 35.6, 70.5, 'Hindu Kush', '', 1], [4, 22.6, 90.3, 'Bengal Delta'],
+  [5, 25.5, 82.3, 'Ganges', '', 1], [5, 29.4, 88.5, 'Brahmaputra', 'the Tsangpo in Tibet'], [5, 25.7, 89.7, 'Jamuna', '', 2], [5, 24.2, 88.7, 'Padma', '', 1], [5, 24.3, 91.5, 'Meghna'], [5, 29.5, 71.2, 'Indus', '', 1], [5, 16.5, 89.5, 'Bay of Bengal'],
+  [6, 23.8, 90.4, 'Dhaka'], [6, 28.6, 77.2, 'Delhi', '', 1], [6, 19.1, 72.9, 'Mumbai', '', 1], [6, 22.6, 88.4, 'Kolkata', '', 1], [6, 31.2, 121.5, 'Shanghai'], [6, 35.7, 139.7, 'Tokyo'], [6, 39.9, 116.4, 'Beijing', '', 1], [6, 13.75, 100.5, 'Bangkok'], [6, -6.2, 106.8, 'Jakarta'], [6, 24.9, 67, 'Karachi', '', 1],
+];
+/* rivers as places along their course: [latitude, longitude]... */
+const XJ2_RIVERS = [
+  [[30.9, 79.1], [29.95, 78.2], [28.4, 79.4], [26.45, 80.35], [25.43, 81.85], [25.32, 83.0], [25.6, 85.1], [25.3, 87.0], [24.8, 87.9], [24.37, 88.6], [23.75, 89.75], [23.23, 90.65], [22.3, 91.0]],
+  [[30.4, 82.0], [29.3, 85.2], [29.3, 88.9], [29.25, 91.8], [29.6, 94.9], [28.1, 95.3], [27.5, 94.9], [26.6, 93.0], [26.18, 91.75], [26.0, 90.0], [25.2, 89.7], [24.45, 89.75], [23.75, 89.75]],
+  [[24.8, 93.0], [24.85, 92.5], [24.7, 91.9], [24.05, 91.0], [23.23, 90.65]],
+  [[31.2, 81.8], [32.5, 79.7], [34.15, 77.6], [35.3, 75.6], [35.7, 74.6], [34.0, 72.8], [32.0, 71.4], [29.2, 70.8], [27.7, 68.85], [25.4, 68.3], [24.0, 67.4]],
+];
+function xj2(v) {
+  if (!XJ2_FRAG) return undefined;
+  const pin = $('.xj-pin', v), layer = document.createElement('div'); layer.className = 'xj-names'; layer.setAttribute('aria-hidden', 'true');
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'xj-rivers');
+  const paths = XJ2_RIVERS.map(() => { const p = document.createElementNS(NS, 'path'); svg.appendChild(p); return p; });
+  const inside = [['Inner core', 'solid iron and nickel', 0.1], ['Outer core', 'liquid iron and nickel', 0.37], ['Mantle', 'hot rock that flows slowly', 0.76], ['Crust', 'the thin skin we live on', 1.0]];
+  const mk = (t, sub, side) => { const d = document.createElement('div'); d.className = 'xj-l' + (side === 1 ? ' left' : side === 2 ? ' up' : side === 3 ? ' down' : ''); d.innerHTML = `<i></i><span>${t}${sub ? `<small>${sub}</small>` : ''}</span>`; layer.appendChild(d); return d; };
+  const names = XJ2_NAMES.map(n => ({ s: n[0], la: n[1] * Math.PI / 180, lo: n[2] * Math.PI / 180, el: mk(n[3], n[4], n[5]), on: false }));
+  const cores = inside.map((c, i) => ({ r: c[2], el: mk(c[0], c[1], [1, 2, 3, 0][i]), on: false }));
+  const canvas = $('#xj-gl', v), scrim = document.createElement('div'); scrim.className = 'xj-scrim'; canvas.after(scrim); scrim.after(svg); svg.after(layer); $('#xj', v).classList.add('xj2');
+  const hide = o => { if (o.on) { o.on = false; o.el.style.opacity = 0; } };
+  const put = (o, x, y, a) => { o.on = true; o.el.style.opacity = a.toFixed(2); o.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; };
+  return {
+    keys: XJ2_KEYS, frag: XJ2_FRAG, uniforms: ['uCloud', 'uNight', 'uCloudOn', 'uNightOn', 'uCloudAmt', 'uCyc', 'uNightAmt'],
+    map: small => 'media/atlas/' + (small ? 'earth2k.jpg' : 'earth4k.jpg'),
+    /* the clouds and the night lights, each on its own slot; until one arrives it counts for nothing */
+    textures(gl, U, small, kick) {
+      [['uCloud', 'uCloudOn', 'clouds2k.jpg', 1], ['uNight', 'uNightOn', 'night2k.jpg', 2]].forEach(([u, on, file, unit]) => {
+        const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.uniform1i(U[u], unit); gl.uniform1f(U[on], 0); gl.activeTexture(gl.TEXTURE0);
+        const im = new Image(); im.onload = () => { try { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.uniform1f(U[on], 1); } catch (e) { /* the picture stays out */ } gl.activeTexture(gl.TEXTURE0); kick(); };
+        im.src = ROOT + 'media/atlas/' + file;
+      });
+    },
+    before(gl, U, k) { gl.uniform1f(U.uCloudAmt, k[13]); gl.uniform1f(U.uCyc, k[14]); gl.uniform1f(U.uNightAmt, k[15]); },
+    /* after each picture: every name is put where its place now is on the screen */
+    after(c) {
+      const k = c.k, dist = k[0] * (c.tall ? 1.12 : 1), pt = k[2] * Math.PI / 180, cy = Math.cos(c.yaw), sy = Math.sin(c.yaw), cp = Math.cos(pt), sp = Math.sin(pt);
+      const ro = [dist * sy * cp, dist * sp, dist * cy * cp], f = [-ro[0] / dist, -ro[1] / dist, -ro[2] / dist];
+      let r = [-f[2], 0, f[0]]; const rl = Math.hypot(r[0], r[2]) || 1; r = [r[0] / rl, 0, r[2] / rl];
+      const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+      const sx = c.tall ? k[5] : k[3], sY = c.tall ? k[6] : k[4], m = Math.min(c.w, c.h) / 2, rot = c.yaw - c.lon, cr = Math.cos(rot), sr = Math.sin(rot);
+      const world = (la, lo) => { const x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo); return [x * cr + z * sr, y, z * cr - x * sr]; };
+      const screen = p => { const vx = p[0] - ro[0], vy = p[1] - ro[1], vz = p[2] - ro[2], z = vx * f[0] + vy * f[1] + vz * f[2]; return [c.w / 2 + ((vx * r[0] + vy * r[1] + vz * r[2]) / z * 2.4142 + sx) * m, c.h / 2 - ((vx * u[0] + vy * u[1] + vz * u[2]) / z * 2.4142 + sY) * m]; };
+      const facing = p => (p[0] * ro[0] + p[1] * ro[1] + p[2] * ro[2] - 1) / (dist - 1);          // 1 straight under the camera, 0 at the edge of the planet
+      const near = s => Math.max(0, Math.min(1, (0.5 - Math.abs(c.p - s)) / 0.26));
+      names.forEach(n => { const a = near(n.s); if (a <= 0.01) return hide(n); const p = world(n.la, n.lo), fc = facing(p); if (fc < 0.06) return hide(n); const q = screen(p); if (c.tall && q[1] > c.h * 0.5) return hide(n);   // on a phone the lower half belongs to the words
+        put(n, q[0], q[1], a * Math.min(1, (fc - 0.06) / 0.12)); });
+      const aR = near(5); if (aR > 0.01) { svg.style.opacity = aR.toFixed(2); XJ2_RIVERS.forEach((line, i) => { let d = '', pen = false; line.forEach(g => { const p = world(g[0] * Math.PI / 180, g[1] * Math.PI / 180); if (facing(p) < 0.03) { pen = false; return; } const q = screen(p); d += (pen ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); pen = true; }); paths[i].setAttribute('d', d); }); } else if (svg.style.opacity !== '0') svg.style.opacity = '0';
+      const aC = near(7) * Math.min(1, k[8] * 1.4); if (aC > 0.01) { const A = c.yaw + 0.42 + k[8] * 0.82, dx = Math.sin(A), dz = Math.cos(A); cores.forEach(o => { const q = screen([dx * o.r, 0, dz * o.r]); put(o, q[0], q[1], aC); }); } else cores.forEach(hide);
+    },
+    off() { layer.remove(); svg.remove(); scrim.remove(); },
+  };
 }
 
 /* ---------- log in, register, my account ---------- */
