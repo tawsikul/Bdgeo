@@ -1660,6 +1660,21 @@ const Lang = (() => {
     'Bogura': 'বগুড়া', 'Chapai Nawabganj': 'চাঁপাইনবাবগঞ্জ', 'Joypurhat': 'জয়পুরহাট', 'Naogaon': 'নওগাঁ', 'Natore': 'নাটোর', 'Pabna': 'পাবনা', 'Sirajganj': 'সিরাজগঞ্জ',
     'Dinajpur': 'দিনাজপুর', 'Gaibandha': 'গাইবান্ধা', 'Kurigram': 'কুড়িগ্রাম', 'Lalmonirhat': 'লালমনিরহাট', 'Nilphamari': 'নীলফামারী', 'Panchagarh': 'পঞ্চগড়', 'Thakurgaon': 'ঠাকুরগাঁও',
     'Habiganj': 'হবিগঞ্জ', 'Moulvibazar': 'মৌলভীবাজার', 'Sunamganj': 'সুনামগঞ্জ',
+    /* About Us: the committee's own Bangla text */
+    "The Bangladesh Geography Olympiad (BdGeO) is a premier nationwide academic competition dedicated to cultivating geographical literacy, spatial reasoning and environmental inquiry among students across Bangladesh. Open to students from Grades 6 to 12 across Junior, Secondary and Higher Secondary categories, BdGeO encourages young minds to move beyond rote memorisation and engage with the physical landscapes, human systems and environmental challenges shaping our world.": "বাংলাদেশ জিওগ্রাফি অলিম্পিয়াড (BdGeO) হলো বাংলাদেশের শিক্ষার্থীদের মধ্যে ভৌগোলিক জ্ঞান, স্থানিক বিশ্লেষণ ক্ষমতা এবং পরিবেশগত অনুসন্ধিৎসা বিকাশের লক্ষ্যে পরিচালিত একটি জাতীয় একাডেমিক প্রতিযোগিতা। ৬ষ্ঠ থেকে ১২শ শ্রেণির শিক্ষার্থীদের জন্য উন্মুক্ত এই অলিম্পিয়াড জুনিয়র, সেকেন্ডারি এবং হায়ার সেকেন্ডারি এই তিনটি বিভাগে অনুষ্ঠিত হয়। পাঠ্যবইয়ের তথ্য মুখস্থ করার পরিবর্তে আমাদের পৃথিবীর প্রাকৃতিক ভূ-প্রকৃতি, মানবীয় সমাজব্যবস্থা এবং পরিবেশগত চ্যালেঞ্জগুলো নিয়ে বিশ্লেষণধর্মী চিন্তা করতে তরুণ শিক্ষার্থীদের উদ্বুদ্ধ করাই BdGeO-এর মূল লক্ষ্য।",
+    "Situated within the world’s largest river delta, Bangladesh stands at the forefront of dynamic geographical phenomena from fluvial geomorphology and coastal adaptation to rapid urban transformation and climate resilience. BdGeO bridges classroom learning with real-world scientific investigation, empowering students from all educational mediums including Bangla Medium, English Version, English Medium and Madrasah to think analytically like geographers, urban planners and environmental scientists.": "বিশ্বের বৃহত্তম ব-দ্বীপে অবস্থিত বাংলাদেশ প্রাকৃতিক ও মানবীয় ভূগোলের এক অনন্য ক্ষেত্র নদীমাতৃক ভূ-রূপতত্ত্ব ও উপকূলীয় অভিযোজন থেকে শুরু করে দ্রুত নগরায়ণ ও জলবায়ু সহনশীলতার মতো বহুমাত্রিক বিষয় এখানে বিদ্যমান। BdGeO শ্রেণিকক্ষের পাঠ্যজ্ঞানের সাথে বাস্তবভিত্তিক বৈজ্ঞানিক অনুসন্ধানের সেতুবন্ধন তৈরি করে এবং দেশের সকল শিক্ষাব্যবস্থার শিক্ষার্থীদের ভবিষ্যতের ভূগোলবিদ, নগর পরিকল্পনাবিদ ও পরিবেশ বিজ্ঞানী হিসেবে গড়ে উঠতে অনুপ্রাণিত করে।",
+    "How BdGeO Works": "BdGeO-এর প্রতিযোগিতার ধাপসমূহ",
+    "Designed around rigorous, applied assessment standards, BdGeO evaluates analytical thinking, map interpretation and spatial problem-solving across progressive stages:": "বাস্তবভিত্তিক ও বিশ্লেষণধর্মী মূল্যায়ন পদ্ধতির ওপর ভিত্তি করে BdGeO শিক্ষার্থীদের মানচিত্র পাঠ, উপাত্ত বিশ্লেষণ এবং স্থানিক সমস্যা সমাধানের দক্ষতা যাচাই করে:",
+    "Regional & e-Regional Rounds": "আঞ্চলিক ও ই-আঞ্চলিক পর্ব",
+    "Accessible offline (Dhaka) and online (nationwide) qualifying rounds featuring real-world case studies, data interpretation and satellite-imagery challenges.": "ঢাকার শিক্ষার্থীদের জন্য সরাসরি এবং সারাদেশের শিক্ষার্থীদের জন্য অনলাইন বাছাইপর্ব, যেখানে বাস্তবভিত্তিক ঘটনা বিশ্লেষণ, মানচিত্র ও উপাত্ত পর্যালোচনা এবং কৃত্রিম উপগ্রহের চিত্রভিত্তিক সমস্যার সমাধান করতে হয়।",
+    "National Round": "জাতীয় পর্ব",
+    "A centralized championship bringing together top qualifiers from across the country for in-depth written, analytical and multimedia evaluations.": "দেশব্যাপী আঞ্চলিক পর্বের সেরা শিক্ষার্থীদের নিয়ে আয়োজিত কেন্দ্রীয় প্রতিযোগিতা, যেখানে লিখিত, বিশ্লেষণধর্মী পরীক্ষার মাধ্যমে মেধা যাচাই করা হয়।",
+    "Advanced Training & Fieldwork Camp": "উচ্চতর প্রশিক্ষণ ও মাঠপর্যায়ের গবেষণা শিবির",
+    "Intensive mentorship led by experienced geography educators and university faculty, introducing shortlisted finalists to hands-on geographical fieldwork, surveying techniques and applied research aligned with international Olympiad standards.": "অভিজ্ঞ ভূগোল শিক্ষক ও বিশ্ববিদ্যালয়ের অধ্যাপকদের নিবিড় তত্ত্বাবধানে পরিচালিত প্রশিক্ষণ শিবির, যেখানে বাছাইকৃত শিক্ষার্থীদের আন্তর্জাতিক অলিম্পিয়াড মানদণ্ডের আলোকে হাতে-কলমে মাঠপর্যায়ের গবেষণা ও জরিপ কৌশলের সাথে পরিচিত করা হয়।",
+    "About the Organizing Committee & Academic Leadership": "আয়োজক কমিটি ও একাডেমিক নেতৃত্ব",
+    "BdGeO is governed and administered by the Mathematics and Science Organization of Netrokona (MASON), a non-profit, volunteer-driven academic organization established in 2016. Over the past decade, MASON has played an active role in expanding grassroots science and analytical competitions across Bangladesh, organizing regional and divisional rounds of national Olympiads including the Bangladesh Junior Science Olympiad (BdJSO) and mentoring national finalists across mathematics, physics, biology, earth science and robotics.": "BdGeO পরিচালনা ও প্রশাসনের দায়িত্বে রয়েছে ম্যাথমেটিক্স অ্যান্ড সায়েন্স অর্গানাইজেশন অব নেত্রকোনা (MASON) যা ২০১৬ সালে প্রতিষ্ঠিত একটি অলাভজনক ও স্বেচ্ছাসেবী একাডেমিক সংগঠন। গত এক দশক ধরে MASON তৃণমূল পর্যায়ে বিজ্ঞান ও বিশ্লেষণধর্মী প্রতিযোগিতা প্রসারে গুরুত্বপূর্ণ ভূমিকা রেখে আসছে। সংস্থাটি বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াড (BdJSO)-সহ বিভিন্ন জাতীয় অলিম্পিয়াডের আঞ্চলিক ও বিভাগীয় পর্ব আয়োজন এবং গণিত, পদার্থবিজ্ঞান, জীববিজ্ঞান ও রোবোটিক্স বিষয়ে জাতীয় পর্যায়ের শিক্ষার্থীদের প্রশিক্ষণ প্রদানে সক্রিয়ভাবে কাজ করছে।",
+    "To ensure every stage of BdGeO meets rigorous scholarly standards, the Organizing Committee works closely with faculty members and researchers from the Department of Geography and Environment and the Department of Geology at the University of Dhaka. Together with a nationwide network of university volunteers, former Olympiad medalists and regional coordinators, the committee oversees curriculum design, question moderation, fieldwork supervision and student outreach across Bangladesh.": "BdGeO-এর প্রতিটি ধাপ যেন উচ্চতর একাডেমিক মানদণ্ড বজায় রাখে, সে লক্ষ্যে আয়োজক কমিটি ঢাকা বিশ্ববিদ্যালয়ের ভূগোল ও পরিবেশ বিভাগ এবং ভূতত্ত্ব বিভাগের সম্মানিত শিক্ষকমণ্ডলী ও গবেষকদের সাথে নিবিড়ভাবে কাজ করছে। দেশের বিভিন্ন বিশ্ববিদ্যালয়ের স্বেচ্ছাসেবক, সাবেক অলিম্পিয়াড পদকজয়ী এবং আঞ্চলিক সমন্বয়কদের সক্রিয় অংশগ্রহণে এই কমিটি পাঠ্যসূচি প্রণয়ন, প্রশ্নপত্রের মান নিয়ন্ত্রণ, মাঠপর্যায়ের গবেষণা পরিচালনা এবং সারাদেশের শিক্ষার্থীদের মাঝে ভৌগোলিক চর্চা বিস্তারে কাজ করে যাচ্ছে।",
+    "Step by step": "ধাপে ধাপে",
   };
   /* wordings with a changing part */
   const RULES = [
@@ -4528,7 +4543,12 @@ const TOPICS_HTML = () => `<div style="margin-top:6px">
 PAGES.about = () => ({
   html: `<div class="wrap">
   ${pageHead('About the olympiad', 'BGeO is a yearly contest for students who are curious about geography, geology and the other Earth sciences.')}
-  <section class="sheet"><h2>How it works</h2>
+  <section class="sheet prose"><h2>About Us</h2><p>The Bangladesh Geography Olympiad (BdGeO) is a premier nationwide academic competition dedicated to cultivating geographical literacy, spatial reasoning and environmental inquiry among students across Bangladesh. Open to students from Grades 6 to 12 across Junior, Secondary and Higher Secondary categories, BdGeO encourages young minds to move beyond rote memorisation and engage with the physical landscapes, human systems and environmental challenges shaping our world.</p><p>Situated within the world’s largest river delta, Bangladesh stands at the forefront of dynamic geographical phenomena from fluvial geomorphology and coastal adaptation to rapid urban transformation and climate resilience. BdGeO bridges classroom learning with real-world scientific investigation, empowering students from all educational mediums including Bangla Medium, English Version, English Medium and Madrasah to think analytically like geographers, urban planners and environmental scientists.</p></section>
+  <section class="sheet"><h2>How BdGeO Works</h2><p class="muted" style="margin-top:6px">Designed around rigorous, applied assessment standards, BdGeO evaluates analytical thinking, map interpretation and spatial problem-solving across progressive stages:</p>
+    <ol class="dates" style="margin-top:10px"><li><span class="rank">1</span><div><h3>Regional &amp; e-Regional Rounds</h3><p class="muted">Accessible offline (Dhaka) and online (nationwide) qualifying rounds featuring real-world case studies, data interpretation and satellite-imagery challenges.</p></div></li><li><span class="rank">2</span><div><h3>National Round</h3><p class="muted">A centralized championship bringing together top qualifiers from across the country for in-depth written, analytical and multimedia evaluations.</p></div></li><li><span class="rank">3</span><div><h3>Advanced Training &amp; Fieldwork Camp</h3><p class="muted">Intensive mentorship led by experienced geography educators and university faculty, introducing shortlisted finalists to hands-on geographical fieldwork, surveying techniques and applied research aligned with international Olympiad standards.</p></div></li></ol>
+  </section>
+  <section class="sheet prose"><h2>About the Organizing Committee &amp; Academic Leadership</h2><p>BdGeO is governed and administered by the Mathematics and Science Organization of Netrokona (MASON), a non-profit, volunteer-driven academic organization established in 2016. Over the past decade, MASON has played an active role in expanding grassroots science and analytical competitions across Bangladesh, organizing regional and divisional rounds of national Olympiads including the Bangladesh Junior Science Olympiad (BdJSO) and mentoring national finalists across mathematics, physics, biology, earth science and robotics.</p><p>To ensure every stage of BdGeO meets rigorous scholarly standards, the Organizing Committee works closely with faculty members and researchers from the Department of Geography and Environment and the Department of Geology at the University of Dhaka. Together with a nationwide network of university volunteers, former Olympiad medalists and regional coordinators, the committee oversees curriculum design, question moderation, fieldwork supervision and student outreach across Bangladesh.</p></section>
+  <section class="sheet"><h2>Step by step</h2>
     <ol class="dates" style="margin-top:8px">${STEPS.map((s, i) => `<li><span class="rank">${i + 1}</span><div><h3>${s[0]}</h3><p class="muted">${s[1]}</p></div></li>`).join('')}</ol>
   </section>
   <section class="sheet"><h2>What the questions cover</h2>
@@ -4746,17 +4766,7 @@ PAGES.syllabus = () => ({ html: `<div class="wrap">${pageHead('Syllabus and topi
 const smallPrint = (title, lead, parts) => ({ html: `<div class="wrap">${pageHead(title, lead)}
   <section class="sheet prose">${parts.map(([h, ps]) => `<h2>${h}</h2>${ps.map(x => `<p>${x}</p>`).join('')}`).join('')}
     <p class="muted">Last updated 28 November 2026. Questions: <a href="mailto:${ORG.email}">${ORG.email}</a></p></section></div>` });
-PAGES.privacy = () => smallPrint('Privacy Policy', 'What this website keeps about you, and why.', [
-  ['What we keep', ['When you register: your full name, date of birth, school or college, class, version (Bangla or English), your email, your division and district, and, if you give it, your contact number. Your password is kept in a scrambled form that nobody, including the organisers, can read.', 'When you sit the E-Regional exam: your answers, your score and the time you took.', 'When you write to the organisers through this website: your message.']],
-  ['Why we keep it', ['To run the olympiad: your registration card and admit card, the online exam, attendance on exam day, results, and emails about notices and selection.']],
-  ['Who can see it', ['The organisers of the Bangladesh Geography Olympiad, through their admin accounts.', 'Result lists published on this website show the details the organisers choose to publish, such as a name and school.']],
-  ['Where it is kept', ['In an online database run for us by Supabase. Emails are sent through Brevo.']],
-  ['Cookies', ['When you first open this website it asks whether you accept cookies. "Decline all" keeps just what the site needs to work: staying logged in, and remembering choices such as your language. "Accept all" also starts the statistics and marketing cookies described below, and "Show cookies" lets you switch each of the two on or off. Your answer is remembered on your device, and "Cookie settings" at the bottom of every page lets you change it.']],
-  ['Statistics and marketing cookies', ['Only if you have allowed statistics cookies, this website loads Google Tag Manager and Google Analytics, tools from Google that the organisers use to count visits and see which pages are opened. Google may set cookies in your browser and receives technical details such as your browser, your device and the pages you open.', 'Only if you have allowed marketing cookies, it loads the Meta Pixel, a tool from Meta (the company behind Facebook and Instagram) that the organisers use to see how many visits come from their Facebook and Instagram pages. Meta may set cookies in your browser and receives the same kind of technical details.', 'This website does not send your registration details to Google or to Meta. This website shows no adverts.']],
-  ['The real Earth view', ['When you open the real Earth from the globe on the home page, your browser fetches satellite pictures from EOX and place names from OpenFreeMap. As with any website, those services see your internet address while they send the pictures.']],
-  ['The guide tiger', ['What you type in the tiger\'s question box is matched against his list of guides inside your browser. It is not saved and not sent anywhere.', 'His words are typed out with a small sound made inside your browser. If you turn his voice on with the speaker button on his speech box, short recorded sound files are loaded from this site; the voice was made with elevenlabs.io. He does not use your device\'s reading voice or your microphone, and he is silent while the sound button at the top of the site is off.']],
-  ['Your choices', [`To see, correct or delete your details, write to <a href="mailto:${ORG.email}">${ORG.email}</a> from the email you registered with.`, 'If you are under 18, ask a parent or guardian before you register.']],
-]);
+PAGES.privacy = () => privacyPage();   // the committee's own policy, set out in 05l-privacy.js
 PAGES.terms = () => smallPrint('Terms of Use', 'The rules for using this website.', [
   ['Your account', ['Register with your own true details. One account for each student.', 'Keep your password to yourself. Tell the organisers if someone else has used your account.']],
   ['The exam', ['Sit the E-Regional exam yourself, without help from other people. The rules shown before the exam starts apply.']],
@@ -5991,6 +6001,142 @@ function xj3(pin, layer, cls) {
     off() { dead = true; if (stage) stage.dispose(); host.remove(); },
   };
   return api;
+}
+
+/* ---------- the Privacy Policy ----------
+   The committee's own text ("BdGeO Privacy Policy 2026-27"), set out as they wrote it. Four things in it were changed so that the
+   page says what this website really does today; each is marked "site:" below:
+   - the dates and the support email stood as blanks to fill in: the day it was published and the site's support address are used;
+   - the hosting company: this website is served by GitHub Pages, not Squarespace;
+   - cookies: the text said the site has no Google Analytics or Meta Pixel. It has both, switched on only after a visitor allows
+     them in the cookie banner, so section 8 says that;
+   - 5.5 is added: the few other services a page of this website fetches things from. */
+function privacyPage() {
+  const site = '<a href="https://geographyolympiad.org/">geographyolympiad.org</a>', mail = `<a href="mailto:${ORG.email}">${ORG.email}</a>`;
+  const ul = items => `<ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>`, ol = items => `<ol>${items.map(x => `<li>${x}</li>`).join('')}</ol>`;
+  const uses = [
+    ['Account &amp; Admit Card Generation', 'Full name, Participant ID, competition category, institution, district/division, and exam mode or center assignment.'],
+    ['Category &amp; Statutory Age Verification', 'Date of birth, current grade/class, and (at the TST stage) Birth Registration details to verify category eligibility and iGeo age limits.'],
+    ['Payment &amp; Refund Verification', 'Transaction reference ID, payment channel (bKash/EPS), amount paid, timestamp, and payment status to verify registration or process eligible refund claims.'],
+    ['Exam Administration &amp; Integrity', 'Exam responses, submission timestamps, scores, and browser tab-switch warning counts during the online e-Regional Round.'],
+    ['Official Communications', 'Email address and mobile phone number to deliver registration confirmations, Admit Card alerts, exam schedules, and result notifications.'],
+    ['National Round Logistics', 'T-shirt size and institution details to organize event kits, seating plans, and printed certificates.'],
+    ['International Delegation Registration', 'Verified identity and academic records of the four (4) selected national delegates to register Bangladesh’s official team with the iGeo Steering Committee.'],
+  ];
+  return { html: `<div class="wrap">${pageHead('Privacy Policy', 'Bangladesh Geography Olympiad (BdGeO)')}
+  <section class="sheet prose policy" data-asis>
+    <p><b>Official Portal:</b> ${site}<br><b>Administered By:</b> Mathematics and Science Organization of Netrokona (MASON)<br><b>Effective Date:</b> 10 December 2026<br><b>Last Updated:</b> 10 December 2026</p>
+
+    <h2>1. Introduction &amp; Scope</h2>
+    <p>Welcome to the official portal of the Bangladesh Geography Olympiad (BdGeO) (${site}). BdGeO is organized and administered by the Mathematics and Science Organization of Netrokona (MASON) in academic collaboration with faculty members from the Department of Geography and Environment and the Department of Geology at the University of Dhaka.</p>
+    <p>We are committed to safeguarding the personal privacy of every student, parent, legal guardian, educator, and visitor who accesses our website or participates in any stage of the Olympiad. This Privacy Policy outlines what personal data we collect, the legal and operational basis for processing it, our technical infrastructure and retention schedule, and the rights available to you under applicable laws, including Bangladesh’s Personal Data Protection Act, 2026.</p>
+    <p>By creating an account, registering for BdGeO, or accessing geographyolympiad.org, you acknowledge that you have read, understood, and agreed to the practices described in this Privacy Policy.</p>
+
+    <h2>2. Information We Collect</h2>
+    <p>BdGeO adheres strictly to the principles of data minimization and purpose limitation. We collect only the information necessary to administer the competition, verify statutory eligibility, and deliver official communications.</p>
+    <h3>2.1 Account Authentication &amp; Student Registration Data</h3>
+    <p>Account creation on geographyolympiad.org is conducted strictly via email address and password (third-party social logins such as Google Sign-In are not enabled). During registration, we collect:</p>
+    ${ul(['<b>Identity &amp; Contact Details:</b> Full name, date of birth, gender, email address, and mobile phone number.',
+      '<b>Academic Profile:</b> Current grade/class (Grades 6–12 or equivalent), educational board or medium (Bangla Medium, English Version, English Medium, or Madrasah), educational institution name, and district/division (used to assign candidates to either the in-person Dhaka Regional Round or the nationwide online e-Regional Round).',
+      '<b>Event Logistics:</b> T-shirt size (collected exclusively to prepare official apparel and event kits for qualified National Round finalists).'])}
+    <h3>2.2 Zero Registration Photo Policy &amp; Statutory Age Verification (TST Only)</h3>
+    ${ul(['<b>No Registration Photographs:</b> BdGeO does not collect, request, or store participant photographs on our portal during registration or on Admit Cards.',
+      '<b>Statutory Age Verification for TST:</b> Under the Statutes of the International Geography Olympiad (iGeo), national delegates must be between 16 and 19 years of age as of August 1 of the Olympiad year. Accordingly, for shortlisted finalists advancing to the Team Selection Test (TST), we may collect your Birth Registration Certificate number or temporarily inspect an official age-verification document solely to confirm statutory age compliance.'])}
+    <h3>2.3 Payment, Refund &amp; Financial Transaction Records</h3>
+    ${ul(['<b>Authorized Payment Channels:</b> Registration fees are processed exclusively through bKash and Easy Payment System (EPS).',
+      '<b>Non-Sensitive Metadata Only:</b> We store only non-sensitive transaction metadata—specifically payment status, payment channel (bKash or EPS), amount paid, timestamp, and transaction reference ID.',
+      '<b>Zero Financial Credential Storage:</b> BdGeO never collects, accesses, views, or stores your bKash PIN, One-Time Passwords (OTPs), bank account details, or payment card numbers. All financial authentication occurs directly within the encrypted payment environments of bKash or EPS.'])}
+    <h3>2.4 Online Examination &amp; Tab-Switch Integrity Logs</h3>
+    <p>When you participate in the online e-Regional Round on geographyolympiad.org, we collect:</p>
+    ${ul(['<b>Assessment Records:</b> Selected responses, submission timestamps, calculated scores, and qualification status.',
+      '<b>Browser Tab-Switch Event Logs:</b> To uphold examination fairness without intrusive surveillance, our examination interface detects and logs browser tab-switch or window-exit events during an active test session. We do not use webcam monitoring, microphone recording, screen recording, or background device tracking.'])}
+    <h3>2.5 Essential Technical &amp; Session Data</h3>
+    <p>Our platform automatically logs minimal technical metadata strictly required for authentication, diagnostics, and cybersecurity, including IP address, browser type, device category, login timestamps, and essential session tokens.</p>
+
+    <h2>3. How We Use Your Information</h2>
+    <p>We process personal data strictly for educational, administrative, and competition integrity purposes:</p>
+    <div class="tablewrap"><table style="min-width:0"><thead><tr><th>Purpose</th><th>Categories of Data Processed</th></tr></thead><tbody>${uses.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>
+    <p><b>No Commercial Exploitation:</b> BdGeO never sells, rents, leases, licenses, or trades participant data to any third party or commercial entity.</p>
+
+    <h2>4. Automated Exam Monitoring &amp; Right to Appeal (Online e-Regional)</h2>
+    <p>In accordance with transparency standards governing automated decision-making, tab-switch monitoring during the online e-Regional Round operates under the following rules:</p>
+    ${ol(['<b>Automated 3-Warning Threshold:</b> Switching browser tabs, minimizing the browser, or navigating away from the active examination window triggers an automated warning counter. Upon accumulating three (3) warnings, the system automatically flags and disqualifies the active exam session to deter unauthorized external assistance.',
+      '<b>Right to Human Review &amp; Appeal:</b> Any participant disqualified by the automated 3-warning mechanism has the right to request a manual review by the BdGeO Organizing Committee. If the participant submits verifiable evidence demonstrating that the warnings were triggered by an involuntary technical fault, device malfunction, or connectivity interruption rather than academic misconduct, the Committee will review the appeal and may reinstate or reconsider the participant’s examination record.'])}
+
+    <h2>5. Technical Infrastructure, Third-Party Links &amp; Strict Non-Sharing Policy</h2>
+    <h3>5.1 Zero External Organizational Sharing</h3>
+    <p>Participant personal data is never shared with external organizations, commercial sponsors, marketing agencies, or third-party clubs. Sponsors and institutional partners receive zero access to participant databases, contact lists, or registration records.</p>
+    <h3>5.2 Essential Service Providers &amp; Academic Oversight</h3>
+    <p>Data is processed exclusively through vetted technical infrastructure providers and designated academic governance bodies:</p>
+    ${ol(['<b>Website Hosting &amp; Frontend — GitHub Pages:</b> Hosts geographyolympiad.org and delivers web content over encrypted HTTPS connections.',   /* site: the text named Squarespace */
+      '<b>Database &amp; Authentication Storage — Supabase:</b> Stores participant profiles, email/password authentication credentials (cryptographically hashed), registration records, exam responses, tab-switch logs, and results in a role-restricted cloud database protected by Row-Level Security (RLS) policies and encryption both at rest and in transit.',
+      '<b>Transactional Email Delivery — Brevo:</b> Dispatches official transactional communications (registration confirmations, Admit Card notices, password resets, and result alerts) using only your name, email address, and notification metadata.',
+      '<b>Payment Gateways — bKash &amp; Easy Payment System (EPS):</b> Processes registration fee payments and returns transaction verification statuses.',
+      '<b>Academic &amp; International Oversight Bodies:</b>' + ul(['<b>University of Dhaka (Department of Geography and Environment &amp; Department of Geology):</b> Authorized faculty advisors access exam scripts and fieldwork assessments—indexed by Participant ID—solely for academic moderation and grading.',
+        '<b>International Geography Olympiad (iGeo) Steering Committee:</b> Receives official delegation registration records strictly for the four (4) finalists selected to represent Bangladesh internationally.'])])}
+    <h3>5.3 Cross-Border Data Transfers</h3>
+    <p>Because our cloud infrastructure providers (GitHub, Supabase, and Brevo) and the iGeo Steering Committee maintain servers or administrative offices outside Bangladesh, registering on geographyolympiad.org constitutes explicit consent to the secure cross-border transmission and storage of necessary operational data strictly for the purposes outlined in this Policy.</p>
+    <h3>5.4 Third-Party Websites &amp; External Links</h3>
+    <p>geographyolympiad.org may contain links to external websites—including the official International Geography Olympiad (iGeo) portal, University of Dhaka departmental pages, social media platforms, and third-party payment gateway interfaces (bKash and EPS). Once you leave geographyolympiad.org or interact with an external service, your activity is governed by that third party’s respective privacy policy and terms of service. BdGeO is not responsible for the privacy practices or content of external websites.</p>
+    <h3>5.5 Other Services This Website Loads</h3>
+    <p>To show its pages, this website fetches a few things from other services. As with any website, a service sees your internet address while it sends them. None of them receives your registration details.</p>
+    ${ul(['<b>Fonts:</b> the lettering is loaded from Google Fonts.',
+      '<b>The real Earth view:</b> when you open the real Earth from the globe on the home page, your browser fetches satellite pictures from EOX and place names from OpenFreeMap.',
+      '<b>Checking an email address:</b> when you type your email on the registration form, the part after the @ is looked up through Google Public DNS to check that it can receive mail.'])}
+
+    <h2>6. Minors &amp; Parental or Legal Guardian Consent</h2>
+    <p>Because BdGeO is open to students enrolled in Grades 6 through 12, the majority of participants are under 18 years of age.</p>
+    ${ul(['<b>Mandatory Consent Declaration:</b> Every applicant must check a mandatory declaration box on the registration form confirming that they have obtained explicit permission from a parent, legal guardian, or authorized school/college authority prior to submitting personal data or completing a registration payment.',
+      '<b>Parental &amp; Guardian Oversight:</b> Parents and legal guardians may contact the BdGeO Organizing Committee at any time to inspect, rectify, or request the deletion of their child’s personal records in accordance with Section 10.'])}
+
+    <h2>7. Public Disclosures &amp; Event Photography Policy</h2>
+    <h3>7.1 Public Merit Lists &amp; Results</h3>
+    <p>To uphold competition transparency and recognize student achievement, BdGeO publishes official qualification lists and results on geographyolympiad.org and official BdGeO social media channels. Publicly disclosed records are strictly limited to:</p>
+    ${ul(['Participant Full Name', 'Participant ID', 'Competition Category (Junior, Secondary, or Higher Secondary)', 'Educational Institution Name', 'Stage Reached / Merit Rank'])}
+    <p>Mobile phone numbers, email addresses, dates of birth, Birth Registration numbers, and payment transaction IDs are never published.</p>
+    <h3>7.2 Event Photography &amp; Media Release (In-Person Rounds)</h3>
+    ${ul(['While photographs are not collected during online registration, official photographers and media personnel authorized by BdGeO may capture photographs and video footage during in-person events—including the Dhaka Regional Round, National Round, Pre-TST/TST Fieldwork Sessions, and Award Ceremonies.',
+      'By attending an in-person BdGeO event, participants and their parents or legal guardians consent to the non-commercial publication of event photographs and videos on geographyolympiad.org, official BdGeO social media platforms, press releases, annual reports, and official dossiers submitted to academic partners or the iGeo Steering Committee.',
+      'If a participant, parent, or legal guardian has a valid privacy objection regarding a specific published event photograph, they may contact us to request its prompt removal.'])}
+
+    <h2>8. Cookies &amp; Local Browser Storage</h2>
+    <p>By default geographyolympiad.org uses strictly essential cookies and browser storage tokens only. Statistics and marketing cookies are optional, and start only if you allow them.</p>
+    ${ul(['<b>Purpose:</b> Essential cookies are used solely to maintain authenticated login sessions, enforce session security, protect forms against Cross-Site Request Forgery (CSRF), and preserve state integrity during online examinations. Disabling essential cookies in your browser settings may prevent you from signing into your candidate dashboard or completing the online e-Regional Round.',
+      '<b>Your choice:</b> When you first open this website it asks whether you accept cookies. “Decline all” keeps only the essential ones. “Accept all” also starts the two kinds below, and “Show cookies” lets you switch each on or off. “Cookie settings” at the bottom of every page lets you change your answer at any time.',
+      '<b>Statistics (only with your consent):</b> Google Tag Manager and Google Analytics, tools from Google that the organizers use to count visits and see which pages are opened. Google may set cookies in your browser and receives technical details such as your browser, your device and the pages you open.',
+      '<b>Marketing (only with your consent):</b> the Meta Pixel, a tool from Meta (the company behind Facebook and Instagram) that the organizers use to see how many visits come from their Facebook and Instagram pages. Meta may set cookies in your browser and receives the same kind of technical details.',
+      '<b>No adverts, no registration data:</b> This website shows no adverts and does not send your registration details to Google or to Meta.'])}
+
+    <h2>9. Data Security, Incident Response &amp; Retention Schedule</h2>
+    <h3>9.1 Security Safeguards &amp; Breach Notification</h3>
+    <p>We protect participant data through layered administrative and technical security controls:</p>
+    ${ul(['<b>Transport &amp; Storage Encryption:</b> All data transmitted between your device, geographyolympiad.org, Supabase, Brevo, and authorized payment gateways is encrypted using SSL/TLS (HTTPS), alongside encryption at rest and cryptographic password hashing within our database infrastructure.',
+      '<b>Strict Access Controls:</b> Access to the Supabase production database is restricted exclusively to core authorized technical administrators of the BdGeO Organizing Committee, enforced through role-based access controls (RBAC) and multi-factor authentication (MFA).',
+      '<b>Security Incident &amp; Breach Protocol:</b> In the unlikely event of a security breach that compromises personal participant data, the BdGeO Organizing Committee will promptly investigate, contain the vulnerability, and notify affected participants (and their parents or legal guardians) as well as relevant regulatory authorities in accordance with applicable Bangladeshi data protection laws.'])}
+    <h3>9.2 Strict 90-Day Purge, Financial Audit Exception &amp; Minimal Academic Archive</h3>
+    <p>We retain personal contact and verification records only for the duration necessary to administer the annual Olympiad cycle and satisfy statutory financial obligations:</p>
+    ${ol(['<b>Permanent Purge Within 90 Days:</b> Within ninety (90) days following the conclusion of the annual Olympiad cycle and finalization of Bangladesh’s iGeo delegation, all sensitive and personally identifiable operational records are permanently and irreversibly deleted from our systems. This purge covers Birth Registration numbers, mobile phone numbers, email addresses, dates of birth, T-shirt sizes, IP logs, and tab-switch logs.',
+      '<b>Refund &amp; Financial Audit Record Retention:</b> Non-sensitive payment transaction metadata (transaction reference ID, payment channel, amount paid, timestamp, and payment/refund status) may be retained separately in restricted accounting records solely as required to resolve pending refund claims, reconcile payment gateway settlements with bKash or EPS, and comply with statutory financial auditing obligations of the Mathematics and Science Organization of Netrokona (MASON). Once the statutory audit and refund resolution period expires, these financial logs are permanently deleted.',
+      '<b>Permanent Academic Archive (Minimal Non-Sensitive Record Only):</b> To preserve the historical integrity of the Olympiad and enable lifelong verification of certificates and awards for university admissions and scholarships, BdGeO permanently retains only a minimal academic archive consisting of:' + ul(['Full Name', 'Participant ID', 'Competition Year &amp; Category', 'Educational Institution Name', 'Highest Stage Reached &amp; Final Result/Award'])])}
+
+    <h2>10. Your Privacy Rights</h2>
+    <p>Participants, as well as their parents or legal guardians, hold the following rights regarding personal data processed by BdGeO:</p>
+    ${ul(['<b>Right to Access:</b> Request confirmation of the personal data held in your candidate profile and obtain a copy of your registration record.',
+      '<b>Right to Rectification:</b> Request prompt correction of inaccurate or misspelled profile details (such as your full name, institution name, or category) prior to Admit Card or certificate issuance.',
+      '<b>Right to Erasure (Deletion):</b> Request early deletion of your account and personal contact details at any time. (Note: Requesting account deletion during an active competition cycle will withdraw your ongoing participation, and non-sensitive transaction metadata linked to completed payments or refund requests may still be retained strictly as outlined in Section 9.2.)',
+      '<b>Right to Human Review &amp; Withdrawal of Consent:</b> Request a manual review of an automated online exam disqualification (see Section 4) or withdraw consent for the continued publication of specific in-person event media (see Section 7.2).'])}
+
+    <h2>11. Governing Law &amp; Jurisdiction</h2>
+    <p>This Privacy Policy and any disputes or claims arising out of or in connection with data processing on geographyolympiad.org shall be governed by and construed in accordance with the laws of the People’s Republic of Bangladesh, including the Personal Data Protection Act, 2026, and shall be subject to the jurisdiction of the competent courts of Bangladesh.</p>
+
+    <h2>12. Amendments to This Privacy Policy</h2>
+    <p>We may update this Privacy Policy periodically to reflect technical upgrades to geographyolympiad.org, operational improvements, or amendments to applicable data protection legislation in Bangladesh. Any revisions will be published on this page with a revised “Last Updated” date.</p>
+
+    <h2>13. Privacy Governance &amp; 24/7 Contact Support</h2>
+    <p>Privacy compliance, data protection oversight, and participant support are managed continuously (24/7) through the official channels of the BdGeO Organizing Committee (administered by the Mathematics and Science Organization of Netrokona — MASON):</p>
+    ${ul([`<b>Official Support &amp; Privacy Email:</b> ${mail}`, `<b>Official Portal &amp; Support Page:</b> ${site}`, '<b>Administering Body:</b> Bangladesh Geography Olympiad (BdGeO) — Mathematics and Science Organization of Netrokona (MASON)'])}
+    <p class="note"><b>Verification Note:</b> Please include your Full Name and Participant/Registration ID in all correspondence so our organizing team can verify your identity and respond promptly.</p>
+  </section></div>` };
 }
 
 /* ---------- log in, register, my account ---------- */
