@@ -3102,10 +3102,10 @@ function siteIntro() {
      mountains, plains and a beach, then rises into cloud (media/enter2-wide.mp4, media/enter2-tall.mp4). Only an address
      ending in ?film=2 plays it. */
   const FILM2 = /[?&]film=2(&|$)/.test(BOOT_SEARCH);
-  const FILM = FILM2, AGAIN = FILM2 || /[?&]film=1(&|$)/.test(location.search);   // no film on the site any more: only the lab's address plays one
-  /* the flight in 3D, for everyone. (It was first kept from phones that report little memory and from visitors saving data,
-     and those are most phones here: they were shown the flat flight and never saw this one.) */
-  const FLY3D = !FILM2 && !window.__BGEO_NO3D;
+  const FILM = FILM2, AGAIN = FILM2 || /[?&]film=[13](&|$)/.test(BOOT_SEARCH);   // no film on the site any more: only the lab's address plays one
+  /* the opening is the drawn flight again, for everyone (asked for on 11 December 2026). The flight in 3D is kept, unseen:
+     only an address ending in ?film=3 plays it. */
+  const FLY3D = !FILM2 && !window.__BGEO_NO3D && /[?&]film=3(&|$)/.test(BOOT_SEARCH);
   /* a preview of the redrawn title screen: an address ending in ?gate=2 shows it, every time. Nobody else sees it yet. */
   const GATE2 = /[?&]gate=2(&|$)/.test(BOOT_SEARCH);
   if (reducedMotion() || (seenOnce('bgeo-intro') && !AGAIN && !GATE2) || routeName() !== 'home' || window.__BGEO_NOINTRO) return null;
@@ -3487,7 +3487,7 @@ function siteIntro() {
     const o = { t: 0, last: 0, got: 0, on: false, ok: false, error: null, ended: false, f: null, getAttribute: () => (o.ok ? '3d' : ''), play() { o.on = true; return Promise.resolve(); }, pause() { o.on = false; },
       get currentTime() { return typeof window.__flyT === 'number' ? window.__flyT : o.t; }, set currentTime(v) { o.t = v; },
       step() { if (!(o.on && o.f && o.ok)) return; const n = performance.now(), d = o.last ? Math.min(0.3, (n - o.last) / 1000) : 0; o.last = n; o.t = Math.min(8.6, o.t + d); o.f.draw(o.currentTime); } /* by the real clock: a slow device shows fewer pictures, it does not take longer */, off() { if (o.f) o.f.dispose(); o.f = null; } };
-    try { import(new URL(ROOT + 'vendor/stage3d.js?v=3', document.baseURI).href).then(mod => { if (finished) return; o.got = 0.25;
+    try { import(new URL(ROOT + 'vendor/stage3d.js?v=4', document.baseURI).href).then(mod => { if (finished) return; o.got = 0.25;
       o.f = mod.createFlight(el, { url: ROOT + 'media/world/flight.glb?v=3', onProgress: f => { o.got = 0.25 + 0.75 * Math.max(0, Math.min(1, f)); }, className: 'intro-film', small: window.matchMedia('(pointer:coarse)').matches || window.innerWidth < 760, onReady: () => { o.ok = true; el.dataset.fly = '1'; }, onFail: () => { o.error = true; } }); }).catch(() => { o.error = true; }); } catch (e) { o.error = true; }
     return o; })() : null;
   /* While the 3D flight is still arriving the title screen says so. A tap in that time is kept, and the flight starts the moment
@@ -5954,25 +5954,25 @@ function xpGo(el) { if (xpLenis) xpLenis.scrollTo(el, { duration: 1.4, easing: t
 /* each model: file, how the camera looks at it (turn, tilt, distance, height looked at, half its width), extras, and its names:
    [name, a second line, [x, y, z] on the model, which way the line goes: 0 right, 1 left, 2 up, 3 down] */
 const XJ3_MODELS = [
-  { file: 'storm', pose: { az: 18, el: 46, dist: 27, ly: 0.2, r: 7.0 }, paint: { coast: 'coast' }, spin: { node: 'storm', at: [0, 0.9], speed: 0.1 }, marks: [
+  { file: 'storm', tall: 1.25, pose: { az: 18, el: 46, dist: 27, ly: 0.2, r: 7.0 }, paint: { coast: 'coast' }, spin: { node: 'storm', at: [0, 0.9], speed: 0.1 }, marks: [
     ['Eye', 'calm and clear, 30 to 60 km wide', [0, 1.9, 0.9], 0], ['Eyewall', 'the strongest wind and rain', [-0.8, 2.25, 0.9], 1], ['Rainband', 'a spiral arm of thunderstorms', [2.2, 1.85, 4.12], 0],
     ['Open sea', 'warm water feeds the storm', [-4.2, 0, 4.3], 1], ['Low coast', 'the sea is pushed far inland', [2.6, 0.37, -4.4], 2]] },
-  { file: 'clouds', pose: { az: 24, el: 14, dist: 25, ly: 2.9, r: 6.8 }, marks: [
+  { file: 'clouds', tall: 1.7, pose: { az: 24, el: 14, dist: 25, ly: 2.9, r: 6.8 }, marks: [
     ['Cirrus', 'thin ice cloud, about 10 km up', [-1.6, 5.15, 1.6], 1], ['Anvil', 'flattened under the stratosphere', [2.8, 6.03, -1.2], 2], ['Cumulonimbus', 'a thunderstorm, 1 to 12 km tall', [1.6, 3.0, -0.3], 1],
     ['Altocumulus', 'small rolls, about 4.5 km up', [-3.2, 2.3, -2.4], 1], ['Cumulus', 'fair-weather cloud, below 2 km', [-0.6, 1.0, 3.8], 3], ['Rain', 'falls from the dark base', [2.5, 0.4, -0.4], 0]] },
-  { file: 'land', pose: { az: 30, el: 27, dist: 24, ly: 1.7, r: 6.8 }, paint: { land: 'land' }, marks: [
+  { file: 'land', tall: 1.75, pose: { az: 30, el: 27, dist: 24, ly: 1.7, r: 6.8 }, paint: { land: 'land' }, marks: [
     ['Peak', 'rock folded up by two plates', [-2.69, 5.6, -5.0], 1], ['Glacier', 'a slow river of ice', [0.66, 1.15, -3.0], 0], ['Meltwater river', 'milky with ground rock', [-0.38, 0.61, 1.0], 1],
     ['Foothills', 'forest below the snow line', [3.3, 1.75, 1.0], 0], ['Plain', 'built from the river\'s mud', [-2.8, 0.59, 4.0], 1], ['Village', 'people settle near water', [0.28, 0.62, 2.71], 0]] },
-  { file: 'river', pose: { az: 26, el: 38, dist: 23, ly: 0.2, r: 6.6 }, paint: { delta: 'delta' }, marks: [
+  { file: 'river', tall: 1.15, pose: { az: 26, el: 38, dist: 23, ly: 0.2, r: 6.6 }, paint: { delta: 'delta' }, marks: [
     ['Oxbow lake', 'a bend the river left behind', [-4.15, 0.3, -1.7], 1], ['Char', 'an island of sand, farmed in the dry season', [-0.83, 0.41, -0.67], 2], ['Main channel', 'brown with silt', [-0.11, 0.3, 3.0], 0],
     ['Embankment', 'a bank of earth against floods', [3.21, 0.73, 0], 0], ['Floodplain', 'fields on river mud', [-3.8, 0.52, 2.2], 1], ['Village', 'kept dry behind the bank', [3.97, 0.62, -2.6], 2]] },
-  { file: 'city', pose: { az: 28, el: 30, dist: 23, ly: 0.5, r: 6.6 }, marks: [
+  { file: 'city', tall: 1.3, pose: { az: 28, el: 30, dist: 23, ly: 0.5, r: 6.6 }, marks: [
     ['Bridge', 'joins the two banks', [0.9, 1.86, 0.2], 2], ['Highway', 'the road out of the city', [-2.6, 0.05, 2.75], 1], ['River port', 'cargo comes and goes by water', [3.5, 1.15, 1.12], 0],
     ['Power line', 'electricity from far away', [-1.6, 1.12, 4.1], 1], ['City blocks', 'offices and thousands of homes', [0.06, 1.92, -3.2], 2], ['Park', 'green space between the blocks', [-2.6, 0.3, -1.82], 1]] },
-  { file: 'ground', pose: { az: 34, el: 13, dist: 25, ly: -3.0, r: 7.4 }, marks: [
+  { file: 'ground', tall: 1.75, pose: { az: 34, el: 13, dist: 25, ly: -3.0, r: 7.4 }, marks: [
     ['Grass and roots', '', [-3.0, 0.02, 1.6], 1], ['Topsoil', 'dark, rich in rotted plants', [-3.0, -0.75, 2.2], 1], ['Subsoil', 'clay, sand and stones', [3.0, -2.4, 0.4], 0],
     ['Groundwater', 'fills the gaps in the wet gravel', [-3.0, -4.4, 2.2], 1], ['Tube well', 'a pipe that lifts groundwater', [1.55, 1.12, 3.0], 0], ['Bedrock', 'solid rock under everything', [3.0, -6.2, 0.4], 0]] },
-  { file: 'core', pose: { az: 38, el: 20, dist: 24, ly: 0, r: 4.9 }, globe: { node: 'crust', turn: 2.2 }, glow: { color: 0xffb060, power: 60 }, marks: [
+  { file: 'core', tall: 2.0, pose: { az: 38, el: 20, dist: 24, ly: 0, r: 4.9 }, globe: { node: 'crust', turn: 2.2 }, glow: { color: 0xffb060, power: 60 }, marks: [
     ['Crust', 'the thin skin we live on, 5 to 70 km', [-2.48, 1.92, 2.48], 1], ['Upper mantle', 'hot rock that flows slowly', [0, 3.74, 0], 0], ['Lower mantle', 'down to 2,900 km', [0, 2.88, 0], 0],
     ['Outer core', 'liquid iron and nickel', [0, 1.47, 0], 0], ['Inner core', 'solid, as hot as the Sun\'s surface', [0.05, 0.46, 0.05], 0]] },
 ];
@@ -5981,11 +5981,35 @@ function xj3(pin, layer, cls) {
   const keys = XJ2_KEYS.map(k => k.slice()); keys[8][8] = 0;   // the planet under the last model is whole: the cut one is the model
   const still = reducedMotion(), small = window.matchMedia('(pointer:coarse)').matches || window.innerWidth < 760, cl = x => Math.max(0, Math.min(1, x));
   let stage = null, asked = false, dead = false, shown = -1;
-  const marks = XJ3_MODELS.map(m => m.marks.map(mk => { const el = document.createElement('div'); el.className = cls(mk[3]); el.setAttribute('aria-hidden', 'true'); el.innerHTML = xj2Call(mk[0], mk[1], mk[3]); layer.appendChild(el); return { el, at: mk[2], way: mk[3], now: mk[3], wide: 0, on: false }; }));
-  const hide = o => { if (o.on) { o.on = false; o.el.style.opacity = 0; } };
+  /* A phone held upright has no room beside a model for a name and its line of explanation, so there they hang under the model:
+     each name with its explanation in a short column, a thin line running up from it to the thing it names. The model keeps to
+     the strip of screen above them, and the words of the scene sit below. */
+  const wrap = pin.closest('#xj'), caps = [...pin.querySelectorAll('.xj-cap')], hud = pin.querySelector('.xj-hud');
+  const NS = 'http://www.w3.org/2000/svg', lines = document.createElementNS(NS, 'svg'); lines.setAttribute('class', 'xj-hl'); lines.setAttribute('aria-hidden', 'true'); layer.appendChild(lines);
+  let hang = false, hw = 0, hh = 0; const plan = [];   // plan[k]: where model k's strip and its hanging names are, on this screen
+  const hangOn = () => { const w = pin.clientWidth, h = pin.clientHeight, on = w < 760 && h > w * 1.05; if (on !== hang) { hang = on; wrap.classList.toggle('hang', on); } if (w !== hw || h !== hh) { hw = w; hh = h; plan.length = 0; } return on; };
+  const planFor = k => {
+    if (plan[k]) return plan[k];
+    const list = marks[k], cols = 3, pad = 10, cw = (hw - pad * 2) / cols, cap = caps[k + 2], top = (hud ? hud.offsetTop + hud.offsetHeight : 30) + 6, capTop = cap ? cap.offsetTop : hh * 0.6;
+    list.forEach(mk => { mk.box.style.width = (cw - 16).toFixed(0) + 'px'; mk.bh = mk.box.offsetHeight; });
+    const hs = list.map(mk => mk.bh).sort((a, b) => b - a), band = list.length > cols ? hs[0] + hs[1] + 8 : hs[0], bandTop = Math.max(top + 90, capTop - 12 - band);
+    const tallF = XJ3_MODELS[k].tall || 1.5, foot = bandTop - 14;   // the model stands just above its names, so their lines stay short; on a long screen the spare room is sky above it
+    return (plan[k] = { top, bandTop, cw, pad, set: false, box: [Math.max(top, foot - tallF * hw * 0.4 * 1.06), foot, tallF] });
+  };
+  /* which name hangs where: the names go left to right in the order of the things they name, two to a column, so no two lines cross */
+  const place = (k, pts) => { const P = planFor(k), list = marks[k], order = list.map((mk, j) => j).sort((a, b) => pts[a][0] - pts[b][0]), n = order.length, per = n > 3 ? 2 : 1, colsUsed = Math.ceil(n / per), x0 = P.pad + (3 - colsUsed) * P.cw / 2;
+    order.forEach((j, r) => { const mk = list[j], col = Math.floor(r / per), lower = per === 2 && r % per === 0 && r + 1 < n, x = x0 + col * P.cw; let y = P.bandTop + 2;
+      if (lower) y += list[order[r + 1]].bh + 8;   // of two in a column, the left-hand thing's name is the lower one: its line runs down the column's edge
+      mk.hx = x + (lower ? 3 : 11); mk.hy = y; mk.low = lower; mk.box.style.transform = `translate3d(${(x + (lower ? 9 : 14)).toFixed(1)}px,${(y + (lower ? 0 : 3)).toFixed(1)}px,0)`; });
+    P.set = true; };
+  const marks = XJ3_MODELS.map(m => m.marks.map(mk => { const el = document.createElement('div'); el.className = cls(mk[3]) + ' km'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = xj2Call(mk[0], mk[1], mk[3]); layer.appendChild(el);
+    const box = document.createElement('div'); box.className = 'xj-hb'; box.setAttribute('aria-hidden', 'true'); box.innerHTML = `<b>${mk[0]}</b>${mk[1] ? `<small>${mk[1]}</small>` : ''}`; layer.appendChild(box);
+    const ln = document.createElementNS(NS, 'path'); lines.appendChild(ln);
+    return { el, box, ln, at: mk[2], way: mk[3], now: mk[3], wide: 0, on: false, hx: 0, hy: 0, low: false, bh: 0 }; }));
+  const hide = o => { if (o.on) { o.on = false; o.el.style.opacity = 0; o.box.style.opacity = 0; o.ln.style.opacity = 0; } };
   const load = () => { if (asked) return; asked = true;
-    import(new URL(ROOT + 'vendor/stage3d.js?v=3', document.baseURI).href).then(mod => { if (dead) return;
-      stage = mod.createStage(host, { still, small, onReady: () => { if (api.kick) api.kick(); }, models: XJ3_MODELS.map(m => ({ url: ROOT + 'media/world/' + m.file + '.glb?v=2', pose: m.pose, paint: m.paint, spin: m.spin, glow: m.glow, globe: m.globe && { node: m.globe.node, turn: m.globe.turn, map: ROOT + 'media/atlas/earth2k.jpg' } })) });
+    import(new URL(ROOT + 'vendor/stage3d.js?v=4', document.baseURI).href).then(mod => { if (dead) return;
+      stage = mod.createStage(host, { still, small, box: k => (hang ? planFor(k).box : null), onReady: () => { if (api.kick) api.kick(); }, models: XJ3_MODELS.map(m => ({ url: ROOT + 'media/world/' + m.file + '.glb?v=2', pose: m.pose, paint: m.paint, spin: m.spin, glow: m.glow, globe: m.globe && { node: m.globe.node, turn: m.globe.turn, map: ROOT + 'media/atlas/earth2k.jpg' } })) });
       host.dataset.stage = '1'; }).catch(() => { host.dataset.stage = 'failed'; /* the planet stays on show instead */ }); };
   const api = {
     host, keys, kick: null,
@@ -5993,13 +6017,22 @@ function xj3(pin, layer, cls) {
     /* called for every frame of the fall; answers how much of the view the models take (0 none, 1 all) */
     frame(c) {
       if (c.p > 0.6) load();
+      const hg = hangOn();
       const i = Math.max(0, Math.min(XJ3_MODELS.length - 1, Math.round(c.p - 2))), there = !!stage && stage.loaded(i);
       const o = there ? Math.min(cl((c.p - 1.4) / 0.22), cl((8.58 - c.p) / 0.24)) : 0;
       if (Math.abs(o - shown) > 0.004) { shown = o; host.style.opacity = o.toFixed(3); host.style.visibility = o > 0 ? 'visible' : 'hidden'; host.style.pointerEvents = o > 0.6 ? 'auto' : 'none'; }
       if (stage && c.p > 1.2 && c.p < 8.8) stage.frame(c.p - 2, performance.now());
       marks.forEach((list, k) => { const a = k === i && o > 0 ? o * cl((0.3 - Math.abs(c.p - 2 - k)) / 0.1) : 0;
-        list.forEach(mk => { if (a <= 0.01) return hide(mk); const q = stage.project(k, mk.at); if (!q[2]) return hide(mk);
-          if (mk.way < 2) { if (!mk.wide) mk.wide = mk.el.lastElementChild.offsetWidth + 54; const w = mk.way === 1 ? (q[0] - mk.wide < 6 ? 0 : 1) : (q[0] + mk.wide > c.w - 6 ? 1 : 0); if (w !== mk.now) { mk.now = w; mk.el.className = cls(w); } }
+        if (hg) {   // a phone held upright: the names hang under the model
+          if (a <= 0.01) { list.forEach(hide); if (plan[k]) plan[k].set = false; return; }
+          const pts = list.map(mk => stage.project(k, mk.at)), P = planFor(k); if (!P.set) place(k, pts);
+          list.forEach((mk, j) => { const q = pts[j]; if (!q[2]) return hide(mk);
+            mk.on = true; mk.el.style.opacity = mk.box.style.opacity = mk.ln.style.opacity = a.toFixed(2); mk.el.style.transform = `translate3d(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px,0)`;
+            mk.ln.setAttribute('d', `M${q[0].toFixed(1)} ${q[1].toFixed(1)}L${mk.hx.toFixed(1)} ${(P.bandTop - 4).toFixed(1)}V${(mk.hy + (mk.low ? 15 : 0)).toFixed(1)}`); });
+          return;
+        }
+        list.forEach(mk => { if (mk.box.style.opacity > 0) { mk.box.style.opacity = 0; mk.ln.style.opacity = 0; } if (a <= 0.01) return hide(mk); const q = stage.project(k, mk.at); if (!q[2]) return hide(mk);
+          if (mk.way < 2) { if (!mk.wide) mk.wide = mk.el.lastElementChild.offsetWidth + 54; const w = mk.way === 1 ? (q[0] - mk.wide < 6 ? 0 : 1) : (q[0] + mk.wide > c.w - 6 ? 1 : 0); if (w !== mk.now) { mk.now = w; mk.el.className = cls(w) + ' km'; } }
           mk.on = true; mk.el.style.opacity = a.toFixed(2); mk.el.style.transform = `translate3d(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px,0)`; }); });
       return o;
     },

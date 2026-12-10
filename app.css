@@ -2118,4 +2118,23 @@ html.lenis,html.lenis body{height:auto}
 .check-t a{color:var(--ocean);text-decoration:underline;text-underline-offset:2px;font-weight:600}
 #rg-agree-box{margin:14px 0 4px;cursor:default}
 #rg-agree-box.bad input{outline:2px solid #b42318;outline-offset:2px}
+/* ---------- Explore on a phone held upright (05k-world3d.js): each name and its line of explanation hang under the model, as on a wide screen they stand beside it ---------- */
+.xj-hl{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.xj-hl path{fill:none;stroke:#fff;stroke-width:1.2;opacity:0;stroke-linejoin:round;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.95))}
+.xj-hb{position:absolute;left:0;top:0;opacity:0;color:#fff;pointer-events:none;will-change:opacity;text-shadow:0 0 3px #000,0 0 3px #000,0 0 7px #000,0 1px 2px #000}
+.xj-hb b{display:block;font:700 .76rem/1.2 var(--body)}
+.xj-hb small{display:block;margin-top:1px;font:600 .66rem/1.28 var(--body);color:#dfe9fb}
+#xj:not(.hang) .xj-hb,#xj:not(.hang) .xj-hl{display:none}
+#xj.hang .xj-names .km .xj-ld,#xj.hang .xj-names .km span{display:none}
+#xj.hang .xj-names{z-index:2}
+#xj.hang .xj-names .km i{left:-3px;top:-3px;width:6px;height:6px;box-shadow:0 0 0 2px rgba(255,255,255,.3),0 0 6px rgba(0,0,0,.9)}
+#xj.hang .xj-hud{display:flex;align-items:baseline;gap:6px;top:8px;font-size:.74rem}
+#xj.hang .xj-hud b{font-size:1.02rem}
+#xj.hang .xj-cap{bottom:76px}
+#xj.hang .xj-cap h2{font-size:clamp(1.7rem,8vw,2.3rem);line-height:1}
+#xj.hang .xj-cap h2 br{display:none}
+#xj.hang .xj-cap p{margin-top:8px;font-size:.88rem;line-height:1.42;max-width:none}
+#xj.hang .xj-cap > div{margin-top:9px}
+#xj.hang .xj-chips{gap:5px}
+#xj.hang .xj-chips span{font-size:.72rem;padding:3px 9px}
 
