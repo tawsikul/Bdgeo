@@ -1678,6 +1678,7 @@ const Lang = (() => {
     "BdGeO is governed and administered by the Mathematics and Science Organization of Netrokona (MASON), a non-profit, volunteer-driven academic organization established in 2016. Over the past decade, MASON has played an active role in expanding grassroots science and analytical competitions across Bangladesh, organizing regional and divisional rounds of national Olympiads including the Bangladesh Junior Science Olympiad (BdJSO) and mentoring national finalists across mathematics, physics, biology, earth science and robotics.": "BdGeO পরিচালনা ও প্রশাসনের দায়িত্বে রয়েছে ম্যাথমেটিক্স অ্যান্ড সায়েন্স অর্গানাইজেশন অব নেত্রকোনা (MASON) যা ২০১৬ সালে প্রতিষ্ঠিত একটি অলাভজনক ও স্বেচ্ছাসেবী একাডেমিক সংগঠন। গত এক দশক ধরে MASON তৃণমূল পর্যায়ে বিজ্ঞান ও বিশ্লেষণধর্মী প্রতিযোগিতা প্রসারে গুরুত্বপূর্ণ ভূমিকা রেখে আসছে। সংস্থাটি বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াড (BdJSO)-সহ বিভিন্ন জাতীয় অলিম্পিয়াডের আঞ্চলিক ও বিভাগীয় পর্ব আয়োজন এবং গণিত, পদার্থবিজ্ঞান, জীববিজ্ঞান ও রোবোটিক্স বিষয়ে জাতীয় পর্যায়ের শিক্ষার্থীদের প্রশিক্ষণ প্রদানে সক্রিয়ভাবে কাজ করছে।",
     "To ensure every stage of BdGeO meets rigorous scholarly standards, the Organizing Committee works closely with faculty members and researchers from the Department of Geography and Environment and the Department of Geology at the University of Dhaka. Together with a nationwide network of university volunteers, former Olympiad medalists and regional coordinators, the committee oversees curriculum design, question moderation, fieldwork supervision and student outreach across Bangladesh.": "BdGeO-এর প্রতিটি ধাপ যেন উচ্চতর একাডেমিক মানদণ্ড বজায় রাখে, সে লক্ষ্যে আয়োজক কমিটি ঢাকা বিশ্ববিদ্যালয়ের ভূগোল ও পরিবেশ বিভাগ এবং ভূতত্ত্ব বিভাগের সম্মানিত শিক্ষকমণ্ডলী ও গবেষকদের সাথে নিবিড়ভাবে কাজ করছে। দেশের বিভিন্ন বিশ্ববিদ্যালয়ের স্বেচ্ছাসেবক, সাবেক অলিম্পিয়াড পদকজয়ী এবং আঞ্চলিক সমন্বয়কদের সক্রিয় অংশগ্রহণে এই কমিটি পাঠ্যসূচি প্রণয়ন, প্রশ্নপত্রের মান নিয়ন্ত্রণ, মাঠপর্যায়ের গবেষণা পরিচালনা এবং সারাদেশের শিক্ষার্থীদের মাঝে ভৌগোলিক চর্চা বিস্তারে কাজ করে যাচ্ছে।",
     "Step by step": "ধাপে ধাপে",
+    'Please tick the box to agree to the Privacy Policy.': 'প্রাইভেসি পলিসিতে সম্মতি জানাতে বক্সটিতে টিক দাও।',
   };
   /* wordings with a changing part */
   const RULES = [
@@ -1689,6 +1690,7 @@ const Lang = (() => {
   const safe = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const BLOCKS = [
     [/^The 1st Bangladesh Geography Olympiad (\d{4}), open to all young geographers and bright minds\.$/, m => `<strong>১ম বাংলাদেশ জিওগ্রাফি অলিম্পিয়াড ${bnNum(m[1])}</strong>, সব তরুণ ভূগোলপ্রেমী আর মেধাবী মনের জন্য উন্মুক্ত।`],
+    [/^I have read and agree to the Privacy Policy, and I have permission from a parent, legal guardian or my school or college to register\.$/, () => `<label for="rg-agree">আমি <a href="${urlOf('privacy')}" target="_blank" rel="noopener">প্রাইভেসি পলিসি</a> পড়েছি ও এতে সম্মত, এবং রেজিস্ট্রেশন করার জন্য আমার বাবা-মা, আইনি অভিভাবক অথবা স্কুল বা কলেজের অনুমতি নিয়েছি।</label>`],
     [/^Still stuck\? See the contact page\.$/, () => 'এখনো আটকে আছ? <a href="#contact">যোগাযোগ পাতা</a> দেখো।'],
     [/^We sent a confirmation link to (\S+)\. Open it, then log in here\.$/, m => `আমরা <b>${safe(m[1])}</b> ঠিকানায় একটা নিশ্চিতকরণ লিংক পাঠিয়েছি। সেটা খুলে তারপর এখানে লগইন করো।`],
     [/^Did you mean (\S+)\?$/, m => `তুমি কি <b>${safe(m[1])}</b> বোঝাতে চেয়েছ?`],
@@ -2210,7 +2212,7 @@ const Store = (() => {
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: 'That email address does not look right.' };
       if (String(d.password).length < 8) return { error: 'Choose a password with at least 8 characters.' };
       if (d.dob !== undefined && dobProblem(d.dob)) return { error: dobProblem(d.dob) };
-      const more = { dob: d.dob || '', gender: d.gender || '', medium: d.medium || '', guardianName: (d.guardianName || '').trim(), guardianPhone: (d.guardianPhone || '').trim(), address: (d.address || '').trim() };
+      const more = { dob: d.dob || '', gender: d.gender || '', medium: d.medium || '', guardianName: (d.guardianName || '').trim(), guardianPhone: (d.guardianPhone || '').trim(), address: (d.address || '').trim(), policyAgreedAt: d.agreedAt || '' };
       if (CLOUD) return (async () => {
         try {
           const r = await sb.auth.signUp({ email, password: d.password, options: { emailRedirectTo: SITE_HOME, data: { name: d.name.trim(), phone: d.phone.trim(), institution: d.institution.trim(), klass: +d.klass, region: d.region, district: d.district || '', ref_code: String(d.ref || '').trim().toUpperCase(), ...more } } });
@@ -6301,6 +6303,7 @@ PAGES.register = () => {
       <section class="sheet"><form class="form marks" id="reg-form" novalidate>
         ${rows.map(r => `<div class="${r.length > 1 ? 'form-2' : 'form-1'}">${r.map(f => fieldHtml(f, '', 'rg')).join('')}</div>`).join('')}
         <p class="note" id="fee-hint" role="status" hidden></p>
+        <div class="check" id="rg-agree-box"><input type="checkbox" name="agree" id="rg-agree"><p class="check-t"><label for="rg-agree">I have read and agree to the <a href="${urlOf('privacy')}" target="_blank" rel="noopener">Privacy Policy</a>, and I have permission from a parent, legal guardian or my school or college to register.</label></p></div>
         <div class="note" id="mail-hint" role="alert" hidden></div>
         <p class="err" role="alert" hidden></p>${previewNote}
         <div class="btnrow"><button class="btn btn-ocean" type="submit">Create my account</button><a class="textlink" href="#login">I already have an account</a></div></form></section></div>`,
@@ -6329,6 +6332,7 @@ PAGES.register = () => {
         $$('.bad', form).forEach(x => x.classList.remove('bad'));
         const flag = key => { const el = form.elements[key], box = el && el.closest('.field, .check'); if (box) { box.classList.add('bad'); el.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center' }); } };
         if (miss) { r = { error: `Please fill in "${miss.label}".` }; flag(miss.key); }
+        else if (!form.elements.agree.checked) { r = { error: 'Please tick the box to agree to the Privacy Policy.' }; flag('agree'); }   // the Privacy Policy's own rule (its section 6): nobody registers without this box ticked
         else if (dobProblem(vals.dob)) { r = { error: dobProblem(vals.dob) }; flag('dob'); }
         else if (phoneProblem(vals.phone)) { r = { error: phoneProblem(vals.phone) }; flag('phone'); }
         else if (vals.password.length < 8) { r = { error: 'Choose a password with at least 8 characters.' }; flag('password'); }
@@ -6345,6 +6349,7 @@ PAGES.register = () => {
             $('[data-keep]', hint).onclick = () => { form.dataset.keepEmail = vals.email.toLowerCase(); hint.hidden = true; };
             return;
           }
+          vals.agreedAt = new Date().toISOString();   // when the box was ticked, kept with the account
           r = chk.error ? { error: chk.error } : await Store.signUp(vals);
         }
         if (btn.isConnected) { btn.disabled = false; btn.textContent = label; }
@@ -8366,7 +8371,7 @@ function colsHtml(rows, color = CH[2]) {
 }
 /* one line that only climbs: every account made so far, day by day. The pointer shows any day's figure. */
 function lineHtml(days, W = 640, H = 230) {
-  if (days.length < 2) return '<p class="muted">The line appears once sign-ups cover more than one day.</p>';
+  if (days.length < 2) return '<p class="muted">The line appears once registrations cover more than one day.</p>';
   const L = 44, Rr = 52, T = 14, B = 28, end = days[days.length - 1].n, pow = Math.pow(10, Math.floor(Math.log10(Math.max(1, end)))), top = [1, 2, 4, 5, 10].map(m => m * pow).find(v => v >= end) || end;
   const x = i => L + (W - L - Rr) * i / (days.length - 1), y = v => T + (H - T - B) * (1 - v / top), path = days.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.n).toFixed(1)}`).join(' '), last = days.length - 1;
   return `<div class="ln" data-pts="${esc(JSON.stringify(days.map(p => [p.day, p.n, p.add])))}" data-box="${[W, H, L, Rr, T, B, top].join(',')}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Accounts made: ${days[0].n} on ${esc(days[0].day)}, rising to ${end} on ${esc(days[last].day)}">
@@ -8414,7 +8419,9 @@ ADMIN.admin = main => {
   const cas = full ? Store.ambassadors() : [], brought = {}; ps.forEach(p => { if (p.ref) brought[p.ref] = (brought[p.ref] || 0) + 1; });
   const venue = Store.cardDistricts(), inPerson = ps.filter(p => p.district && venue.includes(p.district)).length, noDist = ps.filter(p => !p.district).length;
   const tiles = [['Participants', ps.length, week ? `+${chNum(week)} in the last 7 days` : 'none in the last 7 days', 'people', 0], ['Selected', ps.filter(p => (p.selected || []).length).length, 'for a later round', 'trophy', 2]];
-  if (full && s.feesOn) tiles.push(['Regional fees paid', paid, pending ? `${chNum(pending)} waiting to be checked` : 'none waiting', 'wallet', 3]);
+  /* the Regional fee twice over: how many students have paid it, and how much money that comes to (the payments the organisers accepted) */
+  const paidSum = ps.reduce((t, p) => { if (pay(p) !== 'paid') return t; const m = Store.payment(p, 'regional'); return t + (m && +m.amount || 0); }, 0);
+  if (full && s.feesOn) tiles.push(['Regional fees paid', paid, pending ? `${chNum(pending)} waiting to be checked` : 'none waiting', 'wallet', 3], ['Regional fees amount', taka(paidSum), paid ? `collected from ${plural(paid, 'student')}` : 'nothing collected yet', 'wallet', 3]);
   tiles.push(['Exams open now', live, live ? 'students can sit them' : 'none right now', 'edit', 4], ['Notices', Store.all('notices').length, 'on the website', 'page', 1]);
   if (full) tiles.push(['Campus ambassadors', cas.length, `${chNum(Object.values(brought).reduce((a, b) => a + b, 0))} students brought in`, 'people', 2]);
   const districts = countBy(ps.map(p => ({ district: p.district || 'Not chosen yet' })), 'district').sort((a, b) => b[1] - a[1]);
@@ -8423,8 +8430,8 @@ ADMIN.admin = main => {
     ${doneN === steps.length || ADM2 ? '' : `<section class="panel"><div class="panel-head"><h2>Set up your site</h2><b>${doneN} of ${steps.length} done</b></div>
       <div class="meter" role="img" aria-label="${doneN} of ${steps.length} setup steps done"><i style="width:${Math.round(doneN / steps.length * 100)}%"></i></div>
       <div>${steps.map(x => `<div class="rowi todo ${x.done ? 'done' : ''}"><span class="tick ${x.done ? 'on' : ''}">${icon('check', 18)}</span><div class="grow"><h3>${x.title}</h3>${x.done ? '' : `<p>${x.why}</p>`}</div>${x.done ? '' : `<a class="btn btn-ocean btn-sm" href="${x.href}">${x.go}</a>`}</div>`).join('')}</div></section>`}
-    <div class="kpis">${tiles.map(([label, n, note, ic, hue], i) => (ADM2 ? `<div class="kpi"><span class="kpi-l">${label}</span><b>${chNum(n)}</b><small${/^\+/.test(note) ? ' class="up"' : ''}>${note}</small></div>`
-      : `<div class="kpi" style="--hue:${CH[hue]};--i:${i}"><span class="kpi-ic">${icon(ic, 20)}</span><span class="kpi-l">${label}</span><b data-count="${n}">0</b><small>${note}</small></div>`)).join('')}</div>
+    <div class="kpis">${tiles.map(([label, n, note, ic, hue], i) => (ADM2 ? `<div class="kpi"><span class="kpi-l">${label}</span><b>${typeof n === 'string' ? n : chNum(n)}</b><small${/^\+/.test(note) ? ' class="up"' : ''}>${note}</small></div>`
+      : `<div class="kpi" style="--hue:${CH[hue]};--i:${i}"><span class="kpi-ic">${icon(ic, 20)}</span><span class="kpi-l">${label}</span>${typeof n === 'string' ? `<b>${n}</b>` : `<b data-count="${n}">0</b>`}<small>${note}</small></div>`)).join('')}</div>
     <div class="dash-grid">
       ${panel('Accounts made', (ADM2 ? lineCard : lineHtml)(signupDays(ps)), `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`, true)}
       ${panel('By category', donutHtml(countBy(ps, 'category', ['Junior', 'Secondary', 'Higher secondary']).map(([label, n], i) => ({ label, n, color: CH[i] })), 'students'))}
@@ -8435,7 +8442,7 @@ ADMIN.admin = main => {
       ${full && s.feesOn ? panel('Regional fees', donutHtml([{ label: 'Paid', n: paid, color: CH_STATE.good }, { label: 'Waiting to be checked', n: pending, color: CH_STATE.warn }, { label: 'Not accepted', n: refused, color: CH_STATE.bad }, { label: 'Not paid yet', n: owing, color: CH_STATE.none }], 'students'), `<a class="btn btn-quiet btn-sm" href="#admin-pay">Payments</a>`) : ''}
       ${full ? panel('Top campus ambassadors', cas.length ? hbarsHtml(cas.map(a => [a.name, brought[a.code] || 0]).sort((a, b) => b[1] - a[1]).slice(0, 6), CH[2]) : '<p class="muted">No ambassadors yet.</p>', `<a class="btn btn-quiet btn-sm" href="#admin-ca">Ambassadors</a>`) : ''}
       ${panel('Next date', next ? `<p><b>${esc(next.label)}</b> ${sampleChip(next)}<br><span class="muted">${fmtDateTime(next.at)}, in ${shortSpan(new Date(next.at) - Date.now()).replace(/ \d+m \d+s$/, '')}. The public countdown points at this date.</span></p>` : '<p class="muted">No upcoming date is set, so the countdown page is empty.</p>', `<a class="btn btn-quiet btn-sm" href="#admin-dates">Change dates</a>`)}
-      ${ADM2 ? panel('Newest sign-ups', ps.length ? `<div class="tablewrap"><table style="min-width:0"><thead><tr><th>Name</th><th>ID</th><th>Class</th><th>Place</th><th>Joined</th></tr></thead><tbody>${ps.slice(0, 6).map(p => `<tr><td><b>${esc(p.name)}</b> ${sampleChip(p)}</td><td class="num">${esc(p.regNo)}</td><td>${esc(p.klass)}</td><td>${esc(placeOf(p))}</td><td>${fmtDate(p.createdAt)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Nobody has registered yet.</p>', `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`, true) : panel('Newest sign-ups', `<div>${ps.slice(0, 5).map(p => `<div class="rowi"><div class="grow"><h3>${esc(p.name)} ${sampleChip(p)}</h3><p>${esc(p.regNo)}, Class ${esc(p.klass)}, ${esc(placeOf(p))}</p></div><small class="muted">${fmtDate(p.createdAt)}</small></div>`).join('') || '<p class="empty">Nobody has registered yet.</p>'}</div>`, `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`)}
+      ${ADM2 ? panel('Newest registrations', ps.length ? `<div class="tablewrap"><table style="min-width:0"><thead><tr><th>Name</th><th>ID</th><th>Class</th><th>Place</th><th>Registered</th></tr></thead><tbody>${ps.slice(0, 6).map(p => `<tr><td><b>${esc(p.name)}</b> ${sampleChip(p)}</td><td class="num">${esc(p.regNo)}</td><td>${esc(p.klass)}</td><td>${esc(placeOf(p))}</td><td>${fmtDate(p.createdAt)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Nobody has registered yet.</p>', `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`, true) : panel('Newest registrations', `<div>${ps.slice(0, 5).map(p => `<div class="rowi"><div class="grow"><h3>${esc(p.name)} ${sampleChip(p)}</h3><p>${esc(p.regNo)}, Class ${esc(p.klass)}, ${esc(placeOf(p))}</p></div><small class="muted">${fmtDate(p.createdAt)}</small></div>`).join('') || '<p class="empty">Nobody has registered yet.</p>'}</div>`, `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`)}
     </div>`;
   chartsLive(main);
 };
@@ -8529,7 +8536,7 @@ function lncDraw(plot, days) {
 /* shares of a whole: one thin bar cut into its parts, and under it each part's name, count and share */
 function splitHtml(parts, noun) {
   const rows = parts.filter(p => p.n > 0), total = rows.reduce((t, p) => t + p.n, 0); if (!total) return chNone;
-  return `<div class="sp"><p class="sp-top"><b>${chNum(total)}</b> ${esc(noun)}</p>
+  return `<div class="sp"><p class="sp-top"><b>${chNum(total)}</b> ${esc(total === 1 ? String(noun).replace(/s$/, '') : noun)}</p>
     <div class="sp-bar" role="img" aria-label="${esc(rows.map(p => `${p.label}: ${p.n}`).join(', '))}">${rows.map((p, i) => `<i data-i="${i}" style="flex:${p.n} 1 0;background:${p.color}"></i>`).join('')}</div>
     <ul class="sp-key">${rows.map((p, i) => `<li data-i="${i}"><i style="background:${p.color}"></i><span>${esc(p.label)}</span><b>${chNum(p.n)}</b><small>${Math.round(p.n / total * 100)}%</small></li>`).join('')}</ul></div>`;
 }

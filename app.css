@@ -2112,4 +2112,10 @@ html.lenis,html.lenis body{height:auto}
 .adm2 .is-admin .rk-row b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .adm2 .is-admin .rk-row small{text-align:right;color:var(--ink-soft);font-variant-numeric:tabular-nums}
 .adm2 .is-admin .rk-row.zero span,.adm2 .is-admin .rk-row.zero b{color:#9aa4b2;font-weight:500}
+/* the tick box at the foot of the registration form: agreeing to the Privacy Policy */
+.check-t{margin:0;font-weight:500;line-height:1.45;max-width:64ch}
+.check-t label{cursor:pointer}
+.check-t a{color:var(--ocean);text-decoration:underline;text-underline-offset:2px;font-weight:600}
+#rg-agree-box{margin:14px 0 4px;cursor:default}
+#rg-agree-box.bad input{outline:2px solid #b42318;outline-offset:2px}
 
