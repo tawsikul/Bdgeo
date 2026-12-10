@@ -8345,6 +8345,7 @@ const chNum = n => Number(n).toLocaleString('en-US');
 const chNone = '<p class="muted">Nothing to show yet.</p>';
 /* a ring cut into parts, with a sliver of the surface between them; the list beside it has each name, count and share */
 function donutHtml(parts, noun) {
+  if (ADM2) return splitHtml(parts, noun);
   const rows = parts.filter(p => p.n > 0), total = rows.reduce((n, p) => n + p.n, 0); if (!total) return chNone;
   const R = 54, C = 2 * Math.PI * R; let at = 0;
   const arcs = rows.map((p, i) => { const len = p.n / total * C, draw = Math.max(0.5, len - (rows.length > 1 ? 2 : 0)), a = `<circle class="dn-arc" data-i="${i}" r="${R}" cx="70" cy="70" fill="none" stroke="${p.color}" stroke-width="15" stroke-dasharray="${draw.toFixed(2)} ${(C - draw).toFixed(2)}" stroke-dashoffset="${(-at).toFixed(2)}"/>`; at += len; return a; }).join('');
@@ -8353,12 +8354,14 @@ function donutHtml(parts, noun) {
 }
 /* bars lying down, longest first or in the order given: one hue, because they measure one thing */
 function hbarsHtml(rows, color = CH[0]) {
-  const max = Math.max(1, ...rows.map(r => r[1])); if (!rows.some(r => r[1] > 0)) return chNone; if (ADM2) color = CH[0];   // the plain look: every one-measure chart wears the same blue
+  if (ADM2) return rankHtml(rows);
+  const max = Math.max(1, ...rows.map(r => r[1])); if (!rows.some(r => r[1] > 0)) return chNone;
   return `<div class="hb">${rows.map(([l, n], i) => `<div class="hb-row" style="--i:${i}"><span>${esc(l)}</span><div class="hb-track"><i style="width:${(n / max * 100).toFixed(1)}%;background:${color}"></i></div><b>${chNum(n)}</b></div>`).join('')}</div>`;
 }
 /* standing bars for a short run of steps (the classes), each with its count on top */
 function colsHtml(rows, color = CH[2]) {
-  const max = Math.max(1, ...rows.map(r => r[1])); if (!rows.some(r => r[1] > 0)) return chNone; if (ADM2) color = CH[0];
+  if (ADM2) return colsPro(rows);
+  const max = Math.max(1, ...rows.map(r => r[1])); if (!rows.some(r => r[1] > 0)) return chNone;
   return `<div class="cols" role="img" aria-label="${esc(rows.map(r => `${r[0]}: ${r[1]}`).join(', '))}">${rows.map(([l, n], i) => `<div class="col" style="--i:${i}"><b>${n ? chNum(n) : ''}</b><i style="height:${(n / max * 100).toFixed(1)}%;background:${color}"></i><span>${esc(l)}</span></div>`).join('')}</div>`;
 }
 /* one line that only climbs: every account made so far, day by day. The pointer shows any day's figure. */
@@ -8374,15 +8377,6 @@ function lineHtml(days, W = 640, H = 230) {
     <text class="ln-tick" x="${L}" y="${H - 7}">${esc(days[0].day)}</text><text class="ln-tick" x="${W - Rr}" y="${H - 7}" text-anchor="end">${esc(days[last].day)}</text>
     <g class="ln-hover" visibility="hidden"><line class="ln-cross" y1="${T}" y2="${H - B}"/><circle r="5" fill="${CH[0]}" stroke="#fff" stroke-width="2"/></g></svg><div class="ln-tip" hidden></div></div>`;
 }
-/* The same line under a plain heading, for the admin portal's plain look: the figure so far, what the last seven days added, and
-   three buttons that choose how far back the line goes. */
-const lncBox = () => (window.innerWidth >= 900 ? [1040, 290] : window.innerWidth >= 560 ? [640, 240] : [360, 210]);   // drawn at about the size it is shown, so its small print stays small
-function lineCard(days) {
-  if (days.length < 2) return lineHtml(days);
-  const end = days[days.length - 1].n, week = days.slice(-7).reduce((s, d) => s + d.add, 0), spans = [[7, '7D'], [30, '30D'], [90, '90D']].filter(([n], i) => i === 0 || days.length > n * 0.5 || n === 90);
-  return `<div class="lnc" data-days="${esc(JSON.stringify(days))}"><div class="lnc-head"><div><b class="lnc-n">${chNum(end)}</b><span class="lnc-d ${week ? 'up' : ''}">${week ? '+' + chNum(week) : 'No change'}</span><span class="lnc-w">in the last 7 days</span></div>
-    <div class="lnc-tabs" role="group" aria-label="How far back">${spans.map(([n, l]) => `<button type="button" data-span="${n}" aria-pressed="${n === 90}">${l}</button>`).join('')}</div></div><div class="lnc-plot">${lineHtml(days, ...lncBox())}</div></div>`;
-}
 /* what the pointer does on the charts, and the numbers that count up when the page opens */
 function chartsLive(root) {
   root.querySelectorAll('.dn').forEach(dn => {
@@ -8397,8 +8391,7 @@ function chartsLive(root) {
       tip.hidden = false; tip.innerHTML = `<b>${chNum(pts[i][1])}</b> accounts by ${esc(pts[i][0])}<small>${pts[i][2] ? '+' + chNum(pts[i][2]) + ' that day' : 'none that day'}</small>`; tip.style.left = Math.max(70, Math.min(r.width - 70, X / W * r.width)) + 'px'; tip.style.top = Y / H * r.height + 'px'; };
     svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show); svg.addEventListener('pointerleave', () => { g.setAttribute('visibility', 'hidden'); tip.hidden = true; });
   });
-  root.querySelectorAll('.lnc').forEach(card => { if (card.__on) return; card.__on = true; const days = JSON.parse(card.dataset.days), plot = card.querySelector('.lnc-plot');
-    card.querySelectorAll('[data-span]').forEach(b => { b.onclick = () => { card.querySelectorAll('[data-span]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); plot.innerHTML = lineHtml(days.slice(-Math.max(2, +b.dataset.span)), ...lncBox()); chartsLive(plot); }; }); });
+  if (ADM2) proLive(root);
   const ups = [...root.querySelectorAll('[data-count]')]; if (!ups.length) return;
   if (ADM2 || reducedMotion()) { ups.forEach(el => { el.textContent = chNum(+el.dataset.count); }); return; }
   const t0 = performance.now(), tick = now => { const p = Math.min(1, (now - t0) / 800), e = 1 - Math.pow(1 - p, 3); ups.forEach(el => { if (el.isConnected) el.textContent = chNum(Math.round(+el.dataset.count * e)); }); if (p < 1) requestAnimationFrame(tick); };
@@ -8427,7 +8420,7 @@ ADMIN.admin = main => {
   const districts = countBy(ps.map(p => ({ district: p.district || 'Not chosen yet' })), 'district').sort((a, b) => b[1] - a[1]);
   let pn = 0; const panel = (title, body, extra = '', wide = false) => `<section class="panel${wide ? ' wide' : ''}" style="--n:${pn++}"><div class="panel-head"><h2>${title}</h2>${extra}</div>${body}</section>`;
   main.innerHTML = `
-    ${doneN === steps.length ? '' : `<section class="panel"><div class="panel-head"><h2>Set up your site</h2><b>${doneN} of ${steps.length} done</b></div>
+    ${doneN === steps.length || ADM2 ? '' : `<section class="panel"><div class="panel-head"><h2>Set up your site</h2><b>${doneN} of ${steps.length} done</b></div>
       <div class="meter" role="img" aria-label="${doneN} of ${steps.length} setup steps done"><i style="width:${Math.round(doneN / steps.length * 100)}%"></i></div>
       <div>${steps.map(x => `<div class="rowi todo ${x.done ? 'done' : ''}"><span class="tick ${x.done ? 'on' : ''}">${icon('check', 18)}</span><div class="grow"><h3>${x.title}</h3>${x.done ? '' : `<p>${x.why}</p>`}</div>${x.done ? '' : `<a class="btn btn-ocean btn-sm" href="${x.href}">${x.go}</a>`}</div>`).join('')}</div></section>`}
     <div class="kpis">${tiles.map(([label, n, note, ic, hue], i) => (ADM2 ? `<div class="kpi"><span class="kpi-l">${label}</span><b>${chNum(n)}</b><small${/^\+/.test(note) ? ' class="up"' : ''}>${note}</small></div>`
@@ -8486,6 +8479,81 @@ ADMIN['admin-ca'] = main => {
     pull = Math.max(-26, Math.min(26, pull - e.deltaY * 0.06)); m.classList.add('pulling'); m.style.setProperty('--pull', pull.toFixed(1) + 'px');
     clearTimeout(timer); timer = setTimeout(() => { pull = 0; m.classList.remove('pulling'); m.style.setProperty('--pull', '0px'); }, 110);
   }, { passive: true });
+}
+
+/* ---------- the charts of the admin portal's plain look (?adm=2) ----------
+   Drawn to the width they are given, in the manner of a finance dashboard: a smooth line over a soft fill with dashed rules and
+   the scale at the right, a strip of daily bars under it, one thin split bar for shares of a whole, slim columns on a ruled
+   plot, and ranked rows with a short bar and a share. Each keeps one scale; every figure is also written out. */
+const niceStep = raw => { const p = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1e-9)))), m = raw / p; return Math.max(1, (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p); };
+/* a curve through the points that never dips or overshoots between them */
+function monoPath(P) {
+  const n = P.length; if (n < 3) return P.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  const d = [], m = []; for (let i = 0; i < n - 1; i++) d.push((P[i + 1][1] - P[i][1]) / (P[i + 1][0] - P[i][0]));
+  m[0] = d[0]; m[n - 1] = d[n - 2]; for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+  for (let i = 0; i < n - 1; i++) { if (d[i] === 0) { m[i] = m[i + 1] = 0; continue; } const a = m[i] / d[i], b = m[i + 1] / d[i], h = Math.hypot(a, b); if (h > 3) { m[i] = 3 * a / h * d[i]; m[i + 1] = 3 * b / h * d[i]; } }
+  let out = `M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
+  for (let i = 0; i < n - 1; i++) { const h = (P[i + 1][0] - P[i][0]) / 3; out += ` C${(P[i][0] + h).toFixed(1)},${(P[i][1] + m[i] * h).toFixed(1)} ${(P[i + 1][0] - h).toFixed(1)},${(P[i + 1][1] - m[i + 1] * h).toFixed(1)} ${P[i + 1][0].toFixed(1)},${P[i + 1][1].toFixed(1)}`; }
+  return out;
+}
+function lineCard(days) {
+  if (days.length < 2) return lineHtml(days);
+  const end = days[days.length - 1].n, week = days.slice(-7).reduce((t, d) => t + d.add, 0);
+  return `<div class="lnc" data-days="${esc(JSON.stringify(days))}"><div class="lnc-head"><div><b class="lnc-n">${chNum(end)}</b><span class="lnc-d ${week ? 'up' : ''}">${week ? '+' + chNum(week) : 'No change'}</span><span class="lnc-w">in the last 7 days</span></div>
+    <div class="lnc-tabs" role="group" aria-label="How far back">${[[7, '7D'], [30, '30D'], [90, '90D']].map(([n, l]) => `<button type="button" data-span="${n}" aria-pressed="${n === 90}">${l}</button>`).join('')}</div></div><div class="lnc-plot"></div></div>`;
+}
+function lncDraw(plot, days) {
+  const W = Math.max(280, Math.round(plot.clientWidth || 640)), H = W < 520 ? 190 : 240, S = 46, L = 6, R = 40, T = 12, B = 24, n = days.length, end = Math.max(1, ...days.map(d => d.n));
+  const step = niceStep(end / 4), top = Math.ceil(end / step) * step, x = i => L + (W - L - R) * i / (n - 1), y = v => T + (H - T - B) * (1 - v / top), pts = days.map((d, i) => [x(i), y(d.n)]), path = monoPath(pts);
+  const ticks = []; for (let t = 0; t <= top + 1e-9; t += step) ticks.push(t);
+  const nx = Math.min(n, W < 520 ? 4 : 6), xi = [...new Set(Array.from({ length: nx }, (_, k) => Math.round(k * (n - 1) / (nx - 1))))], maxAdd = Math.max(1, ...days.map(d => d.add)), bw = Math.max(2, Math.min(14, (W - L - R) / n * 0.62)), s0 = H + 14, sh = S - 18;
+  plot.innerHTML = `<div class="lnp" data-box="${[W, H, L, R, T, B, top, S].join(',')}"><svg viewBox="0 0 ${W} ${H + S}" width="${W}" height="${H + S}" role="img" aria-label="Accounts made: ${days[0].n} on ${esc(days[0].day)}, rising to ${days[n - 1].n} on ${esc(days[n - 1].day)}">
+    <defs><linearGradient id="lnp-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${CH[0]}" stop-opacity=".24"/><stop offset="1" stop-color="${CH[0]}" stop-opacity="0"/></linearGradient></defs>
+    ${ticks.map(t => `<line class="lnp-grid${t ? '' : ' base'}" x1="${L}" x2="${W - R}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/><text class="lnp-tick" x="${W - R + 8}" y="${(y(t) + 3.5).toFixed(1)}">${chNum(t)}</text>`).join('')}
+    <path d="${path} L${x(n - 1).toFixed(1)},${y(0).toFixed(1)} L${x(0).toFixed(1)},${y(0).toFixed(1)} Z" fill="url(#lnp-g)"/><path d="${path}" fill="none" stroke="${CH[0]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${x(n - 1).toFixed(1)}" cy="${y(days[n - 1].n).toFixed(1)}" r="4" fill="${CH[0]}" stroke="#fff" stroke-width="2"/>
+    ${xi.map((i, k) => `<text class="lnp-tick" x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="${k === 0 ? 'start' : k === xi.length - 1 ? 'end' : 'middle'}">${esc(days[i].day)}</text>`).join('')}
+    <text class="lnp-cap" x="${L}" y="${H + 9}">New each day</text><text class="lnp-tick" x="${W - R + 8}" y="${s0 + 4}">${chNum(maxAdd)}</text>
+    ${days.map((d, i) => (d.add ? `<rect class="lnp-bar" data-i="${i}" x="${(x(i) - bw / 2).toFixed(1)}" y="${(s0 + sh * (1 - d.add / maxAdd)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, sh * d.add / maxAdd).toFixed(1)}" rx="${Math.min(2, bw / 2)}"/>` : '')).join('')}
+    <line class="lnp-grid base" x1="${L}" x2="${W - R}" y1="${s0 + sh + 0.5}" y2="${s0 + sh + 0.5}"/>
+    <g class="lnp-hover" visibility="hidden"><line class="lnp-cross" y1="${T}" y2="${s0 + sh}"/><circle r="4.5" fill="#fff" stroke="${CH[0]}" stroke-width="2"/></g></svg><div class="lnp-tip" hidden></div></div>`;
+  const box = plot.firstElementChild, svg = box.querySelector('svg'), g = box.querySelector('.lnp-hover'), tip = box.querySelector('.lnp-tip');
+  const show = e => { const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W, i = Math.max(0, Math.min(n - 1, Math.round((px - L) / (W - L - R) * (n - 1)))), X = x(i), Y = y(days[i].n);
+    g.setAttribute('visibility', 'visible'); g.querySelector('line').setAttribute('x1', X); g.querySelector('line').setAttribute('x2', X); g.querySelector('circle').setAttribute('cx', X); g.querySelector('circle').setAttribute('cy', Y);
+    svg.querySelectorAll('.lnp-bar').forEach(b => b.classList.toggle('hot', +b.dataset.i === i));
+    tip.hidden = false; tip.innerHTML = `<small>${esc(days[i].day)}</small><span><i></i>Accounts<b>${chNum(days[i].n)}</b></span><span><i class="lnp-sq"></i>New that day<b>${days[i].add ? '+' + chNum(days[i].add) : '0'}</b></span>`;
+    const tw = tip.offsetWidth, left = X + 14 + tw > W ? X - 14 - tw : X + 14; tip.style.left = Math.max(0, left) + 'px'; tip.style.top = Math.max(0, Y - 30) + 'px'; };
+  const hide = () => { g.setAttribute('visibility', 'hidden'); tip.hidden = true; svg.querySelectorAll('.lnp-bar.hot').forEach(b => b.classList.remove('hot')); };
+  svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show); svg.addEventListener('pointerleave', hide);
+}
+/* shares of a whole: one thin bar cut into its parts, and under it each part's name, count and share */
+function splitHtml(parts, noun) {
+  const rows = parts.filter(p => p.n > 0), total = rows.reduce((t, p) => t + p.n, 0); if (!total) return chNone;
+  return `<div class="sp"><p class="sp-top"><b>${chNum(total)}</b> ${esc(noun)}</p>
+    <div class="sp-bar" role="img" aria-label="${esc(rows.map(p => `${p.label}: ${p.n}`).join(', '))}">${rows.map((p, i) => `<i data-i="${i}" style="flex:${p.n} 1 0;background:${p.color}"></i>`).join('')}</div>
+    <ul class="sp-key">${rows.map((p, i) => `<li data-i="${i}"><i style="background:${p.color}"></i><span>${esc(p.label)}</span><b>${chNum(p.n)}</b><small>${Math.round(p.n / total * 100)}%</small></li>`).join('')}</ul></div>`;
+}
+/* a short run of steps (the classes): slim columns on a ruled plot, with the scale at the left */
+function colsPro(rows) {
+  const max = Math.max(0, ...rows.map(r => r[1])); if (!max) return chNone;
+  const step = niceStep(max / 3), top = Math.ceil(max / step) * step, ticks = []; for (let t = 0; t <= top + 1e-9; t += step) ticks.push(t);
+  return `<div class="cp" role="img" aria-label="${esc(rows.map(r => `${r[0]}: ${r[1]}`).join(', '))}"><div class="cp-plot">${ticks.map(t => `<span class="cp-g${t ? '' : ' base'}" style="bottom:${(t / top * 100).toFixed(2)}%"><em>${chNum(t)}</em></span>`).join('')}
+    <div class="cp-bars">${rows.map(([l, n]) => `<div class="cp-col" title="${esc(l)}: ${chNum(n)}">${n ? `<b>${chNum(n)}</b><i style="height:${(n / top * 100).toFixed(2)}%"></i>` : ''}</div>`).join('')}</div></div>
+    <div class="cp-x">${rows.map(([l]) => `<span>${esc(String(l).replace(/^Class /, ''))}</span>`).join('')}</div>${rows.every(r => /^Class /.test(r[0])) ? '<p class="cp-cap">Class</p>' : ''}</div>`;
+}
+/* a ranked list: name, a short bar, the count, and its share of the total */
+function rankHtml(rows) {
+  const total = rows.reduce((t, r) => t + r[1], 0), max = Math.max(1, ...rows.map(r => r[1])); if (!total) return chNone;
+  return `<div class="rk">${rows.map(([l, n]) => `<div class="rk-row${n ? '' : ' zero'}"><span>${esc(l)}</span><div class="rk-track">${n ? `<i style="width:${(n / max * 100).toFixed(1)}%"></i>` : ''}</div><b>${chNum(n)}</b><small>${Math.round(n / total * 100)}%</small></div>`).join('')}</div>`;
+}
+/* what the plain look's charts do when touched, and drawing the line to the width it has */
+function proLive(root) {
+  root.querySelectorAll('.sp').forEach(sp => { if (sp.__on) return; sp.__on = true; const hot = i => sp.querySelectorAll('[data-i]').forEach(el => el.classList.toggle('hot', i !== null && el.dataset.i === i)), dim = on => sp.classList.toggle('dim', on);
+    sp.addEventListener('pointerover', e => { const el = e.target.closest('[data-i]'); hot(el ? el.dataset.i : null); dim(!!el); }); sp.addEventListener('pointerleave', () => { hot(null); dim(false); }); });
+  root.querySelectorAll('.lnc').forEach(card => { if (card.__on) return; card.__on = true; const all = JSON.parse(card.dataset.days), plot = card.querySelector('.lnc-plot'); let span = 90, wide = 0;
+    const draw = () => { if (!card.isConnected) return; wide = plot.clientWidth; lncDraw(plot, all.slice(-Math.max(2, span))); };
+    card.querySelectorAll('[data-span]').forEach(b => { b.onclick = () => { span = +b.dataset.span; card.querySelectorAll('[data-span]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); }; });
+    draw(); if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!card.isConnected) return ro.disconnect(); if (Math.abs(plot.clientWidth - wide) > 4) requestAnimationFrame(draw); }); ro.observe(plot); } });
 }
 
 /* ---------- the guide: a tiger who rests in a corner of the site and helps people who are stuck ----------
