@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <script>(function(){var l=location,h=l.hostname,o='https://geographyolympiad.org';if((h==='geographyolympiad.org'&&l.protocol==='http:')||h==='www.geographyolympiad.org'){l.replace(o+l.pathname+l.search+l.hash);return;}if(h==='geographyolympiad.org'&&!document.querySelector('link[rel=canonical]')){var p=l.pathname.replace(/index\.html$/,'').replace(/\/+$/,'');if(p==='/home')p='';var c=document.createElement('link');c.rel='canonical';c.href=o+(p?p+'/':'/');document.head.appendChild(c);}if(/^\/(admin|dash|exam)/.test(l.pathname)){var m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.appendChild(m);}})();</script>
+<script>/* a first visit to the home page: the opening flight's two files are asked for at once, so they are here by the time of the tap */try{if(location.protocol.indexOf('http')===0&&location.pathname==='/'&&!sessionStorage.getItem('bgeo-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){var a=document.createElement('link');a.rel='modulepreload';a.href='/vendor/stage3d.js?v=3';document.head.appendChild(a);var b=document.createElement('link');b.rel='preload';b.as='fetch';b.crossOrigin='anonymous';b.href='/media/world/flight.glb?v=3';document.head.appendChild(b);}}catch(e){}</script>
 <script>/* visit counters (Google tag, Meta Pixel): each kind is started only after the visitor allows it */
 window.bgeoTags=[{"src": "https://www.googletagmanager.com/gtm.js?id=GTM-MNQ4JWHW", "kind": "stats"}, {"code": "\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag('js', new Date());\n", "kind": "stats"}, {"src": "https://www.googletagmanager.com/gtm.js?id=GTM-N6J48RTQ", "kind": "stats"}, {"code": "\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag('js', new Date());\n", "kind": "stats"}, {"code": "\n!function(f,b,e,v,n,t,s)\n{if(f.fbq)return;n=f.fbq=function(){n.callMethod?\nn.callMethod.apply(n,arguments):n.queue.push(arguments)};\nif(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';\nn.queue=[];t=b.createElement(e);t.async=!0;\nt.src=v;s=b.getElementsByTagName(e)[0];\ns.parentNode.insertBefore(t,s)}(window, document,'script',\n'https://connect.facebook.net/en_US/fbevents.js');\nfbq('init', '1545176355339623');\nfbq('track', 'PageView');\n", "kind": "ads"}];window.bgeoTagsKinds={};window.bgeoTagsOn=function(k){window.bgeoTags.forEach(function(t){if(k&&k!=='yes'&&k!==t.kind)return;if(window.bgeoTagsKinds[t.kind]===2)return;window.bgeoTagsKinds[t.kind]=1;window.bgeoTagsRan=true;var s=document.createElement('script');if(t.src){s.async=true;s.src=t.src}else{s.text=t.code}document.head.appendChild(s)});for(var x in window.bgeoTagsKinds)window.bgeoTagsKinds[x]=2};try{var v=localStorage.getItem('bgeo-cookies');if(v==='yes'||v==='stats'||v==='ads')window.bgeoTagsOn(v)}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,7 +22,7 @@ window.bgeoTags=[{"src": "https://www.googletagmanager.com/gtm.js?id=GTM-MNQ4JWH
 <!-- one typeface for the whole site, English and Bangla alike: Anek Bangla, from light (the running text) to extra bold.
      Inter is kept only for the lettering drawn on the admit card. -->
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@300..800&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/app.css?v=f43cb74ecf">
+<link rel="stylesheet" href="/app.css?v=6a95479f67">
 </head>
 <body>
 <button type="button" class="skip" id="skip">Skip to the main content</button>
@@ -43,6 +44,6 @@ window.__libs = new Promise(function (done) {
   })(0);
 });
 </script>
-<script src="/app.js?v=f43cb74ecf"></script>
+<script src="/app.js?v=6a95479f67"></script>
 </body>
 </html>
