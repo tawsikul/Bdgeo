@@ -4620,7 +4620,8 @@ PAGES.explore = () => ({
   mount(v) {
     earthJourney(v, EXPLORE2 ? xj2(v) : undefined);
     if (EXPLORE2) xp2Mount(v);   // the atlas under the journey, being tried (05h-atlas.js)
-    $('#xj-quiz', v).onclick = () => { $('#xp-quiz', v).scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); Sound.play('tap'); };
+    xpSmooth(v);   // smooth scrolling, being tried with it (05j-smooth.js)
+    $('#xj-quiz', v).onclick = () => { xpGo($('#xp-quiz', v)); Sound.play('tap'); };
     $('#qf', v).bank = GEO.total + QUIZ_POOL.length; $('#qf', v).sample = n => GEO.deal(n);   // for the tests
     /* quick fire */
     const box = $('#qf', v), tally = $('#qf-score', v); let qs = [], at = 0, score = 0, marks = [];
@@ -5859,6 +5860,36 @@ function xj2(v) {
     off() { layer.remove(); picsBox.remove(); scrim.remove(); dim.remove(); window.removeEventListener('resize', fit); },
   };
 }
+
+/* Smooth scrolling for the Explore page being tried (?explore=2).
+   This is Lenis (by darkroom.engineering, MIT licence: vendor/LENIS-LICENSE.txt), served from the site's own files and loaded
+   only on that page. It turns the wheel and the finger into one even glide, which the fall towards the Earth follows frame by
+   frame. Its snap add-on then carries the page on to the next scene (or back to the one before) each time the hand lets go,
+   so one swipe is one scene and the fall never stops half way between two pictures. Past the last scene the page is free. With "reduce motion", or if the files do not arrive, the page scrolls the ordinary way. */
+let xpLenis = null;
+function xpSmooth(v) {
+  if (!EXPLORE2 || reducedMotion()) return;
+  const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = ROOT + src; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  const wrap = $('#xj', v), pin = $('.xj-pin', v); let dead = false, lenis = null, snap = null, raf = 0, offs = [], from = 0, to = -1;
+  const place = () => {   // one resting place for each scene of the fall
+    offs.forEach(f => f()); offs = []; if (!snap) return;
+    const n = +wrap.style.getPropertyValue('--n') || 0, room = wrap.offsetHeight - pin.offsetHeight, top = wrap.getBoundingClientRect().top + window.scrollY;
+    if (n < 2 || room <= 0) return;
+    snap.options.distanceThreshold = room / (n - 1) * 1.04; from = top; to = top + room; zone();
+    for (let i = 0; i < n; i++) offs.push(snap.add(Math.round(top + room * i / (n - 1))));
+  };
+  const zone = () => { if (!snap) return; if (lenis.scroll >= from - 4 && lenis.scroll <= to + 4) snap.start(); else snap.stop(); };   // the scenes hold the page only inside the fall
+  onLeave(() => { dead = true; cancelAnimationFrame(raf); window.removeEventListener('resize', place); if (snap) snap.destroy(); if (lenis) lenis.destroy(); xpLenis = null; });
+  (window.Lenis ? Promise.resolve() : load('vendor/lenis.min.js?v=1.3.30')).then(() => window.Snap ? 0 : load('vendor/lenis-snap.min.js?v=1.3.30').catch(() => 0)).then(() => {
+    if (dead || !window.Lenis) return;
+    lenis = xpLenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 0.9, syncTouch: true, syncTouchLerp: 0.085, touchInertiaExponent: 1.6, allowNestedScroll: true });
+    const tick = t => { if (dead) return; lenis.raf(t); raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick);
+    if (window.Snap) { snap = new window.Snap(lenis, { type: 'lock', duration: 1.15, easing: t => 1 - Math.pow(1 - t, 2.4), debounce: 140 }); lenis.on('scroll', zone); place(); window.addEventListener('resize', place); setTimeout(place, 1200); }
+    document.documentElement.dataset.smooth = '1';   // for the tests
+  }).catch(() => { /* the page scrolls the ordinary way */ });
+}
+/* go to a place on the page: a glide where Lenis runs, the browser's own scroll where it does not */
+function xpGo(el) { if (xpLenis) xpLenis.scrollTo(el, { duration: 1.4, easing: t => 1 - Math.pow(1 - t, 4) }); else el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); }
 
 /* ---------- log in, register, my account ---------- */
 const logoImg = new Image(); logoImg.src = LOGO_FULL;

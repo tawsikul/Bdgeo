@@ -1957,4 +1957,8 @@ body:has(#exam-paper) #simbar{display:none}
   .xj-c span{font-size:.74rem;left:42px}.xj-c.w1 span{right:42px}.xj-c small{display:none}
 }
 .xj-dim{position:absolute;inset:0;background:#01040d;opacity:0;pointer-events:none}
+/* ---------- smooth scrolling on the Explore page being tried (05j-smooth.js): the rules Lenis asks for ---------- */
+html.lenis,html.lenis body{height:auto}
+.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}
+.lenis [data-lenis-prevent],.lenis [data-lenis-prevent-wheel],.lenis [data-lenis-prevent-touch]{overscroll-behavior:contain}
 
