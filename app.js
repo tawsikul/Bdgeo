@@ -1336,9 +1336,9 @@ const shortSpan = ms => { const t = span(ms); return t.d ? `${t.d}d ${pad2(t.h)}
 const BOOT_SEARCH = (() => { let s = ''; try { s = location.search || ''; } catch (e) { return ''; }
   try { const m = /[?&]explore=(\d)(&|$)/.exec(s); if (m) sessionStorage.setItem('bgeo-try-explore', m[1]); else { const k = sessionStorage.getItem('bgeo-try-explore'); if (k === '1' || k === '2') s += (s ? '&' : '?') + 'explore=' + k; } } catch (e) { /* no storage: the address alone decides */ }
   return s; })();
-/* The admin portal's plain look, being tried: an address ending in ?adm=2 turns it on for as long as the tab stays open, ?adm=1
-   turns it off again. Nobody else sees it yet. */
-const ADM2 = (() => { try { const m = /[?&]adm=(\d)(&|$)/.exec(location.search || ''); if (m) sessionStorage.setItem('bgeo-try-adm', m[1]); const on = sessionStorage.getItem('bgeo-try-adm') === '2'; if (on) document.documentElement.classList.add('adm2'); return on; } catch (e) { return false; } })();
+/* The admin portal's plain, professional look is the portal's look now. An address ending in ?adm=1 shows the earlier look for
+   as long as the tab stays open; ?adm=2 puts this one back. */
+const ADM2 = (() => { let on = true; try { const m = /[?&]adm=(\d)(&|$)/.exec(location.search || ''); if (m) sessionStorage.setItem('bgeo-try-adm', m[1]); on = sessionStorage.getItem('bgeo-try-adm') !== '1'; } catch (e) { on = true; } if (on) document.documentElement.classList.add('adm2'); return on; })();
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- icons ---------- */
