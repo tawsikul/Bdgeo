@@ -1939,3 +1939,8 @@ svg.xa-sheet text,.xa-s3 span{font:700 13px/1 var(--body);fill:rgba(4,22,56,.82)
 }
 @media(prefers-reduced-motion:reduce){.xa-stack,.xa-card,.xa-page,.xa-page>div,.xa-book{transition:none}}
 
+
+/* the first screen's live contour map (mountHeroTopo): behind everything on the first screen, under the fade into the roadmap */
+.hero-screen{position:relative;isolation:isolate}
+.hero-topo{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.2s var(--ease)}
+.hero-topo.on{opacity:1}
