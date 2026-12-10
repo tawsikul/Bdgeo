@@ -3083,8 +3083,9 @@ function siteIntro() {
      ending in ?film=2 plays it. */
   const FILM2 = /[?&]film=2(&|$)/.test(BOOT_SEARCH);
   const FILM = FILM2, AGAIN = FILM2 || /[?&]film=1(&|$)/.test(location.search);   // no film on the site any more: only the lab's address plays one
-  /* the flight in 3D: not for a visitor who is saving data, nor for a device with very little memory */
-  const FLY3D = !FILM2 && !(navigator.connection && navigator.connection.saveData) && !(navigator.deviceMemory && navigator.deviceMemory < 3) && !window.__BGEO_NO3D;
+  /* the flight in 3D, for everyone. (It was first kept from phones that report little memory and from visitors saving data,
+     and those are most phones here: they were shown the flat flight and never saw this one.) */
+  const FLY3D = !FILM2 && !window.__BGEO_NO3D;
   /* a preview of the redrawn title screen: an address ending in ?gate=2 shows it, every time. Nobody else sees it yet. */
   const GATE2 = /[?&]gate=2(&|$)/.test(BOOT_SEARCH);
   if (reducedMotion() || (seenOnce('bgeo-intro') && !AGAIN && !GATE2) || routeName() !== 'home' || window.__BGEO_NOINTRO) return null;
@@ -3463,12 +3464,17 @@ function siteIntro() {
   /* The 3D flight stands where the film stood and answers to the same calls (play, pause, the time it has reached), so the
      light that opens it and the cloud that ends it are the film's own. It moves only as fast as the frames really come. */
   const fly = FLY3D ? (() => {
-    const o = { t: 0, last: 0, on: false, ok: false, error: null, ended: false, f: null, getAttribute: () => (o.ok ? '3d' : ''), play() { o.on = true; return Promise.resolve(); }, pause() { o.on = false; },
+    const o = { t: 0, last: 0, got: 0, on: false, ok: false, error: null, ended: false, f: null, getAttribute: () => (o.ok ? '3d' : ''), play() { o.on = true; return Promise.resolve(); }, pause() { o.on = false; },
       get currentTime() { return typeof window.__flyT === 'number' ? window.__flyT : o.t; }, set currentTime(v) { o.t = v; },
       step() { if (!(o.on && o.f && o.ok)) return; const n = performance.now(), d = o.last ? Math.min(0.3, (n - o.last) / 1000) : 0; o.last = n; o.t = Math.min(8.6, o.t + d); o.f.draw(o.currentTime); } /* by the real clock: a slow device shows fewer pictures, it does not take longer */, off() { if (o.f) o.f.dispose(); o.f = null; } };
-    try { import(new URL(ROOT + 'vendor/stage3d.js?v=2', document.baseURI).href).then(mod => { if (finished) return;
-      o.f = mod.createFlight(el, { url: ROOT + 'media/world/flight.glb?v=2', className: 'intro-film', small: window.matchMedia('(pointer:coarse)').matches || window.innerWidth < 760, onReady: () => { o.ok = true; el.dataset.fly = '1'; }, onFail: () => { o.error = true; } }); }).catch(() => { o.error = true; }); } catch (e) { o.error = true; }
+    try { import(new URL(ROOT + 'vendor/stage3d.js?v=3', document.baseURI).href).then(mod => { if (finished) return; o.got = 0.25;
+      o.f = mod.createFlight(el, { url: ROOT + 'media/world/flight.glb?v=3', onProgress: f => { o.got = 0.25 + 0.75 * Math.max(0, Math.min(1, f)); }, className: 'intro-film', small: window.matchMedia('(pointer:coarse)').matches || window.innerWidth < 760, onReady: () => { o.ok = true; el.dataset.fly = '1'; }, onFail: () => { o.error = true; } }); }).catch(() => { o.error = true; }); } catch (e) { o.error = true; }
     return o; })() : null;
+  /* While the 3D flight is still arriving the title screen says so. A tap in that time is kept, and the flight starts the moment
+     it is here. If it has not come after ten seconds the wait is given up and the flat flight plays. */
+  const gateText = gate.lastChild && gate.lastChild.nodeType === 3 ? gate.lastChild : null, gateSaid = gateText ? gateText.textContent : '', born = performance.now(); let queued = false, flyGone = false;
+  const flyPending = () => !!fly && !fly.ok && !fly.error && !flyGone;
+  const gateSay = () => { if (!gateText) return; const t = flyPending() ? (queued ? 'Starting… ' : 'Loading the flight… ') + Math.round(fly.got * 100) + '%' : gateSaid; if (gateText.textContent !== t) gateText.textContent = t; };
   const film = fly || (FILM ? el.querySelector('video') : null), FILM_WHITE = fly ? 7.85 : FILM2 ? 7.5 : 9.23, FILM_END = fly ? 8.5 : FILM2 ? 8.04 : 9.73;   // the flight climbs into cloud over its last half second
   let filmData = null, filmOn = false, filmOver = false, filmSound = false, lightUp = 0, lightDown = 0, waited = 0;
   if (film && !fly) { try { const conn = navigator.connection; if (conn && conn.saveData) throw new Error('saving data');
@@ -3492,6 +3498,7 @@ function siteIntro() {
     if (!started && typeof window.__introT !== 'number') {
       /* waiting for the tap: the Earth swings gently, Bangladesh in view */
       idle += dt; gateRot = -0.5 + 0.26 * sin(idle * 0.45);
+      if (fly) { if (!flyGone && performance.now() - born > 10000) flyGone = true; gateSay(); if (queued && !flyPending()) { queued = false; begin(); } }
       drawGate(); return;
     }
     if (filmOn) {
@@ -3564,7 +3571,7 @@ function siteIntro() {
     soundOld();
   }
   function soundOld() { if (windData && Sound.on) { Sound.play('tap'); Sound.clip(windData, 1).then(ok => { if (!ok && !finished) Sound.play('opening'); }); } else Sound.play('opening'); }
-  const press = () => (started ? skip() : begin());
+  const press = () => { if (started) return skip(); if (flyPending()) { queued = true; Sound.unlock(); gateSay(); return; } begin(); };
   el.addEventListener('click', press);
   const onKey = e => { if (finished) return window.removeEventListener('keydown', onKey); if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') press(); };
   window.addEventListener('keydown', onKey);
@@ -5962,7 +5969,7 @@ function xj3(pin, layer, cls) {
   const marks = XJ3_MODELS.map(m => m.marks.map(mk => { const el = document.createElement('div'); el.className = cls(mk[3]); el.setAttribute('aria-hidden', 'true'); el.innerHTML = xj2Call(mk[0], mk[1], mk[3]); layer.appendChild(el); return { el, at: mk[2], way: mk[3], now: mk[3], wide: 0, on: false }; }));
   const hide = o => { if (o.on) { o.on = false; o.el.style.opacity = 0; } };
   const load = () => { if (asked) return; asked = true;
-    import(new URL(ROOT + 'vendor/stage3d.js?v=2', document.baseURI).href).then(mod => { if (dead) return;
+    import(new URL(ROOT + 'vendor/stage3d.js?v=3', document.baseURI).href).then(mod => { if (dead) return;
       stage = mod.createStage(host, { still, small, onReady: () => { if (api.kick) api.kick(); }, models: XJ3_MODELS.map(m => ({ url: ROOT + 'media/world/' + m.file + '.glb?v=2', pose: m.pose, paint: m.paint, spin: m.spin, glow: m.glow, globe: m.globe && { node: m.globe.node, turn: m.globe.turn, map: ROOT + 'media/atlas/earth2k.jpg' } })) });
       host.dataset.stage = '1'; }).catch(() => { host.dataset.stage = 'failed'; /* the planet stays on show instead */ }); };
   const api = {
