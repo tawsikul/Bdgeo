@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Test: the flight</title>
+<style>
+html,body{margin:0;height:100%;background:#0a1830;color:#eaf2ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.tag{position:fixed;left:0;right:0;top:max(12px,env(safe-area-inset-top));text-align:center;font-size:13px;opacity:.7;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#stat{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));font-size:12px;font-variant-numeric:tabular-nums;opacity:.85;text-shadow:0 1px 6px rgba(0,0,0,.7);pointer-events:none}
+#again{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(8,20,48,.5);color:#fff;font:inherit;font-size:14px;cursor:pointer}
+#again:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#fail{position:fixed;inset:0;display:none;place-content:center;text-align:center;padding:24px;font-size:17px}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A flight backwards over forest, mountains, desert, fields and coast"></canvas>
+<div class="tag">Test page: the new flight (not on the site yet)</div>
+<div id="stat" aria-hidden="true"></div>
+<button id="again" type="button">Play again</button>
+<div id="fail">This browser cannot draw live 3D, so there is nothing to show on this test page.</div>
+<script>
+/* A test for the Bangladesh Geography Olympiad site's entry animation: the flight that plays after "Tap to enter".
+   The same journey as now (forest, mountains, desert, fields, coast, then up through the clouds), but the land is real
+   3D ground with real light: every picture is worked out point by point from the shape of the land, the sun, the air
+   and the water. Nothing here is a drawing or a film; the page makes each frame itself (WebGL 2). */
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id), cv = $('c'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+  if (!gl) { $('fail').style.display = 'grid'; return; }
+  const qs = new URLSearchParams(location.search);
+  const FS = `#version 300 es
+precision highp float;
+uniform vec2 uRes; uniform vec3 uRo; uniform float uPitch, uT, uSteps, uWhite, uFine;
+out vec4 o;
+const vec3 SUN=vec3(-.5126,.3204,.7966);            // low, ahead and a little to the left: long warm light toward the camera
+const float CL=3.3;                                  // the height of the cloud layer
+const mat2 M2=mat2(.8,-.6,.6,.8);
+float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+vec3 noised(vec2 x){ vec2 i=floor(x), f=fract(x), u=f*f*f*(f*(f*6.-15.)+10.), du=30.*f*f*(f*(f-2.)+1.);
+  float a=hash(i), b=hash(i+vec2(1.,0.)), c=hash(i+vec2(0.,1.)), d=hash(i+vec2(1.,1.));
+  return vec3(a+(b-a)*u.x+(c-a)*u.y+(a-b-c+d)*u.x*u.y, du*(vec2(b-a,c-a)+(a-b-c+d)*u.yx)); }
+float noise(vec2 x){ return noised(x).x; }
+float fbm(vec2 p, int n){ float a=0., b=.5; for(int i=0;i<n;i++){ a+=b*noise(p); b*=.5; p=M2*p*2.02; } return a; }
+float erod(vec2 p, int n){ float a=0., b=1.; vec2 d=vec2(0.); for(int i=0;i<n;i++){ vec3 v=noised(p); d+=v.yz; a+=b*v.x/(1.+dot(d,d)); b*=.5; p=M2*p*2.; } return a; }   // slopes shed detail, like worn rock
+float meander(float u){ return .55*sin(u*.42+.6)+.25*sin(u*1.13+2.); }
+/* Where each kind of land lies along the journey (u counts forward from the forest): */
+float mMount(float u){ return smoothstep(10.,12.2,u)*(1.-smoothstep(15.2,17.4,u)); }
+float mDesert(float u){ return smoothstep(16.6,18.6,u)*(1.-smoothstep(22.6,24.4,u)); }
+float mSea(float u){ return smoothstep(29.1,30.9,u); }
+float mRiver(float u){ return clamp((1.-smoothstep(16.2,17.8,u))+smoothstep(23.4,24.8,u),0.,1.); }
+/* the height of the ground at a place. fine: 0 while finding the ground along a line of sight, 1 for its exact shape */
+float H(vec2 p, int fine){
+  float u=-p.y, x=p.x-meander(u), ax=abs(x), mM=mMount(u), mD=mDesert(u);
+  float flat_=smoothstep(23.2,24.8,u)*(1.-smoothstep(28.6,29.6,u)), h=.06+.17*mix(1.,.16,flat_)*fbm(p*.7+3.1, fine==0?3:5);
+  if(mM>.002){ float e=erod(p*.42+vec2(1.7,9.2), fine==0?6:11); h+=mM*e*(2.9*smoothstep(.12,2.3,ax)+.22); }
+  if(mD>.002){ vec2 w=p*1.1+.8*vec2(noise(p*.35),noise(p*.35+7.)); float dn=1.-abs(sin(w.x*1.9+w.y*.6)); dn=dn*dn*(.55+.45*noise(p*.6));
+    h+=mD*(.17*dn+.07*fbm(p*.45,3)-.07); if(fine==1) h+=mD*.0045*sin(w.x*34.+w.y*9.+3.*noise(p*4.)); }
+  float ch=smoothstep(.0,mix(.3,.5,flat_),ax-.04*sin(u*6.)+.03);
+  h=mix(h,mix(-.04,h,ch),mRiver(u));
+  h=mix(h,-.55+.1*fbm(p*.4,2),mSea(u));
+  float wood=(1.-smoothstep(8.6,10.6,u)+mM*(1.-smoothstep(.4,.8,h)))*smoothstep(.012,.035,h)*(1.-mD);
+  if(wood>.01){ float cr=noise(p*95.); h+=wood*.024*(fine==1?cr*(.7+.3*noise(p*260.)):cr); }                 // treetops
+  return h;
+}
+float marchLo(vec3 ro, vec3 rd){ float t=.03; for(int i=0;i<34;i++){ vec3 p=ro+rd*t; if(p.y>CL||t>28.) return 99.; float h=p.y-H(p.xz,0); if(h<.003*t) return t; t+=max(.02,h*.62); } return 99.; }
+float march(vec3 ro, vec3 rd, float tmax){ float t=.02; for(int i=0;i<220;i++){ if(float(i)>=uSteps) break; vec3 p=ro+rd*t; if(p.y>CL&&rd.y>0.) return tmax+1.; float h=p.y-H(p.xz,0); if(h<.0012*t||t>tmax) break; t+=max(.005,h*.42); }
+  if(t<tmax){ float a=t-max(.006,.0025*t), b=t; for(int i=0;i<5;i++){ float m=.5*(a+b); vec3 p=ro+rd*m; if(p.y-H(p.xz,0)<0.) b=m; else a=m; } t=.5*(a+b); } return t; }
+float shadow(vec3 p){ float r=1., t=.03; for(int i=0;i<20;i++){ vec3 q=p+SUN*t; float h=q.y-H(q.xz,0); r=min(r,9.*h/t); if(r<.02||q.y>CL) break; t+=clamp(h,.03,.45); } return clamp(r,0.,1.); }
+vec3 nor(vec3 p, float t){ float e=max(.0012,.0011*t); int f=int(uFine); return normalize(vec3(H(p.xz-vec2(e,0.),f)-H(p.xz+vec2(e,0.),f),2.*e,H(p.xz-vec2(0.,e),f)-H(p.xz+vec2(0.,e),f))); }
+vec3 sky(vec3 ro, vec3 rd){ float y=max(rd.y,0.), s=max(dot(rd,SUN),0.);
+  vec3 c=mix(vec3(.50,.69,.95),vec3(.04,.17,.54),pow(y,.36));
+  c=mix(c,vec3(1.,.70,.42),.5*pow(s,4.)*(1.-pow(y,.55))); c+=vec3(1.,.66,.36)*.3*pow(s,60.)+vec3(1.,.95,.86)*3.*pow(s,1800.);
+  if(rd.y>.012&&ro.y<CL){ vec2 q=(ro.xz+rd.xz*(CL+2.-ro.y)/rd.y)*.11+vec2(uT*.01,0.); float d=fbm(q,5), cov=smoothstep(.6,.84,d);
+    vec3 cc=mix(vec3(1.06,1.01,.95),vec3(.58,.65,.80),smoothstep(.62,.98,d))+vec3(1.,.72,.45)*.7*pow(s,5.)*(1.-smoothstep(.5,.85,d));
+    c=mix(c,cc,cov*smoothstep(.02,.26,rd.y)*.92); }
+  return c; }
+vec3 air(vec3 col, vec3 ro, vec3 rd, float t){ float b=1.5, k=.04*exp(-ro.y*b), f=abs(rd.y)<1e-3?k*t:k*(1.-exp(-t*rd.y*b))/(rd.y*b); f=1.-exp(-f-.0055*t);
+  float s=max(dot(rd,SUN),0.); vec3 fc=mix(vec3(.55,.68,.87),vec3(1.,.78,.54),pow(s,6.)*.7); return mix(col,fc,clamp(f,0.,1.)); }   // mist lies in the low ground and glows toward the sun
+vec3 ground(vec3 p, vec3 n, float t){
+  float u=-p.z, mM=mMount(u), mD=mDesert(u), sl=1.-n.y, h=p.y;
+  float fields=smoothstep(23.6,25.2,u)*(1.-smoothstep(28.2,29.4,u));
+  float wood=clamp((1.-smoothstep(8.6,10.6,u)+mM*(1.-smoothstep(.4,.8,h))),0.,1.)*smoothstep(.012,.035,h)*(1.-mD);
+  vec3 grass=mix(vec3(.13,.22,.05),vec3(.33,.36,.10),fbm(p.xz*4.,3));
+  vec3 col=grass;
+  if(fields>.01){ vec2 g=p.xz*vec2(7.,9.)+.6*vec2(noise(p.xz*1.3),noise(p.xz*1.3+4.)), id=floor(g), f=fract(g); float r=hash(id), r2=hash(id+9.1);
+    vec3 fc=r<.4?mix(vec3(.20,.36,.08),vec3(.36,.46,.12),r2):r<.72?mix(vec3(.55,.52,.20),vec3(.70,.62,.28),r2):mix(vec3(.30,.24,.14),vec3(.42,.34,.2),r2);
+    fc*=.9+.1*sin((r2>.5?f.x:f.y)*60.); float edge=smoothstep(.0,.05,min(min(f.x,1.-f.x),min(f.y,1.-f.y)));
+    float grove=smoothstep(.70,.78,noise(p.xz*9.+11.)); fc=mix(fc,vec3(.07,.17,.05)*(.7+.6*noise(p.xz*120.)),grove*.9);
+    col=mix(col,mix(vec3(.24,.22,.12),fc,edge),fields); }
+  vec3 tree=mix(vec3(.028,.082,.024),vec3(.13,.25,.05),noise(p.xz*95.))*(.85+.3*noise(p.xz*7.)); col=mix(col,tree,wood);
+  vec3 rock=mix(vec3(.25,.22,.20),vec3(.46,.41,.35),noise(p.xz*9.))*(1.-.1*exp(-t*.3)*(.5+.5*sin(p.y*46.+9.*noise(p.xz*1.7))));
+  col=mix(col,rock,smoothstep(.22,.5,sl)*(1.-mD)*(1.-.97*wood));
+  col=mix(col,vec3(.94,.96,1.),smoothstep(1.05,1.45,h+.25*noise(p.xz*6.))*smoothstep(.75,.45,sl)*mM);                 // snow lies on the high, gentler slopes
+  vec3 sand=mix(vec3(.60,.33,.15),vec3(.80,.52,.27),clamp(noise(p.xz*3.)*.7+.3+.3*n.x,0.,1.)); col=mix(col,sand,mD);
+  float shore=smoothstep(.05,.008,h)*smoothstep(28.2,29.2,u); col=mix(col,vec3(.90,.82,.64),shore);                              // beach
+  col=mix(col,vec3(.20,.17,.11),smoothstep(.02,.0,h)*(1.-smoothstep(28.2,29.2,u)));                                              // wet river bank
+  vec2 cq=(p.xz+SUN.xz*(CL+2.-p.y)/SUN.y)*.11+vec2(uT*.01,0.); float cs=1.-.62*smoothstep(.58,.82,fbm(cq,4));
+  float dif=clamp(dot(n,SUN),0.,1.), sh=dif>.001?shadow(p+n*.012)*cs:0., amb=.5+.5*n.y, bnc=clamp(dot(n,normalize(vec3(-SUN.x,0.,-SUN.z))),0.,1.);
+  vec3 lit=vec3(1.,.80,.55)*3.1*dif*sh+vec3(.28,.40,.66)*.5*amb+vec3(.5,.36,.22)*.16*bnc;
+  col*=lit; if(wood>.2) col+=vec3(.5,.42,.14)*.05*pow(clamp(dot(n,SUN)*-1.+.2,0.,1.),2.)*wood;                        // a little light through the leaves
+  return col;
+}
+vec3 render(vec3 ro, vec3 rd){
+  float tmax=70., t=march(ro,rd,tmax), tw=rd.y<0.?-ro.y/rd.y:1e9; vec3 col;
+  if(tw<t&&tw<tmax){ vec3 p=ro+rd*tw; float dep=-H(p.xz,0);                                                          // water: the river and the sea
+    vec2 wv=p.xz*vec2(38.,30.)+uT*vec2(.6,1.1); vec3 n=normalize(vec3(.05*(noise(wv)-.5)+.03*(noise(wv*2.7+3.)-.5),1.,.05*(noise(wv+9.)-.5)+.03*(noise(wv*2.3)-.5)));
+    vec3 rf=reflect(rd,n); rf.y=abs(rf.y); float fr=.03+.97*pow(1.-max(dot(-rd,n),0.),5.);
+    float isSea=smoothstep(28.4,29.6,-p.z); vec3 body=mix(mix(vec3(.10,.17,.10),vec3(.025,.07,.07),smoothstep(0.,.05,dep)),mix(vec3(.10,.42,.40),vec3(.015,.11,.22),smoothstep(0.,.16,dep)),isSea);
+    body=mix(mix(vec3(.2,.2,.12),vec3(.36,.46,.34),isSea),body,smoothstep(0.,.02,dep));
+    float tr=marchLo(p+vec3(0.,.003,0.),rf); vec3 mir=sky(p,rf); if(tr<90.){ vec3 p2=p+rf*tr; mir=air(ground(p2,nor(p2,tr+tw),tr),p,rf,tr); }
+    col=mix(body,mir,fr)+vec3(1.,.9,.7)*4.*pow(max(dot(rf,SUN),0.),260.);
+    float foam=smoothstep(.014,.002,dep)*smoothstep(.35,.7,noise(p.xz*70.+uT*.4))*isSea; col=mix(col,vec3(.95),foam*.8);
+    col=air(col,ro,rd,tw); }
+  else if(t<tmax){ vec3 p=ro+rd*t; col=air(ground(p,nor(p,t),t),ro,rd,t); }
+  else col=sky(ro,rd);
+  if(ro.y>CL&&rd.y<0.){ float tc=(CL-ro.y)/rd.y; vec2 q=(ro.xz+rd.xz*tc)*.42; float d=fbm(q+vec2(uT*.02,0.),5), cov=smoothstep(.5,.78,d)*.9;   // from above, the clouds lie over the land
+    col=mix(col,mix(vec3(1.,.96,.9),vec3(.7,.75,.84),smoothstep(.55,.95,d)),cov); }
+  return col;
+}
+void main(){
+  vec2 q=(gl_FragCoord.xy-.5*uRes)/min(uRes.x,uRes.y*1.25); float cp=cos(uPitch), sp=sin(uPitch);
+  vec3 rd=normalize(vec3(q.x,q.y,.95)); rd=vec3(rd.x,rd.y*cp-rd.z*sp,rd.y*sp+rd.z*cp);
+  vec3 col=render(uRo,rd);
+  col=mix(col,vec3(.97,.97,.99),uWhite);                                                                              // inside the cloud
+  col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14);                                                                    // film-like response to bright light
+  col=pow(clamp(col,0.,1.),vec3(.4545)); col=mix(col,col*col*(3.-2.*col),.45); col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.16); col+=(dot(col,vec3(.3,.59,.11))-.5)*vec3(.035,.005,-.04);
+  vec2 v=gl_FragCoord.xy/uRes-.5; col*=1.-dot(v,v)*.55; col+=(hash(gl_FragCoord.xy+fract(uT)*91.)-.5)*.022;
+  o=vec4(col,1.);
+}`;
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(x)); return x; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, '#version 300 es\nlayout(location=0) in vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(pr));
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.useProgram(pr);
+  const U = n => gl.getUniformLocation(pr, n), uRes = U('uRes'), uRo = U('uRo'), uPitch = U('uPitch'), uT = U('uT'), uSteps = U('uSteps'), uWhite = U('uWhite'), uFine = U('uFine');
+
+  /* the camera's path: the same moments as the site's flight now, so its sound still fits */
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = x => x * x * (3 - 2 * x), mix = (a, b, t) => a + (b - a) * t;
+  const RUN = 5.6, TIP = 0.8, U_START = 6.55, U_END = 30.1, H0 = 0.3, H1 = 1.6, HX = 6, SPEED1 = 1.2, U1 = U_END - SPEED1 * TIP / 2;
+  const curve = (ts, ys, m0, m1) => { const n = ts.length, d = [], m = []; for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (ts[i + 1] - ts[i]));
+    m[0] = m0 === undefined ? d[0] : m0; m[n - 1] = m1 === undefined ? d[n - 2] : m1; for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
+    return t => { let i = 0; while (i < n - 2 && t > ts[i + 1]) i++; const h = ts[i + 1] - ts[i], x = clamp((t - ts[i]) / h), x2 = x * x, x3 = x2 * x; return (2 * x3 - 3 * x2 + 1) * ys[i] + (x3 - 2 * x2 + x) * h * m[i] + (3 * x2 - 2 * x3) * ys[i + 1] + (x3 - x2) * h * m[i + 1]; }; };
+  const KT = [0, 0.9, 1.35, 2.25, 2.65, 3.5, 3.9, 4.8, 5.2, RUN];
+  const uAt = curve(KT, [U_START, 7.7, 12.4, 15.0, 19.6, 21.6, 25.4, 27.5, 29.2, U1], 0.5, SPEED1);
+  const hAt = curve(KT, [H0, 0.5, 1.05, 1.2, 0.7, 0.6, 0.62, 0.9, 1.2, H1], 0.08, 1.2);
+  const pitchAt = curve(KT, [0.1, 0.1, 0.1, 0.12, 0.13, 0.14, 0.15, 0.18, 0.21, 0.25], 0, 0.1);
+  const meander = u => 0.55 * Math.sin(u * 0.42 + 0.6) + 0.25 * Math.sin(u * 1.13 + 2);
+  const cam = t => { if (t < RUN) { const u = uAt(t); return { u, h: hAt(t), pitch: pitchAt(t), white: 0 }; }
+    const q = clamp((t - RUN) / TIP), h = H1 * Math.pow(HX / H1, q); return { u: U1 + SPEED1 * TIP * (q - q * q / 2), h, pitch: mix(0.25, Math.PI / 2, smooth(q)), white: smooth(clamp(1 - Math.abs(h - 3.3) / 0.75)) * 0.92 }; };
+
+  /* how sharp the picture is drawn: it starts modest and goes sharper or softer by how fast this device draws */
+  let hold = qs.has('t') ? +qs.get('t') : null; const lock = qs.has('s') ? +qs.get('s') : 0, STEPS = +(qs.get('steps') || 0);
+  let scale = lock || 0.5, W = 1, H = 1, t0 = performance.now(), last = t0, avg = 33, n = 0, tick = 0;
+  const size = () => { W = cv.clientWidth; H = cv.clientHeight; const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.max(2, Math.round(W * dpr * scale)); cv.height = Math.max(2, Math.round(H * dpr * scale)); gl.viewport(0, 0, cv.width, cv.height); };
+  const frame = now => {
+    requestAnimationFrame(frame); if (document.hidden) { last = now; return; }
+    const dt = now - last; last = now; avg += (Math.min(200, dt) - avg) * 0.08; n++;
+    if (!lock && hold === null && n > 12 && now - tick > 700) { tick = now; const s = avg > 40 ? scale * 0.82 : avg < 22 ? scale * 1.12 : scale, c = clamp(s, 0.22, 1); if (Math.abs(c - scale) > 0.01) { scale = c; size(); } }
+    const t = hold !== null ? hold : ((now - t0) / 1000) % (RUN + TIP + 0.9), c = cam(Math.min(t, RUN + TIP));
+    gl.uniform2f(uRes, cv.width, cv.height); gl.uniform3f(uRo, meander(c.u) * 0.92, c.h, -c.u); gl.uniform1f(uPitch, c.pitch); gl.uniform1f(uT, t); gl.uniform1f(uWhite, c.white);
+    gl.uniform1f(uSteps, STEPS || (scale * Math.min(devicePixelRatio || 1, 2) * Math.min(W, H) > 520 ? 150 : 110)); gl.uniform1f(uFine, 1);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (n % 20 === 0) $('stat').textContent = `${Math.round(1000 / avg)} pictures a second · ${cv.width}×${cv.height}`;
+  };
+  $('again').addEventListener('click', () => { t0 = performance.now(); });
+  addEventListener('resize', size); size(); requestAnimationFrame(frame);
+  window.__flight = { done: () => n, set(t) { hold = t; n = 0; } };
+})();
+</script>
+</body>
+</html>

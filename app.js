@@ -2878,6 +2878,31 @@ const GLOBE_LEVELS = [1, 0.8, 0.66]; let heroLevel = 0, heroTuned = false, heroG
    It can be spun by hand: drag it sideways (or use the left and right arrow keys), let go, and it coasts,
    then settles back into its own slow turn. */
 const HOME_TURN = -0.35;   // the turn at which Bangladesh sits a little left of the middle
+/* the first screen's background: a live contour map (React Bits "Topography", bundled with React into /media/topography.js).
+   The script loads only on the home page; the map rises under the cursor or finger and pulses on a click or tap. */
+function mountHeroTopo(hero) {
+  if (!hero || reducedMotion()) return () => {};
+  let stop = null, gone = false;
+  const layer = document.createElement('div'); layer.className = 'hero-topo'; layer.setAttribute('aria-hidden', 'true');
+  hero.prepend(layer);
+  const start = () => {
+    if (gone || !window.BdGeOTopography) return;
+    stop = window.BdGeOTopography.mount(layer, {
+      color: '#4f7cff', lineCount: 22, lineWidth: 1.2, elevation: 1, foreground: 0.2, tilt: 32, speed: 0.25,
+      direction: 'forward', glow: 0.6, depthOfField: 0.4, fog: 0.35, hoverEffect: 'lift', clickEffect: 'pulse', parallax: 0.58,
+      dpr: Math.min(window.devicePixelRatio || 1, 1.5)
+    });
+    requestAnimationFrame(() => layer.classList.add('on'));
+  };
+  if (window.BdGeOTopography) start();
+  else {
+    let js = document.getElementById('topo-js');
+    if (!js) { js = document.createElement('script'); js.id = 'topo-js'; js.src = '/media/topography.js?v=1'; js.async = true; document.head.appendChild(js); }
+    js.addEventListener('load', start, { once: true });
+  }
+  return () => { gone = true; if (stop) stop(); layer.remove(); };
+}
+
 function mountHeroStage(stage) {
   const cv = $('canvas', stage), dpr = Math.min(window.devicePixelRatio || 1, 2), still = reducedMotion();
   let S = 0, g = null, globe = null, rot = still ? HOME_TURN : -2.0, speed = still ? 0 : 2.4, drag = null, clock = 0;
@@ -4470,6 +4495,7 @@ PAGES.home = () => {
     mount(v) {
       const stage = $('#stage', v); if (!document.body.classList.contains('intro-globe')) stage.classList.add('settle');
       onLeave(mountHeroStage(stage));
+      onLeave(mountHeroTopo($('.hero-screen', v)));   // the live contour-map background behind the first screen (React Bits Topography, /media/topography.js)
       /* the one moving moment below the hero: the river fills, and each stop lights up, as this section is scrolled through */
       const trail = $('#trail', v), stops = $$('.stop', trail), marks = [0.03, 0.36, 0.68, 0.97];
       const fill = () => {
