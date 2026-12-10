@@ -1330,11 +1330,11 @@ function span(ms) {
 }
 const shortSpan = ms => { const t = span(ms); return t.d ? `${t.d}d ${pad2(t.h)}h ${pad2(t.m)}m ${pad2(t.s)}s` : `${pad2(t.h)}h ${pad2(t.m)}m ${pad2(t.s)}s`; };
 /* the address's query as it was when the page arrived (the site tidies the address a moment later) */
-/* what followed the "?" in the address the site was opened with. A page being tried (?explore=2 or ?explore=3) is remembered for as long as
-   the tab stays open, because the site tidies the address afterwards and a reload would otherwise show the ordinary page
-   again; ?explore=1 in the address puts the ordinary page back. */
+/* what followed the "?" in the address the site was opened with. The Explore page's earlier versions (?explore=1 the first, ?explore=2 the
+   one with photographs) are remembered for as long as the tab stays open, because the site tidies the address afterwards;
+   ?explore=3 in the address puts the page everyone sees back. */
 const BOOT_SEARCH = (() => { let s = ''; try { s = location.search || ''; } catch (e) { return ''; }
-  try { const m = /[?&]explore=(\d)(&|$)/.exec(s); if (m) sessionStorage.setItem('bgeo-try-explore', m[1]); else { const k = sessionStorage.getItem('bgeo-try-explore'); if (k === '2' || k === '3') s += (s ? '&' : '?') + 'explore=' + k; } } catch (e) { /* no storage: the address alone decides */ }
+  try { const m = /[?&]explore=(\d)(&|$)/.exec(s); if (m) sessionStorage.setItem('bgeo-try-explore', m[1]); else { const k = sessionStorage.getItem('bgeo-try-explore'); if (k === '1' || k === '2') s += (s ? '&' : '?') + 'explore=' + k; } } catch (e) { /* no storage: the address alone decides */ }
   return s; })();
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -1461,8 +1461,9 @@ const Sound = (() => {
   /* a bird: two or three quick whistles that slide up and fall */
   function bird(now, at, f, n = 2, g = 0.045) { for (let i = 0; i < n; i++) { tone(now, { f: f * (1 + i * 0.06), f2: f * 1.32, t: 0.075, g, at: at + i * 0.1, attack: 0.012 }); } }
   const lib = {
-    /* a pebble: a soft click with a little body under it */
-    tap(now) { air(now, { t: 0.045, f: 1700, q: 1.4, g: 0.22, peak: 0 }); tone(now, { f: 480, f2: 300, t: 0.06, g: 0.07, attack: 0.003 }); },
+    /* a knock on wood: one short, dry note that falls a little, with a thin bright tick on top. (The soft noise click that was
+       here sounded like another product's.) */
+    tap(now) { tone(now, { f: 640, f2: 430, t: 0.055, type: 'triangle', g: 0.17, attack: 0.002 }); tone(now, { f: 1760, f2: 1480, t: 0.022, g: 0.05, attack: 0.001 }); },
     /* a drop of water */
     pick(now) { tone(now, { f: 1350, f2: 520, t: 0.07, g: 0.16, attack: 0.003 }); },
     /* a gust between pages */
@@ -3056,7 +3057,9 @@ function paintEarth(g, W, H) {
 /* ---------- entry animations ----------
    Opening the site: a title screen first. The Earth turns in the middle with a pin on Dhaka, satellites circle it, the
    olympiad's lettering sits above and "Tap to enter" below. A tap cuts straight to the forest: no zoom into the globe.
-   The flight is drawn by the site itself (a filmed version was tried and taken out: it looked machine-made).
+   The flight is the site's own: a filmed version was tried and taken out, because it looked machine-made. It is flown in 3D
+   over a small country built with Sculta (vendor/stage3d.js, media/world/flight.glb); where that cannot be shown, or has not
+   arrived by the time of the tap, the same flight is drawn flat by the code below.
    The camera starts inside a forest, a few feet above the ground, looking
    straight down a path between the trunks, and it is already moving. In one unbroken movement
    it flies backwards and up, so everything streams away in front of it: the forest shrinks,
@@ -3079,7 +3082,9 @@ function siteIntro() {
      mountains, plains and a beach, then rises into cloud (media/enter2-wide.mp4, media/enter2-tall.mp4). Only an address
      ending in ?film=2 plays it. */
   const FILM2 = /[?&]film=2(&|$)/.test(BOOT_SEARCH);
-  const FILM = true, AGAIN = FILM2 || /[?&]film=1(&|$)/.test(location.search);
+  const FILM = FILM2, AGAIN = FILM2 || /[?&]film=1(&|$)/.test(location.search);   // no film on the site any more: only the lab's address plays one
+  /* the flight in 3D: not for a visitor who is saving data, nor for a device with very little memory */
+  const FLY3D = !FILM2 && !(navigator.connection && navigator.connection.saveData) && !(navigator.deviceMemory && navigator.deviceMemory < 3) && !window.__BGEO_NO3D;
   /* a preview of the redrawn title screen: an address ending in ?gate=2 shows it, every time. Nobody else sees it yet. */
   const GATE2 = /[?&]gate=2(&|$)/.test(BOOT_SEARCH);
   if (reducedMotion() || (seenOnce('bgeo-intro') && !AGAIN && !GATE2) || routeName() !== 'home' || window.__BGEO_NOINTRO) return null;
@@ -3455,9 +3460,18 @@ function siteIntro() {
   };
   const wash = a => { if (a > 0) { g.fillStyle = `rgba(226,244,206,${a})`; g.fillRect(0, 0, W, H); } };   // the light between the leaves
   /* ---- the film ---- */
-  const film = FILM ? el.querySelector('video') : null, FILM_WHITE = FILM2 ? 7.5 : 9.23, FILM_END = FILM2 ? 8.04 : 9.73;   // the film climbs into cloud over its last half second
+  /* The 3D flight stands where the film stood and answers to the same calls (play, pause, the time it has reached), so the
+     light that opens it and the cloud that ends it are the film's own. It moves only as fast as the frames really come. */
+  const fly = FLY3D ? (() => {
+    const o = { t: 0, last: 0, on: false, ok: false, error: null, ended: false, f: null, getAttribute: () => (o.ok ? '3d' : ''), play() { o.on = true; return Promise.resolve(); }, pause() { o.on = false; },
+      get currentTime() { return typeof window.__flyT === 'number' ? window.__flyT : o.t; }, set currentTime(v) { o.t = v; },
+      step() { if (!(o.on && o.f && o.ok)) return; const n = performance.now(), d = o.last ? Math.min(0.3, (n - o.last) / 1000) : 0; o.last = n; o.t = Math.min(8.6, o.t + d); o.f.draw(o.currentTime); } /* by the real clock: a slow device shows fewer pictures, it does not take longer */, off() { if (o.f) o.f.dispose(); o.f = null; } };
+    try { import(new URL(ROOT + 'vendor/stage3d.js?v=2', document.baseURI).href).then(mod => { if (finished) return;
+      o.f = mod.createFlight(el, { url: ROOT + 'media/world/flight.glb?v=2', className: 'intro-film', small: window.matchMedia('(pointer:coarse)').matches || window.innerWidth < 760, onReady: () => { o.ok = true; el.dataset.fly = '1'; }, onFail: () => { o.error = true; } }); }).catch(() => { o.error = true; }); } catch (e) { o.error = true; }
+    return o; })() : null;
+  const film = fly || (FILM ? el.querySelector('video') : null), FILM_WHITE = fly ? 7.85 : FILM2 ? 7.5 : 9.23, FILM_END = fly ? 8.5 : FILM2 ? 8.04 : 9.73;   // the flight climbs into cloud over its last half second
   let filmData = null, filmOn = false, filmOver = false, filmSound = false, lightUp = 0, lightDown = 0, waited = 0;
-  if (film) { try { const conn = navigator.connection; if (conn && conn.saveData) throw new Error('saving data');
+  if (film && !fly) { try { const conn = navigator.connection; if (conn && conn.saveData) throw new Error('saving data');
     film.src = ROOT + 'media/' + (FILM2 ? 'enter2' : 'enter') + (window.innerWidth / window.innerHeight < 0.62 ? '-tall.mp4' : '-wide.mp4') + '?v=2'; film.load();   // a tall cut for phones, a wide one for everything else
     fetch(ROOT + 'media/' + (FILM2 ? 'enter2.mp3' : 'enter.mp3') + '?v=2').then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { filmData = b; }).catch(() => {}); } catch (e) { /* no film: the drawn flight plays */ } }
   /* The light that opens the film. It grows out of Dhaka's pin until it fills the screen; then, once the film is running, it
@@ -3481,6 +3495,7 @@ function siteIntro() {
       drawGate(); return;
     }
     if (filmOn) {
+      if (fly) fly.step(dt);
       const vt = film.currentTime || 0, run = vt > 0.04;
       lightUp = Math.min(1, lightUp + dt / 0.38); if (run && lightUp >= 1) lightDown = Math.min(1, lightDown + dt / 0.7); if (!run) waited += dt;
       if (waited > 3 || film.error) { filmOn = false; el.classList.remove('filming'); try { film.pause(); } catch (e) { /* it never started */ } clock = 0; soundOld(); return; }   // the film did not start: the drawn flight plays
@@ -3531,6 +3546,7 @@ function siteIntro() {
     if (!skipped && target) { HeroSync.rot = rot; HeroSync.speed = spin; }
     HeroSync.live = false; if (HeroSync.kick) HeroSync.kick();   // the page's globe draws itself in the same place, at the same turn, before this one goes
     if (film) { try { film.pause(); } catch (e) { /* it was not playing */ } }
+    if (fly) fly.off();
     document.body.classList.remove('intro-on', 'intro-globe'); el.remove();
     /* the landing: the chime, and one ring of light leaving the globe as it settles */
     if (!skipped) { Sound.play('land'); const st = document.querySelector('#stage'); if (st && target) { st.classList.add('landed'); setTimeout(() => st.classList.remove('landed'), 900); } }
@@ -3541,7 +3557,7 @@ function siteIntro() {
     if (started) return; started = true; el.classList.add('going'); gate.classList.add('gone'); setTimeout(() => { if (gateFx) gateFx(); gateUi.remove(); if (bgEl) bgEl.remove(); }, 400);
     Sound.unlock();
     if (film && film.getAttribute('src') && !film.error) {   // the film: it starts now, under the opening light, and its sound joins it when it is really running
-      filmOn = true; el.classList.add('filming'); Sound.play('tap'); if (filmData) Sound.prime(filmData);
+      filmOn = true; el.classList.add('filming'); if (fly) soundOld(); else { Sound.play('tap'); if (filmData) Sound.prime(filmData); }
       try { film.currentTime = 0; const p = film.play(); if (p && p.catch) p.catch(() => { waited = 9; }); } catch (e) { waited = 9; }
       return;
     }
@@ -5516,8 +5532,10 @@ function lostPage(name) {
    Light on purpose: no pictures are downloaded but the Earth map the page already has; the hologram is the only thing that keeps
    drawing and it stops when it is off the screen; everything else moves only when touched or scrolled. With "reduce motion" nothing
    moves by itself. Figures are rounded, and where measurements differ (the length of a river) the usual one is given. */
-const EXPLORE2 = (() => { try { return /[?&]explore=[23](&|$)/.test(BOOT_SEARCH); } catch (e) { return false; } })();
-const EXPLORE3 = (() => { try { return /[?&]explore=3(&|$)/.test(BOOT_SEARCH); } catch (e) { return false; } })();   // the 3D models in place of the photographs (05k-world3d.js)
+/* now the page everyone sees: the fall with 3D models, the atlas under it and smooth scrolling. ?explore=2 shows the version
+   with photographs instead of models, ?explore=1 the page as it was before either. */
+const EXPLORE2 = (() => { try { return !/[?&]explore=1(&|$)/.test(BOOT_SEARCH); } catch (e) { return true; } })();
+const EXPLORE3 = (() => { try { return EXPLORE2 && !/[?&]explore=2(&|$)/.test(BOOT_SEARCH); } catch (e) { return true; } })();   // the 3D models in place of the photographs (05k-world3d.js)
 const XA_PLANET = [['Age', '4.54 billion years'], ['Width', '12,742 km'], ['Around the Equator', '40,075 km'], ['Surface', '510 million km²'], ['Covered by water', '71%'], ['Tilt of its axis', '23.4°'], ['One turn', '23 h 56 min'], ['Speed around the Sun', '107,000 km/h'], ['Distance from the Sun', '149.6 million km'], ['Moons', '1']];
 /* [name, centre latitude, centre longitude, area, people, highest point, longest river, one more thing] */
 const XA_CONT = [
@@ -5944,8 +5962,8 @@ function xj3(pin, layer, cls) {
   const marks = XJ3_MODELS.map(m => m.marks.map(mk => { const el = document.createElement('div'); el.className = cls(mk[3]); el.setAttribute('aria-hidden', 'true'); el.innerHTML = xj2Call(mk[0], mk[1], mk[3]); layer.appendChild(el); return { el, at: mk[2], way: mk[3], now: mk[3], wide: 0, on: false }; }));
   const hide = o => { if (o.on) { o.on = false; o.el.style.opacity = 0; } };
   const load = () => { if (asked) return; asked = true;
-    import(new URL(ROOT + 'vendor/stage3d.js?v=1', document.baseURI).href).then(mod => { if (dead) return;
-      stage = mod.createStage(host, { still, small, onReady: () => { if (api.kick) api.kick(); }, models: XJ3_MODELS.map(m => ({ url: ROOT + 'media/world/' + m.file + '.glb?v=1', pose: m.pose, paint: m.paint, spin: m.spin, glow: m.glow, globe: m.globe && { node: m.globe.node, turn: m.globe.turn, map: ROOT + 'media/atlas/earth2k.jpg' } })) });
+    import(new URL(ROOT + 'vendor/stage3d.js?v=2', document.baseURI).href).then(mod => { if (dead) return;
+      stage = mod.createStage(host, { still, small, onReady: () => { if (api.kick) api.kick(); }, models: XJ3_MODELS.map(m => ({ url: ROOT + 'media/world/' + m.file + '.glb?v=2', pose: m.pose, paint: m.paint, spin: m.spin, glow: m.glow, globe: m.globe && { node: m.globe.node, turn: m.globe.turn, map: ROOT + 'media/atlas/earth2k.jpg' } })) });
       host.dataset.stage = '1'; }).catch(() => { host.dataset.stage = 'failed'; /* the planet stays on show instead */ }); };
   const api = {
     host, keys, kick: null,
