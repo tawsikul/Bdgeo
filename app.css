@@ -2059,4 +2059,8 @@ html.lenis,html.lenis body{height:auto}
 .adm2 .adm-shell h3{letter-spacing:0}
 .adm2 .adm-shell .panel{align-content:start}
 .adm2 .adm-shell td.num{text-align:left}
+/* ---------- the Explore page's night sky melts into the page's blue above the footer, where it used to stop at a hard line ---------- */
+.xp{background:linear-gradient(to bottom,#01040d calc(100% - 230px),rgba(1,4,13,0) calc(100% - 210px))}
+.xp-after{padding-bottom:clamp(190px,22vw,250px);background-color:transparent;isolation:isolate}
+.xp-after::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,#01040d calc(100% - 210px),rgba(1,4,13,.74) calc(100% - 140px),rgba(1,4,13,.3) calc(100% - 64px),rgba(1,4,13,0))}   /* a painted fade, not a mask: nothing extra for a phone to redraw */
 
