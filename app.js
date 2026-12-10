@@ -6395,17 +6395,36 @@ PAGES.register = () => {
 };
 
 /* ---------- admit cards, drawn on a canvas so they can be saved as a picture or a PDF ----------
-   Flat colours and plain type, like an official document. Each card carries a QR code
-   holding the student's registration number, so an admin can scan it at the venue. Every student
-   gets the Regional round card; the National round card goes to the finalists. */
-const CARD_W = 1200, CARD_H = 756, CARD_FACE = '"Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
-const CARD_THEME = {
-  regional: { round: 'Regional round', who: 'Participant', paper: '#ffffff', head: '#0b3d8f', headSoft: '#cfe0f7', accent: '#9ad96f', tagInk: '#04214f', ink: '#0a2350', soft: '#4b6088', line: '#dfe8f3', foot: '#f3f7fc', id: '#0b3d8f', qrEdge: '#c8d6e8', frame: '' },
-  national: { round: 'National round', who: 'National finalist', paper: '#071a3e', head: '#04122b', headSoft: '#b9c9e6', accent: '#f2c14e', tagInk: '#04122b', ink: '#ffffff', soft: '#a9bfe3', line: 'rgba(255,255,255,.16)', foot: '#04122b', id: '#ffe29a', qrEdge: '#f2c14e', frame: '#f2c14e' },
+   The card is the organisers' own A4 design (December 2026): their lettering at the top, a pale globe behind the details, their
+   logo at the foot. Those three come from one picture (media/card/admit-a4.webp, which holds no student's details); everything
+   else is written here. Each card carries a QR code holding the student's registration number, so an admin can scan it at the
+   venue. Every student gets the Regional round card; the National round card goes to the finalists. */
+const CARD_W = 1654, CARD_H = 2339, CARD_FACE = '"Anek Bangla", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif', CARD_INK = '#032052';
+const CARD_ART = { img: null, ok: false, asked: null };
+/* The rules of the exam hall, written after the instructions the education boards give SSC and HSC candidates. */
+const CARD_RULES = [
+  'Take your seat in the exam hall at least 30 minutes before the exam starts.',
+  'Bring a printed copy of this admit card. Its QR code is scanned at the entrance.',
+  'Mobile phones, smart watches and other electronic devices are not allowed in the hall.',
+  'Only a non-programmable scientific calculator may be used.',
+  'Write with a black ballpoint pen, and write your registration number correctly.',
+  'Do not fold or damage your answer sheet. Books, notes and loose paper are not allowed.',
+  'Do not talk or copy, and do not leave the hall without the invigilator\'s permission.',
+  'Anyone who breaks these rules or uses unfair means will be expelled from the exam.',
+];
+const CARD_MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const CARD_CLASS = ['', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'TEN', 'ELEVEN', 'TWELVE'];
+const CARD_GROUP = { junior: 'A1', secondary: 'A2', 'higher secondary': 'A3' };
+/* a day as the card writes it, "07 JAN 2027": a date of birth is read as written, a moment is read in Bangladesh time */
+const cardDay = v => {
+  const s = String(v || ''), m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); if (m) return `${m[3]} ${CARD_MONTHS[+m[2] - 1] || ''} ${m[1]}`;
+  const d = goodDate(s); if (!d) return '';
+  const part = {}; new Intl.DateTimeFormat('en-GB', { timeZone: DHAKA, day: '2-digit', month: 'numeric', year: 'numeric' }).formatToParts(d).forEach(x => { part[x.type] = x.value; });
+  return `${part.day} ${CARD_MONTHS[+part.month - 1] || ''} ${part.year}`;
 };
 function cardKit(g) {
-  const disp = CARD_FACE, body = CARD_FACE;   // one plain typeface for the whole card, like a printed document
-  const fit = (text, maxW, size, weight, fam) => { let px = size; g.font = `${weight} ${px}px ${fam}`; while (g.measureText(text).width > maxW && px > 16) { px -= 2; g.font = `${weight} ${px}px ${fam}`; } };
+  const disp = CARD_FACE, body = CARD_FACE;   // one typeface for the whole card: the site's own
+  const fit = (text, maxW, size, weight, fam, least = 16) => { let px = size; g.font = `${weight} ${px}px ${fam}`; while (g.measureText(text).width > maxW && px > least) { px -= 1; g.font = `${weight} ${px}px ${fam}`; } return px; };
   const box = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
   /* a long school name goes onto two lines instead of shrinking */
   const twoLines = (text, maxW) => {
@@ -6415,69 +6434,79 @@ function cardKit(g) {
   /* the QR code: dark squares on white, each square a whole number of pixels so scanners read it cleanly */
   const qr = (u, x, y, Q) => {
     const m = qrMatrix(Store.cardCode(u)), n = m.length, px = Math.floor(Q / (n + 4)), side = px * (n + 4), ox = x + Math.round((Q - side) / 2), oy = y + Math.round((Q - side) / 2);
-    g.fillStyle = '#04122b';
+    g.fillStyle = '#000000';
     for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (m[r][k]) g.fillRect(ox + (k + 2) * px, oy + (r + 2) * px, px, px);
   };
   return { disp, body, fit, box, twoLines, qr };
 }
 /* the date and place of a round, if the organisers have added it under Dates */
 const roundEvent = kind => Store.events().find(e => (kind === 'national' ? /national/i : /regional/i).test(e.label || '')) || null;
-function drawCard(u, kind) {
-  const T = CARD_THEME[kind === 'national' ? 'national' : 'regional'], W = CARD_W, H = CARD_H, c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d'), { disp, body, fit, box, twoLines, qr } = cardKit(g), X = 56, R = W - 56;
-  const season = /^\d{6}/.test(String(u.regNo)) ? String(u.regNo).slice(0, 4) : '', ev = roundEvent(kind);
-  g.save();
-  g.fillStyle = T.paper; g.fillRect(0, 0, W, H);
-  /* header: who issues the card, and for which round */
-  g.fillStyle = T.head; g.fillRect(0, 0, W, 150); g.fillStyle = T.accent; g.fillRect(0, 150, W, 6);
-  g.font = `700 26px ${disp}`; const tw = g.measureText(T.round).width + 48;
-  g.fillStyle = T.accent; g.fillRect(R - tw, 49, tw, 52); g.fillStyle = T.tagInk; g.textAlign = 'center'; g.fillText(T.round, R - tw / 2, 84); g.textAlign = 'left';
-  g.fillStyle = '#ffffff'; fit('Bangladesh Geography Olympiad', R - tw - 40 - X, 38, 700, disp); g.fillText('Bangladesh Geography Olympiad', X, 72);
-  g.fillStyle = T.headSoft; g.font = `500 24px ${body}`; g.fillText(`Admit card${season ? ', ' + season + ' season' : ''}`, X, 110);
-  /* the QR code and the registration number under it */
-  const Q = 250, qx = R - Q, qy = 190;
-  g.fillStyle = '#ffffff'; g.fillRect(qx - 8, qy - 8, Q + 16, Q + 16);
-  qr(u, qx, qy, Q);
-  g.textAlign = 'center'; g.fillStyle = T.ink; g.font = `700 26px ${body}`; g.fillText(String(u.regNo), qx + Q / 2, qy + Q + 46);
-  g.fillStyle = T.soft; g.font = `500 20px ${body}`; g.fillText('Scan at the entrance', qx + Q / 2, qy + Q + 76); g.textAlign = 'left';
-  /* the details, in rows */
-  const FW = qx - 48 - X, label = (t, x, y) => { g.fillStyle = T.soft; g.font = `500 21px ${body}`; g.fillText(t, x, y); };
-  const value = (t, x, y, maxW, size = 30, weight = 600, color = T.ink) => { g.fillStyle = color; fit(String(t), maxW, size, weight, body); g.fillText(String(t), x, y); };
-  const rule = y => { g.fillStyle = T.line; g.fillRect(X, y, FW, 2); };
-  label(T.who, X, 204); g.fillStyle = T.ink; fit(u.name, FW, 50, 700, disp); g.fillText(u.name, X, 258);
-  rule(286);
-  const c2 = X + 290, c3 = X + 560;
-  label('Registration number', X, 322); value(u.regNo, X, 360, 270, 34, 700, T.id);
-  label('Category', c2, 322); value(u.category, c2, 360, 250);
-  label('Class', c3, 322); value('Class ' + u.klass, c3, 360, FW - 560);
-  rule(386);
-  label(u.district ? 'District' : 'Region', X, 422); value(u.district || u.region || 'Not given', X, 460, 270);
-  label('Date of the round', c2, 422); value(ev ? fmtDateTime(ev.at) : 'To be announced', c2, 460, FW - 290, 28);
-  rule(486);
-  label('School or college', X, 522); g.fillStyle = T.ink; g.font = `600 27px ${body}`;
-  twoLines(u.institution || 'Not given', 500).forEach((t, i) => { if (i === 1) fit(t, 500, 27, 600, body); g.fillText(t, X, 558 + i * 34); });
-  label('Venue', c3, 522); g.fillStyle = T.ink; g.font = `600 25px ${body}`;
-  twoLines(ev && ev.place ? ev.place : 'See Notices', FW - 560).forEach((t, i) => { if (i === 1) fit(t, FW - 560, 25, 600, body); g.fillText(t, c3, 558 + i * 32); });
-  /* footer */
-  g.fillStyle = T.foot; g.fillRect(0, 640, W, H - 640); g.fillStyle = T.line; g.fillRect(0, 640, W, 2);
-  g.fillStyle = T.soft; g.font = `500 21px ${body}`;
-  g.fillText('Show this card, printed or on your phone, at the entrance.', X, 684);
-  g.fillText('Dates and venues are published in Notices on geographyolympiad.org', X, 716);
-  g.textAlign = 'right'; g.fillText(u.createdAt ? 'Registered ' + fmtDate(u.createdAt) : '', R, 716); g.textAlign = 'left';
+/* the whole card, A4 upright. size: how large to draw it (1 is 1654 by 2339 dots, the size the PDF uses) */
+function drawCard(u, kind, size = 1) {
+  const W = CARD_W, H = CARD_H, c = document.createElement('canvas'); c.width = Math.round(W * size); c.height = Math.round(H * size);
+  const g = c.getContext('2d'), { body, fit, box, twoLines, qr } = cardKit(g), L = 146, R = 1508, MID = W / 2, INK = CARD_INK;
+  const season = /^\d{6}/.test(String(u.regNo)) ? String(u.regNo).slice(0, 4) : '', ev = roundEvent(kind), up = s => String(s == null ? '' : s).trim().toUpperCase();
+  g.save(); g.scale(size, size);
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+  if (CARD_ART.ok) g.drawImage(CARD_ART.img, 0, 0, W, H);
+  g.fillStyle = INK; g.textBaseline = 'alphabetic';
+  /* the heading, and which card this is */
+  const title = `Bangladesh Geography Olympiad${season ? ' ' + season : ''}`; g.textAlign = 'center'; fit(title, 1240, 76, 700, body, 40); g.fillText(title, MID, 428);
+  const tag = `${kind === 'national' ? 'National' : 'Regional'} Admit Card`; g.font = `600 31px ${body}`; const tw = Math.max(332, g.measureText(tag).width + 64);
+  box(MID - tw / 2, 513, tw, 75, 12); g.fill(); g.fillStyle = '#ffffff'; g.fillText(tag, MID, 561); g.fillStyle = INK; g.textAlign = 'left';
+  /* two lines across the page: number, region and session; centre and date */
+  const pair = (label, value, x, y, maxW) => { g.font = `600 35px ${body}`; g.fillText(label, x, y); const vx = x + g.measureText(label).width + 23; fit(value, Math.max(60, maxW - (vx - x)), 35, 400, body, 20); g.fillText(value, vx, y); };
+  const pairRight = (label, value, y) => { g.font = `400 35px ${body}`; const vw = g.measureText(value).width; g.textAlign = 'right'; g.fillText(value, R, y); g.font = `600 35px ${body}`; g.fillText(label, R - vw - 14, y); const x = R - vw - 14 - g.measureText(label).width; g.textAlign = 'left'; return x; };
+  pair('Registration Number:', String(u.regNo), L, 726, 660);
+  const sx = pairRight('Session:', season || String(new Date().getFullYear()), 726);
+  pair('Region:', up(u.region || u.district) || 'NOT GIVEN', 850, 726, sx - 30 - 850);
+  const dx = pairRight('Date:', ev && cardDay(ev.at) ? cardDay(ev.at) : 'TO BE ANNOUNCED', 805);
+  pair('Center:', up(ev && ev.place) || 'TO BE ANNOUNCED', L, 805, dx - 36 - L);
+  /* the student's own details */
+  const LX = 150, CX = 611, VX = 737, VW = R - VX, grp = String(u.category || '').trim(), code = CARD_GROUP[grp.toLowerCase()];
+  const row = (label, y) => { g.fillStyle = INK; g.font = `600 39px ${body}`; g.fillText(label, LX, y); g.fillText(':', CX, y); };
+  const val = (text, y, maxW = VW) => { fit(text, maxW, 40, 400, body, 22); g.fillText(text, VX, y); };
+  /* a long name or school keeps a readable size: it goes onto more lines first, and only then gets smaller */
+  const wrap = (text, widths) => { const lines = ['']; String(text).split(/\s+/).forEach(w => { const k = lines.length - 1, s = (lines[k] + ' ' + w).trim(); if (g.measureText(s).width <= widths[Math.min(k, widths.length - 1)] || !lines[k]) lines[k] = s; else lines.push(w); }); return lines; };
+  const block = (text, y, most, widths, middle) => {
+    for (let px = 40; px >= 20; px -= 2) { g.font = `400 ${px}px ${body}`; const lines = wrap(text, widths), one = g.measureText(text).width <= widths[0];
+      if (!one && middle && px > 34) continue;   // a name on two lines is set a little smaller, so it sits clear of the rows above and below
+      if ((lines.length <= most && lines.every((s, i) => g.measureText(s).width <= widths[Math.min(i, widths.length - 1)])) || px === 20) { const shown = lines.slice(0, most), step = Math.round(px * 1.275), y0 = middle ? y - Math.round((shown.length - 1) * step / 2) : y; shown.forEach((s, i) => g.fillText(s, VX, y0 + i * step)); return; } }
+  };
+  row('Student Name', 921); block(up(u.name) || 'NOT GIVEN', 921, 2, [VW, VW], true);
+  row('Date of Birth', 1014); val(cardDay(u.dob) || 'NOT GIVEN', 1014);
+  row('Group', 1107); val(grp ? up(grp) + (code ? ` (${code})` : '') : 'NOT GIVEN', 1107);
+  row('Institution Name', 1201); block(up(u.institution) || 'NOT GIVEN', 1201, 3, [680, 680, 540]);   // up to three lines; the last stops short of the QR code
+  row('Class/Grade', 1346); val(CARD_CLASS[+u.klass] || up(u.klass) || 'NOT GIVEN', 1346, 520);
+  row('Version', 1439); val(up(String(u.medium || '').replace(/\s*version$/i, '')) || 'NOT GIVEN', 1439, 520);
+  /* the QR code, on white so a scanner reads it */
+  const Q = 204, qx = R - Q, qy = 1270; g.fillStyle = '#ffffff'; g.fillRect(qx - 6, qy - 6, Q + 12, Q + 12); qr(u, qx, qy, Q); g.fillStyle = INK;
+  /* the rules of the hall: every rule on one line, all in one size */
+  g.font = `700 38px ${body}`; g.fillText('Instructions you must follow in the exam hall:', 149, 1612);
+  let px = 31; const TX = 200, widest = () => { g.font = `500 ${px}px ${body}`; return Math.max(...CARD_RULES.map(t => g.measureText(t).width)); }; while (widest() > R - TX && px > 20) px -= 1;
+  g.font = `500 ${px}px ${body}`; CARD_RULES.forEach((t, i) => { const y = 1686 + i * 50; g.fillText(`${i + 1}.`, 164, y); g.fillText(t, TX, y); });
+  /* the website, in a box at the foot */
+  box(1098, 2129, 425, 72, 12); g.fill(); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.font = `700 28px ${body}`; g.fillText('www.geographyolympiad.org', 1098 + 425 / 2, 2175); g.textAlign = 'left';
   g.restore();
   return c;
 }
 const isNational = round => /national/i.test(round || '');
 const hasNationalCard = u => (u.selected || []).some(s => isNational(s.round));
 async function cardReady() {
-  try { if (document.fonts && document.fonts.load) await Promise.race([Promise.all([500, 600, 700, 800].map(w => document.fonts.load(`${w} 28px "Inter"`))), new Promise(r => setTimeout(r, 2500))]); } catch (e) { /* fall back to the device's own fonts */ }
+  /* the card's lettering, globe and logo are one picture; the card is drawn once it and the typeface are here */
+  if (!CARD_ART.asked) CARD_ART.asked = new Promise(done => { const im = new Image(); im.decoding = 'async'; im.onload = () => { CARD_ART.img = im; CARD_ART.ok = true; done(); }; im.onerror = () => { CARD_ART.asked = null; done(); }; im.src = ROOT + 'media/card/admit-a4.webp?v=1'; });
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  try { await Promise.race([CARD_ART.asked, wait(8000)]); } catch (e) { /* the card is drawn without the picture */ }
+  try { if (document.fonts && document.fonts.load) await Promise.race([Promise.all([400, 500, 600, 700, 800].map(w => document.fonts.load(`${w} 28px "Anek Bangla"`, 'Aa0\u0985'))), wait(2500)]); } catch (e) { /* fall back to the device's own fonts */ }
 }
 const dataBytes = url => { const bin = atob(url.split(',')[1] || ''), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return bytes; };
 /* the finished picture, drawn only once the site's fonts and the logo are ready */
 async function cardBlob(u, kind) {
   await cardReady();
-  /* toDataURL finishes at once; the browser's toBlob can stall for seconds when the tab is idle or in the background */
-  const url = drawCard(u, kind).toDataURL('image/png'), blob = new Blob([dataBytes(url)], { type: 'image/png' }); blob.base64 = url.split(',')[1] || ''; return blob;
+  /* toDataURL finishes at once; the browser's toBlob can stall for seconds when the tab is idle or in the background.
+     The picture goes out by email, which takes at most about 1.1 MB: it is drawn smaller until it is under that. */
+  let url = ''; for (const size of [0.75, 0.62, 0.5, 0.4]) { url = drawCard(u, kind, size).toDataURL('image/png'); if (url.length < 1500000) break; }
+  const blob = new Blob([dataBytes(url)], { type: 'image/png' }); blob.base64 = url.split(',')[1] || ''; return blob;
 }
 /* a one-page A4 PDF: the card at the top, what to do on the day below it. The page is
    drawn as a picture and wrapped in the few lines a PDF file needs, so no library is loaded. */
@@ -6524,25 +6553,7 @@ function downloadMyCard(btn) {
 }
 async function cardPdf(u, kind) {
   await cardReady();
-  const T = CARD_THEME[kind === 'national' ? 'national' : 'regional'], PW = 1240, PH = 1754, c = document.createElement('canvas'); c.width = PW; c.height = PH;
-  const g = c.getContext('2d'), body = CARD_FACE, disp = CARD_FACE, X = 90;
-  g.fillStyle = '#ffffff'; g.fillRect(0, 0, PW, PH);
-  g.fillStyle = '#0a2350'; g.font = `700 42px ${disp}`; g.fillText('Bangladesh Geography Olympiad', X, 130);
-  g.fillStyle = '#4b6088'; g.font = `500 28px ${body}`; g.fillText(`Admit card for the ${T.round}`, X, 176);
-  const cw = PW - 2 * X, ch = Math.round(cw * CARD_H / CARD_W); g.drawImage(drawCard(u, kind), X, 220, cw, ch);
-  let y = 220 + ch + 90;
-  g.fillStyle = '#0a2350'; g.font = `700 32px ${body}`; g.fillText('On the day', X, y); y += 26;
-  const steps = ['Bring this admit card with you, printed or saved on your phone.', 'At the entrance the organisers scan the QR code on the card to mark you present.', 'The date, time and venue of your round are published in Notices on geographyolympiad.org.', 'If any detail on this card is wrong, correct it under My details in your dashboard before the round.'];
-  steps.forEach((t, i) => {
-    y += 52; g.fillStyle = '#0b3d8f'; g.beginPath(); g.arc(X + 18, y - 9, 18, 0, 6.2832); g.fill();
-    g.fillStyle = '#ffffff'; g.font = `700 22px ${body}`; g.textAlign = 'center'; g.fillText(String(i + 1), X + 18, y - 1); g.textAlign = 'left';
-    g.fillStyle = '#0a2350'; g.font = `500 26px ${body}`;
-    const words = t.split(' '), lines = ['']; words.forEach(w => { const s = (lines[lines.length - 1] + ' ' + w).trim(); if (g.measureText(s).width <= cw - 60) lines[lines.length - 1] = s; else lines.push(w); });
-    lines.forEach((ln, k) => { g.fillText(ln, X + 56, y + k * 36); }); y += (lines.length - 1) * 36;
-  });
-  g.fillStyle = '#dfe8f3'; g.fillRect(X, PH - 150, cw, 2);
-  g.fillStyle = '#4b6088'; g.font = `500 22px ${body}`; g.fillText(`${u.name}, registration number ${u.regNo}`, X, PH - 104);
-  g.textAlign = 'right'; g.fillText('geographyolympiad.org', PW - X, PH - 104); g.textAlign = 'left';
+  const c = drawCard(u, kind), PW = c.width, PH = c.height;   // the card is the whole A4 page
   const jpg = dataBytes(c.toDataURL('image/jpeg', 0.93)), enc = new TextEncoder(), parts = [], offs = []; let len = 0;
   const put = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; }, obj = (n, bodyText) => { offs[n] = len; put(`${n} 0 obj\n${bodyText}\nendobj\n`); };
   put('%PDF-1.4\n%âãÏÓ\n');
