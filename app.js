@@ -1330,7 +1330,12 @@ function span(ms) {
 }
 const shortSpan = ms => { const t = span(ms); return t.d ? `${t.d}d ${pad2(t.h)}h ${pad2(t.m)}m ${pad2(t.s)}s` : `${pad2(t.h)}h ${pad2(t.m)}m ${pad2(t.s)}s`; };
 /* the address's query as it was when the page arrived (the site tidies the address a moment later) */
-const BOOT_SEARCH = (() => { try { return location.search || ''; } catch (e) { return ''; } })();
+/* what followed the "?" in the address the site was opened with. A page being tried (?explore=2) is remembered for as long as
+   the tab stays open, because the site tidies the address afterwards and a reload would otherwise show the ordinary page
+   again; ?explore=1 in the address puts the ordinary page back. */
+const BOOT_SEARCH = (() => { let s = ''; try { s = location.search || ''; } catch (e) { return ''; }
+  try { const m = /[?&]explore=(\d)(&|$)/.exec(s); if (m) sessionStorage.setItem('bgeo-try-explore', m[1]); else if (sessionStorage.getItem('bgeo-try-explore') === '2') s += (s ? '&' : '?') + 'explore=2'; } catch (e) { /* no storage: the address alone decides */ }
+  return s; })();
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- icons ---------- */
@@ -4879,7 +4884,9 @@ function earthJourney(v, X) {   // X: the longer fall being tried (05i-journey2.
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   if (X) X.textures(gl, U, small, () => kick());
   /* how many pixels are drawn: fewer on a phone, and fewer still on a device that cannot keep up */
-  const top = Math.min(window.devicePixelRatio || 1, small ? 1 : 1.5); let scale = small ? top * 0.8 : top, slow = 0, fast = 0;
+  /* the longer fall (X) is drawn sharp: up to two picture dots for each dot of the page, on a phone as well, and never below 0.7 */
+  const top = Math.min(window.devicePixelRatio || 1, X ? 2 : small ? 1 : 1.5), full = X ? top : small ? top * 0.8 : top, least = X ? Math.min(0.7, full) : 0.42; let scale = X && small ? Math.min(full, 1.5) : full, slow = 0, fast = 0;
+  const covered = p => !!(X && X.covered && X.covered(p));   // a photograph hides the whole planet: nothing of it needs drawing
   const size = () => { const w = Math.max(2, Math.round(canvas.clientWidth * scale)), h = Math.max(2, Math.round(canvas.clientHeight * scale)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); } };
   const t0 = performance.now(); let on = false, raf = 0, last = 0, skip = false, dead = false;
   function draw(now) {
@@ -4887,14 +4894,14 @@ function earthJourney(v, X) {   // X: the longer fall being tried (05i-journey2.
     const free = 62 + time * 2.4, lon = free + (((((X ? k[12] : 90.4) - free) % 360) + 540) % 360 - 180) * k[7], yaw = rad(k[1]) + (still ? 0 : Math.sin(time * 0.1) * 0.03);
     gl.uniform2f(U.uRes, canvas.width, canvas.height); gl.uniform1f(U.uT, time); gl.uniform3f(U.uCam, k[0] * (tall ? 1.12 : 1), yaw, rad(k[2])); gl.uniform1f(U.uRot, yaw - rad(lon));
     gl.uniform2f(U.uShift, tall ? k[5] : k[3], tall ? k[6] : k[4]); gl.uniform1f(U.uCut, k[8]); gl.uniform1f(U.uAur, k[9]); gl.uniform1f(U.uMark, k[10]); gl.uniform1f(U.uAtm, k[11]);
-    gl.uniform1f(U.uTex, texOn ? Math.min(1, (now - texAt) / 700) : 0); if (X) X.before(gl, U, k); gl.drawArrays(gl.TRIANGLES, 0, 3); words(p, k);
+    gl.uniform1f(U.uTex, texOn ? Math.min(1, (now - texAt) / 700) : 0); if (X) X.before(gl, U, k); if (!covered(p)) gl.drawArrays(gl.TRIANGLES, 0, 3); words(p, k);
     if (X) X.after({ p, k, yaw, lon: rad(lon), tall, w: canvas.clientWidth, h: canvas.clientHeight }); canvas.dataset.frames = (+canvas.dataset.frames || 0) + 1;
   }
   function frame(now) {
     raf = 0; if (!on || dead) return; raf = requestAnimationFrame(frame);
-    if (small) { skip = !skip; if (skip) return; }                                    // a phone draws every other frame
+    if (small && !covered(progress())) { skip = !skip; if (skip) return; }           // a phone draws every other frame of the planet
     const gap = now - (last || now); last = now; draw(now);
-    const want = small ? 34 : 17; if (gap > want * 1.6) { fast = 0; if (++slow > 8 && scale > 0.42) { scale *= 0.84; slow = 0; } } else if (gap < want * 1.15) { slow = 0; if (++fast > 240 && scale < (small ? top * 0.8 : top)) { scale = Math.min(top, scale * 1.1); fast = 0; } }
+    const want = small ? 34 : 17; if (gap > want * 1.6) { fast = 0; if (++slow > 8 && scale > least) { scale = Math.max(least, scale * 0.84); slow = 0; } } else if (gap < want * 1.15) { slow = 0; if (++fast > 240 && scale < full) { scale = Math.min(full, scale * 1.1); fast = 0; } }
   }
   const kick = () => { if (dead) return; if (still) { requestAnimationFrame(draw); return; } if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } };
   const io = new IntersectionObserver(es => { on = es[0].isIntersecting && !document.hidden; kick(); }); io.observe(pin);
@@ -5793,7 +5800,7 @@ const XJ2_SCENES = [
   ['Back in orbit', 'h2', 'Now prove it', `${(GEO.total + QUIZ_POOL.length).toLocaleString('en-US')} questions are waiting below.`, []],
 ];
 /* names on the globe: [scene, latitude, longitude, name, a second line, which way the line goes: 0 right, 1 left, 2 up, 3 down] */
-const XJ2_NAMES = [[1, 6, 22, 'Africa', '', 3], [1, 50, 18, 'Europe', '', 1], [1, 46, 88, 'Asia', '', 2], [1, -24, 78, 'Indian Ocean', '', 3], [1, 16, 63, 'Arabian Sea', '', 1], [1, 0, 52, 'Equator', '0°', 0], [1, 23.44, 30, 'Tropic of Cancer', '23.4° N', 1]];
+const XJ2_NAMES = [[1, 6, 22, 'Africa', '', 3], [1, 50, 18, 'Europe', '', 1], [1, 46, 88, 'Asia', '', 2], [1, -24, 78, 'Indian Ocean', '', 3], [1, 16, 63, 'Arabian Sea', '', 1], [1, 0, 52, 'Equator', '0°', 0], [1, 23.44, 98, 'Tropic of Cancer', '23.4° N', 1]];
 /* the scenery: [scene, picture, [across %, down %, name, a second line, which way the line goes]...] */
 const XJ2_PICS = [
   [2, 'scene1.webp', [[50, 49, 'Eye', 'calm, clear, 30 to 60 km wide', 0], [41, 40, 'Eyewall', 'the strongest wind and rain', 1], [76, 24, 'Rainband', 'a spiral arm of thunderstorms', 2], [22, 74, 'Open sea', 'warm water feeds the storm', 3]]],
@@ -5811,7 +5818,7 @@ function xj2(v) {
   const scrim = mkDiv('xj-scrim'), dim = mkDiv('xj-dim'), picsBox = mkDiv('xj-pics'), layer = mkDiv('xj-names'); canvas.after(scrim); scrim.after(dim); dim.after(picsBox); picsBox.after(layer); wrap.classList.add('xj2');
   const cls = way => 'xj-c w' + (way || 0);
   const pics = XJ2_PICS.map(([s, file, marks], i) => { const d = mkDiv('xj-pic'); d.innerHTML = `<img src="${ROOT}media/atlas/${file}" alt="" width="1168" height="876" decoding="async"${i ? ' loading="lazy"' : ''}>` + marks.map(m => `<div class="${cls(m[4])}" style="left:${m[0]}%;top:${m[1]}%">${xj2Call(m[2], m[3], m[4])}</div>`).join(''); picsBox.appendChild(d); return { s, el: d, o: -1, last: i === XJ2_PICS.length - 1 }; });
-  const names = XJ2_NAMES.map(n => { const d = mkDiv(cls(n[5])); d.innerHTML = xj2Call(n[3], n[4], n[5]); layer.appendChild(d); return { s: n[0], la: n[1] * Math.PI / 180, lo: n[2] * Math.PI / 180, el: d, on: false }; });
+  const names = XJ2_NAMES.map(n => { const d = mkDiv(cls(n[5])); d.innerHTML = xj2Call(n[3], n[4], n[5]); layer.appendChild(d); return { s: n[0], la: n[1] * Math.PI / 180, lo: n[2] * Math.PI / 180, el: d, on: false, way: n[5] || 0, now: n[5] || 0, wide: 0 }; });
   const cores = [['Inner core', 'solid iron and nickel', 0.1], ['Outer core', 'liquid iron and nickel', 0.37], ['Mantle', 'hot rock that flows slowly', 0.76], ['Crust', 'the thin skin we live on', 1.0]].map(c => { const d = mkDiv('xj-c free'); d.innerHTML = `<i></i><svg class="xj-ld"><path/></svg><span>${c[0]}<small>${c[1]}</small></span>`; layer.appendChild(d); return { r: c[2], el: d, path: d.querySelector('path'), span: d.querySelector('span'), on: false }; });
   const hide = o => { if (o.on) { o.on = false; o.el.style.opacity = 0; } };
   const put = (o, x, y, a) => { o.on = true; o.el.style.opacity = a.toFixed(2); o.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; };
@@ -5822,7 +5829,8 @@ function xj2(v) {
   window.addEventListener('resize', fit); fit();
   return {
     keys: XJ2_KEYS, frag: XJ2_FRAG, uniforms: ['uCloud', 'uNight', 'uCloudOn', 'uNightOn', 'uCloudAmt', 'uCyc', 'uNightAmt'],
-    map: small => 'media/atlas/' + (small ? 'earth2k.jpg' : 'earth4k.jpg'),
+    map: small => 'media/atlas/' + (small && (window.devicePixelRatio || 1) < 2 ? 'earth2k.jpg' : 'earth4k.jpg'),   // the big map wherever the screen is sharp enough to show it
+    covered: p => p > 1.62 && p < 7.34,   // from the storm to the ground a photograph fills the view (the fades in after() end inside these)
     alt: k => { const km = k[16]; return km >= 100 ? (Math.round(km / 10) * 10).toLocaleString('en-US') : km >= 10 ? String(Math.round(km)) : String(Math.round(km * 10) / 10); },
     /* the clouds and the night lights, each on its own slot; until one arrives it counts for nothing */
     textures(gl, U, small, kick) {
@@ -5852,7 +5860,9 @@ function xj2(v) {
       const screen = p => { const vx = p[0] - ro[0], vy = p[1] - ro[1], vz = p[2] - ro[2], z = vx * f[0] + vy * f[1] + vz * f[2]; return [c.w / 2 + ((vx * r[0] + vy * r[1] + vz * r[2]) / z * 2.4142 + sx) * m, c.h / 2 - ((vx * u[0] + vy * u[1] + vz * u[2]) / z * 2.4142 + sY) * m]; };
       const facing = p => (p[0] * ro[0] + p[1] * ro[1] + p[2] * ro[2] - 1) / (dist - 1);
       const near = s => cl((0.5 - Math.abs(c.p - s)) / 0.26);
-      names.forEach(n => { const a = near(n.s); if (a <= 0.01) return hide(n); const p = world(n.la, n.lo), fc = facing(p); if (fc < 0.06) return hide(n); const q = screen(p); put(n, q[0], q[1], a * Math.min(1, (fc - 0.06) / 0.12)); });
+      names.forEach(n => { const a = near(n.s); if (a <= 0.01) return hide(n); const p = world(n.la, n.lo), fc = facing(p); if (fc < 0.06) return hide(n); const q = screen(p);
+        if (n.way < 2) { if (!n.wide) n.wide = n.el.lastElementChild.offsetWidth + 54; const w = n.way === 1 ? (q[0] - n.wide < 6 ? 0 : 1) : (q[0] + n.wide > c.w - 6 ? 1 : 0); if (w !== n.now) { n.now = w; n.el.className = cls(w); } }   // a name that would run off the side goes out the other way
+        put(n, q[0], q[1], a * Math.min(1, (fc - 0.06) / 0.12)); });
       /* the layers of the cut-open planet: every line runs out to one tidy column beside it */
       const aC = near(8) * cl(k[8] * 1.4); if (aC > 0.01) { const A = c.yaw + 0.42 + k[8] * 0.82, dx = Math.sin(A), dz = Math.cos(A), q = cores.map(o => screen([dx * o.r, 0, dz * o.r])), gap = c.tall ? (c.w < 600 ? 30 : 42) : 46, col = Math.min(c.w - (c.tall ? 150 : 250), q[3][0] + (c.tall ? 14 : 44)), mid = q[0][1];
         cores.forEach((o, i) => { const ex = col - q[i][0], ey = mid + (i - 1.5) * gap - q[i][1]; o.path.setAttribute('d', `M0 0L${(ex - 16).toFixed(1)} ${ey.toFixed(1)}H${ex.toFixed(1)}`); o.span.style.transform = `translate(${(ex + 6).toFixed(1)}px,${(ey - 11).toFixed(1)}px)`; put(o, q[i][0], q[i][1], aC); }); } else cores.forEach(hide);
