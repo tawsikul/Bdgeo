@@ -4613,11 +4613,13 @@ PAGES.explore = () => ({
       <div class="xj-bar" aria-hidden="true"></div>
     </div></div>
     <div class="xp-after"><div class="wrap">
+      ${EXPLORE2 ? xp2Html() : ''}
       <section class="qf" id="xp-quiz"><div class="qf-top"><div><h2>Quick fire</h2><p>Five questions each round, from a bank of ${(GEO.total + QUIZ_POOL.length).toLocaleString('en-US')}: countries, capitals, continents, coasts, islands, rivers, mountains, deserts, lakes and the districts of Bangladesh. No timer, no login.</p></div><span class="qf-score" id="qf-score"></span></div><div id="qf"></div></section>
     </div></div>
   </div>`,
   mount(v) {
     earthJourney(v);
+    if (EXPLORE2) xp2Mount(v);   // the atlas under the journey, being tried (05h-atlas.js)
     $('#xj-quiz', v).onclick = () => { $('#xp-quiz', v).scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); Sound.play('tap'); };
     $('#qf', v).bank = GEO.total + QUIZ_POOL.length; $('#qf', v).sample = n => GEO.deal(n);   // for the tests
     /* quick fire */
@@ -5490,6 +5492,241 @@ function lostPage(name) {
         <p class="lost-tell"><span>Followed a link on this site?</span> <a href="#contact">Tell us</a> <span>so we can fix it.</span></p>
       </div></div></section>`,
     mount: lostMount };
+}
+
+/* ---------- Explore the Earth, second part: the atlas (being tried: only an address ending in ?explore=2 shows it) ----------
+   Under the fall through space (05b-explore.js) and above the quiz come five things to handle, each one a different way of holding
+   what a geography student should know:
+     1. a hologram of the Earth made of points of light: pick a continent and it turns to face you and lights up, with its figures;
+     2. the inside of the Earth as a paper-cut light box: four sheets of paper with holes, lit from the core, tilting as you move;
+     3. the air, as torn strips of paper stacked from the ground to space, sliding over each other as the page scrolls;
+     4. the five oceans as the spines of five books: open one;
+     5. the records (highest, deepest, longest...) as a hand of cards you turn through.
+   Light on purpose: no pictures are downloaded but the Earth map the page already has; the hologram is the only thing that keeps
+   drawing and it stops when it is off the screen; everything else moves only when touched or scrolled. With "reduce motion" nothing
+   moves by itself. Figures are rounded, and where measurements differ (the length of a river) the usual one is given. */
+const EXPLORE2 = (() => { try { return /[?&]explore=2(&|$)/.test(BOOT_SEARCH); } catch (e) { return false; } })();
+const XA_PLANET = [['Age', '4.54 billion years'], ['Width', '12,742 km'], ['Around the Equator', '40,075 km'], ['Surface', '510 million km²'], ['Covered by water', '71%'], ['Tilt of its axis', '23.4°'], ['One turn', '23 h 56 min'], ['Speed around the Sun', '107,000 km/h'], ['Distance from the Sun', '149.6 million km'], ['Moons', '1']];
+/* [name, centre latitude, centre longitude, area, people, highest point, longest river, one more thing] */
+const XA_CONT = [
+  ['Asia', 34, 95, '44.6 million km²', 'about 4.8 billion', 'Mount Everest, 8,849 m', 'Yangtze, 6,300 km', 'The largest continent: nearly a third of all land, and more than half of all people.'],
+  ['Africa', 4, 20, '30.4 million km²', 'about 1.5 billion', 'Kilimanjaro, 5,895 m', 'Nile, 6,650 km', 'The Sahara, the largest hot desert, is about as big as the United States. The Equator crosses Africa near its middle.'],
+  ['North America', 46, -100, '24.7 million km²', 'about 610 million', 'Denali, 6,190 m', 'Mississippi and Missouri, about 6,000 km', 'Lake Superior is the largest freshwater lake by area. Greenland, the largest island, belongs to this continent.'],
+  ['South America', -16, -60, '17.8 million km²', 'about 440 million', 'Aconcagua, 6,961 m', 'Amazon, about 6,400 km', 'The Amazon carries more water than any other river. The Andes are the longest mountain range on land, about 7,000 km.'],
+  ['Antarctica', -80, 20, '14.2 million km²', 'no permanent residents', 'Vinson Massif, 4,892 m', 'none: its water is ice', 'About 98% is under ice, which holds about 70% of the fresh water on Earth. It is the coldest, windiest and driest continent.'],
+  ['Europe', 52, 18, '10.2 million km²', 'about 745 million', 'Mount Elbrus, 5,642 m', 'Volga, 3,530 km', 'The Ural Mountains and the Caucasus divide it from Asia; the two together are one landmass, Eurasia.'],
+  ['Australia and Oceania', -24, 135, '8.5 million km²', 'about 46 million', 'Puncak Jaya, 4,884 m', 'Murray, 2,508 km', 'The smallest continent. The Great Barrier Reef, about 2,300 km long, is the largest coral reef system.'],
+];
+/* [name, how deep it starts and ends, what it is, how hot, what to remember, colour of its paper] */
+const XA_LAYERS = [
+  ['Crust', '0 to 5–70 km', 'Solid rock', 'up to about 900°C at its base', 'The thin skin we live on: 5 to 10 km under the oceans, 30 to 70 km under the continents. It is broken into plates that move a few centimetres a year.', '#7fb46a'],
+  ['Mantle', 'down to 2,900 km', 'Hot rock that flows very slowly', 'about 1,000 to 3,700°C', 'About 84% of the Earth by volume. Its slow flow moves the plates above it, which builds mountains and causes earthquakes and volcanoes.', '#e2733b'],
+  ['Outer core', '2,900 to 5,150 km', 'Liquid iron and nickel', 'about 4,000 to 5,000°C', 'The only liquid layer. Its moving metal makes the magnetic field that turns a compass and shields us from the solar wind.', '#f4b63f'],
+  ['Inner core', '5,150 to 6,371 km', 'Solid iron and nickel', 'about 5,200°C', 'About as hot as the surface of the Sun, yet solid, because the pressure is more than three million times the air pressure at sea level.', '#fff1c4'],
+];
+/* from space down to the ground: [name, heights, what happens there, what you would meet] */
+const XA_AIR = [
+  ['Exosphere', '600 to 10,000 km', 'The air fades into space. Most satellites for weather and navigation orbit here or above.', ['GPS satellites, 20,200 km']],
+  ['Thermosphere', '85 to 600 km', 'Very thin air that the Sun heats to more than 1,000°C. Space begins at the Kármán line, 100 km up.', ['Aurora, 100 to 300 km', 'Space Station, about 400 km']],
+  ['Mesosphere', '50 to 85 km', 'The coldest layer, down to about −90°C. Most meteors burn up here: the "shooting stars".', ['Meteors, 75 to 100 km']],
+  ['Stratosphere', '12 to 50 km', 'Calm, dry air. The ozone layer here absorbs most of the ultraviolet light from the Sun.', ['Ozone layer, 15 to 35 km', 'Weather balloons, about 35 km']],
+  ['Troposphere', '0 to 12 km', 'About three quarters of all the air, and nearly all clouds, rain and storms. It gets about 6.5°C colder with every kilometre up.', ['Mount Everest, 8.8 km', 'Airliners, about 11 km']],
+];
+/* [name, area, average depth, deepest point, what to remember, colours of its spine] */
+const XA_SEAS = [
+  ['Pacific', '165 million km²', '4,280 m', 'Challenger Deep, about 10,935 m', 'The largest and deepest: about a third of the whole surface of the Earth, more than all the land put together. The "Ring of Fire" of volcanoes runs around it.', '#0b3d8f', '#1a5fc0'],
+  ['Atlantic', '106 million km²', '3,650 m', 'Puerto Rico Trench, about 8,380 m', 'An underwater mountain range, the Mid-Atlantic Ridge, runs down its middle where two plates pull apart. It grows a few centimetres wider every year.', '#0c5a86', '#1787b8'],
+  ['Indian', '70.6 million km²', '3,740 m', 'Java Trench, about 7,290 m', 'The warmest ocean. Its monsoon winds bring the rains to South Asia, and the Bay of Bengal, on the coast of Bangladesh, is part of it.', '#0d6b73', '#1aa39a'],
+  ['Southern', '20.3 million km²', '3,270 m', 'South Sandwich Trench, about 7,430 m', 'The ocean around Antarctica, south of 60° S. The strongest current on Earth, the Antarctic Circumpolar Current, flows around it without meeting land.', '#3a4c9a', '#6b82d6'],
+  ['Arctic', '14.1 million km²', '1,200 m', 'Molloy Deep, about 5,550 m', 'The smallest and shallowest, around the North Pole. Much of it is covered by sea ice, which shrinks every summer and grows back in winter.', '#3f7fa8', '#9fd6ee'],
+];
+/* [what kind of record, the figure, whose it is, where, one line] */
+const XA_RECORDS = [
+  ['Highest mountain', '8,849 m', 'Mount Everest', 'Nepal and China', 'Still rising a few millimetres a year as India pushes into Asia.'],
+  ['Deepest point', '10,935 m', 'Challenger Deep', 'Mariana Trench, Pacific Ocean', 'Everest would fit inside with about two kilometres of water above it.'],
+  ['Longest river', '6,650 km', 'The Nile', 'North-east Africa', 'The Amazon, about 6,400 km, carries far more water.'],
+  ['Largest desert', '14.2 million km²', 'Antarctica', 'A desert is a dry place, not a hot one', 'The largest hot desert is the Sahara, about 9.2 million km².'],
+  ['Largest lake', '371,000 km²', 'Caspian Sea', 'Between Europe and Asia', 'The deepest lake is Baikal in Russia: 1,642 m.'],
+  ['Hottest air ever measured', '56.7°C', 'Death Valley', 'California, United States, 1913', 'The coldest was −89.2°C at Vostok Station, Antarctica, in 1983.'],
+  ['Wettest place', '11,870 mm of rain a year', 'Mawsynram', 'Meghalaya, India', 'It stands on the hills just north of Sylhet, where the monsoon from the Bay of Bengal is forced upward.'],
+  ['Highest waterfall', '979 m', 'Angel Falls', 'Venezuela', 'The water falls so far that much of it turns to mist before it lands.'],
+  ['Largest river delta', 'about 100,000 km²', 'The Bengal Delta', 'Bangladesh and India', 'Built by the Padma, the Jamuna and the Meghna. Most of Bangladesh stands on it.'],
+  ['Largest mangrove forest', 'about 10,000 km²', 'The Sundarbans', 'Bangladesh and India', 'Home of the Bengal tiger, and a shield against cyclones from the sea.'],
+  ['Longest natural sea beach', 'about 120 km', "Cox's Bazar", 'Bangladesh', 'One unbroken sandy shore on the Bay of Bengal.'],
+];
+/* which continent a place on the map belongs to (rough borders: good enough to light up dots, not to settle a dispute) */
+function xaContOf(lat, lon) {
+  if (lat < -60) return 4;
+  if (lon >= 110 && lat < -9 && lat > -50) return 6;
+  if (lon >= 130 && lon <= 156 && lat <= 0 && lat >= -11) return 6;
+  if (lon >= -82 && lon <= -34 && lat >= -56 && lat < 12.5) return 3;
+  if (lon > -25 && lon < -12 && lat > 62 && lat < 67.5) return 5;
+  if (lon >= -170 && lon <= -52 && lat >= 12.5) return 2;
+  if (lon > -73 && lon < -11 && lat > 59.5) return 2;
+  if (lon < -169 && lat > 50) return 0;
+  if (lat <= 37.4 && lat >= -35.5 && lon >= -18.5 && lon <= 51.5) {
+    const redSea = 43.3 - (lat - 12.6) * 0.62;
+    const europe = (lat > 35.95 && lon < -1.9) || (lat > 36.4 && lon > 12) || (lat > 33.3 && lon > 11.6);
+    const arabia = (lat > 12.6 && lat <= 30 && lon > redSea) || (lat > 30 && lon > 34.3) || (lat > 31.7 && lon > 25);
+    if (!europe && !arabia && !(lat > 12 && lon > 44)) return 1;
+  }
+  if (lat > 34.5 && lon >= -25 && lon < 60) {
+    if (lon < 26) return 5;
+    if (lon < 29 && lat > 40.9) return 5;
+    if (lon < 50 && lat > 43) return 5;
+    if (lat > 47) return 5;
+  }
+  return 0;
+}
+/* a circle cut by hand: a path that wobbles a little around radius r */
+function xaCut(r, seed) {
+  const n = 22, pts = []; let s = seed * 9301 + 49297;
+  const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, rr = r * (0.985 + rnd() * 0.03); pts.push([200 + Math.cos(a) * rr, 200 + Math.sin(a) * rr]); }
+  let d = `M${((pts[n - 1][0] + pts[0][0]) / 2).toFixed(1)} ${((pts[n - 1][1] + pts[0][1]) / 2).toFixed(1)}`;
+  for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; d += `Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${((p[0] + q[0]) / 2).toFixed(1)} ${((p[1] + q[1]) / 2).toFixed(1)}`; }
+  return d + 'Z';
+}
+/* a torn top edge for a strip of paper, as the top of a shape 1000 wide */
+function xaTear(seed) {
+  let s = seed * 7919 + 13, d = 'M0 40'; const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+  for (let x = 0; x <= 1000; x += 40) d += `L${x} ${(10 + rnd() * 22).toFixed(1)}`;
+  return d + 'L1000 40Z';
+}
+const xaRows = rows => `<dl class="xa-dl">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+function xp2Html() {
+  const holes = [150, 108, 66];   // the hole in each sheet, from the top sheet (crust) down
+  return `<div class="xa">
+    <section class="xa-sec xa-holo-sec" id="xa-holo">
+      <div class="xa-head"><h2>The planet in your hands</h2><p>A model of the Earth made of light. Drag it to turn it, or pick a continent and it will turn to face you.</p></div>
+      <div class="xa-holo-grid">
+        <div class="xa-holo" aria-hidden="true"><canvas id="xa-cv"></canvas><i class="xa-scan"></i><i class="xa-beam"></i><i class="xa-base"></i></div>
+        <div class="xa-read">
+          <div class="xa-chips" role="group" aria-label="Choose what to show"><button type="button" class="on" data-c="-1">The whole planet</button>${XA_CONT.map((c, i) => `<button type="button" data-c="${i}">${c[0]}</button>`).join('')}</div>
+          <div class="xa-panel" id="xa-panel" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+    <section class="xa-sec" id="xa-core">
+      <div class="xa-head"><h2>Cut out of paper, down to the core</h2><p>Four layers, one inside the other. Tilt it, then touch a layer.</p></div>
+      <div class="xa-core-grid">
+        <div class="xa-box" id="xa-box"><div class="xa-stack">
+          <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="xa-paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .3 -.02" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in" result="gi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gi"/></feMerge></filter></svg>
+          <div class="xa-sheet xa-s3" style="--z:0;--c:${XA_LAYERS[3][5]}"><i class="xa-glow"></i><span>${XA_LAYERS[3][0]}</span></div>
+          ${[2, 1, 0].map(i => `<svg class="xa-sheet" style="--z:${3 - i};--c:${XA_LAYERS[i][5]}" viewBox="0 0 400 400" aria-hidden="true"><path fill-rule="evenodd" d="M-40 -40H440V440H-40Z${xaCut(holes[i], i + 3)}"/><text x="200" y="${[30, 76, 118][i]}">${XA_LAYERS[i][0]}</text></svg>`).join('')}
+        </div></div>
+        <div class="xa-read">
+          <div class="xa-chips" role="group" aria-label="Choose a layer">${XA_LAYERS.map((l, i) => `<button type="button" data-l="${i}"${i ? '' : ' class="on"'}><i style="background:${l[5]}"></i>${l[0]}</button>`).join('')}</div>
+          <div class="xa-panel" id="xa-layer" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+    <section class="xa-sec" id="xa-air">
+      <div class="xa-head"><h2>The air, layer by layer</h2><p>From the edge of space down to the ground you stand on.</p></div>
+      <div class="xa-air">${XA_AIR.map((a, i) => `<article class="xa-strip" style="--i:${i}"><svg class="xa-torn" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path d="${xaTear(i + 1)}"/></svg><div class="xa-strip-in"><h3>${a[0]}</h3><b>${a[1]}</b><p>${a[2]}</p><ul>${a[3].map(t => `<li>${t}</li>`).join('')}</ul></div></article>`).join('')}<div class="xa-ground" aria-hidden="true"><svg viewBox="0 0 1000 60" preserveAspectRatio="none"><path d="M0 60V34L90 12L170 30L260 6L360 32L470 16L560 36L680 10L790 30L880 14L1000 34V60Z"/></svg><span>Sea level</span></div></div>
+    </section>
+    <section class="xa-sec" id="xa-seas">
+      <div class="xa-head"><h2>Five oceans on one shelf</h2><p>One connected body of salt water, with five names. Open a book.</p></div>
+      <div class="xa-shelf" role="group" aria-label="The five oceans">${XA_SEAS.map((o, i) => `<div class="xa-book${i ? '' : ' open'}" style="--a:${o[5]};--b:${o[6]}"><button type="button" class="xa-spine" aria-expanded="${i ? 'false' : 'true'}"><span>${o[0]}</span><small>${o[1]}</small></button><div class="xa-page"><div><h3>${o[0]} Ocean</h3>${xaRows([['Area', o[1]], ['Average depth', o[2]], ['Deepest point', o[3]]])}<p>${o[4]}</p></div></div></div>`).join('')}</div>
+    </section>
+    <section class="xa-sec" id="xa-rec">
+      <div class="xa-head"><h2>The record holders</h2><p>A hand of cards. Swipe it, or use the arrows.</p></div>
+      <div class="xa-hand" id="xa-hand" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Records of the Earth">${XA_RECORDS.map((r, i) => `<article class="xa-card" data-i="${i}"><small>${r[0]}</small><b>${r[1]}</b><h3>${r[2]}</h3><em>${r[3]}</em><p>${r[4]}</p></article>`).join('')}</div>
+      <div class="xa-turn"><button type="button" class="xa-arrow" data-d="-1" aria-label="Previous record">${icon('back', 20)}</button><span id="xa-count" aria-live="polite"></span><button type="button" class="xa-arrow" data-d="1" aria-label="Next record">${icon('next', 20)}</button></div>
+    </section>
+  </div>`;
+}
+function xp2Mount(v) {
+  const still = reducedMotion(), tap = () => { try { Sound.play('tap'); } catch (e) { /* no sound */ } };
+  /* ---- 1. the hologram ---- */
+  const cv = $('#xa-cv', v), ctx = cv.getContext('2d'), panel = $('#xa-panel', v);
+  let pts = null, rot = -1.58, tilt = 0.3, rotTo = null, tiltTo = 0.3, pick = -1, seen = false, raf = 0, dragging = false, lx = 0, ly = 0, W = 0, H = 0, last = 0;
+  const show = c => {
+    pick = c; $$('#xa-holo .xa-chips button', v).forEach(b => b.classList.toggle('on', +b.dataset.c === c));
+    if (c < 0) { panel.innerHTML = `<h3>Earth</h3>${xaRows(XA_PLANET)}`; tiltTo = 0.3; rotTo = null; }
+    else { const k = XA_CONT[c]; panel.innerHTML = `<h3>${k[0]}</h3>${xaRows([['Area', k[3]], ['People', k[4]], ['Highest point', k[5]], ['Longest river', k[6]]])}<p>${k[7]}</p>`; rotTo = -k[2] * Math.PI / 180; tiltTo = Math.max(-1.15, Math.min(1.0, k[1] * Math.PI / 180)); }
+    if (typeof Lang !== 'undefined' && Lang.apply) { try { Lang.apply(panel); } catch (e) { /* stays in English */ } }
+    if (still || !seen) draw(0);
+  };
+  const size = () => { const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); W = Math.round(r.width * d); H = Math.round(r.height * d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } };
+  function draw(dt) {
+    if (!pts) return; if (!W) size();
+    if (rotTo !== null) { let d = (rotTo - rot) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; rot += d * Math.min(1, dt * 4 || 1); if (Math.abs(d) < 0.002 && !dragging) { /* arrived: it rests here */ } }
+    else if (!dragging && !still) rot += dt * 0.16;
+    tilt += (tiltTo - tilt) * Math.min(1, dt * 4 || 1);
+    const R = Math.min(W, H) * 0.4, cx = W / 2, cy = H * 0.46, ct = Math.cos(tilt), st = Math.sin(tilt), n = pts.length / 4, px = Math.max(1.2, R / 150);
+    ctx.clearRect(0, 0, W, H);
+    const paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D()];   // land behind, sea in front, land in front, chosen behind, chosen in front
+    for (let i = 0; i < n; i++) {
+      const la = pts[i * 4], lo = pts[i * 4 + 1] + rot, k = pts[i * 4 + 2], c = pts[i * 4 + 3], cl = Math.cos(la);
+      const x = cl * Math.sin(lo), y0 = Math.sin(la), z0 = cl * Math.cos(lo), y = y0 * ct - z0 * st, z = y0 * st + z0 * ct, s = px * (z > 0 ? 0.75 + 0.5 * z : 0.6);
+      const chosen = pick >= 0 && c === pick && k === 1, p = k === 0 ? (z > 0 ? paths[1] : null) : chosen ? (z > 0 ? paths[4] : paths[3]) : (z > 0 ? paths[2] : paths[0]);
+      if (p) p.rect(cx + x * R - s / 2, cy - y * R - s / 2, s, s);
+    }
+    ctx.fillStyle = 'rgba(111,227,255,.16)'; ctx.fill(paths[0]);
+    ctx.fillStyle = 'rgba(96,160,255,.2)'; ctx.fill(paths[1]);
+    ctx.fillStyle = pick >= 0 ? 'rgba(111,227,255,.5)' : 'rgba(140,236,255,.92)'; ctx.fill(paths[2]);
+    ctx.fillStyle = 'rgba(255,201,77,.3)'; ctx.fill(paths[3]);
+    ctx.fillStyle = '#ffd766'; ctx.fill(paths[4]);
+    ctx.strokeStyle = 'rgba(111,227,255,.34)'; ctx.lineWidth = Math.max(1, px * 0.5); ctx.beginPath(); ctx.arc(cx, cy, R * 1.012, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(111,227,255,.2)'; ctx.beginPath(); ctx.ellipse(cx, cy, R * 1.3, R * 1.3 * Math.abs(st) + 1, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  const loop = t => { raf = 0; if (!seen || !pts) return; const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t; draw(dt); raf = requestAnimationFrame(loop); };
+  const wake = () => { if (!raf && seen && pts && !still) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+  const img = new Image(); img.onload = () => {
+    const mw = 360, mh = 180, c2 = document.createElement('canvas'); c2.width = mw; c2.height = mh; const g = c2.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, mw, mh);
+    let data; try { data = g.getImageData(0, 0, mw, mh).data; } catch (e) { return; }
+    const step = window.innerWidth < 700 ? 2.1 : 1.6, out = []; let sea = 0;
+    for (let la = -86; la <= 84; la += step) { const stepLo = step / Math.max(0.12, Math.cos(la * Math.PI / 180)); for (let lo = -180; lo < 180; lo += stepLo) {
+      const X = Math.min(mw - 1, Math.floor((lo + 180) / 360 * mw)), Y = Math.min(mh - 1, Math.floor((90 - la) / 180 * mh)), o = (Y * mw + X) * 4, r = data[o], gg = data[o + 1], b = data[o + 2];
+      const water = b > r * 1.22 && b >= gg * 0.98;
+      if (!water) out.push(la * Math.PI / 180, lo * Math.PI / 180, 1, xaContOf(la, lo)); else if (sea++ % 5 === 0) out.push(la * Math.PI / 180, lo * Math.PI / 180, 0, -1);
+    } }
+    pts = new Float32Array(out); size(); draw(0); wake();
+  }; img.src = ROOT + 'media/earthmap.jpg';
+  $$('#xa-holo .xa-chips button', v).forEach(b => { b.onclick = () => { show(+b.dataset.c); tap(); wake(); }; });
+  const holo = $('.xa-holo', v);
+  const down = e => { dragging = true; lx = e.clientX; ly = e.clientY; rotTo = null; try { holo.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } };
+  const move = e => { if (!dragging) return; rot += (e.clientX - lx) * 0.008; tilt = tiltTo = Math.max(-1.15, Math.min(1.15, tilt + (e.clientY - ly) * 0.006)); lx = e.clientX; ly = e.clientY; if (still) draw(0); };
+  const up = () => { dragging = false; };
+  holo.addEventListener('pointerdown', down); holo.addEventListener('pointermove', move); holo.addEventListener('pointerup', up); holo.addEventListener('pointercancel', up);
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => { seen = es[0].isIntersecting; holo.classList.toggle('live', seen && !still); wake(); }, { rootMargin: '80px' }) : null;
+  if (io) io.observe(holo); else { seen = true; }
+  const onSize = () => { W = 0; size(); if (still || !seen) draw(0); }; window.addEventListener('resize', onSize);
+  show(-1);
+  /* ---- 2. the paper-cut core ---- */
+  const box = $('#xa-box', v), stack = $('.xa-stack', v), layerPanel = $('#xa-layer', v);
+  const layer = i => {
+    $$('#xa-core .xa-chips button', v).forEach(b => b.classList.toggle('on', +b.dataset.l === i)); const l = XA_LAYERS[i];
+    layerPanel.innerHTML = `<h3>${l[0]}</h3>${xaRows([['Depth', l[1]], ['Made of', l[2]], ['Temperature', l[3]]])}<p>${l[4]}</p>`; box.dataset.on = i;
+    if (typeof Lang !== 'undefined' && Lang.apply) { try { Lang.apply(layerPanel); } catch (e) { /* stays in English */ } }
+  };
+  $$('#xa-core .xa-chips button', v).forEach(b => { b.onclick = () => { layer(+b.dataset.l); tap(); }; });
+  box.addEventListener('click', e => { const r = box.getBoundingClientRect(), d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) / (r.width / 2); layer(d < 0.33 ? 3 : d < 0.54 ? 2 : d < 0.75 ? 1 : 0); tap(); });
+  const lean = (x, y) => { stack.style.transform = `rotateX(${(-y * 13).toFixed(2)}deg) rotateY(${(x * 15).toFixed(2)}deg)`; };
+  const boxMove = e => { const r = box.getBoundingClientRect(); lean(((e.clientX - r.left) / r.width - 0.5) * 2, ((e.clientY - r.top) / r.height - 0.5) * 2); };
+  if (!still) { box.addEventListener('pointermove', boxMove); box.addEventListener('pointerleave', () => lean(0.45, -0.4)); lean(0.45, -0.4); }
+  else stack.style.transform = 'rotateX(5deg) rotateY(7deg)';
+  layer(0);
+  /* ---- 3. the air: the strips slide over each other as the page scrolls ---- */
+  const air = $('.xa-air', v), strips = $$('.xa-strip', v); let airTick = false;
+  const slide = () => { airTick = false; const r = air.getBoundingClientRect(), vh = window.innerHeight; if (r.bottom < -100 || r.top > vh + 100) return; const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2))); strips.forEach((s, i) => { s.style.transform = `translate3d(0,${(p * (strips.length - 1 - i) * 16).toFixed(1)}px,0)`; }); };
+  const onScroll = () => { if (!airTick) { airTick = true; requestAnimationFrame(slide); } };
+  if (!still) { window.addEventListener('scroll', onScroll, { passive: true }); slide(); }
+  /* ---- 4. the oceans: one book open at a time ---- */
+  $$('.xa-book', v).forEach(b => { $('.xa-spine', b).onclick = () => { $$('.xa-book', v).forEach(o => { const on = o === b; o.classList.toggle('open', on); $('.xa-spine', o).setAttribute('aria-expanded', on ? 'true' : 'false'); }); tap(); }; });
+  /* ---- 5. the records: a hand of cards ---- */
+  const hand = $('#xa-hand', v), cards = $$('.xa-card', v), count = $('#xa-count', v); let cur = 0, hx = null, moved = 0;
+  const deal = () => { cards.forEach((c, i) => { const d = i - cur, far = Math.abs(d) > 3; c.style.transform = `rotate(${(d * 11).toFixed(1)}deg) translateY(${(Math.abs(d) * 6).toFixed(0)}px) scale(${d === 0 ? 1 : 0.94})`; c.style.opacity = far ? 0 : d === 0 ? 1 : 0.62 - Math.abs(d) * 0.08; c.style.zIndex = 20 - Math.abs(d); c.classList.toggle('front', d === 0); c.setAttribute('aria-hidden', d === 0 ? 'false' : 'true'); }); count.textContent = `${cur + 1} / ${cards.length}`; };
+  const turn = d => { const next = Math.max(0, Math.min(cards.length - 1, cur + d)); if (next !== cur) { cur = next; deal(); tap(); } };
+  $$('.xa-arrow', v).forEach(b => { b.onclick = () => turn(+b.dataset.d); });
+  hand.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { turn(-1); e.preventDefault(); } if (e.key === 'ArrowRight') { turn(1); e.preventDefault(); } });
+  hand.addEventListener('pointerdown', e => { hx = e.clientX; moved = 0; });
+  hand.addEventListener('pointermove', e => { if (hx === null) return; const d = e.clientX - hx; if (Math.abs(d) > 46) { turn(d < 0 ? 1 : -1); hx = e.clientX; moved = 1; } });
+  const handUp = () => { hx = null; }; hand.addEventListener('pointerup', handUp); hand.addEventListener('pointercancel', handUp); hand.addEventListener('pointerleave', handUp);
+  cards.forEach((c, i) => { c.onclick = () => { if (!moved && i !== cur) turn(i > cur ? 1 : -1); }; });
+  deal();
+  onLeave(() => { if (raf) cancelAnimationFrame(raf); raf = 0; seen = false; if (io) io.disconnect(); window.removeEventListener('resize', onSize); window.removeEventListener('scroll', onScroll); });
 }
 
 /* ---------- log in, register, my account ---------- */
