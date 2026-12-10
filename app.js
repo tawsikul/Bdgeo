@@ -1330,11 +1330,11 @@ function span(ms) {
 }
 const shortSpan = ms => { const t = span(ms); return t.d ? `${t.d}d ${pad2(t.h)}h ${pad2(t.m)}m ${pad2(t.s)}s` : `${pad2(t.h)}h ${pad2(t.m)}m ${pad2(t.s)}s`; };
 /* the address's query as it was when the page arrived (the site tidies the address a moment later) */
-/* what followed the "?" in the address the site was opened with. A page being tried (?explore=2) is remembered for as long as
+/* what followed the "?" in the address the site was opened with. A page being tried (?explore=2 or ?explore=3) is remembered for as long as
    the tab stays open, because the site tidies the address afterwards and a reload would otherwise show the ordinary page
    again; ?explore=1 in the address puts the ordinary page back. */
 const BOOT_SEARCH = (() => { let s = ''; try { s = location.search || ''; } catch (e) { return ''; }
-  try { const m = /[?&]explore=(\d)(&|$)/.exec(s); if (m) sessionStorage.setItem('bgeo-try-explore', m[1]); else if (sessionStorage.getItem('bgeo-try-explore') === '2') s += (s ? '&' : '?') + 'explore=2'; } catch (e) { /* no storage: the address alone decides */ }
+  try { const m = /[?&]explore=(\d)(&|$)/.exec(s); if (m) sessionStorage.setItem('bgeo-try-explore', m[1]); else { const k = sessionStorage.getItem('bgeo-try-explore'); if (k === '2' || k === '3') s += (s ? '&' : '?') + 'explore=' + k; } } catch (e) { /* no storage: the address alone decides */ }
   return s; })();
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -5516,7 +5516,8 @@ function lostPage(name) {
    Light on purpose: no pictures are downloaded but the Earth map the page already has; the hologram is the only thing that keeps
    drawing and it stops when it is off the screen; everything else moves only when touched or scrolled. With "reduce motion" nothing
    moves by itself. Figures are rounded, and where measurements differ (the length of a river) the usual one is given. */
-const EXPLORE2 = (() => { try { return /[?&]explore=2(&|$)/.test(BOOT_SEARCH); } catch (e) { return false; } })();
+const EXPLORE2 = (() => { try { return /[?&]explore=[23](&|$)/.test(BOOT_SEARCH); } catch (e) { return false; } })();
+const EXPLORE3 = (() => { try { return /[?&]explore=3(&|$)/.test(BOOT_SEARCH); } catch (e) { return false; } })();   // the 3D models in place of the photographs (05k-world3d.js)
 const XA_PLANET = [['Age', '4.54 billion years'], ['Width', '12,742 km'], ['Around the Equator', '40,075 km'], ['Surface', '510 million km²'], ['Covered by water', '71%'], ['Tilt of its axis', '23.4°'], ['One turn', '23 h 56 min'], ['Speed around the Sun', '107,000 km/h'], ['Distance from the Sun', '149.6 million km'], ['Moons', '1']];
 /* [name, centre latitude, centre longitude, area, people, highest point, longest river, one more thing] */
 const XA_CONT = [
@@ -5817,7 +5818,8 @@ function xj2(v) {
   const wrap = $('#xj', v), pin = $('.xj-pin', v), canvas = $('#xj-gl', v), mkDiv = c => { const d = document.createElement('div'); d.className = c; d.setAttribute('aria-hidden', 'true'); return d; };
   const scrim = mkDiv('xj-scrim'), dim = mkDiv('xj-dim'), picsBox = mkDiv('xj-pics'), layer = mkDiv('xj-names'); canvas.after(scrim); scrim.after(dim); dim.after(picsBox); picsBox.after(layer); wrap.classList.add('xj2');
   const cls = way => 'xj-c w' + (way || 0);
-  const pics = XJ2_PICS.map(([s, file, marks], i) => { const d = mkDiv('xj-pic'); d.innerHTML = `<img src="${ROOT}media/atlas/${file}" alt="" width="1168" height="876" decoding="async"${i ? ' loading="lazy"' : ''}>` + marks.map(m => `<div class="${cls(m[4])}" style="left:${m[0]}%;top:${m[1]}%">${xj2Call(m[2], m[3], m[4])}</div>`).join(''); picsBox.appendChild(d); return { s, el: d, o: -1, last: i === XJ2_PICS.length - 1 }; });
+  const W3 = EXPLORE3 ? xj3(pin, layer, cls) : null; if (W3) picsBox.after(W3.host);   // the 3D models, being tried in place of the photographs
+  const pics = (W3 ? [] : XJ2_PICS).map(([s, file, marks], i) => { const d = mkDiv('xj-pic'); d.innerHTML = `<img src="${ROOT}media/atlas/${file}" alt="" width="1168" height="876" decoding="async"${i ? ' loading="lazy"' : ''}>` + marks.map(m => `<div class="${cls(m[4])}" style="left:${m[0]}%;top:${m[1]}%">${xj2Call(m[2], m[3], m[4])}</div>`).join(''); picsBox.appendChild(d); return { s, el: d, o: -1, last: i === XJ2_PICS.length - 1 }; });
   const names = XJ2_NAMES.map(n => { const d = mkDiv(cls(n[5])); d.innerHTML = xj2Call(n[3], n[4], n[5]); layer.appendChild(d); return { s: n[0], la: n[1] * Math.PI / 180, lo: n[2] * Math.PI / 180, el: d, on: false, way: n[5] || 0, now: n[5] || 0, wide: 0 }; });
   const cores = [['Inner core', 'solid iron and nickel', 0.1], ['Outer core', 'liquid iron and nickel', 0.37], ['Mantle', 'hot rock that flows slowly', 0.76], ['Crust', 'the thin skin we live on', 1.0]].map(c => { const d = mkDiv('xj-c free'); d.innerHTML = `<i></i><svg class="xj-ld"><path/></svg><span>${c[0]}<small>${c[1]}</small></span>`; layer.appendChild(d); return { r: c[2], el: d, path: d.querySelector('path'), span: d.querySelector('span'), on: false }; });
   const hide = o => { if (o.on) { o.on = false; o.el.style.opacity = 0; } };
@@ -5828,12 +5830,13 @@ function xj2(v) {
     picsBox.style.cssText = `left:${left.toFixed(0)}px;top:${top.toFixed(0)}px;width:${bw.toFixed(0)}px;height:${bh.toFixed(0)}px`; picsBox.classList.toggle('tall', tall); };
   window.addEventListener('resize', fit); fit();
   return {
-    keys: XJ2_KEYS, frag: XJ2_FRAG, uniforms: ['uCloud', 'uNight', 'uCloudOn', 'uNightOn', 'uCloudAmt', 'uCyc', 'uNightAmt'],
+    keys: W3 ? W3.keys : XJ2_KEYS, frag: XJ2_FRAG, uniforms: ['uCloud', 'uNight', 'uCloudOn', 'uNightOn', 'uCloudAmt', 'uCyc', 'uNightAmt'],
     map: small => 'media/atlas/' + (small && (window.devicePixelRatio || 1) < 2 ? 'earth2k.jpg' : 'earth4k.jpg'),   // the big map wherever the screen is sharp enough to show it
-    covered: p => p > 1.62 && p < 7.34,   // from the storm to the ground a photograph fills the view (the fades in after() end inside these)
+    covered: p => W3 ? W3.covered(p) : p > 1.62 && p < 7.34,   // from the storm to the ground a photograph fills the view (the fades in after() end inside these)
     alt: k => { const km = k[16]; return km >= 100 ? (Math.round(km / 10) * 10).toLocaleString('en-US') : km >= 10 ? String(Math.round(km)) : String(Math.round(km * 10) / 10); },
     /* the clouds and the night lights, each on its own slot; until one arrives it counts for nothing */
     textures(gl, U, small, kick) {
+      if (W3) W3.kick = kick;   // a model that has just arrived asks for the picture to be drawn again
       [['uCloud', 'uCloudOn', 'clouds2k.jpg', 1], ['uNight', 'uNightOn', 'night2k.jpg', 2]].forEach(([u, on, file, unit]) => {
         const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -5850,6 +5853,7 @@ function xj2(v) {
       /* the photographs: each comes in over the one before it, so the globe is never seen between two of them */
       let most = 0;
       pics.forEach(pc => { const o = Math.min(cl((c.p - (pc.s - 0.6)) / 0.22), pc.last ? cl((pc.s + 0.58 - c.p) / 0.24) : cl((pc.s + 0.9 - c.p) / 0.2)); if (Math.abs(o - pc.o) > 0.004) { pc.o = o; pc.el.style.opacity = o.toFixed(3); pc.el.style.visibility = o > 0 ? 'visible' : 'hidden'; pc.el.classList.toggle('named', Math.abs(c.p - pc.s) < 0.3); } most = Math.max(most, o); if (o > 0) pc.el.firstElementChild.style.transform = `scale(${(1.07 - 0.07 * cl(1 - Math.abs(c.p - pc.s) * 1.6)).toFixed(4)})`; });
+      if (W3) most = Math.max(most, W3.frame(c));
       if (most !== dim._o) { dim._o = most; dim.style.opacity = most.toFixed(3); }   // behind a photograph the globe goes dark
       const k = c.k, dist = k[0] * (c.tall ? 1.12 : 1), pt = k[2] * Math.PI / 180, cy = Math.cos(c.yaw), sy = Math.sin(c.yaw), cp = Math.cos(pt), sp = Math.sin(pt);
       const ro = [dist * sy * cp, dist * sp, dist * cy * cp], f = [-ro[0] / dist, -ro[1] / dist, -ro[2] / dist];
@@ -5867,7 +5871,7 @@ function xj2(v) {
       const aC = near(8) * cl(k[8] * 1.4); if (aC > 0.01) { const A = c.yaw + 0.42 + k[8] * 0.82, dx = Math.sin(A), dz = Math.cos(A), q = cores.map(o => screen([dx * o.r, 0, dz * o.r])), gap = c.tall ? (c.w < 600 ? 30 : 42) : 46, col = Math.min(c.w - (c.tall ? 150 : 250), q[3][0] + (c.tall ? 14 : 44)), mid = q[0][1];
         cores.forEach((o, i) => { const ex = col - q[i][0], ey = mid + (i - 1.5) * gap - q[i][1]; o.path.setAttribute('d', `M0 0L${(ex - 16).toFixed(1)} ${ey.toFixed(1)}H${ex.toFixed(1)}`); o.span.style.transform = `translate(${(ex + 6).toFixed(1)}px,${(ey - 11).toFixed(1)}px)`; put(o, q[i][0], q[i][1], aC); }); } else cores.forEach(hide);
     },
-    off() { layer.remove(); picsBox.remove(); scrim.remove(); dim.remove(); window.removeEventListener('resize', fit); },
+    off() { if (W3) W3.off(); layer.remove(); picsBox.remove(); scrim.remove(); dim.remove(); window.removeEventListener('resize', fit); },
   };
 }
 
@@ -5900,6 +5904,69 @@ function xpSmooth(v) {
 }
 /* go to a place on the page: a glide where Lenis runs, the browser's own scroll where it does not */
 function xpGo(el) { if (xpLenis) xpLenis.scrollTo(el, { duration: 1.4, easing: t => 1 - Math.pow(1 - t, 4) }); else el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); }
+
+/* The Explore page's fall, third version, being tried (?explore=3).
+   Where the second version shows photographs, this one shows 3D models: a storm, the clouds, the land, a delta river, a river
+   city, a block of ground and the cut-open planet. Every model was built with Sculta (a 3D modelling engine driven by a short
+   script; the scripts are kept with the site's working files) and is shown by three.js, which is fetched only on this page
+   (vendor/stage3d.js). The models hang one under another in the dark and scrolling flies down from one to the next; each can be
+   turned sideways with a finger. The names pointed out on a model are pinned to points of the model itself, so they follow it. */
+/* each model: file, how the camera looks at it (turn, tilt, distance, height looked at, half its width), extras, and its names:
+   [name, a second line, [x, y, z] on the model, which way the line goes: 0 right, 1 left, 2 up, 3 down] */
+const XJ3_MODELS = [
+  { file: 'storm', pose: { az: 18, el: 46, dist: 27, ly: 0.2, r: 7.0 }, paint: { coast: 'coast' }, spin: { node: 'storm', at: [0, 0.9], speed: 0.1 }, marks: [
+    ['Eye', 'calm and clear, 30 to 60 km wide', [0, 1.9, 0.9], 0], ['Eyewall', 'the strongest wind and rain', [-0.8, 2.25, 0.9], 1], ['Rainband', 'a spiral arm of thunderstorms', [2.2, 1.85, 4.12], 0],
+    ['Open sea', 'warm water feeds the storm', [-4.2, 0, 4.3], 1], ['Low coast', 'the sea is pushed far inland', [2.6, 0.37, -4.4], 2]] },
+  { file: 'clouds', pose: { az: 24, el: 14, dist: 25, ly: 2.9, r: 6.8 }, marks: [
+    ['Cirrus', 'thin ice cloud, about 10 km up', [-1.6, 5.15, 1.6], 1], ['Anvil', 'flattened under the stratosphere', [2.8, 6.03, -1.2], 2], ['Cumulonimbus', 'a thunderstorm, 1 to 12 km tall', [1.6, 3.0, -0.3], 1],
+    ['Altocumulus', 'small rolls, about 4.5 km up', [-3.2, 2.3, -2.4], 1], ['Cumulus', 'fair-weather cloud, below 2 km', [-0.6, 1.0, 3.8], 3], ['Rain', 'falls from the dark base', [2.5, 0.4, -0.4], 0]] },
+  { file: 'land', pose: { az: 30, el: 27, dist: 24, ly: 1.7, r: 6.8 }, paint: { land: 'land' }, marks: [
+    ['Peak', 'rock folded up by two plates', [-2.69, 5.6, -5.0], 1], ['Glacier', 'a slow river of ice', [0.66, 1.15, -3.0], 0], ['Meltwater river', 'milky with ground rock', [-0.38, 0.61, 1.0], 1],
+    ['Foothills', 'forest below the snow line', [3.3, 1.75, 1.0], 0], ['Plain', 'built from the river\'s mud', [-2.8, 0.59, 4.0], 1], ['Village', 'people settle near water', [0.28, 0.62, 2.71], 0]] },
+  { file: 'river', pose: { az: 26, el: 38, dist: 23, ly: 0.2, r: 6.6 }, paint: { delta: 'delta' }, marks: [
+    ['Oxbow lake', 'a bend the river left behind', [-4.15, 0.3, -1.7], 1], ['Char', 'an island of sand, farmed in the dry season', [-0.83, 0.41, -0.67], 2], ['Main channel', 'brown with silt', [-0.11, 0.3, 3.0], 0],
+    ['Embankment', 'a bank of earth against floods', [3.21, 0.73, 0], 0], ['Floodplain', 'fields on river mud', [-3.8, 0.52, 2.2], 1], ['Village', 'kept dry behind the bank', [3.97, 0.62, -2.6], 2]] },
+  { file: 'city', pose: { az: 28, el: 30, dist: 23, ly: 0.5, r: 6.6 }, marks: [
+    ['Bridge', 'joins the two banks', [0.9, 1.86, 0.2], 2], ['Highway', 'the road out of the city', [-2.6, 0.05, 2.75], 1], ['River port', 'cargo comes and goes by water', [3.5, 1.15, 1.12], 0],
+    ['Power line', 'electricity from far away', [-1.6, 1.12, 4.1], 1], ['City blocks', 'offices and thousands of homes', [0.06, 1.92, -3.2], 2], ['Park', 'green space between the blocks', [-2.6, 0.3, -1.82], 1]] },
+  { file: 'ground', pose: { az: 34, el: 13, dist: 25, ly: -3.0, r: 7.4 }, marks: [
+    ['Grass and roots', '', [-3.0, 0.02, 1.6], 1], ['Topsoil', 'dark, rich in rotted plants', [-3.0, -0.75, 2.2], 1], ['Subsoil', 'clay, sand and stones', [3.0, -2.4, 0.4], 0],
+    ['Groundwater', 'fills the gaps in the wet gravel', [-3.0, -4.4, 2.2], 1], ['Tube well', 'a pipe that lifts groundwater', [1.55, 1.12, 3.0], 0], ['Bedrock', 'solid rock under everything', [3.0, -6.2, 0.4], 0]] },
+  { file: 'core', pose: { az: 38, el: 20, dist: 24, ly: 0, r: 4.9 }, globe: { node: 'crust', turn: 2.2 }, glow: { color: 0xffb060, power: 60 }, marks: [
+    ['Crust', 'the thin skin we live on, 5 to 70 km', [-2.48, 1.92, 2.48], 1], ['Upper mantle', 'hot rock that flows slowly', [0, 3.74, 0], 0], ['Lower mantle', 'down to 2,900 km', [0, 2.88, 0], 0],
+    ['Outer core', 'liquid iron and nickel', [0, 1.47, 0], 0], ['Inner core', 'solid, as hot as the Sun\'s surface', [0.05, 0.46, 0.05], 0]] },
+];
+function xj3(pin, layer, cls) {
+  const host = document.createElement('div'); host.className = 'xk-host'; host.setAttribute('aria-hidden', 'true');
+  const keys = XJ2_KEYS.map(k => k.slice()); keys[8][8] = 0;   // the planet under the last model is whole: the cut one is the model
+  const still = reducedMotion(), small = window.matchMedia('(pointer:coarse)').matches || window.innerWidth < 760, cl = x => Math.max(0, Math.min(1, x));
+  let stage = null, asked = false, dead = false, shown = -1;
+  const marks = XJ3_MODELS.map(m => m.marks.map(mk => { const el = document.createElement('div'); el.className = cls(mk[3]); el.setAttribute('aria-hidden', 'true'); el.innerHTML = xj2Call(mk[0], mk[1], mk[3]); layer.appendChild(el); return { el, at: mk[2], way: mk[3], now: mk[3], wide: 0, on: false }; }));
+  const hide = o => { if (o.on) { o.on = false; o.el.style.opacity = 0; } };
+  const load = () => { if (asked) return; asked = true;
+    import(new URL(ROOT + 'vendor/stage3d.js?v=1', document.baseURI).href).then(mod => { if (dead) return;
+      stage = mod.createStage(host, { still, small, onReady: () => { if (api.kick) api.kick(); }, models: XJ3_MODELS.map(m => ({ url: ROOT + 'media/world/' + m.file + '.glb?v=1', pose: m.pose, paint: m.paint, spin: m.spin, glow: m.glow, globe: m.globe && { node: m.globe.node, turn: m.globe.turn, map: ROOT + 'media/atlas/earth2k.jpg' } })) });
+      host.dataset.stage = '1'; }).catch(() => { host.dataset.stage = 'failed'; /* the planet stays on show instead */ }); };
+  const api = {
+    host, keys, kick: null,
+    covered: p => !!stage && stage.loaded(Math.max(0, Math.min(XJ3_MODELS.length - 1, Math.round(p - 2)))) && p > 1.62 && p < 8.34,
+    /* called for every frame of the fall; answers how much of the view the models take (0 none, 1 all) */
+    frame(c) {
+      if (c.p > 0.6) load();
+      const i = Math.max(0, Math.min(XJ3_MODELS.length - 1, Math.round(c.p - 2))), there = !!stage && stage.loaded(i);
+      const o = there ? Math.min(cl((c.p - 1.4) / 0.22), cl((8.58 - c.p) / 0.24)) : 0;
+      if (Math.abs(o - shown) > 0.004) { shown = o; host.style.opacity = o.toFixed(3); host.style.visibility = o > 0 ? 'visible' : 'hidden'; host.style.pointerEvents = o > 0.6 ? 'auto' : 'none'; }
+      if (stage && c.p > 1.2 && c.p < 8.8) stage.frame(c.p - 2, performance.now());
+      marks.forEach((list, k) => { const a = k === i && o > 0 ? o * cl((0.3 - Math.abs(c.p - 2 - k)) / 0.1) : 0;
+        list.forEach(mk => { if (a <= 0.01) return hide(mk); const q = stage.project(k, mk.at); if (!q[2]) return hide(mk);
+          if (mk.way < 2) { if (!mk.wide) mk.wide = mk.el.lastElementChild.offsetWidth + 54; const w = mk.way === 1 ? (q[0] - mk.wide < 6 ? 0 : 1) : (q[0] + mk.wide > c.w - 6 ? 1 : 0); if (w !== mk.now) { mk.now = w; mk.el.className = cls(w); } }
+          mk.on = true; mk.el.style.opacity = a.toFixed(2); mk.el.style.transform = `translate3d(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px,0)`; }); });
+      return o;
+    },
+    off() { dead = true; if (stage) stage.dispose(); host.remove(); },
+  };
+  return api;
+}
 
 /* ---------- log in, register, my account ---------- */
 const logoImg = new Image(); logoImg.src = LOGO_FULL;

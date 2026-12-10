@@ -1943,8 +1943,8 @@ body:has(#exam-paper) #simbar{display:none}
 .xj-names .xj-c{opacity:0;will-change:transform,opacity}
 .xj-c i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.3),0 0 8px rgba(0,0,0,.9)}
 .xj-ld{position:absolute;left:3px;top:-14px;overflow:visible;fill:none;stroke:#fff;stroke-width:1.5;filter:drop-shadow(0 0 2px rgba(0,0,0,.9))}
-.xj-c span{position:absolute;left:46px;top:-11px;white-space:nowrap;font:700 .9rem/1.2 var(--body);text-shadow:0 1px 2px #000,0 0 10px rgba(0,0,0,.95),0 0 3px #000}
-.xj-c small{display:block;font:500 .76rem/1.25 var(--body);color:#e3ecfb}
+.xj-c span{position:absolute;left:46px;top:-11px;white-space:nowrap;font:700 .9rem/1.2 var(--body);text-shadow:0 0 3px #000,0 0 3px #000,0 0 6px #000,0 0 10px #000,0 1px 2px #000}
+.xj-c small{display:block;font:600 .76rem/1.25 var(--body);color:#f2f6ff}
 .xj-c.w1 .xj-ld{left:auto;right:3px;transform:scaleX(-1)}
 .xj-c.w1 span{left:auto;right:46px;text-align:right}
 .xj-c.w2 .xj-ld{top:-27px}.xj-c.w2 span{top:-37px}
@@ -1961,4 +1961,8 @@ body:has(#exam-paper) #simbar{display:none}
 html.lenis,html.lenis body{height:auto}
 .lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}
 .lenis [data-lenis-prevent],.lenis [data-lenis-prevent-wheel],.lenis [data-lenis-prevent-touch]{overscroll-behavior:contain}
+/* ---------- the fall with 3D models, being tried (05k-world3d.js) ---------- */
+.xk-host{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;touch-action:pan-y;cursor:grab}
+.xk-host:active{cursor:grabbing}
+.xk-gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 
