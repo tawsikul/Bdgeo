@@ -1342,9 +1342,9 @@ const ADM2 = (() => { let on = true; try { const m = /[?&]adm=(\d)(&|$)/.exec(lo
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- icons ---------- */
-/* The dashboards' new look, while it is being tried out: an address ending in ?dash=2 switches it on for this browser tab,
-   ?dash=1 switches it off again. It gives the student dashboard a new top and icons, and the admin portal the icons it lacked. */
-const DASH2 = (() => { let on = false; try { const m = /[?&]dash=(\d)(&|$)/.exec(location.search || ''); if (m) sessionStorage.setItem('bgeo-try-dash', m[1]); on = sessionStorage.getItem('bgeo-try-dash') === '2'; } catch (e) { on = false; } if (on) document.documentElement.classList.add('dash2'); return on; })();
+/* The dashboards' new look (11 December 2026): the student dashboard's new top and icons, and the icons the admin portal lacked.
+   It is what everyone sees. An address ending in ?dash=1 shows the look before it for this browser tab; ?dash=2 brings this one back. */
+const DASH2 = (() => { let on = true; try { const m = /[?&]dash=(\d)(&|$)/.exec(location.search || ''); if (m) sessionStorage.setItem('bgeo-try-dash', m[1]); on = sessionStorage.getItem('bgeo-try-dash') !== '1'; } catch (e) { on = true; } if (on) document.documentElement.classList.add('dash2'); return on; })();
 const IC = {
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>',
   bell: '<path d="M6 9a6 6 0 0112 0c0 6 2.500 7.500 2.500 8.500h-17C3.500 16.500 6 15 6 9z"/><path d="M10 20.500a2 2 0 004 0"/>',
