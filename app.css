@@ -2242,3 +2242,30 @@ html.lenis,html.lenis body{height:auto}
 .dash2 .is-admin .adm-hi{flex:none;display:grid;place-content:center;width:30px;height:30px;margin-right:10px;border-radius:9px;background:#eef3fa;color:#2f6db8}
 .dash2 .is-admin .adm-shell input[type="search"]{padding-left:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236c84ad' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.500-3.500'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:12px 50%;background-size:18px 18px}
 
+/* ---------- the cookie box as a pane of glass, in the site's own blues and green (11 December 2026) ----------
+   What is behind it shows through, blurred and dimmed, the way glass on an iPhone does; the words stay white on blue wherever
+   the box sits. Liquid Glass JS is not used here: it bends a still picture of the page, and this box floats over a page that
+   scrolls. Where a browser cannot blur what is behind, the box is plain dark blue. */
+.cookie{color:#fff;border:1px solid rgba(255,255,255,.24);border-radius:28px;
+  background:linear-gradient(135deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,0) 24%),radial-gradient(120% 70% at 100% 100%,rgba(154,217,111,.16),rgba(154,217,111,0) 60%),linear-gradient(165deg,rgba(16,54,122,.74),rgba(4,22,64,.82));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.1),0 34px 70px -24px rgba(0,8,34,.75),0 4px 14px rgba(0,8,34,.28);
+  -webkit-backdrop-filter:blur(26px) saturate(1.8) brightness(.55);backdrop-filter:blur(26px) saturate(1.8) brightness(.55)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.cookie{background:#0a2a6a}}
+.cookie h2{color:#fff}
+.cookie-text{color:#e3ecfb}
+.cookie-text a{color:#c3efa0}
+.cookie-list{border-top-color:rgba(255,255,255,.2)}
+.cookie-row{border-bottom-color:rgba(255,255,255,.2)}
+.cookie-what b{color:#fff}
+.cookie-what small,.cookie-fixed{color:#d6e2f6}
+.cookie .btn{border-radius:999px}
+.cookie .btn-lime{background:linear-gradient(135deg,#bdee96,#8fd764);color:var(--abyss);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 12px 24px -14px rgba(120,210,100,.95)}
+.cookie-no{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.cookie-show,.cookie-save{background:rgba(255,255,255,.07);color:#fff;border-color:rgba(255,255,255,.4)}
+@media(hover:hover) and (pointer:fine){.cookie .btn-lime:hover{background:linear-gradient(135deg,#c9f3a6,#9bdf72)}.cookie-no:hover{background:rgba(255,255,255,.28)}.cookie-show:hover,.cookie-save:hover{background:rgba(255,255,255,.14)}}
+.cookie .btn:focus-visible,.cookie-sw:focus-visible{outline-color:var(--lime)}
+.cookie-sw::before{background:rgba(255,255,255,.26);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.cookie-sw:checked::before{background:linear-gradient(135deg,#a9e27c,#74cf5c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.cookie-sw::after{box-shadow:0 1px 4px rgba(0,10,40,.5)}
+@media(max-width:619px){.cookie{border-radius:24px}}
+
