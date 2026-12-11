@@ -2269,3 +2269,36 @@ html.lenis,html.lenis body{height:auto}
 .cookie-sw::after{box-shadow:0 1px 4px rgba(0,10,40,.5)}
 @media(max-width:619px){.cookie{border-radius:24px}}
 
+/* ---------- a clean-up of the dashboards and the cookie box (11 December 2026) ----------
+   Taken away, because each did a job something else already did: the pills under the name (the "My details" card says the same),
+   the box round the registration number, the tinted squares behind icons, boxes inside boxes, a shadow where a border already
+   marks the edge, glows under buttons and tabs, and the extra lights. One border per surface; the glass panes stay the one show. */
+.d2-av,.d2-sum .d2-av{background:var(--lime);box-shadow:none}
+.d2-reg{padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.d2-tile{box-shadow:none;text-shadow:none}
+.d2-tile.lg-on{box-shadow:none}
+.d2-tile > .d2-lg canvas{box-shadow:none !important}
+.d2-tic{width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none}
+@media(hover:hover){.d2-tile:hover{transform:none}}
+@media(max-width:699px){.d2-reg{padding:0}.d2-tic{width:auto;height:auto}}
+.dash2 #dash .dash-tabs a[aria-current="page"]{background:var(--lime);box-shadow:none}
+.dash2 #dash .page-light .sheet{border-radius:18px;box-shadow:none}
+.dash2 .hi,.dash2 .is-admin .hi{width:auto;height:auto;border-radius:0;background:none;color:var(--ocean)}
+.dash2 .is-admin .hi .ic{width:18px;height:18px}
+.dash2 .is-admin .kpi-ic,.dash2 .is-admin .adm-hi{width:auto;height:auto;border-radius:0;background:none}
+.dash2 .is-admin .kpi-ic{top:14px;right:14px;color:#7f93b5}
+.dash2 .is-admin .kpi{padding-right:44px}
+.dash2 #dash .cardrow{padding:0;border:0;border-radius:0;background:none}
+.dash2 #dash .cardrow-ic{display:none}
+.dash2 #dash .sheet .cardbox{margin-top:0}
+.dash2 #dash .msg{padding:12px 0 0;border-radius:0;background:none}
+.dash2 #dash .msg + .msg{border-top:1px solid #edf1f7}
+.dash2 #dash .msg.sel{border-left:0;background:none}
+.dash2 #dash .msg.sel h3{color:#1c6522}
+.cookie{background:linear-gradient(165deg,rgba(16,54,122,.74),rgba(4,22,64,.82));box-shadow:0 28px 60px -24px rgba(0,8,34,.75)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.cookie{background:#0a2a6a}}
+.cookie .btn-lime{background:var(--lime);box-shadow:none}
+.cookie-no{box-shadow:none}
+.cookie-sw:checked::before{background:var(--lime)}
+@media(hover:hover) and (pointer:fine){.cookie .btn-lime:hover{background:#aee486}}
+
