@@ -1342,7 +1342,27 @@ const ADM2 = (() => { let on = true; try { const m = /[?&]adm=(\d)(&|$)/.exec(lo
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- icons ---------- */
+/* The dashboards' new look, while it is being tried out: an address ending in ?dash=2 switches it on for this browser tab,
+   ?dash=1 switches it off again. It gives the student dashboard a new top and icons, and the admin portal the icons it lacked. */
+const DASH2 = (() => { let on = false; try { const m = /[?&]dash=(\d)(&|$)/.exec(location.search || ''); if (m) sessionStorage.setItem('bgeo-try-dash', m[1]); on = sessionStorage.getItem('bgeo-try-dash') === '2'; } catch (e) { on = false; } if (on) document.documentElement.classList.add('dash2'); return on; })();
 const IC = {
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>',
+  bell: '<path d="M6 9a6 6 0 0112 0c0 6 2.500 7.500 2.500 8.500h-17C3.500 16.500 6 15 6 9z"/><path d="M10 20.500a2 2 0 004 0"/>',
+  monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  idcard: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.500" cy="10.500" r="2"/><path d="M5.500 16c.600-1.500 1.700-2.200 3-2.200s2.400.700 3 2.200M14.500 10h4M14.500 13.500h4"/>',
+  school: '<path d="M12 4L2 9l10 5 10-5-10-5z"/><path d="M6 11.200V16c0 1.300 2.700 2.500 6 2.500s6-1.200 6-2.500v-4.800M22 9v5"/>',
+  phone: '<path d="M5 4h4l1.800 4.600-2.300 1.500a11.500 11.500 0 005.400 5.400l1.500-2.300L20 15v4a2 2 0 01-2.200 2A16 16 0 013 6.200 2 2 0 015 4z"/>',
+  hash: '<path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.500l9 5 9-5M3 17l9 5 9-5"/>',
+  chart: '<path d="M4 4v16h16"/><path d="M8.500 16v-4.500M12.500 16V8M16.500 16v-6.500"/>',
+  trend: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
+  megaphone: '<path d="M3 10v4a1 1 0 001 1h3l8 4V5L7 9H4a1 1 0 00-1 1z"/><path d="M18.500 9.500a4 4 0 010 5"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.500-3.200 7.800-8 9-4.800-1.200-8-4.500-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>',
+  scan: '<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 13v3"/>',
+  lang: '<path d="M4 5h9M8.500 3v2M5.500 5c.600 3.400 2.800 6.200 6 7.800M11.500 5c-.500 4-3.200 7-7.500 8.500"/><path d="M13 20l4-9 4 9M14.500 17h5"/>',
+  switches: '<rect x="3" y="5" width="18" height="6" rx="3"/><circle cx="17" cy="8" r="1.500"/><rect x="3" y="13" width="18" height="6" rx="3"/><circle cx="7" cy="16" r="1.500"/>',
+  send: '<path d="M21 3L3 10.500l7 2.500 2.500 7L21 3z"/><path d="M10 13l4.500-4.500"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   down: '<path d="M6 9l6 6 6-6"/>',
   upright: '<path d="M7 17L17 7M9 7h8v8"/>',
@@ -1679,6 +1699,13 @@ const Lang = (() => {
     "To ensure every stage of BdGeO meets rigorous scholarly standards, the Organizing Committee works closely with faculty members and researchers from the Department of Geography and Environment and the Department of Geology at the University of Dhaka. Together with a nationwide network of university volunteers, former Olympiad medalists and regional coordinators, the committee oversees curriculum design, question moderation, fieldwork supervision and student outreach across Bangladesh.": "BdGeO-এর প্রতিটি ধাপ যেন উচ্চতর একাডেমিক মানদণ্ড বজায় রাখে, সে লক্ষ্যে আয়োজক কমিটি ঢাকা বিশ্ববিদ্যালয়ের ভূগোল ও পরিবেশ বিভাগ এবং ভূতত্ত্ব বিভাগের সম্মানিত শিক্ষকমণ্ডলী ও গবেষকদের সাথে নিবিড়ভাবে কাজ করছে। দেশের বিভিন্ন বিশ্ববিদ্যালয়ের স্বেচ্ছাসেবক, সাবেক অলিম্পিয়াড পদকজয়ী এবং আঞ্চলিক সমন্বয়কদের সক্রিয় অংশগ্রহণে এই কমিটি পাঠ্যসূচি প্রণয়ন, প্রশ্নপত্রের মান নিয়ন্ত্রণ, মাঠপর্যায়ের গবেষণা পরিচালনা এবং সারাদেশের শিক্ষার্থীদের মাঝে ভৌগোলিক চর্চা বিস্তারে কাজ করে যাচ্ছে।",
     "Step by step": "ধাপে ধাপে",
     'Please tick the box to agree to the Privacy Policy.': 'প্রাইভেসি পলিসিতে সম্মতি জানাতে বক্সটিতে টিক দাও।',
+    /* the dashboard's new look */
+    'Need help?': 'সাহায্য দরকার?',
+    'The answers to the common questions are on one page. For anything else, write to the organisers.': 'সাধারণ প্রশ্নের উত্তরগুলো এক পাতায় আছে। অন্য কিছু জানার থাকলে আয়োজকদের লেখো।',
+    'Personal details': 'ব্যক্তিগত তথ্য', 'My details': 'আমার তথ্য', 'Edit details': 'তথ্য সম্পাদনা', 'Edit': 'সম্পাদনা',
+    'Full name': 'পুরো নাম', 'Contact number': 'যোগাযোগের নম্বর', 'Date of birth': 'জন্ম তারিখ', "Parent's contact": 'অভিভাবকের নম্বর',
+    'Not given': 'দেওয়া হয়নি', 'Not chosen yet': 'এখনো বাছাই করা হয়নি',
+    'Registration number copied': 'রেজিস্ট্রেশন নম্বর কপি হয়েছে', 'Could not copy. Press and hold the number to copy it.': 'কপি করা যায়নি। নম্বরটি চেপে ধরে কপি করো।',
   };
   /* wordings with a changing part */
   const RULES = [
@@ -6620,19 +6647,21 @@ DASH.dashboard = () => {
     /* no picture of the card on the page: a line saying which card it is, and the button that downloads it */
     return `<div class="cardbox cardrow"><span class="cardrow-ic" aria-hidden="true">${icon('page', 22)}</span><div class="grow"><h3>${title}</h3><p class="muted">${note}</p></div>
     <button type="button" class="btn btn-ocean" id="${id}-pdf">${icon('download', 18)} Download PDF</button></div>`; };
+  const facts = [{ href: '#countdown', ic: 'calendar', label: 'Next date', value: ev ? esc(ev.label) : 'To be announced', note: ev ? fmtDateTime(ev.at) : 'Watch Notices', keep: !!ev },
+    track === 'venue' ? { href: '#dashboard', ic: 'pin', label: 'Regional round', value: 'In person', note: 'At the venue, with your admit card' }
+      : { href: '#eregional', ic: 'monitor', label: 'E-Regional round', value: !ex ? 'Not scheduled yet' : exDone ? 'Handed in' : exState === 'live' ? 'Open now' : exState === 'soon' ? 'Opens ' + fmtDate(ex.opensAt) : 'Closed', note: exDone ? `Your score: ${exDone.score} of ${ex.questions.length}` : 'The online exam, in its own portal', keep: !!exDone },
+    { href: '#dashboard-resources', ic: 'book', label: 'Resources', value: plural(Store.all('resources').length, 'item'), note: 'Notes, papers and reading' }];
+  const chips = `<span class="chip chip-live">${icon('check', 14)} Registered</span>${(u.selected || []).map(x => `<span class="chip chip-soon">Selected: ${esc(x.round)}</span>`).join('')}${Store.all('attendance').filter(a => a.userId === u.id).map(a => `<span class="chip chip-live">Present: ${esc(a.session)}</span>`).join('')}`;
   return {
     html: `<div class="wrap">
-      <div class="pagehead dash-head"><header class="acct-head">
+      ${DASH2 ? d2Hero(u, facts, chips) : `<div class="pagehead dash-head"><header class="acct-head">
         <span class="avatar avatar-lg" aria-hidden="true">${esc(initials(u.name))}</span>
         <div class="acct-who"><h1>${esc(u.name)}</h1><p><span class="who-reg">Registration number ${esc(u.regNo)}</span><span class="who-sep">, </span><span class="who-rest">${esc(u.category)}, Class ${esc(u.klass)}, ${esc(placeOf(u))}</span></p>
-          <div class="chips"><span class="chip chip-live">${icon('check', 14)} Registered</span>${(u.selected || []).map(x => `<span class="chip chip-soon">Selected: ${esc(x.round)}</span>`).join('')}${Store.all('attendance').filter(a => a.userId === u.id).map(a => `<span class="chip chip-live">Present: ${esc(a.session)}</span>`).join('')}</div></div>
+          <div class="chips">${chips}</div></div>
       </header>
       <div class="dash-facts">
-        <a href="#countdown"><small>Next date</small><b>${ev ? esc(ev.label) : 'To be announced'}</b><span${ev ? ' class="keep"' : ''}>${ev ? fmtDateTime(ev.at) : 'Watch Notices'}</span></a>
-        ${track === 'venue' ? `<a href="#dashboard"><small>Regional round</small><b>In person</b><span>At the venue, with your admit card</span></a>`
-          : `<a href="#eregional"><small>E-Regional round</small><b>${!ex ? 'Not scheduled yet' : exDone ? 'Handed in' : exState === 'live' ? 'Open now' : exState === 'soon' ? 'Opens ' + fmtDate(ex.opensAt) : 'Closed'}</b><span${exDone ? ' class="keep"' : ''}>${exDone ? `Your score: ${exDone.score} of ${ex.questions.length}` : 'The online exam, in its own portal'}</span></a>`}
-        <a href="#dashboard-resources"><small>Resources</small><b>${plural(Store.all('resources').length, 'item')}</b><span>Notes, papers and reading</span></a>
-      </div></div>
+        ${facts.map(f => `<a href="${f.href}"><small>${f.label}</small><b>${f.value}</b><span${f.keep ? ' class="keep"' : ''}>${f.note}</span></a>`).join('')}
+      </div></div>`}
       ${progressHtml(u)}
       <div class="acct-grid">
         <div class="acct-main">
@@ -6644,10 +6673,12 @@ DASH.dashboard = () => {
               : (national || regional) ? `<div class="stack-lg" style="margin-top:14px">${national ? cardBox('national', 'National round', 'For the final. Bring this card to the national venue.') : ''}${regional ? cardBox('regional', 'Regional round', 'Bring this card to your Regional round. The organisers scan the QR code.') : ''}</div>`
               : u.district ? `<p class="note" style="margin-top:12px">Admit cards are open for ${esc(cardDistrictWords())} only right now. You are registered from ${esc(u.district)}. Your card will appear here when your district opens.</p>`
               : `<p class="note" style="margin-top:12px">Admit cards are open for ${esc(cardDistrictWords())} only right now.</p>`}</section>`}
+          ${DASH2 ? d2Mini(u) : ''}
         </div>
         <aside class="acct-side">
           ${msgs.length ? `          <section class="sheet"><h2>My notices</h2><div class="stack" style="margin-top:12px">${msgs.map(m => `<div class="msg ${m.kind === 'selected' ? 'sel' : ''}"><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p><small class="muted">${fmtDateTime(m.at)}</small></div>`).join('')}</div></section>` : ''}
           ${track === 'venue' ? venuePanel : track === 'online' && !national && !regional && !held ? '' : exPanel(false)}
+          ${DASH2 ? d2Help() : ''}
         </aside>
       </div>
     </div>`,
@@ -6664,6 +6695,7 @@ DASH.dashboard = () => {
       });
       show('card', 'regional', `BGeO-admit-card-${u.regNo}`); show('card-nat', 'national', `BGeO-national-admit-card-${u.regNo}`);
       runMiniCds(v);
+      if (DASH2) d2Glass(v);
     },
   };
 };
@@ -6726,8 +6758,8 @@ DASH['dashboard-me'] = () => {
   return {
     html: `<div class="wrap narrow">${pageHead('My details', 'These details are printed on your admit card.')}
       ${!u.dob || !u.medium || !u.phone ? '<div class="note" style="margin-bottom:14px"><b>Some details are missing.</b> Tap Edit details and add your date of birth, your version and a contact number.</div>' : ''}
-      <section class="sheet"><dl class="kv"><dt>Name</dt><dd>${esc(u.name)}</dd><dt>Registration number</dt><dd>${esc(u.regNo)}</dd><dt>Email</dt><dd>${esc(u.email)}</dd><dt>Contact number</dt><dd>${esc(u.phone || 'Not given')}</dd><dt>Institution</dt><dd>${esc(u.institution)}</dd><dt>Class</dt><dd>Class ${esc(u.klass)} (${esc(u.category)})</dd><dt>Version</dt><dd>${esc(versionName(u.medium) || 'Not given')}</dd><dt>Division</dt><dd>${esc(u.region || 'Not given')}</dd><dt>District</dt><dd>${esc(u.district || 'Not chosen yet')}</dd><dt>Date of birth</dt><dd>${esc(fmtDay(u.dob) || 'Not given')}</dd>${u.guardianPhone ? `<dt>Parent's contact</dt><dd>${esc(u.guardianPhone)}</dd>` : ''}<dt>Registered</dt><dd>${fmtDate(u.createdAt)}</dd></dl>
-        <div style="margin-top:16px"><button type="button" class="btn btn-ocean" id="edit-me">${icon('edit', 18)} Edit details</button></div></section>
+      ${DASH2 ? d2Me(u) : `<section class="sheet"><dl class="kv"><dt>Name</dt><dd>${esc(u.name)}</dd><dt>Registration number</dt><dd>${esc(u.regNo)}</dd><dt>Email</dt><dd>${esc(u.email)}</dd><dt>Contact number</dt><dd>${esc(u.phone || 'Not given')}</dd><dt>Institution</dt><dd>${esc(u.institution)}</dd><dt>Class</dt><dd>Class ${esc(u.klass)} (${esc(u.category)})</dd><dt>Version</dt><dd>${esc(versionName(u.medium) || 'Not given')}</dd><dt>Division</dt><dd>${esc(u.region || 'Not given')}</dd><dt>District</dt><dd>${esc(u.district || 'Not chosen yet')}</dd><dt>Date of birth</dt><dd>${esc(fmtDay(u.dob) || 'Not given')}</dd>${u.guardianPhone ? `<dt>Parent's contact</dt><dd>${esc(u.guardianPhone)}</dd>` : ''}<dt>Registered</dt><dd>${fmtDate(u.createdAt)}</dd></dl>
+        <div style="margin-top:16px"><button type="button" class="btn btn-ocean" id="edit-me">${icon('edit', 18)} Edit details</button></div></section>`}
       <section class="sheet"><h2>Payment</h2>${Store.fees().on ? `<p class="muted" style="margin-top:8px">Fees and your payments are on the Payment page.</p><div style="margin-top:12px"><a class="btn btn-quiet btn-sm" href="#dashboard-pay">${icon('wallet', 16)} Open Payment</a></div>` : '<p class="muted" style="margin-top:8px">There is nothing to pay right now. The organisers will announce any fee in Notices.</p>'}</section>
     </div>`,
     mount(v) {
@@ -6765,6 +6797,7 @@ function renderDash(name) {
   const page = DASH[tab]();
   const holder = document.createElement('div'); holder.className = 'page page-light'; holder.innerHTML = page.html; $('#dash-view', root).replaceChildren(holder);
   if (page.mount) page.mount(holder);
+  if (DASH2) { iconHeadsLive(holder, '.sheet h2'); d2Copy(holder); }
   arriveOnScroll(holder);
   document.title = `${DASH_TABS.find(t => t[0] === tab)[1]} | BGeO dashboard`;
 }
@@ -7356,11 +7389,145 @@ button{font:inherit;color:inherit;cursor:pointer}
   return { warnings, run, message, paperFor };
 })();
 
+/* ---------- the dashboards' new look, while it is being tried out (DASH2 in 01-util.js; ?dash=2) ----------
+   The student dashboard gets a new top (who you are, your registration number with a button that copies it, three panes of
+   glass with what comes next), an icon beside every heading, a short card of your details and a way to ask for help.
+   The admin portal gets the icons it did not have. */
+
+/* which icon goes beside a heading. A heading no line here speaks of gets none. */
+const HEAD_ICONS = [
+  [/^my journey$/i, 'flag'], [/admit card/i, 'idcard'], [/^e-regional/i, 'monitor'], [/^regional round$/i, 'pin'], [/national/i, 'trophy'],
+  [/^my notices$|^notices?\b/i, 'bell'], [/^my details$|^personal details$/i, 'user'], [/need help/i, 'help'], [/payment|fees?\b/i, 'wallet'],
+  [/accounts made/i, 'trend'], [/by category/i, 'layers'], [/by class/i, 'school'], [/by division|top districts/i, 'map'],
+  [/ambassador/i, 'megaphone'], [/next date|^dates?\b|schedule/i, 'calendar'], [/newest registrations|participants?/i, 'people'],
+  [/attendance/i, 'scan'], [/results?\b/i, 'trophy'], [/emails?\b/i, 'mail'], [/switches/i, 'switches'], [/contact/i, 'phone'],
+  [/portal access|give access|admin log in/i, 'lock'], [/photos|videos|home page/i, 'image'], [/simulation|preview/i, 'play'],
+  [/close a round/i, 'flag'], [/resources?\b|reading/i, 'book'], [/news\b/i, 'list'], [/exam|questions?\b/i, 'edit'], [/set up/i, 'gear'],
+];
+const headIcon = text => { const hit = HEAD_ICONS.find(x => x[0].test(text)); return hit ? hit[1] : ''; };
+/* the English words of an element, whichever language is on the screen */
+const enText = el => [...el.childNodes].filter(n => n.nodeType === 3).map(n => (n.__en != null ? n.__en : n.nodeValue)).join(' ').replace(/\s+/g, ' ').trim();
+function iconHeads(root, sel) {
+  $$(sel, root).forEach(h => { if (h.__ic) return; h.__ic = 1; const ic = headIcon(enText(h)); if (!ic) return; h.classList.add('hic'); h.insertAdjacentHTML('afterbegin', `<span class="hi" aria-hidden="true">${icon(ic, 18)}</span>`); });
+}
+/* headings that arrive later (a list drawn again, a page inside the page) get their icon too */
+function iconHeadsLive(root, sel) {
+  iconHeads(root, sel); let due = 0;
+  const mo = new MutationObserver(() => { if (due) return; due = requestAnimationFrame(() => { due = 0; iconHeads(root, sel); }); });
+  mo.observe(root, { childList: true, subtree: true }); onLeave(() => { mo.disconnect(); if (due) cancelAnimationFrame(due); });
+}
+
+/* the top of the student's overview */
+function d2Hero(u, facts, chips) {
+  const meta = [['layers', u.category], ['book', u.klass ? 'Class ' + u.klass : ''], ['pin', placeOf(u)], ['school', u.institution]].filter(x => x[1]);
+  return `<section class="d2-hero" aria-label="My registration"><canvas class="d2-bg" aria-hidden="true"></canvas>
+    <div class="d2-top">
+      <span class="avatar d2-av" aria-hidden="true">${esc(initials(u.name))}</span>
+      <div class="d2-who"><h1>${esc(u.name)}</h1><div class="chips">${chips}</div></div>
+      <div class="d2-reg"><small>Registration number</small><div><b class="keep" data-asis>${esc(u.regNo)}</b><button type="button" class="d2-copy" data-copy="${esc(u.regNo)}" aria-label="Copy my registration number" title="Copy">${icon('copy', 18)}</button></div></div>
+    </div>
+    <ul class="d2-meta">${meta.map(([ic, text]) => `<li>${icon(ic, 17)}<span>${esc(text)}</span></li>`).join('')}</ul>
+    <div class="d2-tiles">${facts.map(f => `<a class="d2-tile" href="${f.href}"><span class="d2-tic" aria-hidden="true">${icon(f.ic, 22)}</span><span class="d2-tx"><small>${f.label}</small><b>${f.value}</b><span${f.keep ? ' class="keep"' : ''}>${f.note}</span></span><span class="d2-go" aria-hidden="true">${icon('next', 18)}</span></a>`).join('')}</div>
+  </section>`;
+}
+/* a short card of the student's details on the overview */
+function d2Mini(u) {
+  const rows = [['school', 'Institution', u.institution], ['book', 'Class', u.klass ? `Class ${u.klass} (${u.category})` : ''], ['lang', 'Version', versionName(u.medium)], ['pin', 'District', u.district], ['phone', 'Contact number', u.phone]];
+  return `<section class="sheet d2-mini"><div class="d2-sh"><h2>My details</h2><a class="btn btn-quiet btn-sm" href="#dashboard-me">${icon('edit', 16)} Edit</a></div>
+      <dl class="d2-rows">${rows.map(([ic, k, v]) => `<div><dt>${icon(ic, 17)}<span>${k}</span></dt><dd${v ? '' : ' class="none"'}>${esc(v || 'Not given')}</dd></div>`).join('')}</dl></section>`;
+}
+/* where to ask for help */
+function d2Help() {
+  return `<section class="sheet d2-help"><h2>Need help?</h2><p class="muted">The answers to the common questions are on one page. For anything else, write to the organisers.</p>
+      <div class="btnrow"><a class="btn btn-quiet btn-sm" href="#faq">${icon('help', 16)} Questions and answers</a><a class="btn btn-quiet btn-sm" href="#contact">${icon('mail', 16)} Contact</a></div></section>`;
+}
+/* My details, as a card of who you are and a grid of the rest */
+function d2Me(u) {
+  const cell = (ic, k, v, none) => `<div><dt>${icon(ic, 17)}<span>${k}</span></dt><dd${v ? '' : ' class="none"'}>${esc(v || none || 'Not given')}</dd></div>`;
+  return `<section class="sheet d2-sum"><span class="avatar d2-av" aria-hidden="true">${esc(initials(u.name))}</span>
+      <div class="d2-sum-who"><b>${esc(u.name)}</b><span>${esc(u.institution || '')}</span></div>
+      <dl class="d2-sum-cells"><div><dt>Registration number</dt><dd><b class="keep" data-asis>${esc(u.regNo)}</b><button type="button" class="d2-copy" data-copy="${esc(u.regNo)}" aria-label="Copy my registration number" title="Copy">${icon('copy', 18)}</button></dd></div>
+        <div><dt>Category</dt><dd>${esc(u.category || 'Not given')}</dd></div><div><dt>Class</dt><dd>${esc(u.klass || 'Not given')}</dd></div></dl></section>
+    <section class="sheet"><div class="d2-sh"><h2>Personal details</h2><button type="button" class="btn btn-ocean btn-sm" id="edit-me">${icon('edit', 16)} Edit details</button></div>
+      <dl class="d2-grid">${cell('user', 'Full name', u.name)}${cell('mail', 'Email', u.email)}${cell('phone', 'Contact number', u.phone)}${cell('calendar', 'Date of birth', fmtDay(u.dob))}
+        ${cell('school', 'Institution', u.institution)}${cell('book', 'Class', u.klass ? `Class ${u.klass} (${u.category})` : '')}${cell('lang', 'Version', versionName(u.medium))}${cell('map', 'Division', u.region)}
+        ${cell('pin', 'District', u.district, 'Not chosen yet')}${u.guardianPhone ? cell('phone', "Parent's contact", u.guardianPhone) : ''}${cell('clock', 'Registered', fmtDate(u.createdAt))}</dl></section>`;
+}
+/* the button that copies the registration number */
+function d2Copy(root) {
+  root.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (!b) return; const text = b.dataset.copy;
+    const done = () => { toast('Registration number copied', 'good'); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1400); };
+    const old = () => { const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (err) { ok = false; } t.remove(); if (ok) done(); else toast('Could not copy. Press and hold the number to copy it.'); };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, old); else old(); } catch (err) { old(); } });
+}
+
+/* ---- the picture behind the top of the overview, and the glass over it ----
+   The background is painted on a canvas (the theme's blues, light from the greens of the logo, a globe in thin lines), so the page
+   has an exact picture of what lies behind the three panes. On a tablet or a computer that picture is handed to Liquid Glass JS
+   (vendor/liquid-glass.js), which bends and blurs it in each pane. On a phone, with reduced motion or data saving, or without
+   WebGL, the panes are frosted with plain CSS instead. */
+function d2Paint(cv, w, h) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const g = cv.getContext('2d'); if (!g) return false; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const base = g.createLinearGradient(0, 0, w, h * 0.7); base.addColorStop(0, '#02143a'); base.addColorStop(0.42, '#062e76'); base.addColorStop(1, '#1563bd'); g.fillStyle = base; g.fillRect(0, 0, w, h);
+  const bloom = (x, y, r, col) => { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2); };
+  g.globalCompositeOperation = 'screen';
+  bloom(w * 0.8, h * 1.04, Math.max(w * 0.3, 250), 'rgba(101,198,91,.46)');
+  bloom(w * 1.0, h * 0.04, Math.max(w * 0.3, 240), 'rgba(93,201,214,.40)');
+  bloom(w * 0.34, h * 1.12, Math.max(w * 0.3, 240), 'rgba(47,109,184,.55)');
+  bloom(w * 0.04, h * 0.96, Math.max(w * 0.2, 190), 'rgba(101,198,91,.20)');
+  g.globalCompositeOperation = 'source-over';
+  /* the globe, in thin lines, where the right-hand pane crosses it */
+  const R = Math.max(150, Math.min(h * 0.6, w * 0.3, 310)), cx = w > 900 ? w - Math.min(w * 0.17, 250) : w * 0.84, cy = h * 0.5;
+  const glow = g.createRadialGradient(cx - R * 0.3, cy - R * 0.35, 0, cx, cy, R); glow.addColorStop(0, 'rgba(255,255,255,.10)'); glow.addColorStop(1, 'rgba(255,255,255,.02)');
+  g.fillStyle = glow; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.24)'; g.lineWidth = 1.2;
+  g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
+  [0.36, 0.72].forEach(k => { g.beginPath(); g.ellipse(cx, cy, R * k, R, 0, 0, Math.PI * 2); g.stroke(); });
+  g.beginPath(); g.moveTo(cx, cy - R); g.lineTo(cx, cy + R); g.stroke();
+  [-60, -30, 0, 30, 60].forEach(lat => { const a = lat * Math.PI / 180, y = cy + R * Math.sin(a), half = R * Math.cos(a); g.beginPath(); g.moveTo(cx - half, y); g.lineTo(cx + half, y); g.stroke(); });
+  return true;
+}
+let d2Lib = null; const d2Made = [];
+const d2Clear = () => { while (d2Made.length) { try { d2Made.pop()(); } catch (e) { /* already gone */ } } };
+function d2Glass(v) {
+  const hero = $('.d2-hero', v), cv = hero && $('.d2-bg', hero); if (!cv) return;
+  let lastW = 0, lastH = 0, timer = 0, alive = true;
+  const can = (() => { try { const c = navigator.connection || {};
+    if (innerWidth < 700 || matchMedia('(prefers-reduced-motion: reduce)').matches || c.saveData || (navigator.deviceMemory && navigator.deviceMemory < 4) || window.__BGEO_NOGLASS) return false;
+    return !!document.createElement('canvas').getContext('webgl'); } catch (e) { return false; } })();
+  const glass = (w, h) => {
+    const LG = window.LiquidGlassContainer; if (!LG || !alive || !hero.isConnected) return; d2Clear();
+    /* the picture the glass bends: the page from its top down to the foot of this band, as wide as the page */
+    const r = hero.getBoundingClientRect(), top = r.top + window.scrollY, left = r.left + window.scrollX, snap = document.createElement('canvas');
+    snap.width = Math.max(1, Math.ceil(document.documentElement.clientWidth)); snap.height = Math.max(1, Math.ceil(top + h));
+    const g = snap.getContext('2d'); g.fillStyle = '#031f50'; g.fillRect(0, 0, snap.width, snap.height); g.drawImage(cv, left, top, w, h);
+    LG.pageSnapshot = snap;
+    window.glassControls = { blurRadius: 3.2, edgeIntensity: 0.04, rimIntensity: 0.12, baseIntensity: 0.01, edgeDistance: 0.1, rimDistance: 0.6, baseDistance: 0.1, cornerBoost: 0.035, rippleEffect: 0.05 };
+    $$('.d2-tile', hero).forEach(t => { let c; try { c = new LG({ borderRadius: 20, type: 'rounded', tintOpacity: 0.09 }); } catch (e) { return; }
+      if (!c.gl) { try { c.destroy(); } catch (e) { /* nothing to remove */ } return; }   // no WebGL after all: the pane keeps its CSS frost
+      c.element.classList.add('d2-lg'); t.prepend(c.element); t.classList.add('lg-on');
+      d2Made.push(() => { c.destroy(); c.element.remove(); t.classList.remove('lg-on'); }); });
+  };
+  const build = () => {
+    const w = hero.clientWidth, h = hero.clientHeight; if (!alive || !w || !h || (w === lastW && h === lastH)) return; lastW = w; lastH = h;
+    if (!d2Paint(cv, w, h)) return; hero.classList.add('painted');
+    if (!can) return;
+    if (!d2Lib) d2Lib = new Promise((ok, no) => { const s = document.createElement('script'); s.src = ROOT + 'vendor/liquid-glass.js?v=1'; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    d2Lib.then(() => glass(w, h), () => { d2Lib = null; });
+  };
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(build, 140); }) : null; if (ro) ro.observe(hero);
+  build(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { clearTimeout(timer); timer = setTimeout(build, 60); });
+  onLeave(() => { alive = false; if (ro) ro.disconnect(); clearTimeout(timer); d2Clear(); });
+}
+
 /* ---------- admin portal: its own screen, only for admin accounts ---------- */
 const ADMIN_TABS = [
   ['admin', 'Overview', 'compass'], ['admin-people', 'Participants', 'people'], ['admin-ca', 'Campus ambassadors', 'people'], ['admin-attend', 'Attendance', 'check'], ['admin-pay', 'Payments', 'wallet'], ['admin-notices', 'Notices', 'page'], ['admin-news', 'News', 'list'], ['admin-resources', 'Resources', 'book'],
   ['admin-home', 'Home page', 'image'], ['admin-dates', 'Dates', 'calendar'], ['admin-exams', 'E-Regional exam', 'edit'], ['admin-results', 'Results', 'trophy'], ['admin-emails', 'Emails', 'mail'], ['admin-site', 'Site', 'gear'], ['admin-access', 'Portal access', 'lock'], ['admin-sim', 'Simulation', 'user'],
 ];
+/* in the new look, three sections that shared an icon with a neighbour get one of their own */
+const ADM_ICON2 = { 'admin-ca': 'megaphone', 'admin-attend': 'scan', 'admin-notices': 'bell' };
 /* how the sections are grouped in the side menu */
 const ADMIN_GROUPS = [
   ['Olympiad', ['admin', 'admin-people', 'admin-ca', 'admin-attend', 'admin-pay', 'admin-exams', 'admin-results']],
@@ -7391,11 +7558,11 @@ function renderAdmin(name) {
     <aside class="adm-side" id="adm-side" aria-label="Admin menu">
       <a class="adm-brand" href="#admin" aria-label="Admin portal, overview"><img src="${LOGO_FULL}" alt="" width="560" height="263" draggable="false"><span>Admin portal</span></a>
       <button type="button" class="adm-fold" id="adm-fold" aria-label="${mini ? 'Open the menu out' : 'Fold the menu to icons'}" title="${mini ? 'Open the menu out' : 'Fold the menu'}">${icon('back', 18)}</button>
-      <nav class="adm-nav" aria-label="Admin sections">${ADMIN_GROUPS.map(([title, all]) => [title, all.filter(id => open.includes(id))]).filter(g => g[1].length).map(([title, ids]) => `<div class="adm-group"><p>${title}</p>${ids.map(id => { const t = ADMIN_TABS.find(x => x[0] === id); return `<a href="#${t[0]}" title="${t[1]}"${t[0] === tab ? ' aria-current="page"' : ''}>${icon(t[2], 22)}<span>${t[1]}</span></a>`; }).join('')}</div>`).join('')}</nav>
+      <nav class="adm-nav" aria-label="Admin sections">${ADMIN_GROUPS.map(([title, all]) => [title, all.filter(id => open.includes(id))]).filter(g => g[1].length).map(([title, ids]) => `<div class="adm-group"><p>${title}</p>${ids.map(id => { const t = ADMIN_TABS.find(x => x[0] === id); return `<a href="#${t[0]}" title="${t[1]}"${t[0] === tab ? ' aria-current="page"' : ''}>${icon((DASH2 && ADM_ICON2[t[0]]) || t[2], 22)}<span>${t[1]}</span></a>`; }).join('')}</div>`).join('')}</nav>
     </aside>
     <div class="adm-shade" id="adm-shade" hidden></div>
     <div class="adm-body">
-      <header class="adm-top"><button type="button" class="iconbtn adm-menu" id="adm-menu" aria-label="Open the menu" aria-controls="adm-side" aria-expanded="false">${icon('menu')}</button><h1 class="adm-h"><b>${esc(label)}</b></h1>${CLOUD ? '' : '<span class="chip chip-sample">Preview data</span>'}
+      <header class="adm-top"><button type="button" class="iconbtn adm-menu" id="adm-menu" aria-label="Open the menu" aria-controls="adm-side" aria-expanded="false">${icon('menu')}</button><h1 class="adm-h">${DASH2 ? `<span class="adm-hi" aria-hidden="true">${icon(ADM_ICON2[tab] || (ADMIN_TABS.find(t => t[0] === tab) || ADMIN_TABS[0])[2], 18)}</span>` : ''}<b>${esc(label)}</b></h1>${CLOUD ? '' : '<span class="chip chip-sample">Preview data</span>'}
         <div class="sp">${CLOUD ? `<button type="button" class="iconbtn" id="adm-refresh" aria-label="Load the latest data" title="Load the latest data">${icon('download')}</button>` : ''}<a class="iconbtn" href="#home" aria-label="View the public site" title="View the public site">${icon('globe')}</a><button type="button" class="iconbtn" id="adm-out" aria-label="Log out" title="Log out">${icon('out')}</button></div></header>
       <div class="adm-main" id="adm-main"></div>
     </div></div>`;
@@ -7412,6 +7579,7 @@ function renderAdmin(name) {
   };
   const cur = $('.adm-nav [aria-current]', root); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest' });
   ADMIN[tab]($('#adm-main', root));
+  if (DASH2) iconHeadsLive($('#adm-main', root), '.panel h2, .sheet h2');   // the headings that had no icon get one
 }
 function adminGate(root, u) {
   const fields = [{ key: 'email', label: 'Admin email', type: 'email', required: true }, { key: 'password', label: 'Password', type: 'password', required: true }];
@@ -8469,12 +8637,13 @@ ADMIN.admin = main => {
   tiles.push(['Exams open now', live, live ? 'students can sit them' : 'none right now', 'edit', 4], ['Notices', Store.all('notices').length, 'on the website', 'page', 1]);
   if (full) tiles.push(['Campus ambassadors', cas.length, `${chNum(Object.values(brought).reduce((a, b) => a + b, 0))} students brought in`, 'people', 2]);
   const districts = countBy(ps.map(p => ({ district: p.district || 'Not chosen yet' })), 'district').sort((a, b) => b[1] - a[1]);
+  const KPI_ICON2 = { 'Campus ambassadors': 'megaphone', Notices: 'bell', 'Exams open now': 'monitor', 'Selected': 'trophy' };   // in the new look, a tile's icon matches its section's
   let pn = 0; const panel = (title, body, extra = '', wide = false) => `<section class="panel${wide ? ' wide' : ''}" style="--n:${pn++}"><div class="panel-head"><h2>${title}</h2>${extra}</div>${body}</section>`;
   main.innerHTML = `
     ${doneN === steps.length || ADM2 ? '' : `<section class="panel"><div class="panel-head"><h2>Set up your site</h2><b>${doneN} of ${steps.length} done</b></div>
       <div class="meter" role="img" aria-label="${doneN} of ${steps.length} setup steps done"><i style="width:${Math.round(doneN / steps.length * 100)}%"></i></div>
       <div>${steps.map(x => `<div class="rowi todo ${x.done ? 'done' : ''}"><span class="tick ${x.done ? 'on' : ''}">${icon('check', 18)}</span><div class="grow"><h3>${x.title}</h3>${x.done ? '' : `<p>${x.why}</p>`}</div>${x.done ? '' : `<a class="btn btn-ocean btn-sm" href="${x.href}">${x.go}</a>`}</div>`).join('')}</div></section>`}
-    <div class="kpis">${tiles.map(([label, n, note, ic, hue], i) => (ADM2 ? `<div class="kpi"><span class="kpi-l">${label}</span><b>${typeof n === 'string' ? n : chNum(n)}</b><small${/^\+/.test(note) ? ' class="up"' : ''}>${note}</small></div>`
+    <div class="kpis">${tiles.map(([label, n, note, ic, hue], i) => (ADM2 ? `<div class="kpi">${DASH2 ? `<i class="kpi-ic" aria-hidden="true">${icon(KPI_ICON2[label] || ic, 18)}</i>` : ''}<span class="kpi-l">${label}</span><b>${typeof n === 'string' ? n : chNum(n)}</b><small${/^\+/.test(note) ? ' class="up"' : ''}>${note}</small></div>`
       : `<div class="kpi" style="--hue:${CH[hue]};--i:${i}"><span class="kpi-ic">${icon(ic, 20)}</span><span class="kpi-l">${label}</span>${typeof n === 'string' ? `<b>${n}</b>` : `<b data-count="${n}">0</b>`}<small>${note}</small></div>`)).join('')}</div>
     <div class="dash-grid">
       ${panel('Accounts made', (ADM2 ? lineCard : lineHtml)(signupDays(ps)), `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`, true)}
