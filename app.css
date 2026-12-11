@@ -2138,3 +2138,107 @@ html.lenis,html.lenis body{height:auto}
 #xj.hang .xj-chips{gap:5px}
 #xj.hang .xj-chips span{font-size:.72rem;padding:3px 9px}
 
+/* ================= the dashboards' new look, while it is tried out (?dash=2; 06c-dash2.js) ================= */
+/* --- the student dashboard --- */
+.dash2 #dash .dash-top{background:rgba(3,22,60,.88);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border-bottom-color:rgba(255,255,255,.1)}
+.dash2 #dash .dash-tabs{position:sticky;top:56px;z-index:39;gap:4px;padding:8px 12px;background:rgba(3,26,70,.9);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border-bottom-color:rgba(255,255,255,.1)}
+.dash2 #dash .dash-tabs a{min-height:38px;padding:0 16px;border-radius:999px;color:#cfdcf5;font-weight:600}
+.dash2 #dash .dash-tabs a .ic{opacity:.85}
+.dash2 #dash .dash-tabs a[aria-current="page"]{background:linear-gradient(135deg,#b6ea8d,#8fd764);color:var(--abyss);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 18px -10px rgba(101,198,91,.9)}
+.dash2 #dash .dash-tabs a[aria-current="page"] .ic{opacity:1}
+/* the top of the overview: a band of the theme's blues with the student's name, number and three panes of glass */
+.d2-hero{position:relative;isolation:isolate;overflow:hidden;margin:0 calc(50% - 50vw) clamp(20px,3vw,30px);padding:clamp(26px,4.2vw,46px) calc(50vw - 50%) clamp(26px,3.6vw,42px);color:#fff;background:linear-gradient(115deg,#02143a 0%,#062e76 46%,#1563bd 100%)}
+.d2-bg{position:absolute;inset:0;z-index:-1;width:100%;height:100%;opacity:0;transition:opacity .45s var(--ease)}
+.d2-hero.painted .d2-bg{opacity:1}
+.d2-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.d2-av{flex:none;width:76px;height:76px;font-size:1.6rem;background:linear-gradient(135deg,#b6ea8d,#65c65b);color:var(--abyss);box-shadow:0 0 0 4px rgba(255,255,255,.14),0 16px 30px -14px rgba(0,0,0,.7)}
+.d2-who{flex:1;min-width:min(100%,230px)}
+.d2-who h1{font-size:clamp(1.9rem,4.6vw,2.9rem);letter-spacing:-.01em;overflow-wrap:anywhere}
+.d2-who .chips{margin-top:10px}
+.d2-who .chip .ic{vertical-align:-2px}
+.d2-reg{margin-left:auto;padding:11px 12px 11px 18px;border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+.d2-reg small{display:block;color:#bfd2f1;font-weight:600;font-size:.82rem;line-height:1.2}
+.d2-reg div{display:flex;align-items:center;gap:12px;margin-top:3px}
+.d2-reg b{font:700 1.5rem/1.1 var(--body);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.d2-copy{flex:none;width:38px;height:38px;padding:0;border-radius:11px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;display:grid;place-content:center;cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease),transform .1s var(--ease)}
+.d2-copy:hover{background:rgba(255,255,255,.24)}
+.d2-copy:active{transform:scale(.94)}
+.d2-copy.ok{background:var(--lime);border-color:transparent;color:var(--abyss)}
+.d2-copy:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.d2-meta{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.d2-meta li{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:6px 13px 6px 11px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);color:#e6eefc;font-weight:500;font-size:.95rem;line-height:1.3}
+.d2-meta li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d2-meta .ic{flex:none;color:var(--lime)}
+.d2-tiles{display:grid;gap:12px;margin-top:22px}
+@media(min-width:700px){.d2-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+.d2-tile{position:relative;isolation:isolate;display:flex;align-items:center;gap:14px;min-height:98px;padding:16px 14px 16px 18px;border-radius:20px;color:#fff;text-decoration:none;text-shadow:0 1px 2px rgba(0,12,44,.35);
+  background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 24px 44px -26px rgba(0,8,30,.85);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);transition:transform .18s var(--ease),border-color .18s var(--ease)}
+/* a pane with real glass in it (Liquid Glass JS draws on a canvas behind the words): the CSS frost steps aside */
+.d2-tile.lg-on{background:rgba(255,255,255,.05);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.d2-tile > .d2-lg{position:absolute;inset:0;z-index:-1;display:block;padding:0;gap:0;pointer-events:none}
+.d2-tic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-content:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.d2-tx{flex:1;min-width:0;display:grid;gap:1px}
+.d2-tx small{color:#cbdaf5;font-weight:600;font-size:.84rem;line-height:1.3}
+.d2-tx b{font:700 1.16rem/1.25 var(--body);overflow-wrap:anywhere}
+.d2-tx > span{color:#e1ebfc;font-size:.92rem;line-height:1.35}
+.d2-go{flex:none;display:grid;opacity:.7;transition:transform .18s var(--ease),opacity .18s var(--ease)}
+.d2-tile:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+@media(hover:hover){.d2-tile:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.5)}.d2-tile:hover .d2-go{opacity:1;transform:translateX(3px)}}
+@media(max-width:699px){
+  .d2-av{width:60px;height:60px;font-size:1.3rem}
+  .d2-top{gap:14px}
+  .d2-reg{margin-left:0;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 16px}
+  .d2-reg div{margin-top:0}
+  .d2-reg b{font-size:1.25rem}
+  .d2-meta{margin-top:12px;gap:6px}
+  .d2-meta li{padding:4px 11px 4px 9px;font-size:.88rem}
+  .d2-tiles{margin-top:14px;gap:8px}
+  .d2-tile{min-height:72px;padding:10px 12px 10px 12px;border-radius:18px;gap:12px}
+  .d2-tx b{font-size:1.06rem}
+  .d2-tic{width:42px;height:42px;border-radius:13px}
+}
+@media(prefers-reduced-motion:reduce){.d2-tile,.d2-go,.d2-copy,.d2-bg{transition:none}}
+/* the cards below it */
+.dash2 #dash .page-light .sheet{border:1px solid #e1e8f3;border-radius:20px;box-shadow:0 1px 2px rgba(3,32,82,.04),0 16px 32px -24px rgba(3,32,82,.3)}
+.dash2 #dash .sheet h2{display:flex;align-items:center;gap:10px;font:700 1.18rem/1.25 var(--body);letter-spacing:-.005em}
+.dash2 .hi{flex:none;width:34px;height:34px;border-radius:10px;display:inline-grid;place-content:center;background:#e8f0fb;color:var(--ocean)}
+.d2-sh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.d2-rows{margin:12px 0 0;display:grid}
+.d2-rows > div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid #edf1f7}
+.d2-rows > div:first-child{border-top:0}
+.d2-rows dt,.d2-grid dt{display:inline-flex;align-items:center;gap:8px;color:var(--ink-soft);flex:none}
+.d2-rows dt .ic,.d2-grid dt .ic{flex:none;color:#6c84ad;align-self:center}
+.d2-rows dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.d2-rows dd.none,.d2-grid dd.none{color:#8494b0;font-weight:500}
+.d2-help p{margin-top:8px}
+.d2-help .btnrow{margin-top:14px}
+/* My details */
+.d2-sum{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.d2-sum .d2-av{width:64px;height:64px;font-size:1.35rem;box-shadow:0 0 0 4px #eef6e8}
+.d2-sum-who{flex:1;min-width:170px;display:grid;gap:2px}
+.d2-sum-who b{font:700 1.3rem/1.2 var(--body);overflow-wrap:anywhere}
+.d2-sum-who span{color:var(--ink-soft);overflow-wrap:anywhere}
+.d2-sum-cells{display:flex;flex-wrap:wrap;gap:12px 0;margin:0}
+.d2-sum-cells > div{padding:2px 22px;border-left:1px solid #e3e9f3}
+.d2-sum-cells dt{color:var(--ink-soft);font-size:.86rem;line-height:1.3}
+.d2-sum-cells dd{margin:3px 0 0;display:flex;align-items:center;gap:8px;font:700 1.15rem/1.2 var(--body)}
+.d2-sum-cells dd b{font:inherit;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.d2-sum .d2-copy{width:34px;height:34px;border-radius:10px;border-color:#cfdbec;background:#f3f7fd;color:var(--ocean)}
+.d2-sum .d2-copy:hover{background:#e6eefb}
+.d2-sum .d2-copy.ok{background:var(--lime);color:var(--abyss);border-color:transparent}
+.d2-sum .d2-copy:focus-visible{outline-color:var(--ocean)}
+@media(max-width:699px){.d2-sum-cells{width:100%;padding-top:12px;border-top:1px solid #e9eef6;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.15fr) minmax(0,.5fr);gap:0 12px}.d2-sum-cells > div{padding:0 0 0 12px;border-left:1px solid #e3e9f3;min-width:0}.d2-sum-cells > div:first-child{padding-left:0;border-left:0}.d2-sum-cells dd{font-size:1.02rem;overflow-wrap:anywhere}.d2-sum .d2-copy{width:30px;height:30px}}
+.d2-grid{display:grid;gap:18px 30px;margin:18px 0 0}
+@media(min-width:640px){.d2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.d2-grid dt{font-size:.92rem;line-height:1.3}
+.d2-grid dd{margin:3px 0 0 25px;font-weight:600;font-size:1.06rem;line-height:1.35;overflow-wrap:anywhere}
+/* --- the admin portal: the icons it did not have --- */
+.dash2 .is-admin .kpi{position:relative;padding-right:54px}
+.dash2 .is-admin .kpi-ic{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:9px;display:grid;place-content:center;background:#eef3fa;color:#2f6db8;font-style:normal}
+.dash2 .is-admin .adm-shell h2.hic{display:flex;align-items:center;gap:9px}
+.dash2 .is-admin .hi{width:28px;height:28px;border-radius:8px;background:#eef3fa;color:#2f6db8}
+.dash2 .is-admin .hi .ic{width:16px;height:16px}
+.dash2 .is-admin .adm-hi{flex:none;display:grid;place-content:center;width:30px;height:30px;margin-right:10px;border-radius:9px;background:#eef3fa;color:#2f6db8}
+.dash2 .is-admin .adm-shell input[type="search"]{padding-left:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236c84ad' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.500-3.500'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:12px 50%;background-size:18px 18px}
+
