@@ -7623,7 +7623,7 @@ function renderAdmin(name) {
   const label = (ADMIN_TABS.find(t => t[0] === tab) || ADMIN_TABS[0])[1];
   root.innerHTML = `<div class="adm-shell${mini ? ' adm-mini' : ''}">
     <aside class="adm-side" id="adm-side" aria-label="Admin menu">
-      <a class="adm-brand" href="#admin" aria-label="Admin portal, overview"><img src="${LOGO_FULL}" alt="" width="560" height="263" draggable="false"><span>Admin portal</span></a>
+      <a class="adm-brand" href="#admin" aria-label="Admin portal, overview"><img class="adm-logo" src="${ROOT}media/brand/admin-logo.svg?v=1" alt="Bangladesh Geography Olympiad Committee" width="261" height="45" draggable="false"><span>Admin portal</span></a>
       <button type="button" class="adm-fold" id="adm-fold" aria-label="${mini ? 'Open the menu out' : 'Fold the menu to icons'}" title="${mini ? 'Open the menu out' : 'Fold the menu'}">${icon('back', 18)}</button>
       <nav class="adm-nav" aria-label="Admin sections">${ADMIN_GROUPS.map(([title, all]) => [title, all.filter(id => open.includes(id))]).filter(g => g[1].length).map(([title, ids]) => `<div class="adm-group"><p>${title}</p>${ids.map(id => { const t = ADMIN_TABS.find(x => x[0] === id); return `<a href="#${t[0]}" title="${t[1]}"${t[0] === tab ? ' aria-current="page"' : ''}>${icon((DASH2 && ADM_ICON2[t[0]]) || t[2], 22, t[0] === tab)}<span>${t[1]}</span></a>`; }).join('')}</div>`).join('')}</nav>
     </aside>

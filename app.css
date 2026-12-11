@@ -2302,3 +2302,7 @@ html.lenis,html.lenis body{height:auto}
 .cookie-sw:checked::before{background:var(--lime)}
 @media(hover:hover) and (pointer:fine){.cookie .btn-lime:hover{background:#aee486}}
 
+/* the committee's own logo at the top of the admin menu (11 December 2026); folded to icons, only its globe shows */
+.adm-brand img.adm-logo,.adm-mini .adm-brand img.adm-logo{width:100%;max-width:230px;height:auto}
+@media(min-width:960px){.adm-mini .adm-brand img.adm-logo{width:44px;height:38px;max-width:none;object-fit:cover;object-position:left center}}
+
