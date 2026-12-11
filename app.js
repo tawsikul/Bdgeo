@@ -7479,7 +7479,7 @@ const headIcon = text => { const hit = HEAD_ICONS.find(x => x[0].test(text)); re
 /* the English words of an element, whichever language is on the screen */
 const enText = el => [...el.childNodes].filter(n => n.nodeType === 3).map(n => (n.__en != null ? n.__en : n.nodeValue)).join(' ').replace(/\s+/g, ' ').trim();
 function iconHeads(root, sel) {
-  $$(sel, root).forEach(h => { if (h.__ic) return; h.__ic = 1; const ic = headIcon(enText(h)); if (!ic) return; h.classList.add('hic'); h.insertAdjacentHTML('afterbegin', `<span class="hi" aria-hidden="true">${icon(ic, 18, true)}</span>`); });
+  $$(sel, root).forEach(h => { if (h.__ic) return; h.__ic = 1; const ic = headIcon(enText(h)); if (!ic) return; h.classList.add('hic'); h.insertAdjacentHTML('afterbegin', `<span class="hi" aria-hidden="true">${icon(ic, 20, true)}</span>`); });
 }
 /* headings that arrive later (a list drawn again, a page inside the page) get their icon too */
 function iconHeadsLive(root, sel) {
@@ -7490,15 +7490,13 @@ function iconHeadsLive(root, sel) {
 
 /* the top of the student's overview */
 function d2Hero(u, facts, chips) {
-  const meta = [['layers', u.category], ['book', u.klass ? 'Class ' + u.klass : ''], ['pin', placeOf(u)], ['school', u.institution]].filter(x => x[1]);
   return `<section class="d2-hero" aria-label="My registration"><canvas class="d2-bg" aria-hidden="true"></canvas>
     <div class="d2-top">
       <span class="avatar d2-av" aria-hidden="true">${esc(initials(u.name))}</span>
       <div class="d2-who"><h1>${esc(u.name)}</h1><div class="chips">${chips}</div></div>
       <div class="d2-reg"><small>Registration number</small><div><b class="keep" data-asis>${esc(u.regNo)}</b><button type="button" class="d2-copy" data-copy="${esc(u.regNo)}" aria-label="Copy my registration number" title="Copy">${icon('copy', 18)}</button></div></div>
     </div>
-    <ul class="d2-meta">${meta.map(([ic, text]) => `<li>${icon(ic, 17)}<span>${esc(text)}</span></li>`).join('')}</ul>
-    <div class="d2-tiles">${facts.map(f => `<a class="d2-tile" href="${f.href}"><span class="d2-tic" aria-hidden="true">${icon(f.ic, 22, true)}</span><span class="d2-tx"><small>${f.label}</small><b>${f.value}</b><span${f.keep ? ' class="keep"' : ''}>${f.note}</span></span><span class="d2-go" aria-hidden="true">${icon('next', 18)}</span></a>`).join('')}</div>
+    <div class="d2-tiles">${facts.map(f => `<a class="d2-tile" href="${f.href}"><span class="d2-tic" aria-hidden="true">${icon(f.ic, 26, true)}</span><span class="d2-tx"><small>${f.label}</small><b>${f.value}</b><span${f.keep ? ' class="keep"' : ''}>${f.note}</span></span><span class="d2-go" aria-hidden="true">${icon('next', 18)}</span></a>`).join('')}</div>
   </section>`;
 }
 /* a short card of the student's details on the overview */
@@ -7543,10 +7541,8 @@ function d2Paint(cv, w, h) {
   const base = g.createLinearGradient(0, 0, w, h * 0.7); base.addColorStop(0, '#02143a'); base.addColorStop(0.42, '#062e76'); base.addColorStop(1, '#1563bd'); g.fillStyle = base; g.fillRect(0, 0, w, h);
   const bloom = (x, y, r, col) => { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2); };
   g.globalCompositeOperation = 'screen';
-  bloom(w * 0.8, h * 1.04, Math.max(w * 0.3, 250), 'rgba(101,198,91,.46)');
-  bloom(w * 1.0, h * 0.04, Math.max(w * 0.3, 240), 'rgba(93,201,214,.40)');
-  bloom(w * 0.34, h * 1.12, Math.max(w * 0.3, 240), 'rgba(47,109,184,.55)');
-  bloom(w * 0.04, h * 0.96, Math.max(w * 0.2, 190), 'rgba(101,198,91,.20)');
+  bloom(w * 0.8, h * 1.04, Math.max(w * 0.3, 250), 'rgba(101,198,91,.42)');
+  bloom(w * 1.0, h * 0.04, Math.max(w * 0.3, 240), 'rgba(93,201,214,.36)');
   g.globalCompositeOperation = 'source-over';
   /* the globe, in thin lines, where the right-hand pane crosses it */
   const R = Math.max(150, Math.min(h * 0.6, w * 0.3, 310)), cx = w > 900 ? w - Math.min(w * 0.17, 250) : w * 0.84, cy = h * 0.5;
