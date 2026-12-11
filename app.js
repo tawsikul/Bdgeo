@@ -1692,14 +1692,14 @@ const Lang = (() => {
     /* home */
     'Register Now!': 'এখনই রেজিস্ট্রেশন করো!', 'Register Now': 'এখনই রেজিস্ট্রেশন করো', 'Learn More': 'আরও জানো', 'Next up': 'সামনে', 'Open my dashboard': 'আমার ড্যাশবোর্ড খোলো', 'Registration is closed': 'রেজিস্ট্রেশন বন্ধ',
     'From your classroom to Team Bangladesh': 'ক্লাসরুম থেকে টিম বাংলাদেশ', 'Register': 'রেজিস্ট্রেশন', 'Create your account on this website. It takes about two minutes.': 'এই ওয়েবসাইটে তোমার অ্যাকাউন্ট খোলো। মিনিট দুয়েক লাগবে।',
-    'Regional round': 'রিজিওনাল রাউন্ড', 'Dhaka district sits it in person, with an admit card. Everyone else takes the E-Regional round online.': 'ঢাকা জেলার শিক্ষার্থীরা অ্যাডমিট কার্ড নিয়ে সরাসরি কেন্দ্রে অংশ নেবে। বাকিরা অনলাইনে ই-রিজিওনাল রাউন্ডে অংশ নেবে।',
-    'National round': 'ন্যাশনাল রাউন্ড', 'The best students from every region meet for the final.': 'প্রতিটি অঞ্চলের সেরা শিক্ষার্থীরা চূড়ান্ত পর্বে মুখোমুখি হবে।',
+    'Regional Round': 'রিজিওনাল রাউন্ড', 'Dhaka District sits it in person, with an admit card. Everyone else takes the E-Regional Round online.': 'ঢাকা জেলার শিক্ষার্থীরা অ্যাডমিট কার্ড নিয়ে সরাসরি কেন্দ্রে অংশ নেবে। বাকিরা অনলাইনে ই-রিজিওনাল রাউন্ডে অংশ নেবে।',
+    'National Round': 'ন্যাশনাল রাউন্ড', 'The best students from every region meet for the final.': 'প্রতিটি অঞ্চলের সেরা শিক্ষার্থীরা চূড়ান্ত পর্বে মুখোমুখি হবে।',
     'Team Bangladesh': 'টিম বাংলাদেশ', 'Top performers train to represent the country at international olympiads.': 'সেরারা আন্তর্জাতিক অলিম্পিয়াডে দেশের প্রতিনিধিত্ব করার প্রশিক্ষণ পাবে।',
     'Tropic of Cancer, 23.4° N': 'কর্কটক্রান্তি রেখা, ২৩.৪° উত্তর', 'This line of latitude runs right across the middle of Bangladesh.': 'এই অক্ষরেখাটি বাংলাদেশের ঠিক মাঝখান দিয়ে গেছে।',
     'Latest notices': 'সর্বশেষ নোটিশ', 'Referral code (only if a campus ambassador gave you one)': 'রেফারেল কোড (ক্যাম্পাস অ্যাম্বাসেডর দিয়ে থাকলে)', 'For example CA-7K3QM': 'যেমন CA-7K3QM', 'No campus ambassador has this code. Check it, or leave the box empty.': 'এই কোডটি কোনো ক্যাম্পাস অ্যাম্বাসেডরের নয়। আবার দেখে নাও, অথবা ঘরটি ফাঁকা রাখো।', 'All news': 'সব খবর', 'Stories and updates from the olympiad.': 'অলিম্পিয়াডের খবর ও আপডেট।', 'Share this news': 'খবরটি শেয়ার করো', 'Share': 'শেয়ার', 'Copy link': 'লিংক কপি করো', 'More news': 'আরও খবর', 'Link copied': 'লিংক কপি হয়েছে', 'All notices': 'সব নোটিশ', 'News': 'খবর', 'Show older news': 'আগের খবর দেখো', 'Learn and take part': 'শেখো আর অংশ নাও',
     'Participant dashboard': 'অংশগ্রহণকারীর ড্যাশবোর্ড', 'Registered students log in here for their admit card, study resources and notices.': 'রেজিস্ট্রেশন করা শিক্ষার্থীরা এখানে লগইন করে অ্যাডমিট কার্ড, পড়ার রিসোর্স আর নোটিশ পাবে।',
     'Log in': 'লগইন', 'Open to everyone: fall from deep space to the Earth\'s core, then take a five-question quiz.': 'সবার জন্য খোলা: মহাকাশ থেকে পৃথিবীর কেন্দ্র পর্যন্ত ঘুরে এসো, তারপর পাঁচ প্রশ্নের কুইজ দাও।', 'Start exploring': 'ঘুরে দেখা শুরু করো',
-    'E-Regional round': 'ই-রিজিওনাল রাউন্ড', 'The online round, taken from home in the exam portal.': 'অনলাইন রাউন্ড, ঘরে বসেই এক্সাম পোর্টালে দেওয়া যায়।', 'Open the exam portal': 'এক্সাম পোর্টাল খোলো',
+    'E-Regional Round': 'ই-রিজিওনাল রাউন্ড', 'The online round, taken from home in the exam portal.': 'অনলাইন রাউন্ড, ঘরে বসেই এক্সাম পোর্টালে দেওয়া যায়।', 'Open the exam portal': 'এক্সাম পোর্টাল খোলো',
     'International Affiliation': 'আন্তর্জাতিক অধিভুক্তি', 'Academic Partner': 'একাডেমিক পার্টনার', 'Official Partner': 'অফিসিয়াল পার্টনার',
     /* about, syllabus */
     'BGeO is a yearly contest for students who are curious about geography, geology and the other Earth sciences.': 'বিজিও হলো ভূগোল, ভূতত্ত্ব আর অন্যান্য ভূবিজ্ঞান নিয়ে কৌতূহলী শিক্ষার্থীদের বার্ষিক প্রতিযোগিতা।',
@@ -1778,6 +1778,7 @@ const Lang = (() => {
     'Not given': 'দেওয়া হয়নি', 'Not chosen yet': 'এখনো বাছাই করা হয়নি',
     'Registration number copied': 'রেজিস্ট্রেশন নম্বর কপি হয়েছে', 'Could not copy. Press and hold the number to copy it.': 'কপি করা যায়নি। নম্বরটি চেপে ধরে কপি করো।',
   };
+  const BN_LOW = new Map(Object.keys(BN).map(k2 => [k2.toLowerCase(), BN[k2]]));
   /* wordings with a changing part */
   const RULES = [
     [/^Class (\d+)$/, (m, n) => 'শ্রেণি ' + bnNum(n)],
@@ -1798,6 +1799,7 @@ const Lang = (() => {
   function word(text) {
     const k = key(text); if (!k) return null;
     if (Object.prototype.hasOwnProperty.call(BN, k)) return BN[k];
+    const low = k.toLowerCase(); if (BN_LOW.has(low)) return BN_LOW.get(low);   // 'Log In' finds the wording filed under 'Log in'
     for (const [re, to] of RULES) if (re.test(k)) return k.replace(re, to);
     return null;
   }
@@ -1850,6 +1852,54 @@ const Lang = (() => {
   return { get cur() { return cur; }, set, apply, switchHtml, FLAG, word: t => (cur === 'bn' ? word(t) : null) };
 })();
 
+/* ---------- Title Case for the labels that matter ----------
+   Buttons, menus, tabs, page titles and the names of the home page's doors are shown with each main word capitalised:
+   "Download Admit Card", "Register Now", "Back to My Dashboard". The site's wordings stay written once, in sentence case; this
+   turns them as the page is drawn, so a new button follows the rule by itself. Small joining words (the, and, of, to...) stay
+   small unless they come first or last. Left alone: Bangla, questions and whole sentences, words that already carry a capital
+   (bKash, QR, E-Regional), and anything the organisers or a student typed (marked data-asis, or outside the list below). */
+const Title = (() => {
+  const SMALL = new Set(['a', 'an', 'the', 'and', 'or', 'nor', 'but', 'of', 'to', 'in', 'on', 'for', 'at', 'by', 'with', 'as', 'from', 'per', 'via', 'vs']);
+  const SEL = 'button, .btn, .mini, summary, h1, .bar-links a, .dd-menu a, .menu-grid a, .foot-links a, .foot-legal a, .adm-nav a, .adm-side-foot a, .dash-tabs a, .door h3, .door-go, a.learn, .news-all, .nextup a, .due-go, .skip';
+  const SKIP = '[data-asis], .lang-sw, .tg, .qa, .opts, script, style, textarea, [contenteditable]';
+  const bare = w => w.replace(/[^A-Za-z'’-]/g, '').toLowerCase();
+  function turn(text) {
+    const t = text.trim();
+    if (t.length < 2 || t.length > 48 || !/[a-z]/.test(t) || /[ঀ-৿@]|:\/\/|\.\w/.test(t) || /[?.…]$/.test(t) && /\s/.test(t) && /[?.]$/.test(t) || /[.!?]\s/.test(t)) return text;
+    const ws = t.split(/(\s+)/), idx = ws.map((w, i) => (/\S/.test(w) && /[A-Za-z]/.test(w) ? i : -1)).filter(i => i >= 0); if (!idx.length) return text;
+    const first = idx[0], last = idx[idx.length - 1]; let prev = '';
+    const out = ws.map((w, i) => {
+      if (!/\S/.test(w)) return w; const b = bare(w), p = prev; prev = b || prev;
+      if (/[A-Z]/.test(w) || !/^[^A-Za-z0-9]*[a-z]/.test(w)) return w;                    // has a capital already, or starts with a number
+      if (SMALL.has(b) && i !== first && i !== last && !(b === 'in' && /^(log|sign|fill|check)$/.test(p)) && !/[:–—-]$/.test(ws[i - 2] || '')) return w;
+      return w.replace(/[a-z]/, c => c.toUpperCase());
+    }).join('');
+    return text.match(/^\s*/)[0] + out + text.match(/\s*$/)[0];
+  }
+  function fix(el) {
+    if (!el || el.closest(SKIP)) return;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; const found = [];
+    while ((n = w.nextNode())) { const p = n.parentElement; if (p === el || (p && !p.closest('small, svg, code, kbd, .muted, .count, .badge, [data-asis]') && /^(SPAN|B|STRONG|EM|I)$/.test(p.tagName))) found.push(n); }
+    found.forEach(node => { const to = turn(node.nodeValue); if (to !== node.nodeValue) { if (window.__titleLog) window.__titleLog.push(node.nodeValue.trim() + ' -> ' + to.trim()); node.nodeValue = to; } });
+  }
+  function run(root) {
+    if (!root || root.nodeType !== 1) return;
+    if (root.matches(SEL)) fix(root); else { const up = root.closest(SEL); if (up) fix(up); }
+    root.querySelectorAll(SEL).forEach(fix);
+  }
+  let watch = null;
+  function start() {
+    run(document.body); if (watch || typeof MutationObserver !== 'function') return;
+    watch = new MutationObserver(ms => { for (const m of ms) {
+      if (m.type === 'characterData') { const p = m.target.parentElement, up = p && p.closest(SEL); if (up) fix(up); continue; }
+      const host = m.target.nodeType === 1 ? m.target.closest(SEL) : null; if (host) { fix(host); continue; }
+      m.addedNodes.forEach(run);
+    } });
+    watch.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  return { turn, run, start };
+})();
+
 /* ---------- the data layer ----------
    Every page reads and writes through Store. In this preview the data lives in the
    browser. For the real site the same functions will talk to the online database,
@@ -1869,9 +1919,9 @@ const DISTRICTS = {
 };
 const ALL_DISTRICTS = Object.values(DISTRICTS).flat().sort((a, b) => a.localeCompare(b));
 const divisionOf = d => DIVISIONS.find(v => DISTRICTS[v].includes(d)) || '';
-/* where a student is from, in a few words: "Gazipur, Dhaka division", or just the division for an older account with no district yet */
-const placeOf = u => (u.district ? (u.district === u.region ? `${u.district} district` : `${u.district}, ${u.region} division`) : (u.region || 'Not given'));
-const ROUNDS = ['Regional round', 'National round', 'Training camp', 'Team Bangladesh'];
+/* where a student is from, in a few words: "Gazipur, Dhaka Division", or just the division for an older account with no district yet */
+const placeOf = u => (u.district ? (u.district === u.region ? `${u.district} District` : `${u.district}, ${u.region} Division`) : (u.region || 'Not given'));
+const ROUNDS = ['Regional Round', 'National Round', 'Training camp', 'Team Bangladesh'];
 const RES_CATS = ['Physical geography', 'Human geography', 'Environment', 'Maps and skills', 'Past papers'];
 const TEAM_GROUPS = ['Organising team', 'Hosts and partners', 'Website'];
 const categoryFor = k => (+k <= 8 ? 'Junior' : +k <= 10 ? 'Secondary' : 'Higher secondary');
@@ -2052,9 +2102,9 @@ function seed() {
   ];
   users.filter(u => u.role === 'participant').forEach((u, i) => { u.regNo = REG_PREFIX + String(i + 1).padStart(4, '0'); });
   const student = users[1];
-  /* the one online exam: the E-Regional round */
+  /* the one online exam: the E-Regional Round */
   const eregional = {
-    id: 'eregional1', title: 'E-Regional round', description: 'The online round of the olympiad. You take it from home, on a phone or a computer.',
+    id: 'eregional1', title: 'E-Regional Round', description: 'The online round of the olympiad. You take it from home, on a phone or a computer.',
     opensAt: new Date(Date.now() - 60000).toISOString(), closesAt: new Date(Date.now() + 29 * 60000).toISOString(), minutes: 30, published: true, review: false, retake: false, sample: true, questions: QUIZ_POOL.slice(0, 10),
   };
   const others = users.slice(2);
@@ -2069,12 +2119,12 @@ function seed() {
     users,
     notices: [
       { id: uid('n'), title: 'Registration is open', body: 'Create your account on this website to take part. After you register, your registration card appears in your account.\n\nThis is a sample notice. Replace it from the admin portal.', date: dAt(-1, 9), tag: 'Registration', pinned: true, sample: true },
-      { id: uid('n'), title: 'Regional round: date and venues', body: 'The date, time and venue for each region will be published here.\n\nThis is a sample notice.', date: dAt(-3, 15), tag: 'Regional round', pinned: false, sample: true },
-      { id: uid('n'), title: 'E-Regional round: how it works', body: 'The E-Regional round is held online, in the exam portal on this website. Log in, open the portal and press Start when the exam is open.\n\nThis is a sample notice.', date: dAt(-5, 11), tag: 'E-Regional', pinned: false, sample: true },
+      { id: uid('n'), title: 'Regional Round: date and venues', body: 'The date, time and venue for each region will be published here.\n\nThis is a sample notice.', date: dAt(-3, 15), tag: 'Regional Round', pinned: false, sample: true },
+      { id: uid('n'), title: 'E-Regional Round: how it works', body: 'The E-Regional Round is held online, in the exam portal on this website. Log in, open the portal and press Start when the exam is open.\n\nThis is a sample notice.', date: dAt(-5, 11), tag: 'E-Regional', pinned: false, sample: true },
     ],
     news: [
       { id: uid('w'), title: 'Registration opens for the new season', body: 'Students from Class 6 to Class 12 can now register on this website.\n\nThis is a sample news item. Replace it from the admin portal.', date: dAt(-6, 10), sample: true },
-      { id: uid('w'), title: 'Regional rounds planned in all eight divisions', body: 'This season every division will host its own Regional round, so students can sit the first test close to home.\n\nThis is a sample news item.', date: dAt(-9, 16), sample: true },
+      { id: uid('w'), title: 'Regional Rounds planned in all eight divisions', body: 'This season every division will host its own Regional Round, so students can sit the first test close to home.\n\nThis is a sample news item.', date: dAt(-9, 16), sample: true },
     ],
     resources: [
       { id: uid('r'), title: 'How to read a topographic map', desc: 'Contour lines, scale, grid references and symbols, with worked examples.', cat: 'Maps and skills', url: '', addedAt: dAt(-2), sample: true },
@@ -2084,13 +2134,13 @@ function seed() {
     ],
     events: [
       { id: uid('e'), label: 'Registration closes', at: dAt(14, 23, 59), place: 'Online', sample: true },
-      { id: uid('e'), label: 'Regional round', at: dAt(23, 10), place: 'Venues to be announced', sample: true },
-      { id: uid('e'), label: 'National round', at: dAt(58, 10), place: 'Venue to be announced', sample: true },
+      { id: uid('e'), label: 'Regional Round', at: dAt(23, 10), place: 'Venues to be announced', sample: true },
+      { id: uid('e'), label: 'National Round', at: dAt(58, 10), place: 'Venue to be announced', sample: true },
     ],
     exams: [eregional],
     attempts,
     results: [
-      { id: uid('rs'), title: 'Sample results (for preview only)', round: 'Regional round', published: true, at: dAt(-1), sample: true,
+      { id: uid('rs'), title: 'Sample results (for preview only)', round: 'Regional Round', published: true, at: dAt(-1), sample: true,
         rows: others.map((u, i) => ({ rank: i + 1, name: u.name, institution: u.institution, region: u.region, score: 46 - i * 3, award: i === 0 ? 'Champion' : i < 3 ? 'Runner-up' : 'Qualified' })) },
     ],
     messages: [
@@ -2108,7 +2158,7 @@ function seed() {
     faq: [
       { id: uid('f'), q: 'How do I register?', a: 'Press Register, fill in your name, school, class and region, and choose a password. Your registration card appears in your account straight away.' },
       { id: uid('f'), q: 'Who can take part?', a: 'The organisers will publish the eligible classes and categories in Notices.' },
-      { id: uid('f'), q: 'How does the E-Regional round work?', a: 'It is one online exam of multiple-choice questions with a timer, held in the exam portal on this website. The timer starts when you press Start, and the exam is handed in by itself when the time runs out. Students in Dhaka district sit the Regional round in person instead, with their admit card.' },
+      { id: uid('f'), q: 'How does the E-Regional Round work?', a: 'It is one online exam of multiple-choice questions with a timer, held in the exam portal on this website. The timer starts when you press Start, and the exam is handed in by itself when the time runs out. Students in Dhaka District sit the Regional Round in person instead, with their admit card.' },
       { id: uid('f'), q: 'Where is my registration card?', a: 'Log in and open My account. You can download the card from there.' },
       { id: uid('f'), q: 'How will I know if I am selected?', a: 'You get a notice in your account, and an email is sent to the address you registered with.' },
     ],
@@ -2432,7 +2482,7 @@ const Store = (() => {
       if (CLOUD) ok(await sb.rpc('set_staff_level', { p_user: id, p_level: level || null }));
       u.role = level ? 'admin' : 'participant'; u.level = level || ''; save();
     },
-    /* The E-Regional round is the only online exam. If more than one is published, the one that counts is the one open now,
+    /* The E-Regional Round is the only online exam. If more than one is published, the one that counts is the one open now,
        else the next to open, else the last one held. */
     eRegional() {
       const now = Date.now(), list = db.exams.filter(e => e.published).sort((a, b) => new Date(a.opensAt) - new Date(b.opensAt));
@@ -2543,7 +2593,7 @@ const Store = (() => {
         picked.push({ u, selected: [...(u.selected || []), { round, at }], cardUrl: '' });
       });
       if (!picked.length) return 0;
-      /* the admit card that goes with the email (the National round has its own card) */
+      /* the admit card that goes with the email (the National Round has its own card) */
       if (cardFor) for (let i = 0; i < picked.length; i += 4) await Promise.all(picked.slice(i, i + 4).map(async p => { try { p.cardUrl = (await cardFor(p.u)) || ''; } catch (e) { p.cardUrl = ''; } }));
       picked.forEach(({ u, cardUrl }) => {
         const body = (note || '').trim() || `Congratulations ${u.name}. You have been selected for the ${round} of the Bangladesh Geography Olympiad. Details will follow in Notices.`;
@@ -2586,8 +2636,8 @@ const Store = (() => {
     },
     async loadAttendance() { if (CLOUD) db.attendance = (await fetchAll('attendance', ['id'])).map(mapAtt); },
     /* ----- fees -----
-       The Regional round in person is for the admit card districts, so those students pay the Regional fee.
-       Every student selected for the National round pays the National fee. Nothing is charged while fees are switched off. */
+       The Regional Round in person is for the admit card districts, so those students pay the Regional fee.
+       Every student selected for the National Round pays the National fee. Nothing is charged while fees are switched off. */
     fees() { const s = db.settings, n = k => Math.max(0, Math.round(+s[k] || 0)); return { on: !!s.feesOn && payReady, regional: n('feeRegional'), national: n('feeNational'), how: String(s.payHow || '').trim() }; },
     feeFor(u, round) {
       const f = this.fees(); if (!f.on || !u || u.role !== 'participant') return 0;
@@ -2616,7 +2666,7 @@ const Store = (() => {
     /* an admin accepts a payment or turns it down; the student gets a notice in their dashboard either way */
     async checkPayment(id, status, note) {
       const p = db.payments.find(x => x.id === id), u = p && db.users.find(x => x.id === p.userId), at = new Date().toISOString(); if (!p) return;
-      const why = String(note || '').trim(), label = p.round === 'national' ? 'National round' : 'Regional round';
+      const why = String(note || '').trim(), label = p.round === 'national' ? 'National Round' : 'Regional Round';
       if (CLOUD) ok(await sb.from('payments').update({ status, note: why, checked_at: at, checked_by: session }).eq('id', id));
       p.status = status; p.note = why; p.checkedAt = at;
       if (u) {
@@ -2707,7 +2757,7 @@ const Store = (() => {
       ok(await sb.storage.from('site-files').upload(path, blob, { cacheControl: '31536000', contentType: 'image/png' }));
       return sb.storage.from('site-files').getPublicUrl(path).data.publicUrl;
     },
-    /* true when this student has not been emailed their Regional round card yet */
+    /* true when this student has not been emailed their Regional Round card yet */
     /* the districts whose students can have the Regional admit card: Dhaka until an admin says otherwise; an empty list means every district */
     cardDistricts() { const l = db.settings.cardDistricts; return Array.isArray(l) ? l : ['Dhaka']; },
     districtOpen(u) { const l = this.cardDistricts(); return !l.length || (!!u && l.includes(u.district)); },
@@ -2811,9 +2861,9 @@ const Store = (() => {
     const pay = (round, status, ago) => { if (fee(round) > 0) d.payments.push({ id: uid('p'), userId: u.id, round, amount: fee(round), method: 'bKash', sender: '01700000000', trx: 'SIM' + String(now).slice(-7), info: {}, status, note: '', at: iso(now - ago), checkedAt: status === 'paid' ? iso(now - ago + 36e5) : null }); };
     if (kind === 'pending') pay('regional', 'pending', 2 * 864e5);
     if (kind === 'paid') pay('regional', 'paid', 2 * 864e5);
-    if (kind === 'regional') pick('Regional round', 3 * 864e5);
+    if (kind === 'regional') pick('Regional Round', 3 * 864e5);
     if (kind === 'out') S.roundsDone = { ...(S.roundsDone || {}), regional: true };   // the situation itself: the round has been closed and this student was not selected
-    if (kind === 'national' || kind === 'national-paid') { pick('Regional round', 20 * 864e5); pick('National round', 3 * 864e5); if (kind === 'national-paid') pay('national', 'paid', 864e5); }
+    if (kind === 'national' || kind === 'national-paid') { pick('Regional Round', 20 * 864e5); pick('National Round', 3 * 864e5); if (kind === 'national-paid') pay('national', 'paid', 864e5); }
     if (kind.indexOf('exam-') === 0) {
       /* the exam: the real paper (its name, its length, its questions) when this admin can read one, else ten sample
          questions. Only its start time is moved, because the time is the situation being looked at. */
@@ -4010,6 +4060,7 @@ function buildShell() {
    rather than letting anything overlap. */
 function fitBar() {
   const bar = $('.bar'), links = $('.bar-links'); if (!bar || !links) return;
+  Title.run(bar);   // measure the bar with the words as they will be shown
   bar.classList.remove('bar-tight');
   if (links.offsetParent && (links.scrollWidth > links.clientWidth + 1 || bar.scrollWidth > bar.clientWidth + 1)) { closeDrops(); bar.classList.add('bar-tight'); }
 }
@@ -4444,8 +4495,8 @@ Vanuatu|Port Vila|OC|I`.split('\n').map(l => { const [name, cap, cont, f = ''] =
     [coastC.filter(c => !c.land), c => make('Which of these countries has a sea coast?', c.name, wrong(coastC.filter(x => x.land).map(x => x.name), c.name))],
     [isleC.filter(c => c.isle), c => make('Which of these is an island country?', c.name, wrong(isleC.filter(x => !x.isle).map(x => x.name), c.name))],
     [isleC.filter(c => !c.isle), c => make('Which of these is NOT an island country?', c.name, wrong(isleC.filter(x => x.isle).map(x => x.name), c.name))],
-    [DIST, x => make(`Which division of Bangladesh is ${x.d} district in?`, x.v, wrong(DIV, x.v))],
-    [DIST, x => make(`Which of these districts is in ${x.v} division?`, x.d, wrong(DIST.filter(y => y.v !== x.v).map(y => y.d), x.d))],
+    [DIST, x => make(`Which division of Bangladesh is ${x.d} District in?`, x.v, wrong(DIV, x.v))],
+    [DIST, x => make(`Which of these districts is in ${x.v} Division?`, x.d, wrong(DIST.filter(y => y.v !== x.v).map(y => y.d), x.d))],
     [F, f => make(f.kind === 'river' ? `On which continent does ${f.name} flow?` : `On which continent is ${f.name}?`, CN[f.cont], wrong(Object.values(CN), CN[f.cont]))],
     [F, f => make(`Which of these ${f.kind}s is in ${CN[f.cont]}?`, cap1(f.name), wrong(F.filter(x => x.kind === f.kind && x.cont !== f.cont).map(x => cap1(x.name)), cap1(f.name)))],
   ];
@@ -4469,7 +4520,7 @@ function filesHtml(files) {
   const fs = (files || []).filter(f => mediaUrl(f.url)); if (!fs.length) return '';
   return `<div class="attach">${fs.map(f => (f.kind === 'image' ? `<a href="${esc(f.url)}" target="_blank" rel="noopener"><img src="${esc(f.url)}" alt="${esc(f.name || 'Photo')}" loading="lazy"></a>`
     : f.kind === 'video' ? `<video src="${esc(f.url)}" controls preload="metadata" playsinline></video>`
-    : `<a class="btn btn-quiet btn-sm" href="${esc(f.url)}" target="_blank" rel="noopener">${icon('clip', 18)} ${esc(f.name || 'Open the PDF')}</a>`)).join('')}</div>`;
+    : `<a data-asis class="btn btn-quiet btn-sm" href="${esc(f.url)}" target="_blank" rel="noopener">${icon('clip', 18)} ${esc(f.name || 'Open the PDF')}</a>`)).join('')}</div>`;
 }
 /* one photo or video on the home page */
 function mediaItemHtml(m) {
@@ -4546,8 +4597,8 @@ PAGES.news = () => {
 };
 const STEPS = [
   ['Register', 'Create your account on this website. It takes about two minutes.'],
-  ['Regional round', 'Dhaka district sits it in person, with an admit card. Everyone else takes the E-Regional round online.'],
-  ['National round', 'The best students from every region meet for the final.'],
+  ['Regional Round', 'Dhaka District sits it in person, with an admit card. Everyone else takes the E-Regional Round online.'],
+  ['National Round', 'The best students from every region meet for the final.'],
   ['Team Bangladesh', 'Top performers train to represent the country at international olympiads.'],
 ];
 
@@ -4607,7 +4658,7 @@ PAGES.home = () => {
       <div class="doors">
         <a class="door" href="#${me ? (me.role === 'admin' ? 'admin' : 'dashboard') : 'login'}"><svg class="art" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke-width="3"><ellipse cx="70" cy="52" rx="54" ry="44"/><ellipse cx="72" cy="50" rx="40" ry="32"/><ellipse cx="74" cy="48" rx="26" ry="20"/><ellipse cx="76" cy="46" rx="12" ry="9"/></g></svg><h3>Participant dashboard</h3><p>${me ? 'Your admit card, study resources and notices.' : 'Registered students log in here for their admit card, study resources and notices.'}</p><span class="door-go">${me ? 'Open the dashboard' : 'Log in'} ${icon('next', 16)}</span></a>
         <a class="door" href="#explore"><svg class="art" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke-width="3"><circle cx="68" cy="52" r="46"/><ellipse cx="68" cy="52" rx="20" ry="46"/><path d="M22 52h92M30 28h76M30 76h76"/></g></svg><h3>Explore the Earth</h3><p>Open to everyone: fall from deep space to the Earth's core, then take a five-question quiz.</p><span class="door-go">Start exploring ${icon('next', 16)}</span></a>
-        <a class="door" href="#eregional"><svg class="art" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke-width="3"><rect x="30" y="14" width="76" height="92" rx="10"/><path d="M46 40h44M46 58h44M46 76h26"/></g></svg><h3>E-Regional round</h3><p>${ex ? (Store.examState(ex) === 'live' ? 'The online round is open now.' : Store.examState(ex) === 'soon' ? `The online round opens on ${fmtDate(ex.opensAt)}.` : 'The online round has been held. See your result.') : 'The online round, taken from home in the exam portal.'}</p><span class="door-go">Open the exam portal ${icon('next', 16)}</span></a>
+        <a class="door" href="#eregional"><svg class="art" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke-width="3"><rect x="30" y="14" width="76" height="92" rx="10"/><path d="M46 40h44M46 58h44M46 76h26"/></g></svg><h3>E-Regional Round</h3><p>${ex ? (Store.examState(ex) === 'live' ? 'The online round is open now.' : Store.examState(ex) === 'soon' ? `The online round opens on ${fmtDate(ex.opensAt)}.` : 'The online round has been held. See your result.') : 'The online round, taken from home in the exam portal.'}</p><span class="door-go">Open the exam portal ${icon('next', 16)}</span></a>
       </div>
       ${gallery.length ? `<div class="sub reel-wrap"><h2>Photos and videos</h2><div class="reel media-reel" tabindex="0" aria-label="Photos and videos" style="margin-top:22px">${gallery.join('')}</div></div>` : ''}
     </div></section>
@@ -4729,7 +4780,7 @@ PAGES.resources = () => {
   const cats = RES_CATS.filter(c => list.some(r => r.cat === c));
   return {
     html: `<div class="wrap">${pageHead('Resources', 'Study material chosen by the organisers. New items are added through the season.')}
-      <div class="chips" role="group" aria-label="Filter by topic" style="margin-bottom:16px"><button type="button" aria-pressed="true" data-cat="">All</button>${cats.map(c => `<button type="button" aria-pressed="false" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+      <div class="chips" role="group" aria-label="Filter by topic" style="margin-bottom:16px"><button type="button" aria-pressed="true" data-cat="">All</button>${cats.map(c => `<button type="button" data-asis aria-pressed="false" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
       <section class="sheet">${list.map(r => { const url = safeUrl(r.url); return `<article class="res" data-cat="${esc(r.cat)}"><div class="res-ic">${icon(r.cat === 'Past papers' ? 'list' : r.cat === 'Maps and skills' ? 'compass' : 'book')}</div><div>
         <h3>${esc(r.title)}</h3><p class="muted">${esc(r.desc || '')}</p>
         <div class="notice-meta"><span class="chip">${esc(r.cat)}</span>${sampleChip(r)}${url ? `<a class="textlink" href="${esc(url)}" target="_blank" rel="noopener">Open resource</a>` : '<span class="muted">File coming soon</span>'}</div></div></article>`; }).join('') || '<p class="empty">No resources yet.</p>'}</section></div>`,
@@ -5217,10 +5268,10 @@ function sceneApply(holder, name) {
    The first screen stays as it is, with wind behind it. Below it the page becomes a cartographer's sheet:
      the journey   the first screen's blue thins out and a hand-drawn map of one land appears under it. A window the size
                    of the screen stays put while the map rides past, down and to the right, and a hand-inked trail draws
-                   itself from place to place: Register, Regional round, National round, Team Bangladesh.
+                   itself from place to place: Register, Regional Round, National Round, Team Bangladesh.
      the news      carries on on the same paper, set like a page of the atlas: each story a printed plate with its picture.
                    The paper ends in a worn edge over the blue.
-     the three cards (dashboard, Explore the Earth, E-Regional round) come in from the side as the page is scrolled.
+     the three cards (dashboard, Explore the Earth, E-Regional Round) come in from the side as the page is scrolled.
    Partners, mountains and footer are unchanged. The menu, the logo and the headline are not touched.
    (The 3D room, the pond and the clouds that were tried before are kept in site/parked, not in the page.) */
 const WORLD3D = (() => { try { return !!window.__BGEO_WORLD || /[?&]world=1(&|$)/.test(location.search); } catch (e) { return false; } })();
@@ -6287,7 +6338,7 @@ function admitTap(btn) {
   if (cardOpenFor(u)) return downloadMyCard(btn);
   go('admit-card');
 }
-const noCardWhy = u => (cardHeld(u) ? 'Your admit card is on hold. Write to the organisers.' : trackOf(u) === 'online' && !hasNationalCard(u) ? 'You take the E-Regional round online, so you have no Regional admit card.' : !Store.db.settings.cardsOpen ? 'Admit cards are not open yet. Watch Notices.' : `Admit cards are open for ${cardDistrictWords()} only for now.`);
+const noCardWhy = u => (cardHeld(u) ? 'Your admit card is on hold. Write to the organisers.' : trackOf(u) === 'online' && !hasNationalCard(u) ? 'You take the E-Regional Round online, so you have no Regional admit card.' : !Store.db.settings.cardsOpen ? 'Admit cards are not open yet. Watch Notices.' : `Admit cards are open for ${cardDistrictWords()} only for now.`);
 function forgotDialog() {
   if (!CLOUD) return openDialog({ title: 'Forgot password', html: '<p>On the live website you will type your email here and get a link to set a new password.</p><p class="note">That email is sent by the online service, so it starts working once the database is connected.</p><div class="dlg-actions"><button type="button" class="btn btn-ocean btn-sm" data-close>OK</button></div>' });
   formDialog({ title: 'Forgot password', submit: 'Send the link', intro: 'Type the email you registered with. We will send a link to set a new password.', fields: [{ key: 'email', label: 'Email', type: 'email', required: true }] })
@@ -6448,10 +6499,10 @@ PAGES.register = () => {
         refSay.textContent = who ? `Campus ambassador: ${who}` : 'No campus ambassador has this code. Check it, or leave the box empty.'; refSay.classList.toggle('bad-hint', !who); refSay.hidden = false; return who; };
       if (/^[A-Z0-9-]{4,16}$/.test(refGiven)) { refBox.value = refGiven; try { sessionStorage.setItem('bgeo-ref', refGiven); } catch (e) { /* no storage */ } refLook(); }
       refBox.addEventListener('change', refLook);
-      /* a student from a district that sits the Regional round in person is told about the fee before signing up */
+      /* a student from a district that sits the Regional Round in person is told about the fee before signing up */
       const feeHint = $('#fee-hint', form), fee = Store.fees(), showFee = () => {
         const d = form.elements.district.value, due = fee.on && fee.regional > 0 && d && Store.districtOpen({ district: d });
-        feeHint.hidden = !due; if (due) feeHint.textContent = `Students of ${d} district sit the Regional round in person. The fee is ${taka(fee.regional)}. You pay it from your dashboard after you register, and your admit card unlocks then.`;
+        feeHint.hidden = !due; if (due) feeHint.textContent = `Students of ${d} District sit the Regional Round in person. The fee is ${taka(fee.regional)}. You pay it from your dashboard after you register, and your admit card unlocks then.`;
       };
       form.addEventListener('change', showFee);
       form.addEventListener('input', e => { const box = e.target.closest('.bad'); if (box) box.classList.remove('bad'); });
@@ -6496,7 +6547,7 @@ PAGES.register = () => {
    The card is the organisers' own A4 design (December 2026): their lettering at the top, a pale globe behind the details, their
    logo at the foot. Those three come from one picture (media/card/admit-a4.webp, which holds no student's details); everything
    else is written here. Each card carries a QR code holding the student's registration number, so an admin can scan it at the
-   venue. Every student gets the Regional round card; the National round card goes to the finalists. */
+   venue. Every student gets the Regional Round card; the National Round card goes to the finalists. */
 const CARD_W = 1654, CARD_H = 2339, CARD_FACE = '"Anek Bangla", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif', CARD_INK = '#032052';
 const CARD_ART = { img: null, ok: false, asked: null };
 /* The rules of the exam hall, written after the instructions the education boards give SSC and HSC candidates. */
@@ -6621,7 +6672,7 @@ function linkDistrict(form) {
 const cardHeld = u => Store.cardRule(u) === 'hold', cardFreed = u => Store.cardRule(u) === 'release';
 const regionalOpen = u => !!(u && u.role === 'participant' && !cardHeld(u) && (cardFreed(u) ? !hasNationalCard(u) || Store.districtOpen(u) : Store.db.settings.cardsOpen && Store.districtOpen(u)));
 const cardOpenFor = u => !!(u && u.role === 'participant' && !cardHeld(u) && (cardFreed(u) || (Store.db.settings.cardsOpen && (hasNationalCard(u) || Store.districtOpen(u)))));
-/* Two kinds of student, once the organisers have named the districts that sit the Regional round in person:
+/* Two kinds of student, once the organisers have named the districts that sit the Regional Round in person:
    'venue' students sit it at the venue with an admit card and do not take the online exam;
    'online' students take the E-Regional exam and have no Regional admit card. Before that, or with no district chosen, a student sees both. */
 const trackOf = u => { const l = Store.cardDistricts(); if (!u || u.role !== 'participant' || !l.length || !u.district) return 'both'; return l.includes(u.district) ? (Store.db.settings.examSplit ? 'venue' : 'both') : 'online'; };
@@ -6640,9 +6691,9 @@ function dueStrip() {
 /* which card a one-tap button gives, and whether a fee still stands between the student and that card */
 const cardKind = u => (hasNationalCard(u) ? 'national' : 'regional');
 const cardLocked = (u, kind) => Store.cardRule(u) !== 'release' && Store.feeLocked(u, kind || cardKind(u));
-const roundName = r => (r === 'national' ? 'National round' : 'Regional round');
+const roundName = r => (r === 'national' ? 'National Round' : 'Regional Round');
 const payFirst = (u, kind) => { toast(`Pay the ${roundName(kind || cardKind(u))} fee first. Your admit card unlocks after that.`); go('dashboard-pay'); };
-const cardDistrictWords = () => { const l = Store.cardDistricts(); return l.length === 1 ? `${l[0]} district` : l.length === 2 ? `${l[0]} and ${l[1]} districts` : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]} districts`; };
+const cardDistrictWords = () => { const l = Store.cardDistricts(); return l.length === 1 ? `${l[0]} District` : l.length === 2 ? `${l[0]} and ${l[1]} Districts` : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]} Districts`; };
 /* the admit card as a PDF, straight from a button: the National card once a student is selected, the Regional one before that */
 function downloadMyCard(btn) {
   const u = Store.me(); if (!cardOpenFor(u)) { go(u ? 'dashboard' : 'login'); return null; }
@@ -6662,7 +6713,7 @@ async function cardPdf(u, kind) {
   const xref = len; put(`xref\n0 6\n0000000000 65535 f \n${[1, 2, 3, 4, 5].map(n => String(offs[n]).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
   return new Blob(parts, { type: 'application/pdf' });
 }
-/* once a student is logged in with a confirmed email, their Regional round card is emailed to them (one time) */
+/* once a student is logged in with a confirmed email, their Regional Round card is emailed to them (one time) */
 let cardMailTried = false;
 async function mailMyCard() {
   if (cardMailTried || !Store.cardMailDue()) return; cardMailTried = true;
@@ -6675,10 +6726,10 @@ const DASH = {};
 /* ---------- the student's way through the olympiad: Registration, Regional, National, TST ----------
    A step is passed when the organisers select the student for the next one. When the organisers close a round (Results page of
    the admin portal), a student who was not selected sees "Not passed" on it, in red. Steps after the one a student is on wait. */
-const PROGRESS = [['reg', 'Registration'], ['regional', 'Regional round'], ['national', 'National round'], ['tst', 'TST'], ['team', 'Team Bangladesh']];
+const PROGRESS = [['reg', 'Registration'], ['regional', 'Regional Round'], ['national', 'National Round'], ['tst', 'TST'], ['team', 'Team Bangladesh']];
 function progressOf(u) {
   const sel = new Set((u.selected || []).map(x => x.round)), closed = Store.db.settings.roundsDone || {};
-  const tb = sel.has('Team Bangladesh'), camp = tb || sel.has('Training camp'), nat = camp || sel.has('National round');
+  const tb = sel.has('Team Bangladesh'), camp = tb || sel.has('Training camp'), nat = camp || sel.has('National Round');
   const passed = { reg: true, regional: nat, national: camp, tst: tb, team: tb }; let open = true, out = false;
   return PROGRESS.map(([k, label]) => { const state = !open ? (out ? 'shut' : 'ahead') : passed[k] ? 'done' : closed[k] ? 'out' : 'now'; if (state !== 'done') open = false; if (state === 'out') out = true; return { k, label, state }; });
 }
@@ -6706,21 +6757,21 @@ DASH.dashboard = () => {
   const track = trackOf(u), held = cardHeld(u), freed = cardFreed(u), showCards = !held && (freed || s.cardsOpen);
   /* the online exam, for the students who take it */
   const exText = !ex ? 'The online round has not been scheduled yet. Watch Notices for the date.' : exDone ? `You handed in the exam on ${fmtDateTime(exDone.submittedAt)}. The results will be published later, for everyone at the same time.` : exState === 'live' ? `The exam is running now and ends at ${fmtDateTime(ex.closesAt)}. Open the exam portal to start.` : exState === 'soon' ? `The exam opens on ${fmtDateTime(ex.opensAt)}, Bangladesh time.` : 'The exam is closed.';
-  const exPanel = big => `<section class="sheet${big ? ' ex-main' : ''}"><h2>E-Regional round</h2>${big ? `<p style="margin-top:8px">You are registered from <b>${esc(u.district)}</b>, so your Regional round is the <b>E-Regional exam</b>. You take it online, in the exam portal, from home. There is no admit card for this round.</p>` : ''}
+  const exPanel = big => `<section class="sheet${big ? ' ex-main' : ''}"><h2>E-Regional Round</h2>${big ? `<p style="margin-top:8px">You are registered from <b>${esc(u.district)}</b>, so your Regional Round is the <b>E-Regional exam</b>. You take it online, in the exam portal, from home. There is no admit card for this round.</p>` : ''}
             ${big && ex && !exDone && exState === 'soon' ? miniCd('The exam starts in', ex.opensAt) : big && ex && !exDone && exState === 'live' ? miniCd('The exam closes in', ex.closesAt) : ''}
             <p class="muted" style="margin-top:8px">${exText}</p>
             <div style="margin-top:12px"><a class="btn ${exState === 'live' && !exDone ? 'btn-ocean' : big ? 'btn-ocean' : 'btn-quiet'}${big ? '' : ' btn-sm'}" href="#eregional">Open the exam portal ${icon('next', 16)}</a></div></section>`;
-  const venuePanel = `<section class="sheet"><h2>Regional round</h2><p class="muted" style="margin-top:8px">Students of ${esc(cardDistrictWords())} sit the Regional round in person, at the venue. Bring your admit card. You do not take the online E-Regional exam.</p><div style="margin-top:12px"><a class="btn btn-quiet btn-sm" href="#countdown">See the schedule ${icon('next', 16)}</a></div></section>`;
+  const venuePanel = `<section class="sheet"><h2>Regional Round</h2><p class="muted" style="margin-top:8px">Students of ${esc(cardDistrictWords())} sit the Regional Round in person, at the venue. Bring your admit card. You do not take the online E-Regional exam.</p><div style="margin-top:12px"><a class="btn btn-quiet btn-sm" href="#countdown">See the schedule ${icon('next', 16)}</a></div></section>`;
   const cardBox = (kind, title, note) => { const id = kind === 'national' ? 'card-nat' : 'card';
     if (cardLocked(u, kind)) { const st = Store.payState(u, kind); return `<div class="cardbox paylock"><div><h3>${title} ${st === 'pending' ? '<span class="chip chip-soon">Payment being checked</span>' : '<span class="chip chip-due">Fee not paid</span>'}</h3>
       <p class="muted">${st === 'pending' ? 'The organisers are checking your payment. This card unlocks when they approve it.' : st === 'rejected' ? 'Your payment was not accepted. Send the details again to unlock this card.' : `Pay the ${roundName(kind)} fee of ${taka(Store.feeFor(u, kind))} to unlock this card.`}</p></div>
-      <div><a class="btn ${st === 'pending' ? 'btn-quiet' : 'btn-ocean'}" href="#dashboard-pay">${icon('wallet', 18)} ${st === 'pending' ? 'See my payment' : kind === 'national' ? 'Register for the National round' : 'Pay the fee'}</a></div></div>`; }
+      <div><a class="btn ${st === 'pending' ? 'btn-quiet' : 'btn-ocean'}" href="#dashboard-pay">${icon('wallet', 18)} ${st === 'pending' ? 'See my payment' : kind === 'national' ? 'Register for the National Round' : 'Pay the fee'}</a></div></div>`; }
     /* no picture of the card on the page: a line saying which card it is, and the button that downloads it */
     return `<div class="cardbox cardrow"><span class="cardrow-ic" aria-hidden="true">${icon('page', 22, true)}</span><div class="grow"><h3>${title}</h3><p class="muted">${note}</p></div>
     <button type="button" class="btn btn-ocean" id="${id}-pdf">${icon('download', 18)} Download PDF</button></div>`; };
   const facts = [{ href: '#countdown', ic: 'calendar', label: 'Next date', value: ev ? esc(ev.label) : 'To be announced', note: ev ? fmtDateTime(ev.at) : 'Watch Notices', keep: !!ev },
-    track === 'venue' ? { href: '#dashboard', ic: 'pin', label: 'Regional round', value: 'In person', note: 'At the venue, with your admit card' }
-      : { href: '#eregional', ic: 'monitor', label: 'E-Regional round', value: !ex ? 'Not scheduled yet' : exDone ? 'Handed in' : exState === 'live' ? 'Open now' : exState === 'soon' ? 'Opens ' + fmtDate(ex.opensAt) : 'Closed', note: exDone ? `Your score: ${exDone.score} of ${ex.questions.length}` : 'The online exam, in its own portal', keep: !!exDone },
+    track === 'venue' ? { href: '#dashboard', ic: 'pin', label: 'Regional Round', value: 'In person', note: 'At the venue, with your admit card' }
+      : { href: '#eregional', ic: 'monitor', label: 'E-Regional Round', value: !ex ? 'Not scheduled yet' : exDone ? 'Handed in' : exState === 'live' ? 'Open now' : exState === 'soon' ? 'Opens ' + fmtDate(ex.opensAt) : 'Closed', note: exDone ? `Your score: ${exDone.score} of ${ex.questions.length}` : 'The online exam, in its own portal', keep: !!exDone },
     { href: '#dashboard-resources', ic: 'book', label: 'Resources', value: plural(Store.all('resources').length, 'item'), note: 'Notes, papers and reading' }];
   const chips = `<span class="chip chip-live">${icon('check', 14)} Registered</span>${(u.selected || []).map(x => `<span class="chip chip-soon">Selected: ${esc(x.round)}</span>`).join('')}${Store.all('attendance').filter(a => a.userId === u.id).map(a => `<span class="chip chip-live">Present: ${esc(a.session)}</span>`).join('')}`;
   return {
@@ -6741,7 +6792,7 @@ DASH.dashboard = () => {
                 <div class="btnrow" style="margin-top:10px"><select name="district" aria-label="District" required><option value="">Choose your district</option>${ALL_DISTRICTS.map(x => `<option>${esc(x)}</option>`).join('')}</select><button type="submit" class="btn btn-ocean btn-sm">Save my district</button></div></form>` : ''}
             ${held ? `<div class="cardbox paylock" style="margin-top:14px"><div><h3>Admit card <span class="chip chip-due">On hold</span></h3><p class="muted">The organisers have put your admit card on hold.${Store.cardRuleNote(u) ? ' ' + esc(Store.cardRuleNote(u)) : ''} Write to them to sort this out.</p></div><div><a class="btn btn-quiet" href="#contact">Contact the organisers</a></div></div>`
               : !showCards ? (cardLocked(u) && (national || Store.districtOpen(u)) ? `<div class="stack-lg" style="margin-top:14px">${cardBox(cardKind(u), roundName(cardKind(u)), '')}</div>` : '<p class="note" style="margin-top:12px">Cards are not released yet. You will get a notice when yours is ready.</p>')
-              : (national || regional) ? `<div class="stack-lg" style="margin-top:14px">${national ? cardBox('national', 'National round', 'For the final. Bring this card to the national venue.') : ''}${regional ? cardBox('regional', 'Regional round', 'Bring this card to your Regional round. The organisers scan the QR code.') : ''}</div>`
+              : (national || regional) ? `<div class="stack-lg" style="margin-top:14px">${national ? cardBox('national', 'National Round', 'For the final. Bring this card to the national venue.') : ''}${regional ? cardBox('regional', 'Regional Round', 'Bring this card to your Regional Round. The organisers scan the QR code.') : ''}</div>`
               : u.district ? `<p class="note" style="margin-top:12px">Admit cards are open for ${esc(cardDistrictWords())} only right now. You are registered from ${esc(u.district)}. Your card will appear here when your district opens.</p>`
               : `<p class="note" style="margin-top:12px">Admit cards are open for ${esc(cardDistrictWords())} only right now.</p>`}</section>`}
           ${DASH2 ? d2Mini(u) : ''}
@@ -6779,13 +6830,13 @@ DASH['dashboard-pay'] = () => {
   const payFields = [{ key: 'method', label: 'How you paid', type: 'select', required: true, options: [['', 'Choose one'], ...PAY_METHODS] },
     { key: 'sender', label: 'Number you paid from', type: 'tel', required: true, placeholder: '01XXXXXXXXX', help: 'For a bank payment, write the account name.' },
     { key: 'trx', label: 'Transaction ID', required: true, placeholder: 'For example: BK7A2QX9LM', help: 'The code in the message you got after paying.' }];
-  /* the National round has a short registration of its own, sent together with the payment */
+  /* the National Round has a short registration of its own, sent together with the payment */
   const natFields = [{ key: 'certName', label: 'Name for your certificate', required: true, help: 'Exactly as it should be printed.' },
-    { key: 'emergency', label: 'Contact number on the day', type: 'tel', required: true, help: 'A parent or guardian we can call during the National round.' },
+    { key: 'emergency', label: 'Contact number on the day', type: 'tel', required: true, help: 'A parent or guardian we can call during the National Round.' },
     { key: 'shirt', label: 'T-shirt size', type: 'select', options: [['', 'Choose later'], ...SHIRTS] }];
   const box = r => {
     const p = Store.payment(u, r), st = p ? p.status : 'none', fee = Store.feeFor(u, r), name = roundName(r), nat = r === 'national';
-    const head = `<div class="pay-head"><h2>${nat ? 'National round registration' : 'Regional round fee'}</h2>${st === 'paid' ? `<span class="chip chip-live">${icon('check', 14)} Paid</span>` : st === 'pending' ? '<span class="chip chip-soon">Being checked</span>' : '<span class="chip chip-due">Not paid</span>'}</div>`;
+    const head = `<div class="pay-head"><h2>${nat ? 'National Round registration' : 'Regional Round fee'}</h2>${st === 'paid' ? `<span class="chip chip-live">${icon('check', 14)} Paid</span>` : st === 'pending' ? '<span class="chip chip-soon">Being checked</span>' : '<span class="chip chip-due">Not paid</span>'}</div>`;
     if (st === 'paid') return `<section class="sheet" data-round="${r}">${head}<p style="margin-top:8px">We have received your ${name} fee of <b>${taka(p.amount)}</b>.</p>
       <dl class="kv" style="margin-top:12px"><dt>Paid by</dt><dd>${esc(p.method)}</dd>${p.method === 'Cash' ? '' : `<dt>Transaction ID</dt><dd>${esc(p.trx)}</dd>`}<dt>Approved</dt><dd>${fmtDateTime(p.checkedAt || p.at)}</dd></dl>
       ${cardOpenFor(u) && cardKind(u) === r ? `<div style="margin-top:14px"><button type="button" class="btn btn-lime" data-card>${icon('download', 18)} Download admit card</button></div>` : `<p class="muted" style="margin-top:12px">${Store.db.settings.cardsOpen ? 'Your admit card is on the Overview page.' : 'Your admit card appears on the Overview page when cards are released.'}</p>`}</section>`;
@@ -6795,14 +6846,14 @@ DASH['dashboard-pay'] = () => {
     const fields = (nat ? natFields : []).concat(payFields), vals = { certName: u.name, emergency: u.guardianPhone || u.phone || '', ...(p && p.info ? p.info : {}) };
     return `<section class="sheet" data-round="${r}">${head}
       ${st === 'rejected' ? `<div class="note note-bad" style="margin-top:10px"><b>Your last payment was not accepted.</b> ${esc(p.note || 'The organisers could not find it.')} Check the transaction ID and send the details again.</div>` : ''}
-      <p style="margin-top:8px">${nat ? `You are selected for the National round. To take your place, fill in this form and pay the fee of <b>${taka(fee)}</b>.` : `Students of ${esc(cardDistrictWords())} sit the Regional round in person. The fee is <b>${taka(fee)}</b>. Your admit card unlocks after it is paid.`}</p>
+      <p style="margin-top:8px">${nat ? `You are selected for the National Round. To take your place, fill in this form and pay the fee of <b>${taka(fee)}</b>.` : `Students of ${esc(cardDistrictWords())} sit the Regional Round in person. The fee is <b>${taka(fee)}</b>. Your admit card unlocks after it is paid.`}</p>
       ${f.how ? `<ol class="paysteps"><li><b>Send ${taka(fee)}</b><div class="payhow">${esc(f.how).replace(/\n/g, '<br>')}</div><small>Write your registration number <b>${esc(u.regNo)}</b> as the reference if the app asks for one.</small></li><li><b>Tell us about it</b><small>Fill in the boxes below and send them. The organisers match them with the payment.</small></li></ol>
-        <form class="form marks" novalidate data-pay="${r}">${nat ? '<h3 class="paysub">Your National round details</h3>' : ''}${(nat ? natFields : []).map(x => fieldHtml(x, vals[x.key] || '', 'py-' + r)).join('')}${nat ? '<h3 class="paysub">Your payment</h3>' : ''}${payFields.map(x => fieldHtml(x, '', 'py-' + r)).join('')}
+        <form class="form marks" novalidate data-pay="${r}">${nat ? '<h3 class="paysub">Your National Round details</h3>' : ''}${(nat ? natFields : []).map(x => fieldHtml(x, vals[x.key] || '', 'py-' + r)).join('')}${nat ? '<h3 class="paysub">Your payment</h3>' : ''}${payFields.map(x => fieldHtml(x, '', 'py-' + r)).join('')}
           <p class="err" role="alert" hidden></p><div><button class="btn btn-ocean" type="submit">${icon('check', 18)} ${nat ? 'Send my registration and payment' : 'Send my payment details'}</button></div></form>`
         : '<p class="note" style="margin-top:12px">The organisers have not published where to send the payment yet. Watch Notices, then come back to this page.</p>'}</section>`;
   };
   const why = !f.on ? 'There is nothing to pay right now. The organisers will announce any fee in Notices.'
-    : `You have nothing to pay right now.${f.regional ? ` The Regional round fee of ${taka(f.regional)} is for students of ${cardDistrictWords()}, who sit that round in person.` : ''}${f.national ? ` The National round fee of ${taka(f.national)} is for students selected for the National round.` : ''}`;
+    : `You have nothing to pay right now.${f.regional ? ` The Regional Round fee of ${taka(f.regional)} is for students of ${cardDistrictWords()}, who sit that round in person.` : ''}${f.national ? ` The National Round fee of ${taka(f.national)} is for students selected for the National Round.` : ''}`;
   return {
     html: `<div class="wrap narrow">${pageHead('Payment', 'Your fees, and the payments you have sent.')}${rounds.map(box).join('') || `<section class="sheet"><p>${esc(why)}</p></section>`}</div>`,
     mount(v) {
@@ -6862,7 +6913,7 @@ function renderDash(name) {
     <nav class="dash-tabs" aria-label="Dashboard sections">${DASH_TABS.map(t => `<a href="#${t[0]}"${t[0] === tab ? ' aria-current="page"' : ''}>${icon(t[2], 18, t[0] === tab)} ${t[1]}</a>`).join('')}</nav>
     <main id="dash-view"></main>`;
   $('#logout', root).onclick = async () => { await Store.signOut(); toast('You are logged out'); go('home'); };
-  /* one tap downloads the admit card as a PDF: the National round card if the student has one, otherwise the Regional round card */
+  /* one tap downloads the admit card as a PDF: the National Round card if the student has one, otherwise the Regional Round card */
   const dc = $('#dash-card', root); if (dc) dc.onclick = () => downloadMyCard(dc);
   const cur = $('.dash-tabs [aria-current]', root); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
   const page = DASH[tab]();
@@ -6882,12 +6933,12 @@ const examMins = ex => Math.max(1, Math.round((new Date(ex.closesAt) - new Date(
 let examSeen = '', examLeftAt = 0;   // which attempt this page has already shown, and when the student last walked away from it inside the site
 const examFresh = {};
 const clock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${pad2(s % 60)}`; };
-/* ---------- the exam portal: a screen of its own, only for the E-Regional round ---------- */
+/* ---------- the exam portal: a screen of its own, only for the E-Regional Round ---------- */
 const isExamRoute = name => name === 'eregional' || name.startsWith('exam-');
-/* students who sit the Regional round in person do not take the online one, when the organisers have switched that rule on */
+/* students who sit the Regional Round in person do not take the online one, when the organisers have switched that rule on */
 const offlineOnly = u => trackOf(u) === 'venue';
 const examFacts = ex => `<dl class="xfacts"><div><dt>Opens</dt><dd>${fmtDateTime(ex.opensAt)}</dd></div><div><dt>Closes</dt><dd>${fmtDateTime(ex.closesAt)}</dd></div><div><dt>Length</dt><dd>${plural(examMins(ex), 'minute')}</dd></div><div><dt>Questions</dt><dd>${ex.questions.length || 'To be announced'}</dd></div></dl>`;
-const examShell = (ex, body, lead) => `<div class="wrap narrow xwrap">${pageHead(ex ? ex.title : 'E-Regional round', lead || (ex && ex.description) || 'The online round of the olympiad.')}${ex ? examFacts(ex) : ''}${body}</div>`;
+const examShell = (ex, body, lead) => `<div class="wrap narrow xwrap">${pageHead(ex ? ex.title : 'E-Regional Round', lead || (ex && ex.description) || 'The online round of the olympiad.')}${ex ? examFacts(ex) : ''}${body}</div>`;
 function renderPortal(name) {
   const root = $('#examp'), u = Store.me(), ex = name.startsWith('exam-') ? Store.get('exams', name.slice(5)) : Store.eRegional();
   root.classList.remove('in-exam');
@@ -6903,11 +6954,11 @@ function renderPortal(name) {
   document.title = 'E-Regional exam | Bangladesh Geography Olympiad';
 }
 function portalPage(ex, u) {
-  if (!ex || !ex.published) return { html: examShell(null, `<section class="sheet stack"><h2>Not scheduled yet</h2><p>The date of the E-Regional round has not been announced. It will be posted in Notices, and this page will show the exam when it is ready.</p><div><a class="btn btn-ocean" href="#notices">See notices</a></div></section>`) };
+  if (!ex || !ex.published) return { html: examShell(null, `<section class="sheet stack"><h2>Not scheduled yet</h2><p>The date of the E-Regional Round has not been announced. It will be posted in Notices, and this page will show the exam when it is ready.</p><div><a class="btn btn-ocean" href="#notices">See notices</a></div></section>`) };
   const st = Store.examState(ex), when = st === 'soon' ? `The exam opens on ${fmtDateTime(ex.opensAt)}, Bangladesh time.` : st === 'live' ? `The exam is open now, until ${fmtDateTime(ex.closesAt)}.` : 'The exam is closed.';
   if (!u) return { html: examShell(ex, `<section class="sheet stack"><h2>Log in to take the exam</h2><p>${when} You take it with your olympiad account.</p><div class="btnrow"><a class="btn btn-ocean" href="#login" data-login>Log in</a>${Store.db.settings.regOpen ? '<a class="btn btn-quiet" href="#register" data-login>Register</a>' : ''}</div></section>`) };
   if (u.role !== 'participant') return { html: examShell(ex, `<section class="sheet stack"><h2>You are logged in as an admin</h2><p>${when} Students take the exam here. You set it up, add the questions and see the results in the admin portal.</p><div><a class="btn btn-ocean" href="#admin-exams">Open the exam settings</a></div></section>`) };
-  if (offlineOnly(u)) return { html: examShell(ex, `<section class="sheet stack"><h2>You sit the Regional round in person</h2><p>Students from ${esc(u.district)} take the Regional round at the venue, not online. Your admit card is in your dashboard.</p><div><a class="btn btn-ocean" href="#dashboard">Open my dashboard</a></div></section>`) };
+  if (offlineOnly(u)) return { html: examShell(ex, `<section class="sheet stack"><h2>You sit the Regional Round in person</h2><p>Students from ${esc(u.district)} take the Regional Round at the venue, not online. Your admit card is in your dashboard.</p><div><a class="btn btn-ocean" href="#dashboard">Open my dashboard</a></div></section>`) };
   return pageExam(ex.id);
 }
 function pageExam(id) {
@@ -6924,7 +6975,7 @@ function pageExam(id) {
   if (at && ex.questions.length && ex.questions.every(Boolean)) return examRun(ex, at);   // an open paper always opens (a student who joined in the first 10 minutes carries on past the exam's own end); if its time is over, the server says so at once
   if (at) return { html: examShell(ex, '<section class="sheet stack"><h2>The questions did not load</h2><p>Check your internet connection and load the exam again. Your time is still running.</p><div><button type="button" class="btn btn-ocean" onclick="location.reload()">Load again</button></div></section>') };
   if (st === 'soon') return examSoon(ex);
-  if (st === 'done') return { html: examShell(ex, '<section class="sheet stack"><h2>The exam is closed</h2><p>The E-Regional round has ended, and you did not take it. Results are posted on the Results page.</p><div><a class="btn btn-ocean" href="#results">See results</a></div></section>') };
+  if (st === 'done') return { html: examShell(ex, '<section class="sheet stack"><h2>The exam is closed</h2><p>The E-Regional Round has ended, and you did not take it. Results are posted on the Results page.</p><div><a class="btn btn-ocean" href="#results">See results</a></div></section>') };
   return at ? examRun(ex, at) : examIntro(ex);
 }
 /* before the exam opens: the time left, counted down; the Start button appears by itself when it reaches zero */
@@ -7535,20 +7586,20 @@ function d2Copy(root) {
    has an exact picture of what lies behind the three panes. On a tablet or a computer that picture is handed to Liquid Glass JS
    (vendor/liquid-glass.js), which bends and blurs it in each pane. On a phone, with reduced motion or data saving, or without
    WebGL, the panes are frosted with plain CSS instead. */
-function d2Paint(cv, w, h) {
+function d2Paint(cv, w, h, calm) {
   const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   const g = cv.getContext('2d'); if (!g) return false; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const base = g.createLinearGradient(0, 0, w, h * 0.7); base.addColorStop(0, '#02143a'); base.addColorStop(0.42, '#062e76'); base.addColorStop(1, '#1563bd'); g.fillStyle = base; g.fillRect(0, 0, w, h);
+  const base = g.createLinearGradient(0, 0, w, h * 0.7); base.addColorStop(0, '#02143a'); base.addColorStop(0.42, '#062e76'); base.addColorStop(1, calm ? '#0a3d88' : '#1563bd'); g.fillStyle = base; g.fillRect(0, 0, w, h);
   const bloom = (x, y, r, col) => { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2); };
   g.globalCompositeOperation = 'screen';
-  bloom(w * 0.8, h * 1.04, Math.max(w * 0.3, 250), 'rgba(101,198,91,.42)');
-  bloom(w * 1.0, h * 0.04, Math.max(w * 0.3, 240), 'rgba(93,201,214,.36)');
+  bloom(w * 0.8, h * 1.04, Math.max(w * 0.3, 250), calm ? 'rgba(101,198,91,.10)' : 'rgba(101,198,91,.42)');
+  bloom(w * 1.0, h * 0.04, Math.max(w * 0.3, 240), calm ? 'rgba(93,201,214,.08)' : 'rgba(93,201,214,.36)');
   g.globalCompositeOperation = 'source-over';
   /* the globe, in thin lines, where the right-hand pane crosses it */
   const R = Math.max(150, Math.min(h * 0.6, w * 0.3, 310)), cx = w > 900 ? w - Math.min(w * 0.17, 250) : w * 0.84, cy = h * 0.5;
-  const glow = g.createRadialGradient(cx - R * 0.3, cy - R * 0.35, 0, cx, cy, R); glow.addColorStop(0, 'rgba(255,255,255,.10)'); glow.addColorStop(1, 'rgba(255,255,255,.02)');
+  const glow = g.createRadialGradient(cx - R * 0.3, cy - R * 0.35, 0, cx, cy, R); glow.addColorStop(0, calm ? 'rgba(255,255,255,.05)' : 'rgba(255,255,255,.10)'); glow.addColorStop(1, 'rgba(255,255,255,.02)');
   g.fillStyle = glow; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
-  g.strokeStyle = 'rgba(255,255,255,.24)'; g.lineWidth = 1.2;
+  g.strokeStyle = calm ? 'rgba(255,255,255,.15)' : 'rgba(255,255,255,.24)'; g.lineWidth = 1.2;
   g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
   [0.36, 0.72].forEach(k => { g.beginPath(); g.ellipse(cx, cy, R * k, R, 0, 0, Math.PI * 2); g.stroke(); });
   g.beginPath(); g.moveTo(cx, cy - R); g.lineTo(cx, cy + R); g.stroke();
@@ -7557,8 +7608,9 @@ function d2Paint(cv, w, h) {
 }
 let d2Lib = null; const d2Made = [];
 const d2Clear = () => { while (d2Made.length) { try { d2Made.pop()(); } catch (e) { /* already gone */ } } };
-function d2Glass(v) {
-  const hero = $('.d2-hero', v), cv = hero && $('.d2-bg', hero); if (!cv) return;
+/* hero: the band; cv: the canvas painted behind it; panes: the pieces that become glass; radius: their corners; calm: the quieter painting */
+function lgBand(hero, cv, panes, radius, calm) {
+  if (!hero || !cv) return;
   let lastW = 0, lastH = 0, timer = 0, alive = true;
   const can = (() => { try { const c = navigator.connection || {};
     if (innerWidth < 700 || matchMedia('(prefers-reduced-motion: reduce)').matches || c.saveData || (navigator.deviceMemory && navigator.deviceMemory < 4) || window.__BGEO_NOGLASS) return false;
@@ -7571,14 +7623,14 @@ function d2Glass(v) {
     const g = snap.getContext('2d'); g.fillStyle = '#031f50'; g.fillRect(0, 0, snap.width, snap.height); g.drawImage(cv, left, top, w, h);
     LG.pageSnapshot = snap;
     window.glassControls = { blurRadius: 3.2, edgeIntensity: 0.04, rimIntensity: 0.12, baseIntensity: 0.01, edgeDistance: 0.1, rimDistance: 0.6, baseDistance: 0.1, cornerBoost: 0.035, rippleEffect: 0.05 };
-    $$('.d2-tile', hero).forEach(t => { let c; try { c = new LG({ borderRadius: 20, type: 'rounded', tintOpacity: 0.09 }); } catch (e) { return; }
+    $$(panes, hero).forEach(t => { let c; try { c = new LG({ borderRadius: radius, type: 'rounded', tintOpacity: calm ? 0.04 : 0.09 }); } catch (e) { return; }
       if (!c.gl) { try { c.destroy(); } catch (e) { /* nothing to remove */ } return; }   // no WebGL after all: the pane keeps its CSS frost
       c.element.classList.add('d2-lg'); t.prepend(c.element); t.classList.add('lg-on');
       d2Made.push(() => { c.destroy(); c.element.remove(); t.classList.remove('lg-on'); }); });
   };
   const build = () => {
     const w = hero.clientWidth, h = hero.clientHeight; if (!alive || !w || !h || (w === lastW && h === lastH)) return; lastW = w; lastH = h;
-    if (!d2Paint(cv, w, h)) return; hero.classList.add('painted');
+    if (!d2Paint(cv, w, h, calm)) return; hero.classList.add('painted');
     if (!can) return;
     if (!d2Lib) d2Lib = new Promise((ok, no) => { const s = document.createElement('script'); s.src = ROOT + 'vendor/liquid-glass.js?v=1'; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
     d2Lib.then(() => glass(w, h), () => { d2Lib = null; });
@@ -7587,6 +7639,7 @@ function d2Glass(v) {
   build(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { clearTimeout(timer); timer = setTimeout(build, 60); });
   onLeave(() => { alive = false; if (ro) ro.disconnect(); clearTimeout(timer); d2Clear(); });
 }
+function d2Glass(v) { const hero = $('.d2-hero', v); lgBand(hero, hero && $('.d2-bg', hero), '.d2-tile', 20, false); }
 
 /* ---------- admin portal: its own screen, only for admin accounts ---------- */
 const ADMIN_TABS = [
@@ -7686,7 +7739,7 @@ function setupSteps() {
 function selectDialog(ids, after) {
   formDialog({
     title: `Mark ${plural(ids.length, 'student')} as selected`, submit: 'Mark as selected',
-    intro: 'Each student gets a notice in their account and a congratulations email. For the National round the email also carries their National round admit card.',
+    intro: 'Each student gets a notice in their account and a congratulations email. For the National Round the email also carries their National Round admit card.',
     fields: [{ key: 'round', label: 'Selected for', type: 'select', options: ROUNDS.slice(1) }, { key: 'note', label: 'Message (optional)', type: 'textarea', help: 'Leave this empty to send the standard congratulations message.' }],
   }).then(async v => {
     if (!v) return; let n; const withCard = isNational(v.round);
@@ -7779,18 +7832,18 @@ async function addParticipantDialog(after) {
     { key: 'klass', label: 'Class', type: 'select', required: true, options: [['', 'Choose the class'], ...CLASSES.map(c => [c, 'Class ' + c])] }, { key: 'medium', label: 'Version', type: 'select', required: true, options: [['', 'Choose the version'], ...VERSIONS] },
     { key: 'dob', label: 'Date of Birth', type: 'date', required: true },
     { key: 'region', label: 'Division', type: 'select', required: true, options: [['', 'Choose the division'], ...DIVISIONS] }, { key: 'district', label: 'District', type: 'select', required: true, options: [['', 'Choose the division first']] },
-    { key: 'regPaid', label: 'Regional round fee is paid', type: 'checkbox' }, { key: 'national', label: 'Selected for the National round', type: 'checkbox' }, { key: 'natPaid', label: 'National round fee is paid', type: 'checkbox' },
+    { key: 'regPaid', label: 'Regional Round fee is paid', type: 'checkbox' }, { key: 'national', label: 'Selected for the National Round', type: 'checkbox' }, { key: 'natPaid', label: 'National Round fee is paid', type: 'checkbox' },
     { key: 'card', label: 'Admit card', type: 'select', options: [['', 'Automatic (follows payment and the switches)'], ['release', 'Released (can download now)'], ['hold', 'On hold (cannot download)']] }];
   const v = await formDialog({ title: 'Add a participant', submit: 'Create the account', fields, mount: linkDistrict,
     intro: 'This makes a real account. Tick what is already settled, and the student sees exactly that when they log in.',
     check: async vals => {
       if (phoneProblem(vals.phone)) return phoneProblem(vals.phone);
       if (dobProblem(vals.dob)) return dobProblem(vals.dob);
-      if (vals.natPaid && !vals.national) return 'The National round fee can only be marked paid for a student who is selected for the National round.';
+      if (vals.natPaid && !vals.national) return 'The National Round fee can only be marked paid for a student who is selected for the National Round.';
       /* the account first; then each thing that was ticked. If a later step fails the account still exists, and the message says what to finish by hand. */
       if (!made) { try { made = await Store.addParticipant(vals); } catch (x) { return x.message; } }
       try {
-        if (vals.national) await Store.select([made.id], 'National round');
+        if (vals.national) await Store.select([made.id], 'National Round');
         if (vals.regPaid) await Store.markPaid(made.id, 'regional', 'Marked paid when the account was made');
         if (vals.natPaid) await Store.markPaid(made.id, 'national', 'Marked paid when the account was made');
         if (vals.card) await Store.setCardRule(made.id, vals.card, 'Set when the account was made');
@@ -7984,7 +8037,7 @@ let attendSession = '';
 ADMIN['admin-attend'] = main => {
   const mine = Store.me(), all = Store.level() !== 'gate';   // attendance staff can take back only the marks they made themselves
   const known = () => [...new Set(Store.events().map(e => e.label).concat(Store.all('attendance').map(a => a.session)))];
-  if (!attendSession) attendSession = (Store.nextEvent() || {}).label || known()[0] || 'Regional round';
+  if (!attendSession) attendSession = (Store.nextEvent() || {}).label || known()[0] || 'Regional Round';
   const draw = () => {
     const ps = Store.participants(), rows = Store.all('attendance').filter(a => a.session === attendSession).sort((a, b) => new Date(b.at) - new Date(a.at))
       .map(a => ({ a, u: ps.find(p => p.id === a.userId) })).filter(x => x.u);
@@ -8081,7 +8134,7 @@ const NOTICE_TEMPLATES = [
     fields: [{ key: 'exam', label: 'Name of the exam', required: true }, { key: 'opens', label: 'When it opens', placeholder: 'For example: Friday, 4 December, 6:00 pm', required: true }, { key: 'closes', label: 'When it closes', placeholder: 'For example: the same day, 8:00 pm', required: true }],
     make: v => [`Online exam: ${v.exam}`, `${v.exam} will be held on this website.\n\nStarts: ${v.opens}\nEnds: ${v.closes}\n\nLog in and open the exam portal (E-Regional exam, under Resources) a few minutes before the start. If you join within the first 10 minutes, the time you missed is added at the end; after that your exam ends at the closing time. The clock cannot be paused, and leaving the exam page for more than 30 seconds ends your exam, so turn on Do Not Disturb first.`] },
   { name: 'Results are out', tag: 'Results',
-    fields: [{ key: 'round', label: 'Which round', type: 'select', options: ROUNDS.slice(0, 2).concat('E-Regional round') }, { key: 'next', label: 'What happens next (optional)', type: 'textarea', rows: 3 }],
+    fields: [{ key: 'round', label: 'Which round', type: 'select', options: ROUNDS.slice(0, 2).concat('E-Regional Round') }, { key: 'next', label: 'What happens next (optional)', type: 'textarea', rows: 3 }],
     make: v => [`Results: ${v.round}`, `The results of the ${v.round} are now on the Results page. Search for your name there.${v.next ? '\n\n' + v.next : ''}`] },
   { name: 'Registration closes soon', tag: 'Registration', pinned: true,
     fields: [{ key: 'last', label: 'Last day to register', placeholder: 'For example: 10 December 2026', required: true }],
@@ -8102,7 +8155,7 @@ const noticeTemplates = (main, panel) => templateBox(main, panel, { heading: 'Qu
 /* ---------- news for the home page ---------- */
 const NEWS_TEMPLATES = [
   { name: 'Event report',
-    fields: [{ key: 'event', label: 'Name of the event', placeholder: 'For example: Dhaka Regional round', required: true }, { key: 'date', label: 'When it took place', placeholder: 'For example: Saturday, 19 December 2026', required: true }, { key: 'place', label: 'Where', required: true }, { key: 'count', label: 'How many students took part (optional)', placeholder: 'For example: 450' }, { key: 'high', label: 'What stood out (optional)', type: 'textarea', rows: 3 }],
+    fields: [{ key: 'event', label: 'Name of the event', placeholder: 'For example: Dhaka Regional Round', required: true }, { key: 'date', label: 'When it took place', placeholder: 'For example: Saturday, 19 December 2026', required: true }, { key: 'place', label: 'Where', required: true }, { key: 'count', label: 'How many students took part (optional)', placeholder: 'For example: 450' }, { key: 'high', label: 'What stood out (optional)', type: 'textarea', rows: 3 }],
     make: v => [`${v.event} held at ${v.place}`, `${v.event} took place on ${v.date} at ${v.place}.${v.count ? ` ${v.count} students took part.` : ''}${v.high ? '\n\n' + v.high : ''}`] },
   { name: 'Winners announced',
     fields: [{ key: 'round', label: 'Which round', type: 'select', options: ROUNDS.slice(0, 2) }, { key: 'region', label: 'Region (leave empty if it is for everyone)' }, { key: 'names', label: 'Winners, one per line', type: 'textarea', rows: 5, required: true }],
@@ -8111,7 +8164,7 @@ const NEWS_TEMPLATES = [
     fields: [{ key: 'outlet', label: 'Newspaper, channel or website', required: true }, { key: 'headline', label: 'Headline of the story', required: true }, { key: 'link', label: 'Link to the story (optional)', type: 'url', placeholder: 'https://' }],
     make: v => [`In the media: ${v.outlet}`, `${v.outlet} covered the Bangladesh Geography Olympiad.\n\n"${v.headline}"`, v.link || ''] },
   { name: 'New partner',
-    fields: [{ key: 'partner', label: 'Name of the partner', required: true }, { key: 'help', label: 'How they are helping', placeholder: 'For example: hosting the National round', required: true }],
+    fields: [{ key: 'partner', label: 'Name of the partner', required: true }, { key: 'help', label: 'How they are helping', placeholder: 'For example: hosting the National Round', required: true }],
     make: v => [`${v.partner} joins the olympiad as a partner`, `${v.partner} has joined the Bangladesh Geography Olympiad as a partner.\n\nWhat they are doing: ${v.help}.`] },
 ];
 ADMIN['admin-news'] = main => { const newsPanel = crudPanel({
@@ -8133,7 +8186,7 @@ ADMIN['admin-news'] = main => { const newsPanel = crudPanel({
   main.appendChild(newsPanel); };
 ADMIN['admin-notices'] = main => { const noticePanel = crudPanel({
   table: 'notices', title: 'Notices', addLabel: 'Add a notice', hint: 'Notices show on the public Notices page straight away. Pinned notices stay at the top. The paperclip button adds photos and PDFs to a notice. The envelope button emails it to students.',
-  fields: [{ key: 'title', label: 'Title', required: true }, { key: 'body', label: 'Notice text', type: 'textarea', rows: 6, required: true }, { key: 'tag', label: 'Label (optional)', placeholder: 'For example: Regional round' },
+  fields: [{ key: 'title', label: 'Title', required: true }, { key: 'body', label: 'Notice text', type: 'textarea', rows: 6, required: true }, { key: 'tag', label: 'Label (optional)', placeholder: 'For example: Regional Round' },
     { key: 'date', label: 'Date shown', type: 'datetime', required: true }, { key: 'pinned', label: 'Pin to the top', type: 'checkbox' }],
   defaults: () => ({ date: nowIso(), pinned: false }),
   sort: (a, b) => new Date(b.date) - new Date(a.date),
@@ -8221,7 +8274,7 @@ ADMIN['admin-home'] = main => {
 };
 ADMIN['admin-dates'] = main => main.appendChild(crudPanel({
   table: 'events', title: 'Dates and countdown', addLabel: 'Add a date', hint: 'The big public countdown always runs to the nearest date that has not passed yet. Times are Bangladesh time.',
-  fields: [{ key: 'label', label: 'What is happening', required: true, placeholder: 'For example: Regional round' }, { key: 'at', label: 'Date and time', type: 'datetime', required: true }, { key: 'place', label: 'Place (optional)' }],
+  fields: [{ key: 'label', label: 'What is happening', required: true, placeholder: 'For example: Regional Round' }, { key: 'at', label: 'Date and time', type: 'datetime', required: true }, { key: 'place', label: 'Place (optional)' }],
   defaults: () => ({ at: dAt(7, 10) }),
   sort: (a, b) => new Date(a.at) - new Date(b.at),
   row: e => `<h3>${esc(e.label)} ${new Date(e.at) < Date.now() ? '<span class="chip chip-done">Passed</span>' : ''} ${sampleChip(e)}</h3><p>${fmtDateTime(e.at)}${e.place ? ', ' + esc(e.place) : ''}</p>`,
@@ -8367,16 +8420,16 @@ ADMIN['admin-exams'] = main => {
 const SIM_SETS = [
   ['The public site', [['visitor', 'Visitor, not logged in', 'home', 'The site as anyone sees it. You can also try registering: the account is made up and is gone when the simulation ends.']]],
   ['A student', [
-    ['new', 'New participant', 'dashboard', 'Has just registered, from a district that takes the E-Regional round online.'],
-    ['regional', 'Selected for the Regional round', 'dashboard', 'Has the selection message and the Selected mark.'],
-    ['out', 'Not selected', 'dashboard', 'The Regional round has been closed and this student was not selected.']]],
+    ['new', 'New participant', 'dashboard', 'Has just registered, from a district that takes the E-Regional Round online.'],
+    ['regional', 'Selected for the Regional Round', 'dashboard', 'Has the selection message and the Selected mark.'],
+    ['out', 'Not selected', 'dashboard', 'The Regional Round has been closed and this student was not selected.']]],
   ['Fees and the Regional admit card', [
-    ['unpaid', 'Has not paid', 'dashboard', 'From a district that sits the Regional round in person, with no payment yet.'],
+    ['unpaid', 'Has not paid', 'dashboard', 'From a district that sits the Regional Round in person, with no payment yet.'],
     ['pending', 'Payment sent, waiting to be checked', 'dashboard', 'Has sent a transaction ID that no admin has checked yet.'],
     ['paid', 'Paid', 'dashboard', 'The Regional fee is paid and checked.']]],
-  ['National round', [
-    ['national', 'Selected for the National round, not paid', 'dashboard', 'Selected for the Regional and the National round. The National fee is not paid.'],
-    ['national-paid', 'Selected for the National round, paid', 'dashboard', 'Selected, and the National fee is paid and checked.']]],
+  ['National Round', [
+    ['national', 'Selected for the National Round, not paid', 'dashboard', 'Selected for the Regional and the National Round. The National fee is not paid.'],
+    ['national-paid', 'Selected for the National Round, paid', 'dashboard', 'Selected, and the National fee is paid and checked.']]],
   ['E-Regional exam', [
     ['exam-soon', 'Before the exam starts', 'eregional', 'The exam opens in 10 minutes: the countdown page.'],
     ['exam-live', 'The exam is running', 'eregional', 'The exam opened a minute ago. Read the warnings, sit the paper and hand it in, as a student would.'],
@@ -8388,10 +8441,10 @@ const simRoute = what => { if (what.kind === 'user') return 'dashboard'; for (co
 function simNotes() {
   const base = Store.simBase(), st = base.settings || {}, list = Array.isArray(st.cardDistricts) ? st.cardDistricts : ['Dhaka'], n = {};
   const amt = k => Math.max(0, Math.round(+st[k] || 0)), f = { on: !!st.feesOn, regional: amt('feeRegional'), national: amt('feeNational') };
-  const where = !list.length ? 'every district' : list.length === 1 ? `${list[0]} district` : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]} districts`;
+  const where = !list.length ? 'every district' : list.length === 1 ? `${list[0]} District` : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]} Districts`;
   n['Fees and the Regional admit card'] = (!f.on ? 'Fees are switched off on the site right now, so these three students are not asked to pay and will look the same.' : !f.regional ? 'The Regional fee is 0 right now, so these three students are not asked to pay and will look the same.' : `The Regional fee is ${f.regional} taka, for students of ${where}.`)
     + (st.cardsOpen === false ? ' Admit cards are closed right now, so no Regional card shows.' : '');
-  n['National round'] = !f.on ? 'Fees are switched off right now, so both of these students are not asked to pay.' : !f.national ? 'The National fee is 0 right now, so both of these students are not asked to pay.' : `The National fee is ${f.national} taka.`;
+  n['National Round'] = !f.on ? 'Fees are switched off right now, so both of these students are not asked to pay.' : !f.national ? 'The National fee is 0 right now, so both of these students are not asked to pay.' : `The National fee is ${f.national} taka.`;
   const whole = (base.exams || []).filter(e => e.questions && e.questions.length && e.questions.every(q => q && q.answer != null)).sort((a, b) => b.questions.length - a.questions.length)[0];
   n['E-Regional exam'] = whole ? `Uses your real exam, "${whole.title}", with its ${plural(whole.questions.length, 'question')} and its own length. Only the start time is moved. Students never see this.` : 'No exam with questions has been added yet, so this uses ten sample questions.';
   return n;
@@ -8468,7 +8521,7 @@ function resultsDialog(s) {
     <div class="dlg-actions"><button type="button" class="btn btn-ocean btn-sm" data-close>Close</button></div>` });
 }
 /* the three rounds a main admin can close; closing one shows "Not passed" to the students who were not selected for the next */
-const ROUND_ENDS = [['regional', 'Regional round', 'the National round'], ['national', 'National round', 'the Training camp (the TST)'], ['tst', 'TST', 'Team Bangladesh']];
+const ROUND_ENDS = [['regional', 'Regional Round', 'the National Round'], ['national', 'National Round', 'the Training camp (the TST)'], ['tst', 'TST', 'Team Bangladesh']];
 ADMIN['admin-results'] = main => {
   const el = document.createElement('section'); el.className = 'panel'; main.appendChild(el);
   const full = isMain();
@@ -8486,7 +8539,7 @@ ADMIN['admin-results'] = main => {
     if (!e.target.closest('[data-add]')) return;
     const exams = Store.all('exams'); let rows = null;
     const v = await formDialog({ title: 'Add results', submit: 'Add results', fields: [
-      { key: 'title', label: 'Title', required: true, placeholder: 'For example: Regional round, Dhaka' }, { key: 'round', label: 'Round', type: 'select', options: ROUNDS },
+      { key: 'title', label: 'Title', required: true, placeholder: 'For example: Regional Round, Dhaka' }, { key: 'round', label: 'Round', type: 'select', options: ROUNDS },
       { key: 'source', label: 'Where the list comes from', type: 'select', options: [['manual', 'I will type the list'], ...exams.map(x => ['exam:' + x.id, 'From the online exam: ' + x.title])] },
       { key: 'list', label: 'Typed list', type: 'textarea', rows: 6, placeholder: 'Registration number | Score | Award', help: 'One student per line, best first. Start each line with the registration number: the name, school and region are filled in from the student\'s account.' + (full ? ' For someone with no account, write instead: Name | School | Region | Score | Award.' : ' Names are not typed here; they show once the list is published.') },
       { key: 'published', label: 'Publish straight away', type: 'checkbox' }],
@@ -8551,7 +8604,7 @@ function audienceOptions() {
   const ps = Store.participants(), opts = [['all', `All participants (${ps.length})`]];
   ['Junior', 'Secondary', 'Higher secondary'].forEach(c => { const k = ps.filter(p => p.category === c).length; if (k) opts.push(['cat:' + c, `${c} category (${k})`]); });
   DIVISIONS.forEach(d => { const k = ps.filter(p => p.region === d).length; if (k) opts.push(['reg:' + d, `${d} region (${k})`]); });
-  ALL_DISTRICTS.forEach(d => { const k = ps.filter(p => p.district === d).length; if (k) opts.push(['dis:' + d, `${d} district (${k})`]); });
+  ALL_DISTRICTS.forEach(d => { const k = ps.filter(p => p.district === d).length; if (k) opts.push(['dis:' + d, `${d} District (${k})`]); });
   ROUNDS.forEach(r => { const k = ps.filter(p => (p.selected || []).some(x => x.round === r)).length; if (k) opts.push(['sel:' + r, `Selected for the ${r} (${k})`]); });
   return opts;
 }
@@ -8575,16 +8628,16 @@ async function emailNoticeDialog(n) {
 }
 ADMIN['admin-site'] = main => {
   const s = Store.db.settings, cf = [{ key: 'contactEmail', label: 'Contact email', type: 'email', placeholder: ORG.email }, { key: 'contactPhone', label: 'Contact phone', type: 'tel', placeholder: ORG.phone }, { key: 'contactAddress', label: 'Address', placeholder: ORG.address }, { key: 'facebook', label: 'Facebook page link', type: 'url', placeholder: ORG.socials.facebook }, { key: 'instagram', label: 'Instagram link', type: 'url', placeholder: ORG.socials.instagram }, { key: 'x', label: 'X (Twitter) link', type: 'url', placeholder: ORG.socials.x }, { key: 'linkedin', label: 'LinkedIn link', type: 'url', placeholder: ORG.socials.linkedin }];
-  const ffields = [{ key: 'feeRegional', label: 'Regional round fee (taka)', type: 'number', placeholder: '0' }, { key: 'feeNational', label: 'National round fee (taka)', type: 'number', placeholder: '0' },
+  const ffields = [{ key: 'feeRegional', label: 'Regional Round fee (taka)', type: 'number', placeholder: '0' }, { key: 'feeNational', label: 'National Round fee (taka)', type: 'number', placeholder: '0' },
     { key: 'payHow', label: 'Where students send the money', type: 'textarea', rows: 4, placeholder: 'For example:\nbKash Send Money to 01XXXXXXXXX (personal)\nNagad Send Money to 01XXXXXXXXX', help: 'Students see this text exactly as you write it. Until it is filled in, they cannot send a payment.' }];
   const top = document.createElement('div'); top.className = 'stack'; top.style.gap = '16px';
   top.innerHTML = `<section class="panel"><h2>Switches</h2>
       <label class="check" for="sw-reg"><input type="checkbox" id="sw-reg"${s.regOpen ? ' checked' : ''}><span>Registration is open</span></label>
       <label class="check" for="sw-card"><input type="checkbox" id="sw-card"${s.cardsOpen ? ' checked' : ''}><span>Students can download their admit card</span></label>
-      <label class="check" for="sw-split"><input type="checkbox" id="sw-split"${s.examSplit ? ' checked' : ''}><span>Students in the admit card districts sit the Regional round in person only (the E-Regional exam is closed to them)</span></label>
-      <form class="form" id="cd" novalidate style="margin-top:14px"><div class="field"><label for="cd-list">Admit cards are only for these districts</label><input id="cd-list" name="list" autocomplete="off" value="${esc(Store.cardDistricts().join(', '))}" placeholder="Every district"><small>Write district names with commas between them, for example: Dhaka, Gazipur. Leave it empty to give the card to every district. A student selected for the National round always gets the National card. Students of every other district take the E-Regional exam online and see a countdown to it in place of a card.</small><div style="margin-top:8px"><button type="button" class="btn btn-quiet btn-sm" id="cd-dhaka">Fill in the districts of Dhaka division (Dhaka Board)</button></div></div>
+      <label class="check" for="sw-split"><input type="checkbox" id="sw-split"${s.examSplit ? ' checked' : ''}><span>Students in the admit card districts sit the Regional Round in person only (the E-Regional exam is closed to them)</span></label>
+      <form class="form" id="cd" novalidate style="margin-top:14px"><div class="field"><label for="cd-list">Admit cards are only for these districts</label><input id="cd-list" name="list" autocomplete="off" value="${esc(Store.cardDistricts().join(', '))}" placeholder="Every district"><small>Write district names with commas between them, for example: Dhaka, Gazipur. Leave it empty to give the card to every district. A student selected for the National Round always gets the National card. Students of every other district take the E-Regional exam online and see a countdown to it in place of a card.</small><div style="margin-top:8px"><button type="button" class="btn btn-quiet btn-sm" id="cd-dhaka">Fill in the districts of Dhaka Division (Dhaka Board)</button></div></div>
         <p class="err" role="alert" hidden></p><div><button class="btn btn-ocean btn-sm" type="submit">Save districts</button></div></form></section>
-    <section class="panel"><h2>Fees</h2><p class="muted">Students of the admit card districts pay the Regional fee before they can download their Regional card. Students selected for the National round fill in a short National registration and pay the National fee. Leave a fee at 0 to charge nothing for that round.</p>
+    <section class="panel"><h2>Fees</h2><p class="muted">Students of the admit card districts pay the Regional fee before they can download their Regional card. Students selected for the National Round fill in a short National registration and pay the National fee. Leave a fee at 0 to charge nothing for that round.</p>
       <label class="check" for="sw-fee"><input type="checkbox" id="sw-fee"${s.feesOn ? ' checked' : ''}><span>Fees are on</span></label>
       <form class="form" id="ff" novalidate style="margin-top:14px"><div class="form-2">${ffields.slice(0, 2).map(f => fieldHtml(f, s[f.key] || '', 'ff')).join('')}</div>${fieldHtml(ffields[2], s.payHow || '', 'ff')}
         <p class="err" role="alert" hidden></p><div><button class="btn btn-ocean btn-sm" type="submit">Save fees</button></div></form></section>
@@ -8710,21 +8763,22 @@ ADMIN.admin = main => {
     ${doneN === steps.length || ADM2 ? '' : `<section class="panel"><div class="panel-head"><h2>Set up your site</h2><b>${doneN} of ${steps.length} done</b></div>
       <div class="meter" role="img" aria-label="${doneN} of ${steps.length} setup steps done"><i style="width:${Math.round(doneN / steps.length * 100)}%"></i></div>
       <div>${steps.map(x => `<div class="rowi todo ${x.done ? 'done' : ''}"><span class="tick ${x.done ? 'on' : ''}">${icon('check', 18)}</span><div class="grow"><h3>${x.title}</h3>${x.done ? '' : `<p>${x.why}</p>`}</div>${x.done ? '' : `<a class="btn btn-ocean btn-sm" href="${x.href}">${x.go}</a>`}</div>`).join('')}</div></section>`}
-    <div class="kpis">${tiles.map(([label, n, note, ic, hue], i) => (ADM2 ? `<div class="kpi">${DASH2 ? `<i class="kpi-ic" aria-hidden="true">${icon(KPI_ICON2[label] || ic, 18, true)}</i>` : ''}<span class="kpi-l">${label}</span><b>${typeof n === 'string' ? n : chNum(n)}</b><small${/^\+/.test(note) ? ' class="up"' : ''}>${note}</small></div>`
-      : `<div class="kpi" style="--hue:${CH[hue]};--i:${i}"><span class="kpi-ic">${icon(ic, 20)}</span><span class="kpi-l">${label}</span>${typeof n === 'string' ? `<b>${n}</b>` : `<b data-count="${n}">0</b>`}<small>${note}</small></div>`)).join('')}</div>
+    ${ADM2 ? '<div class="kpi-band"><canvas class="kpi-bg" aria-hidden="true"></canvas>' : ''}<div class="kpis">${tiles.map(([label, n, note, ic, hue], i) => (ADM2 ? `<div class="kpi">${DASH2 ? `<i class="kpi-ic" aria-hidden="true">${icon(KPI_ICON2[label] || ic, 18, true)}</i>` : ''}<span class="kpi-l">${label}</span><b>${typeof n === 'string' ? n : chNum(n)}</b><small${/^\+/.test(note) ? ' class="up"' : ''}>${note}</small></div>`
+      : `<div class="kpi" style="--hue:${CH[hue]};--i:${i}"><span class="kpi-ic">${icon(ic, 20)}</span><span class="kpi-l">${label}</span>${typeof n === 'string' ? `<b>${n}</b>` : `<b data-count="${n}">0</b>`}<small>${note}</small></div>`)).join('')}</div>${ADM2 ? '</div>' : ''}
     <div class="dash-grid">
       ${panel('Accounts made', (ADM2 ? lineCard : lineHtml)(signupDays(ps)), `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`, true)}
       ${panel('By category', donutHtml(countBy(ps, 'category', ['Junior', 'Secondary', 'Higher secondary']).map(([label, n], i) => ({ label, n, color: CH[i] })), 'students'))}
       ${panel('By class', colsHtml([6, 7, 8, 9, 10, 11, 12].map(k => ['Class ' + k, ps.filter(p => +p.klass === k).length])))}
       ${panel('By division', hbarsHtml(countBy(ps, 'region', DIVISIONS).sort((a, b) => b[1] - a[1])))}
       ${panel('Top districts', districts.length ? hbarsHtml(districts.slice(0, 8), CH[4]) + (districts.length > 8 ? `<p class="muted">And ${plural(districts.length - 8, 'more district')}.</p>` : '') : chNone)}
-      ${venue.length ? panel('Regional round', donutHtml([{ label: 'In person, with an admit card', n: inPerson, color: CH[0] }, { label: 'E-Regional, online', n: ps.length - inPerson - noDist, color: CH[1] }, { label: 'District not chosen', n: noDist, color: CH_STATE.none }], 'students')) : ''}
+      ${venue.length ? panel('Regional Round', donutHtml([{ label: 'In person, with an admit card', n: inPerson, color: CH[0] }, { label: 'E-Regional, online', n: ps.length - inPerson - noDist, color: CH[1] }, { label: 'District not chosen', n: noDist, color: CH_STATE.none }], 'students')) : ''}
       ${full && s.feesOn ? panel('Regional fees', donutHtml([{ label: 'Paid', n: paid, color: CH_STATE.good }, { label: 'Waiting to be checked', n: pending, color: CH_STATE.warn }, { label: 'Not accepted', n: refused, color: CH_STATE.bad }, { label: 'Not paid yet', n: owing, color: CH_STATE.none }], 'students'), `<a class="btn btn-quiet btn-sm" href="#admin-pay">Payments</a>`) : ''}
       ${full ? panel('Top campus ambassadors', cas.length ? hbarsHtml(cas.map(a => [a.name, brought[a.code] || 0]).sort((a, b) => b[1] - a[1]).slice(0, 6), CH[2]) : '<p class="muted">No ambassadors yet.</p>', `<a class="btn btn-quiet btn-sm" href="#admin-ca">Ambassadors</a>`) : ''}
       ${panel('Next date', next ? `<p><b>${esc(next.label)}</b> ${sampleChip(next)}<br><span class="muted">${fmtDateTime(next.at)}, in ${shortSpan(new Date(next.at) - Date.now()).replace(/ \d+m \d+s$/, '')}. The public countdown points at this date.</span></p>` : '<p class="muted">No upcoming date is set, so the countdown page is empty.</p>', `<a class="btn btn-quiet btn-sm" href="#admin-dates">Change dates</a>`)}
       ${ADM2 ? panel('Newest registrations', ps.length ? `<div class="tablewrap"><table style="min-width:0"><thead><tr><th>Name</th><th>ID</th><th>Class</th><th>Place</th><th>Registered</th></tr></thead><tbody>${ps.slice(0, 6).map(p => `<tr><td><b>${esc(p.name)}</b> ${sampleChip(p)}</td><td class="num">${esc(p.regNo)}</td><td>${esc(p.klass)}</td><td>${esc(placeOf(p))}</td><td>${fmtDate(p.createdAt)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Nobody has registered yet.</p>', `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`, true) : panel('Newest registrations', `<div>${ps.slice(0, 5).map(p => `<div class="rowi"><div class="grow"><h3>${esc(p.name)} ${sampleChip(p)}</h3><p>${esc(p.regNo)}, Class ${esc(p.klass)}, ${esc(placeOf(p))}</p></div><small class="muted">${fmtDate(p.createdAt)}</small></div>`).join('') || '<p class="empty">Nobody has registered yet.</p>'}</div>`, `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`)}
     </div>`;
   chartsLive(main);
+  if (ADM2) lgBand($('.kpi-band', main), $('.kpi-bg', main), '.kpi', 16, true);   // the number tiles: Liquid Glass over a painted band
 };
 
 /* ---------- campus ambassadors: who they are, their codes, and who they brought (main admins only) ---------- */
@@ -8949,7 +9003,7 @@ const Guide = (() => {
         if (u && cardOpenFor(u) && cardLocked(u)) return [{ say: ['ফি দেওয়া হলেই তোমার অ্যাডমিট কার্ড খুলে যাবে। চলো, কোথায় দিতে হবে দেখাই।', 'Your admit card unlocks once the fee is paid. Come, I\'ll show you where.'] }].concat(PAY());
         if (u && cardOpenFor(u)) return [{ nav: 'admit-card', take: ['তোমার অ্যাডমিট কার্ড তৈরি আছে। চলো, নিয়ে যাই।', 'Your admit card is ready. Come on, I\'ll take you to it.'] }, { at: one('#ac-get'), say: ['“{b}” চাপলেই কার্ডটা পিডিএফ হয়ে নেমে যাবে।', 'Press “{b}” and it downloads as a PDF.'] }];
         if (u) return [{ say: cardHeld(u) ? ['তোমার অ্যাডমিট কার্ড আপাতত আটকে রাখা হয়েছে। আয়োজকদের সঙ্গে যোগাযোগ করো।', 'Your admit card is on hold for now. Please write to the organisers.']
-          : trackOf(u) === 'online' && !hasNationalCard(u) ? ['তুমি ই-রিজিওনাল রাউন্ড অনলাইনে দেবে, তাই তোমার রিজিওনাল অ্যাডমিট কার্ড লাগবে না।', 'You take the E-Regional round online, so you don\'t need a Regional admit card.']
+          : trackOf(u) === 'online' && !hasNationalCard(u) ? ['তুমি ই-রিজিওনাল রাউন্ড অনলাইনে দেবে, তাই তোমার রিজিওনাল অ্যাডমিট কার্ড লাগবে না।', 'You take the E-Regional Round online, so you don\'t need a Regional admit card.']
           : !s.cardsOpen ? ['অ্যাডমিট কার্ড এখনো ছাড়া হয়নি। নোটিশে চোখ রেখো।', 'Admit cards aren\'t out yet. Keep an eye on Notices.']
           : ['এখন শুধু কয়েকটি জেলার অ্যাডমিট কার্ড ছাড়া হয়েছে। তোমারটা এলে নোটিশে জানতে পারবে।', 'Admit cards are out for some districts only for now. You\'ll hear in Notices when yours is.'] }];
         if (!s.cardsOpen) return [{ say: ['অ্যাডমিট কার্ড এখনো ছাড়া হয়নি। ছাড়লে নোটিশে জানানো হবে।', 'Admit cards aren\'t out yet. When they are, it will be in Notices.'] }];
@@ -8961,12 +9015,12 @@ const Guide = (() => {
         : !u ? [{ say: ['ফি দিতে হয় ড্যাশবোর্ড থেকে। আগে লগইন করে নাও।', 'You pay from your dashboard. Log in first.'] }].concat(LOGIN())
         : u.role === 'admin' ? [{ say: ['শিক্ষার্থীরা ড্যাশবোর্ড থেকে ফি দেয়। তুমি অ্যাডমিন পোর্টালে পেমেন্টগুলো যাচাই করো।', 'Students pay from their dashboard. You check the payments in the admin portal.'] }] : PAY()) },
     { id: 'cost', keys: ['fee', 'fees', 'how much', 'cost', 'price', 'free', 'money', 'taka', 'koto', 'ফি', 'কত', 'টাকা', 'ফ্রি', 'খরচ'],
-      steps: () => { const f = Store.fees(); return [{ say: f.on && f.regional > 0 ? [`যারা রিজিওনাল রাউন্ড সরাসরি কেন্দ্রে দেবে, তাদের ফি ${taka(f.regional)}। ফি দিতে হয় ড্যাশবোর্ড থেকে।`, `The fee is ${taka(f.regional)} for students who sit the Regional round in person. You pay it from your dashboard.`] : ['এখন কোনো ফি নেই।', 'There\'s no fee right now.'] }]; } },
+      steps: () => { const f = Store.fees(); return [{ say: f.on && f.regional > 0 ? [`যারা রিজিওনাল রাউন্ড সরাসরি কেন্দ্রে দেবে, তাদের ফি ${taka(f.regional)}। ফি দিতে হয় ড্যাশবোর্ড থেকে।`, `The fee is ${taka(f.regional)} for students who sit the Regional Round in person. You pay it from your dashboard.`] : ['এখন কোনো ফি নেই।', 'There\'s no fee right now.'] }]; } },
     { id: 'exam', chip: ['ই-রিজিওনাল পরীক্ষা', 'E-Regional exam'], keys: ['exam', 'e regional', 'eregional', 'online round', 'online exam', 'test', 'porikkha', 'পরীক্ষা', 'অনলাইন'],
       steps: () => [{ nav: 'eregional', say: ['অনলাইন রাউন্ড হয় এক্সাম পোর্টালে। “{b}”-এ ক্লিক করো।', 'The online round happens in the exam portal. Click “{b}”.'] }, { say: ['এটাই এক্সাম পোর্টাল। পরীক্ষা খুললে এখানে লগইন করে শুরু কোরো। মাথা ঠান্ডা রাখো, বাকিটা তুমি পারবে।', 'This is the exam portal. When the exam opens, log in here and begin. Keep a cool head. You\'ve got this.'] }] },
     { id: 'round', keys: ['which round', 'regional', 'venue', 'in person', 'offline', 'where is the exam', 'রিজিওনাল', 'কোন রাউন্ড', 'কেন্দ্র', 'ভেন্যু'],
-      steps: ({ u }) => { const t = u ? trackOf(u) : 'both'; return [{ say: ['রিজিওনাল রাউন্ড হয় সরাসরি কেন্দ্রে, অ্যাডমিট কার্ড নিয়ে। আর ই-রিজিওনাল রাউন্ড হয় অনলাইনে, ঘরে বসেই।', 'The Regional round is in person, with an admit card. The E-Regional round is online, from home.'] }]
-        .concat(t === 'venue' ? [{ say: ['তুমি দেবে রিজিওনাল রাউন্ড, সরাসরি কেন্দ্রে।', 'You sit the Regional round, in person.'] }] : t === 'online' ? [{ say: ['তুমি দেবে ই-রিজিওনাল রাউন্ড, অনলাইনে।', 'You take the E-Regional round, online.'] }] : []); } },
+      steps: ({ u }) => { const t = u ? trackOf(u) : 'both'; return [{ say: ['রিজিওনাল রাউন্ড হয় সরাসরি কেন্দ্রে, অ্যাডমিট কার্ড নিয়ে। আর ই-রিজিওনাল রাউন্ড হয় অনলাইনে, ঘরে বসেই।', 'The Regional Round is in person, with an admit card. The E-Regional Round is online, from home.'] }]
+        .concat(t === 'venue' ? [{ say: ['তুমি দেবে রিজিওনাল রাউন্ড, সরাসরি কেন্দ্রে।', 'You sit the Regional Round, in person.'] }] : t === 'online' ? [{ say: ['তুমি দেবে ই-রিজিওনাল রাউন্ড, অনলাইনে।', 'You take the E-Regional Round, online.'] }] : []); } },
     { id: 'notices', chip: ['নোটিশ', 'Notices'], keys: ['notice', 'notices', 'news', 'announcement', 'update', 'notish', 'নোটিশ', 'ঘোষণা'],
       steps: goTo('notices', CLICK, ['এই যে, সব নোটিশ এখানে।', 'Here you go, all the notices are here.']) },
     { id: 'schedule', keys: ['schedule', 'date', 'dates', 'when', 'calendar', 'countdown', 'routine', 'kobe', 'তারিখ', 'কবে', 'সময়সূচি', 'কখন'],
@@ -9456,6 +9510,7 @@ async function boot() {
   if (!drawn) { render(); if (intro) intro.land(); }
   Guide.start();   // the tiger takes his corner
   Cookies.start(); // and the visitor is asked about cookies
+  Title.start();   // buttons, menus, tabs and page titles in Title Case, from now on
   Lang.apply();    // a visitor who chose Bangla last time gets Bangla again
   if (Store.recovery) recoveryDialog();
 }
