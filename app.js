@@ -7608,8 +7608,9 @@ function d2Paint(cv, w, h, calm) {
 }
 let d2Lib = null; const d2Made = [];
 const d2Clear = () => { while (d2Made.length) { try { d2Made.pop()(); } catch (e) { /* already gone */ } } };
-/* hero: the band; cv: the canvas painted behind it; panes: the pieces that become glass; radius: their corners; calm: the quieter painting */
-function lgBand(hero, cv, panes, radius, calm) {
+/* hero: the band; cv: the canvas painted behind it; panes: the pieces that become glass; radius: their corners; calm: the quieter painting;
+   scope: where the panes are, when they are not inside the band itself */
+function lgBand(hero, cv, panes, radius, calm, scope) {
   if (!hero || !cv) return;
   let lastW = 0, lastH = 0, timer = 0, alive = true;
   const can = (() => { try { const c = navigator.connection || {};
@@ -7623,7 +7624,7 @@ function lgBand(hero, cv, panes, radius, calm) {
     const g = snap.getContext('2d'); g.fillStyle = '#031f50'; g.fillRect(0, 0, snap.width, snap.height); g.drawImage(cv, left, top, w, h);
     LG.pageSnapshot = snap;
     window.glassControls = { blurRadius: 3.2, edgeIntensity: 0.04, rimIntensity: 0.12, baseIntensity: 0.01, edgeDistance: 0.1, rimDistance: 0.6, baseDistance: 0.1, cornerBoost: 0.035, rippleEffect: 0.05 };
-    $$(panes, hero).forEach(t => { let c; try { c = new LG({ borderRadius: radius, type: 'rounded', tintOpacity: calm ? 0.04 : 0.09 }); } catch (e) { return; }
+    $$(panes, scope || hero).forEach(t => { let c; try { c = new LG({ borderRadius: radius, type: 'rounded', tintOpacity: calm ? 0.04 : 0.09 }); } catch (e) { return; }
       if (!c.gl) { try { c.destroy(); } catch (e) { /* nothing to remove */ } return; }   // no WebGL after all: the pane keeps its CSS frost
       c.element.classList.add('d2-lg'); t.prepend(c.element); t.classList.add('lg-on');
       d2Made.push(() => { c.destroy(); c.element.remove(); t.classList.remove('lg-on'); }); });
@@ -7698,6 +7699,7 @@ function renderAdmin(name) {
     try { localStorage.setItem('bgeo-adm-mini', on ? '1' : '0'); } catch (e) { /* storage may be blocked */ }
   };
   const cur = $('.adm-nav [aria-current]', root); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest' });
+  $$('.adm-sky', root).forEach(e => e.remove());   // the Overview's sky belongs to the Overview only
   ADMIN[tab]($('#adm-main', root));
   if (DASH2) iconHeadsLive($('#adm-main', root), '.panel h2, .sheet h2');   // the headings that had no icon get one
 }
@@ -8763,7 +8765,7 @@ ADMIN.admin = main => {
     ${doneN === steps.length || ADM2 ? '' : `<section class="panel"><div class="panel-head"><h2>Set up your site</h2><b>${doneN} of ${steps.length} done</b></div>
       <div class="meter" role="img" aria-label="${doneN} of ${steps.length} setup steps done"><i style="width:${Math.round(doneN / steps.length * 100)}%"></i></div>
       <div>${steps.map(x => `<div class="rowi todo ${x.done ? 'done' : ''}"><span class="tick ${x.done ? 'on' : ''}">${icon('check', 18)}</span><div class="grow"><h3>${x.title}</h3>${x.done ? '' : `<p>${x.why}</p>`}</div>${x.done ? '' : `<a class="btn btn-ocean btn-sm" href="${x.href}">${x.go}</a>`}</div>`).join('')}</div></section>`}
-    ${ADM2 ? '<div class="kpi-band"><canvas class="kpi-bg" aria-hidden="true"></canvas>' : ''}<div class="kpis">${tiles.map(([label, n, note, ic, hue], i) => (ADM2 ? `<div class="kpi">${DASH2 ? `<i class="kpi-ic" aria-hidden="true">${icon(KPI_ICON2[label] || ic, 18, true)}</i>` : ''}<span class="kpi-l">${label}</span><b>${typeof n === 'string' ? n : chNum(n)}</b><small${/^\+/.test(note) ? ' class="up"' : ''}>${note}</small></div>`
+    ${ADM2 ? '<div class="kpi-band">' : ''}<div class="kpis">${tiles.map(([label, n, note, ic, hue], i) => (ADM2 ? `<div class="kpi">${DASH2 ? `<i class="kpi-ic" aria-hidden="true">${icon(KPI_ICON2[label] || ic, 18, true)}</i>` : ''}<span class="kpi-l">${label}</span><b>${typeof n === 'string' ? n : chNum(n)}</b><small${/^\+/.test(note) ? ' class="up"' : ''}>${note}</small></div>`
       : `<div class="kpi" style="--hue:${CH[hue]};--i:${i}"><span class="kpi-ic">${icon(ic, 20)}</span><span class="kpi-l">${label}</span>${typeof n === 'string' ? `<b>${n}</b>` : `<b data-count="${n}">0</b>`}<small>${note}</small></div>`)).join('')}</div>${ADM2 ? '</div>' : ''}
     <div class="dash-grid">
       ${panel('Accounts made', (ADM2 ? lineCard : lineHtml)(signupDays(ps)), `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`, true)}
@@ -8778,7 +8780,17 @@ ADMIN.admin = main => {
       ${ADM2 ? panel('Newest registrations', ps.length ? `<div class="tablewrap"><table style="min-width:0"><thead><tr><th>Name</th><th>ID</th><th>Class</th><th>Place</th><th>Registered</th></tr></thead><tbody>${ps.slice(0, 6).map(p => `<tr><td><b>${esc(p.name)}</b> ${sampleChip(p)}</td><td class="num">${esc(p.regNo)}</td><td>${esc(p.klass)}</td><td>${esc(placeOf(p))}</td><td>${fmtDate(p.createdAt)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Nobody has registered yet.</p>', `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`, true) : panel('Newest registrations', `<div>${ps.slice(0, 5).map(p => `<div class="rowi"><div class="grow"><h3>${esc(p.name)} ${sampleChip(p)}</h3><p>${esc(p.regNo)}, Class ${esc(p.klass)}, ${esc(placeOf(p))}</p></div><small class="muted">${fmtDate(p.createdAt)}</small></div>`).join('') || '<p class="empty">Nobody has registered yet.</p>'}</div>`, `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`)}
     </div>`;
   chartsLive(main);
-  if (ADM2) lgBand($('.kpi-band', main), $('.kpi-bg', main), '.kpi', 16, true);   // the number tiles: Liquid Glass over a painted band
+  /* The number tiles are Liquid Glass over a blue sky. The sky is not a block: it starts behind the top bar, runs the full width
+     beside the menu, and fades into the page a little below the tiles. */
+  const body = ADM2 ? main.closest('.adm-body') : null, band = $('.kpi-band', main);
+  if (body && band) {
+    $$('.adm-sky', body).forEach(e => e.remove());
+    const sky = document.createElement('div'); sky.className = 'adm-sky'; sky.setAttribute('aria-hidden', 'true'); sky.innerHTML = '<canvas class="kpi-bg"></canvas>'; body.prepend(sky);
+    const size = () => { if (band.isConnected) sky.style.height = Math.round(band.getBoundingClientRect().bottom - body.getBoundingClientRect().top + 150) + 'px'; };
+    size(); const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(size) : null; if (ro) ro.observe(band);
+    onLeave(() => { if (ro) ro.disconnect(); sky.remove(); });
+    lgBand(sky, $('canvas', sky), '.kpi', 16, true, band);
+  }
 };
 
 /* ---------- campus ambassadors: who they are, their codes, and who they brought (main admins only) ---------- */
