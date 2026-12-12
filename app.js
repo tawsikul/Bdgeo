@@ -7699,7 +7699,6 @@ function renderAdmin(name) {
     try { localStorage.setItem('bgeo-adm-mini', on ? '1' : '0'); } catch (e) { /* storage may be blocked */ }
   };
   const cur = $('.adm-nav [aria-current]', root); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest' });
-  $$('.adm-sky', root).forEach(e => e.remove());   // the Overview's sky belongs to the Overview only
   ADMIN[tab]($('#adm-main', root));
   if (DASH2) iconHeadsLive($('#adm-main', root), '.panel h2, .sheet h2');   // the headings that had no icon get one
 }
@@ -8765,8 +8764,8 @@ ADMIN.admin = main => {
     ${doneN === steps.length || ADM2 ? '' : `<section class="panel"><div class="panel-head"><h2>Set up your site</h2><b>${doneN} of ${steps.length} done</b></div>
       <div class="meter" role="img" aria-label="${doneN} of ${steps.length} setup steps done"><i style="width:${Math.round(doneN / steps.length * 100)}%"></i></div>
       <div>${steps.map(x => `<div class="rowi todo ${x.done ? 'done' : ''}"><span class="tick ${x.done ? 'on' : ''}">${icon('check', 18)}</span><div class="grow"><h3>${x.title}</h3>${x.done ? '' : `<p>${x.why}</p>`}</div>${x.done ? '' : `<a class="btn btn-ocean btn-sm" href="${x.href}">${x.go}</a>`}</div>`).join('')}</div></section>`}
-    ${ADM2 ? '<div class="kpi-band">' : ''}<div class="kpis">${tiles.map(([label, n, note, ic, hue], i) => (ADM2 ? `<div class="kpi">${DASH2 ? `<i class="kpi-ic" aria-hidden="true">${icon(KPI_ICON2[label] || ic, 18, true)}</i>` : ''}<span class="kpi-l">${label}</span><b>${typeof n === 'string' ? n : chNum(n)}</b><small${/^\+/.test(note) ? ' class="up"' : ''}>${note}</small></div>`
-      : `<div class="kpi" style="--hue:${CH[hue]};--i:${i}"><span class="kpi-ic">${icon(ic, 20)}</span><span class="kpi-l">${label}</span>${typeof n === 'string' ? `<b>${n}</b>` : `<b data-count="${n}">0</b>`}<small>${note}</small></div>`)).join('')}</div>${ADM2 ? '</div>' : ''}
+    <div class="kpis">${tiles.map(([label, n, note, ic, hue], i) => (ADM2 ? `<div class="kpi">${DASH2 ? `<i class="kpi-ic" aria-hidden="true">${icon(KPI_ICON2[label] || ic, 18, true)}</i>` : ''}<span class="kpi-l">${label}</span><b>${typeof n === 'string' ? n : chNum(n)}</b><small${/^\+/.test(note) ? ' class="up"' : ''}>${note}</small></div>`
+      : `<div class="kpi" style="--hue:${CH[hue]};--i:${i}"><span class="kpi-ic">${icon(ic, 20)}</span><span class="kpi-l">${label}</span>${typeof n === 'string' ? `<b>${n}</b>` : `<b data-count="${n}">0</b>`}<small>${note}</small></div>`)).join('')}</div>
     <div class="dash-grid">
       ${panel('Accounts made', (ADM2 ? lineCard : lineHtml)(signupDays(ps)), `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`, true)}
       ${panel('By category', donutHtml(countBy(ps, 'category', ['Junior', 'Secondary', 'Higher secondary']).map(([label, n], i) => ({ label, n, color: CH[i] })), 'students'))}
@@ -8780,17 +8779,6 @@ ADMIN.admin = main => {
       ${ADM2 ? panel('Newest registrations', ps.length ? `<div class="tablewrap"><table style="min-width:0"><thead><tr><th>Name</th><th>ID</th><th>Class</th><th>Place</th><th>Registered</th></tr></thead><tbody>${ps.slice(0, 6).map(p => `<tr><td><b>${esc(p.name)}</b> ${sampleChip(p)}</td><td class="num">${esc(p.regNo)}</td><td>${esc(p.klass)}</td><td>${esc(placeOf(p))}</td><td>${fmtDate(p.createdAt)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Nobody has registered yet.</p>', `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`, true) : panel('Newest registrations', `<div>${ps.slice(0, 5).map(p => `<div class="rowi"><div class="grow"><h3>${esc(p.name)} ${sampleChip(p)}</h3><p>${esc(p.regNo)}, Class ${esc(p.klass)}, ${esc(placeOf(p))}</p></div><small class="muted">${fmtDate(p.createdAt)}</small></div>`).join('') || '<p class="empty">Nobody has registered yet.</p>'}</div>`, `<a class="btn btn-quiet btn-sm" href="#admin-people">All participants</a>`)}
     </div>`;
   chartsLive(main);
-  /* The number tiles are Liquid Glass over a blue sky. The sky is not a block: it starts behind the top bar, runs the full width
-     beside the menu, and fades into the page a little below the tiles. */
-  const body = ADM2 ? main.closest('.adm-body') : null, band = $('.kpi-band', main);
-  if (body && band) {
-    $$('.adm-sky', body).forEach(e => e.remove());
-    const sky = document.createElement('div'); sky.className = 'adm-sky'; sky.setAttribute('aria-hidden', 'true'); sky.innerHTML = '<canvas class="kpi-bg"></canvas>'; body.prepend(sky);
-    const size = () => { if (band.isConnected) sky.style.height = Math.round(band.getBoundingClientRect().bottom - body.getBoundingClientRect().top + 150) + 'px'; };
-    size(); const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(size) : null; if (ro) ro.observe(band);
-    onLeave(() => { if (ro) ro.disconnect(); sky.remove(); });
-    lgBand(sky, $('canvas', sky), '.kpi', 16, true, band);
-  }
 };
 
 /* ---------- campus ambassadors: who they are, their codes, and who they brought (main admins only) ---------- */
