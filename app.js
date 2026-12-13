@@ -3794,34 +3794,52 @@ function adminIntro() {
   el.addEventListener('click', () => { timers.forEach(clearTimeout); close(); });
 }
 
-/* ---------- the opening, made from the olympiad's own lettering and globe (asked for on 12 December 2026) ----------
+/* ---------- the opening, made from the olympiad's own lettering and globe (asked for on 12 December 2026; made flashier on 13 December) ----------
    No title screen, no tap and no scenery. About three seconds:
-   1. On a plain blue screen the lettering draws in from left to right, line by line: the outline first, the colour a moment behind.
-      (The lettering is a traced outline, not pen strokes, so it cannot be written stroke by stroke; this is the nearest honest thing.)
-   2. A small Earth comes out from behind the top left of the lettering, the way it sits in the logo.
-   3. The Earth rolls out to its place on the page and grows as it goes; the lettering glides to its own place; the blue
-      screen thins away and the page is there. The page's own globe carries on from the same turn (HeroSync).
+   1. Three poster screens, one line of the lettering on each, very large. Each line slams in (starts huge, lands hard), and each
+      screen is pushed off by the next one, a solid block of colour arriving at a slant: dark blue, then green, then white.
+   2. A dark blue block pushes in and the whole lettering lands together, with the small Earth coming out from behind its top
+      left corner, the way it sits in the logo.
+   3. The Earth rolls out to its place on the page and grows; the lettering glides to its own place; and the page opens out of a
+      growing circle around the Earth (an iris in), whose edge is one solid green band. The page's own globe carries on from the same turn (HeroSync).
+   The screen goes bright once and dark once, by blocks sliding in and never by a sudden flash of the whole screen.
    It plays once per visit, on the home page. An address ending in ?intro=1 plays it every time. A tap skips it.
    The flight that opened the site before is kept in siteIntro, above: an address ending in ?intro=flight plays it. */
 function siteIntro2(AGAIN) {
   if (reducedMotion() || (seenOnce('bgeo-intro') && !AGAIN) || routeName() !== 'home' || window.__BGEO_NOINTRO) return null;
   markSeen('bgeo-intro');
   const M = HERO_MARK, clamp = v => Math.max(0, Math.min(1, v)), mix = (a, b, f) => a + (b - a) * f, smooth = v => v * v * (3 - 2 * v);
-  const inOut = v => v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2, outBack = v => 1 + 2.4 * Math.pow(v - 1, 3) + 1.4 * Math.pow(v - 1, 2);
-  /* when each line is drawn: [start, how long], in seconds */
-  const LINES = [[0.08, 0.62], [0.36, 0.8], [0.84, 0.74]], WRITTEN = 1.62, OUT_AT = 1.34, OUT_FOR = 0.5, GO_AT = 2.0, GO_FOR = 1.05;
+  const inOut = v => v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2, outQuart = v => 1 - Math.pow(1 - v, 4), outBack = v => 1 + 2.4 * Math.pow(v - 1, 3) + 1.4 * Math.pow(v - 1, 2);
+  /* the moments, in seconds: when each block starts to push in, and what follows the last one */
+  const PUSH = 0.2, P = [0, 0.5, 0.98, 1.46], LOCK = P[3] + 0.1, OUT_AT = P[3] + 0.2, OUT_FOR = 0.36, GO_AT = P[3] + 0.66, GO_FOR = 0.95;
+  const INK = '#052057', LIME = M.lines[1].fill;
+  /* Each line shown alone and large. The traced shapes of a line carry a few stray slivers that belong to the tops of the line
+     below (in the whole lettering that line covers them), so anything lying to the right of the line's last full-height letter
+     is left out here; `box` is the space the rest fills. */
+  const alone = M.lines.map(l => {
+    const subs = l.d.split(/(?=M)/).filter(Boolean).map(d => {
+      const n = d.match(/-?[0-9.]+/g).map(Number); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (let k = 0; k < n.length; k += 2) { x0 = Math.min(x0, n[k]); x1 = Math.max(x1, n[k]); const y = Math.max(l.top, Math.min(l.bottom, n[k + 1])); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      return { d, x0, x1, y0, y1 };
+    });
+    const tall = Math.max(...subs.map(q => q.y1 - q.y0)), end = Math.max(...subs.filter(q => q.y1 - q.y0 > tall * 0.5).map(q => q.x1)), keep = subs.filter(q => q.x0 <= end + 8);
+    const x0 = Math.min(...keep.map(q => q.x0)), x1 = Math.max(...keep.map(q => q.x1)), y0 = Math.min(...keep.map(q => q.y0)), y1 = Math.max(...keep.map(q => q.y1));
+    return { d: keep.map(q => q.d).join(''), box: { x: x0 - 6, y: y0 - 6, w: x1 - x0 + 12, h: y1 - y0 + 12 } };
+  });
+  const box = alone.map(q => q.box);
+  const big = (i, fill) => `<svg class="i2-big" viewBox="${box[i].x.toFixed(1)} ${box[i].y.toFixed(1)} ${box[i].w.toFixed(1)} ${box[i].h.toFixed(1)}" aria-hidden="true" focusable="false"><defs><clipPath id="i2b${i}"><rect x="-4" y="${M.lines[i].top}" width="${M.w + 8}" height="${M.lines[i].bottom - M.lines[i].top}"/></clipPath></defs><g clip-path="url(#i2b${i})"><path fill="${fill}" fill-rule="evenodd" d="${alone[i].d}"/></g></svg>`;
   const el = document.createElement('div'); el.className = 'intro2';
-  el.innerHTML = `<i class="i2-bg"></i><canvas aria-hidden="true"></canvas><svg class="i2-mark" width="${M.w}" height="${M.h}" viewBox="0 0 ${M.w} ${M.h}" aria-hidden="true" focusable="false"><defs>${M.lines.map((l, i) => `<clipPath id="i2f${i}"><rect x="-4" y="${l.top}" width="0" height="${l.bottom - l.top}"/></clipPath><clipPath id="i2p${i}"><rect x="-4" y="${l.top}" width="0" height="${l.bottom - l.top}"/></clipPath>`).join('')}</defs>${M.lines.map((l, i) => `<g clip-path="url(#i2p${i})"><path class="i2-pen" fill="none" stroke="${l.fill}" d="${l.d}"/></g><g clip-path="url(#i2f${i})"><path fill="${l.fill}" fill-rule="evenodd" d="${l.d}"/></g>`).join('')}</svg>`;
+  el.innerHTML = `<i class="i2-pn i2-navy">${big(0, '#fff')}</i><i class="i2-pn" style="background:${LIME}">${big(1, INK)}</i><i class="i2-pn" style="background:#fff">${big(2, INK)}</i><i class="i2-bg i2-navy"></i><i class="i2-ring"></i><canvas aria-hidden="true"></canvas><svg class="i2-mark" width="${M.w}" height="${M.h}" viewBox="0 0 ${M.w} ${M.h}" aria-hidden="true" focusable="false"><defs>${M.lines.map((l, i) => `<clipPath id="i2f${i}"><rect x="-4" y="${l.top}" width="${M.w + 8}" height="${l.bottom - l.top}"/></clipPath>`).join('')}</defs>${M.lines.map((l, i) => `<g clip-path="url(#i2f${i})"><path fill="${l.fill}" fill-rule="evenodd" d="${l.d}"/></g>`).join('')}</svg>`;
   document.body.appendChild(el); document.body.classList.add('intro-on', 'intro-globe', 'intro2-on');
-  const cv = el.querySelector('canvas'), g = cv.getContext('2d'), bg = el.querySelector('.i2-bg'), svg = el.querySelector('svg');
-  const fillR = M.lines.map((l, i) => el.querySelector(`#i2f${i} rect`)), penR = M.lines.map((l, i) => el.querySelector(`#i2p${i} rect`)), pens = [...el.querySelectorAll('.i2-pen')];
+  const cv = el.querySelector('canvas'), g = cv.getContext('2d'), bg = el.querySelector('.i2-bg'), ring = el.querySelector('.i2-ring'), svg = el.querySelector('.i2-mark'), pn = [...el.querySelectorAll('.i2-pn')], bigs = [...el.querySelectorAll('.i2-big')];
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  let W = 0, H = 0, home = null, target = null, markTo = null, landed = false, skipped = false, finished = false, revealed = false, raf = 0, last = 0, clock = 0, goT = -1, rot = -1.6, spin = 2.6;
+  let W = 0, H = 0, home = null, target = null, markTo = null, landed = false, skipped = false, finished = false, revealed = false, cleared = false, raf = 0, last = 0, clock = 0, goT = -1, rot = -1.6, spin = 2.6;
   const globe = Globe.create(Math.min(512, Math.round(Math.min(window.innerWidth, window.innerHeight) * dpr)));
   function size() {
     W = window.innerWidth; H = window.innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     const w = Math.min(W * 0.86, 760, H * 0.52 * M.w / M.h), h = w * M.h / M.w;
-    home = { x: (W - w) / 2, y: H * 0.46 - h / 2, w };   // where the lettering is drawn: the middle of the screen
+    home = { x: (W - w) / 2, y: H * 0.46 - h / 2, w };   // where the whole lettering lands: the middle of the screen
+    bigs.forEach((b, i) => { const bw = Math.min(W * 0.9, H * 0.4 * box[i].w / box[i].h, 1500); b.style.width = bw.toFixed(1) + 'px'; b.style.height = (bw * box[i].h / box[i].w).toFixed(1) + 'px'; });
     if (landed) place();
   }
   /* where the page keeps its lettering and its Earth */
@@ -3833,7 +3851,7 @@ function siteIntro2(AGAIN) {
   size(); window.addEventListener('resize', size);
   globe.paint(rot);   // the map of the Earth is painted now, so nothing has to wait for it later
   HeroSync.globe = globe; HeroSync.live = true;
-  /* the page's own text and buttons come in as the Earth arrives; its lettering stays hidden until ours has landed on it */
+  /* the page's own text and buttons come in as the circle opens; its lettering stays hidden until ours has landed on it */
   function reveal() {
     if (revealed) return; revealed = true; el.classList.add('landing');
     document.querySelectorAll('.hero-mark .ln').forEach(n => { n.style.animation = 'none'; });
@@ -3852,38 +3870,55 @@ function siteIntro2(AGAIN) {
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0); last = now; clock += dt;
     if (typeof window.__intro2T === 'number') clock = window.__intro2T;   // for the tests: hold the opening at one moment
     const t = clock;
-    /* 1. the lettering draws in */
-    M.lines.forEach((l, i) => {
-      const p = inOut(clamp((t - LINES[i][0]) / LINES[i][1])), full = M.w + 8;
-      penR[i].setAttribute('width', (full * clamp(p * 1.04 + (p > 0 ? 0.09 : 0))).toFixed(1));
-      fillR[i].setAttribute('width', (full * clamp(p * 1.1 - 0.1)).toFixed(1));
-      pens[i].style.opacity = (1 - smooth(clamp((t - LINES[i][0] - LINES[i][1]) / 0.25))).toFixed(3);
-    });
+    /* 1. the poster screens: each block pushes in at a slant and straightens as it lands; its line slams in with it */
+    if (!cleared) {
+      const push = i => inOut(clamp((t - P[i]) / PUSH));
+      pn[1].style.transform = `translateX(${((1 - push(1)) * 260).toFixed(2)}vw) skewX(${(-16 * (1 - push(1))).toFixed(2)}deg)`;
+      pn[2].style.transform = `translateX(${((push(2) - 1) * 260).toFixed(2)}vw) skewX(${(-16 * (1 - push(2))).toFixed(2)}deg)`;
+      bg.style.transform = `translateX(${((1 - push(3)) * 260).toFixed(2)}vw) skewX(${(-16 * (1 - push(3))).toFixed(2)}deg)`;
+      bigs.forEach((b, i) => {
+        const d = t - P[i] - (i ? 0.07 : 0.08), k = (1 + 1.7 * (1 - outQuart(clamp(d / 0.2)))) * (1 + 0.04 * clamp(d / 0.5));
+        b.style.opacity = d <= 0 ? '0' : clamp(d / 0.04).toFixed(2); b.style.transform = `translate(-50%,-50%) scale(${k.toFixed(4)})`;
+      });
+      if (t > P[3] + PUSH + 0.02) { cleared = true; pn.forEach(n => { n.style.display = 'none'; }); bg.style.transform = 'none'; }
+    }
     /* 3. everything goes to its place, once the page is drawn underneath */
     if (goT < 0 && landed && t >= GO_AT) goT = t;
     const r = goT < 0 ? 0 : clamp((t - goT) / GO_FOR), f = inOut(r);
-    const mk = markTo && goT >= 0 ? { x: mix(home.x, markTo.x, f), y: mix(home.y, markTo.y, f), w: mix(home.w, markTo.w, f) } : home;
+    /* 2. the whole lettering lands together */
+    const ld = t - LOCK, sl = 1 + 0.42 * (1 - outQuart(clamp(ld / 0.22)));
+    const at = markTo && goT >= 0 ? { x: mix(home.x, markTo.x, f), y: mix(home.y, markTo.y, f), w: mix(home.w, markTo.w, f) } : home;
+    const mk = { w: at.w * sl, x: at.x - at.w * (sl - 1) / 2, y: at.y - at.w * M.h / M.w * (sl - 1) / 2 };
     svg.style.transform = `translate(${mk.x.toFixed(2)}px,${mk.y.toFixed(2)}px) scale(${(mk.w / M.w).toFixed(5)})`;
-    if (goT >= 0 && !markTo) svg.style.opacity = (1 - smooth(clamp(r / 0.6))).toFixed(3);
-    bg.style.opacity = goT < 0 ? '1' : (1 - smooth(clamp((r - 0.12) / 0.62))).toFixed(3);
-    /* 2. the small Earth comes out from behind the lettering, then rolls to its place and grows */
+    svg.style.opacity = ld <= 0 ? '0' : (goT >= 0 && !markTo ? (1 - smooth(clamp(r / 0.6))).toFixed(3) : clamp(ld / 0.04).toFixed(2));
+    /* the small Earth comes out from behind the lettering, then rolls to its place and grows */
     const o = clamp((t - OUT_AT) / OUT_FOR), h0 = home.w * M.h / M.w, r0 = home.w * 0.088;
     const sx = home.x + home.w * 0.2, sy = home.y + h0 * 0.36, px = home.x + home.w * 0.105, py = home.y + h0 * 0.085;   // from behind the first letters, up to the logo's top left corner
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+    let gx = px, gy = py, gr = 0;
     if (o > 0) {
-      const e = smooth(o); let x = mix(sx, px, e), y = mix(sy, py, e), R = r0 * Math.max(0, outBack(o));
+      const e = smooth(o); gx = mix(sx, px, e); gy = mix(sy, py, e); gr = r0 * Math.max(0, outBack(o));
       if (goT >= 0) {
         const tx = target ? target.x : W / 2, ty = target ? target.y : H / 2, tr = target ? target.r : Math.min(W, H) * 0.3;
         const cx = mix(px, tx, 0.5), cy = Math.min(py, ty) - Math.min(H * 0.14, 110);   // it leaves upward and comes down onto its place, in one curve
-        x = (1 - f) * (1 - f) * px + 2 * (1 - f) * f * cx + f * f * tx; y = (1 - f) * (1 - f) * py + 2 * (1 - f) * f * cy + f * f * ty;
-        R = Math.exp(mix(Math.log(r0), Math.log(tr), f));
-        spin = mix(7.5, 2.4, smooth(r));   // it rolls fast as it leaves and slows as it arrives; the page's globe takes over at this speed
+        gx = (1 - f) * (1 - f) * px + 2 * (1 - f) * f * cx + f * f * tx; gy = (1 - f) * (1 - f) * py + 2 * (1 - f) * f * cy + f * f * ty;
+        gr = Math.exp(mix(Math.log(r0), Math.log(tr), f)) * (1 + 0.07 * Math.sin(Math.PI * clamp((r - 0.72) / 0.28)));   // it swells a little past its size and settles
+        spin = mix(9, 2.4, smooth(r));   // it rolls fast as it leaves and slows as it arrives; the page's globe takes over at this speed
         if (!target) g.globalAlpha = 1 - smooth(clamp(r / 0.6));
-      } else spin = mix(5.5, 1.1, smooth(o));
-      rot += spin * dt; globe.paint(rot); globe.drawTo(g, x * dpr, y * dpr, R * dpr); g.globalAlpha = 1;
+      } else spin = mix(6.5, 1.1, smooth(o));
+      rot += spin * dt; globe.paint(rot); globe.drawTo(g, gx * dpr, gy * dpr, gr * dpr); g.globalAlpha = 1;
     }
-    if (goT >= 0 && r > 0.42) reveal();
-    if (goT >= 0 && r >= 1) end();
+    /* the page opens out of a growing circle around the Earth */
+    if (goT >= 0) {
+      const far = Math.hypot(Math.max(gx, W - gx), Math.max(gy, H - gy)) + 4, q = clamp((r - 0.08) / 0.8), hole = mix(gr * 0.96, far, q * q * (3 - 2 * q) * q);
+      const m = `radial-gradient(circle at ${gx.toFixed(1)}px ${gy.toFixed(1)}px,transparent ${hole.toFixed(1)}px,#000 ${(hole + 1.5).toFixed(1)}px)`;
+      bg.style.webkitMaskImage = m; bg.style.maskImage = m;
+      /* the edge of the circle is one solid green band; it leaves with the circle */
+      const band = 5 + Math.min(W, H) * 0.012;
+      ring.style.background = q > 0 && q < 1 ? `radial-gradient(circle at ${gx.toFixed(1)}px ${gy.toFixed(1)}px,transparent ${(hole - band).toFixed(1)}px,${LIME} ${(hole - band + 1).toFixed(1)}px,${LIME} ${hole.toFixed(1)}px,transparent ${(hole + 1).toFixed(1)}px)` : 'none';
+      if (r > 0.3) reveal();
+      if (r >= 1) end();
+    }
   }
   const quit = () => { el.classList.add('skipping'); setTimeout(end, 240); };
   const skip = () => { if (skipped || finished) return; skipped = true; if (landed) quit(); };
