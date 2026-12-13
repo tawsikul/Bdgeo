@@ -3870,9 +3870,10 @@ function siteIntro2(AGAIN) {
     document.body.classList.remove('intro-on', 'intro-globe', 'intro2-on'); el.remove();
     if (!skipped) Sound.play('land');
   }
+  const PACE = 1.5;   // the whole opening runs this many times slower than it was first timed (about 4.3 seconds now); asked for on 13 December 2026
   function frame(now) {
     if (finished) return; raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.05, last ? (now - last) / 1000 : 0); last = now; clock += dt;
+    const dt = Math.min(0.05, last ? (now - last) / 1000 : 0); last = now; clock += dt / PACE;
     if (typeof window.__intro2T === 'number') clock = window.__intro2T;   // for the tests: hold the opening at one moment
     const t = clock;
     /* 1. the lettering: outlines draw, the colour sweeps in, each line settles and kicks */
