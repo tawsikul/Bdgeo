@@ -2325,10 +2325,14 @@ html.lenis,html.lenis body{height:auto}
 
 /* the opening made from the lettering and the globe (src/03b2-intro.js) */
 .intro2{position:fixed;inset:0;z-index:120;cursor:pointer;overflow:hidden}
-.intro2 .i2-bg{position:absolute;inset:0;background:radial-gradient(120% 95% at 82% 38%,#2a63b0 0%,#0f4aa0 38%,#0a3683 62%,#052057 100%)}
+.intro2 .i2-pn,.intro2 .i2-bg{position:absolute;top:0;bottom:0;left:-60vw;width:220vw;will-change:transform}
+.intro2 .i2-navy{background:radial-gradient(60% 95% at 68% 38%,#2a63b0 0%,#0f4aa0 38%,#0a3683 62%,#052057 100%)}
+.intro2 .i2-bg{transform:translateX(260vw)}
+.intro2 .i2-pn + .i2-pn{transform:translateX(260vw)}
+.intro2 .i2-ring{position:absolute;inset:0;pointer-events:none}
+.intro2 .i2-big{position:absolute;left:50%;top:48%;opacity:0;transform:translate(-50%,-50%);overflow:visible}
 .intro2 canvas{position:absolute;inset:0;width:100%;height:100%}
-.intro2 .i2-mark{position:absolute;left:0;top:0;overflow:visible;transform-origin:0 0;will-change:transform}
-.intro2 .i2-pen{stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.intro2 .i2-mark{position:absolute;left:0;top:0;opacity:0;overflow:visible;transform-origin:0 0;will-change:transform}
 .intro2.landing{pointer-events:none}
 .intro2.skipping{opacity:0;pointer-events:none;transition:opacity .22s}
 body.intro2-on .hero-mark{visibility:hidden}
