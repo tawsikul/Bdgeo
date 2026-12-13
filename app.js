@@ -4793,9 +4793,9 @@ PAGES.home = () => {
     <section class="band band-learn"><div class="wrap">
       <h2>Learn and take part</h2>
       <div class="doors">
-        <a class="door" href="#${me ? (me.role === 'admin' ? 'admin' : 'dashboard') : 'login'}"><svg class="art" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke-width="3"><ellipse cx="70" cy="52" rx="54" ry="44"/><ellipse cx="72" cy="50" rx="40" ry="32"/><ellipse cx="74" cy="48" rx="26" ry="20"/><ellipse cx="76" cy="46" rx="12" ry="9"/></g></svg><h3>Participant dashboard</h3><p>${me ? 'Your admit card, study resources and notices.' : 'Registered students log in here for their admit card, study resources and notices.'}</p><span class="door-go">${me ? 'Open the dashboard' : 'Log in'} ${icon('next', 16)}</span></a>
-        <a class="door" href="#explore"><svg class="art" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke-width="3"><circle cx="68" cy="52" r="46"/><ellipse cx="68" cy="52" rx="20" ry="46"/><path d="M22 52h92M30 28h76M30 76h76"/></g></svg><h3>Explore the Earth</h3><p>Open to everyone: fall from deep space to the Earth's core, then take a five-question quiz.</p><span class="door-go">Start exploring ${icon('next', 16)}</span></a>
-        <a class="door" href="#eregional"><svg class="art" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke-width="3"><rect x="30" y="14" width="76" height="92" rx="10"/><path d="M46 40h44M46 58h44M46 76h26"/></g></svg><h3>E-Regional Round</h3><p>${ex ? (Store.examState(ex) === 'live' ? 'The online round is open now.' : Store.examState(ex) === 'soon' ? `The online round opens on ${fmtDate(ex.opensAt)}.` : 'The online round has been held. See your result.') : 'The online round, taken from home in the exam portal.'}</p><span class="door-go">Open the exam portal ${icon('next', 16)}</span></a>
+        <a class="door" href="#${me ? (me.role === 'admin' ? 'admin' : 'dashboard') : 'login'}"><h3>Participant dashboard</h3><p>${me ? 'Your admit card, study resources and notices.' : 'Registered students log in here for their admit card, study resources and notices.'}</p><span class="door-go">${me ? 'Open the dashboard' : 'Log in'} ${icon('next', 16)}</span></a>
+        <a class="door" href="#explore"><h3>Explore the Earth</h3><p>Open to everyone: fall from deep space to the Earth's core, then take a five-question quiz.</p><span class="door-go">Start exploring ${icon('next', 16)}</span></a>
+        <a class="door" href="#eregional"><h3>E-Regional Round</h3><p>${ex ? (Store.examState(ex) === 'live' ? 'The online round is open now.' : Store.examState(ex) === 'soon' ? `The online round opens on ${fmtDate(ex.opensAt)}.` : 'The online round has been held. See your result.') : 'The online round, taken from home in the exam portal.'}</p><span class="door-go">Open the exam portal ${icon('next', 16)}</span></a>
       </div>
       ${gallery.length ? `<div class="sub reel-wrap"><h2>Photos and videos</h2><div class="reel media-reel" tabindex="0" aria-label="Photos and videos" style="margin-top:22px">${gallery.join('')}</div></div>` : ''}
     </div></section>
@@ -5700,7 +5700,7 @@ function mountField(host, o) {
   const f = { seen: false, s: 0, draw };
   const size = () => {
     const cw = cv.clientWidth, ch = cv.clientHeight; if (!cw || !ch) return; w = cw; h = ch; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-    const want = Math.max(10, Math.min(30, Math.round(w * h / 42000)));
+    const want = deep ? 0 : Math.max(10, Math.min(30, Math.round(w * h / 42000)));   // none on the blue roadmap since 13 December 2026: there they were decoration and said nothing
     while (specks.length < want) { const a = Math.random() * 6.283, v = 5 + Math.random() * 8; specks.push({ x: Math.random() * w, y: Math.random() * h, bx: Math.cos(a) * v, by: Math.sin(a) * v * 0.7 - 2, ex: 0, ey: 0, r: 1.1 + Math.random() * 1.7, a: (deep ? 0.2 : 0.14) + Math.random() * (deep ? 0.34 : 0.2), ph: Math.random() * 6.283, ink: inks[specks.length % inks.length], z: 0.2 + Math.random() * 0.5 }); }
     specks.length = want;
   };

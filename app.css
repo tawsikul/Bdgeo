@@ -2333,3 +2333,27 @@ html.lenis,html.lenis body{height:auto}
 .intro2.skipping{opacity:0;pointer-events:none;transition:opacity .22s}
 body.intro2-on .hero-mark{visibility:hidden}
 
+/* ---------- 13 December 2026: decoration taken out of the roadmap and of the three cards under "Learn and take part" ----------
+   The roadmap: no soft lights behind it, no glow on the line, its tip or the stops, no ring leaving a stop, no blur on the
+   waiting cards, and one colour for the line (the lime that marks progress everywhere else) instead of a blue-to-lime blend.
+   The step in view is marked by a lighter card with a lime edge. The cards under "Learn and take part": no drawings in the
+   corners, no empty space above the words, and the links line up along the bottom; pointing at one changes its edge and tone
+   and no longer lifts it. */
+.road-bg .rb{display:none}
+.road-lane path.rl-area,.road-lane path.rl-glow{display:none}
+.road-lane path.rl-lit{stroke:var(--lime)}
+.road-dot{width:12px;height:12px;margin:-6px 0 0 -6px;background:#fff;box-shadow:0 0 0 4px #04173d}
+.road-node.on,.rc-node.on,.road-node.top.on{background:var(--lime);border-color:var(--lime);box-shadow:0 0 0 5px #04173d}
+.road-node.on::after,.rc-node.on::after{animation:none}
+.road-link{background:rgba(154,217,111,.55)}
+.road-rail b{background:var(--lime);box-shadow:none}
+.road-card{border:1px solid rgba(255,255,255,.1);filter:none}
+.road-card::before{display:none}
+.road-card.now{background:#0f3a8c;border-color:rgba(154,217,111,.75)}
+.door{grid-template-rows:auto auto 1fr;align-content:start;padding-top:24px;border-radius:16px;transition:border-color .18s var(--ease),background-color .18s var(--ease)}
+.door h3{padding-right:0}
+.door .door-go{align-self:end}
+@media(hover:hover){.door:hover{transform:none;box-shadow:none;border-color:rgba(255,255,255,.34);background:#0a2a6b}}
+/* on a tall screen (an iPad held upright) the climb is taller, so the section is filled by the road itself and not by empty blue */
+@media(min-width:740px) and (min-height:900px){.road-lane{height:clamp(310px,42vh,520px)}}
+
