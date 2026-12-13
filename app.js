@@ -3794,10 +3794,12 @@ function adminIntro() {
   el.addEventListener('click', () => { timers.forEach(clearTimeout); close(); });
 }
 
-/* ---------- the opening, made from the olympiad's own lettering and globe (asked for on 12 December 2026) ----------
-   No title screen, no tap and no scenery. About three seconds:
-   1. On a plain blue screen the lettering draws in from left to right, line by line: the outline first, the colour a moment behind.
-      (The lettering is a traced outline, not pen strokes, so it cannot be written stroke by stroke; this is the nearest honest thing.)
+/* ---------- the opening, made from the olympiad's own lettering and globe (asked for on 12 December 2026; made livelier on 13 December) ----------
+   No title screen, no tap and no scenery. Under three seconds:
+   1. On a plain blue screen the lettering comes in line by line. Every letter shape draws its own outline, one after another from
+      the left; then the colour sweeps in behind a slanted edge, and the line gives a small kick as it fills. Each line also
+      arrives from a little below and a little large, and settles. The whole lettering eases closer while this happens.
+      (The lettering is a traced outline, not pen strokes, so this is outline then fill, not handwriting.)
    2. A small Earth comes out from behind the top left of the lettering, the way it sits in the logo.
    3. The Earth rolls out to its place on the page and grows as it goes; the lettering glides to its own place; the blue
       screen thins away and the page is there. The page's own globe carries on from the same turn (HeroSync).
@@ -3807,14 +3809,34 @@ function siteIntro2(AGAIN) {
   if (reducedMotion() || (seenOnce('bgeo-intro') && !AGAIN) || routeName() !== 'home' || window.__BGEO_NOINTRO) return null;
   markSeen('bgeo-intro');
   const M = HERO_MARK, clamp = v => Math.max(0, Math.min(1, v)), mix = (a, b, f) => a + (b - a) * f, smooth = v => v * v * (3 - 2 * v);
-  const inOut = v => v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2, outBack = v => 1 + 2.4 * Math.pow(v - 1, 3) + 1.4 * Math.pow(v - 1, 2);
-  /* when each line is drawn: [start, how long], in seconds */
-  const LINES = [[0.08, 0.62], [0.36, 0.8], [0.84, 0.74]], WRITTEN = 1.62, OUT_AT = 1.34, OUT_FOR = 0.5, GO_AT = 2.0, GO_FOR = 1.05;
+  const inOut = v => v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2, outCubic = v => 1 - Math.pow(1 - v, 3), outBack = v => 1 + 2.4 * Math.pow(v - 1, 3) + 1.4 * Math.pow(v - 1, 2);
+  /* the moments, in seconds. For each line: when it starts; its outlines draw over DRAW (each shape takes ONE of it), the colour
+     starts FILL_AT after the start and sweeps for FILL_FOR */
+  const START = [0.05, 0.3, 0.64], DRAW = 0.52, ONE = 0.34, FILL_AT = 0.3, FILL_FOR = 0.34, OUT_AT = 1.2, OUT_FOR = 0.44, GO_AT = 1.86, GO_FOR = 1.0;
+  /* The separate shapes of each line, from the left. A line's traced shapes carry a few stray slivers that belong to the tops of
+     the line below (that line covers them once it is there); they get no outline, and the first line's colour stops short of them
+     until the line below has filled. */
+  const parts = M.lines.map(l => {
+    const subs = l.d.split(/(?=M)/).filter(Boolean).map(d => {
+      const n = d.match(/-?[0-9.]+/g).map(Number); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (let k = 0; k < n.length; k += 2) { x0 = Math.min(x0, n[k]); x1 = Math.max(x1, n[k]); const y = Math.max(l.top, Math.min(l.bottom, n[k + 1])); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      return { d, x0, x1, y0, y1 };
+    });
+    const tall = Math.max(...subs.map(q => q.y1 - q.y0)), end = Math.max(...subs.filter(q => q.y1 - q.y0 > tall * 0.5).map(q => q.x1));
+    const keep = subs.filter(q => q.x0 <= end + 8).sort((a, b) => a.x0 - b.x0), x0 = Math.min(...keep.map(q => q.x0)), x1 = Math.max(...keep.map(q => q.x1));
+    return { keep, x0, x1, cx: (x0 + x1) / 2, cy: (Math.min(...keep.map(q => q.y0)) + Math.max(...keep.map(q => q.y1))) / 2 };
+  });
   const el = document.createElement('div'); el.className = 'intro2';
-  el.innerHTML = `<i class="i2-bg"></i><canvas aria-hidden="true"></canvas><svg class="i2-mark" width="${M.w}" height="${M.h}" viewBox="0 0 ${M.w} ${M.h}" aria-hidden="true" focusable="false"><defs>${M.lines.map((l, i) => `<clipPath id="i2f${i}"><rect x="-4" y="${l.top}" width="0" height="${l.bottom - l.top}"/></clipPath><clipPath id="i2p${i}"><rect x="-4" y="${l.top}" width="0" height="${l.bottom - l.top}"/></clipPath>`).join('')}</defs>${M.lines.map((l, i) => `<g clip-path="url(#i2p${i})"><path class="i2-pen" fill="none" stroke="${l.fill}" d="${l.d}"/></g><g clip-path="url(#i2f${i})"><path fill="${l.fill}" fill-rule="evenodd" d="${l.d}"/></g>`).join('')}</svg>`;
+  el.innerHTML = `<i class="i2-bg"></i><canvas aria-hidden="true"></canvas><svg class="i2-mark" width="${M.w}" height="${M.h}" viewBox="0 0 ${M.w} ${M.h}" aria-hidden="true" focusable="false"><defs>${M.lines.map((l, i) => `<clipPath id="i2f${i}"><polygon points="0,0 0,0 0,0 0,0"/></clipPath><clipPath id="i2b${i}"><rect x="-4" y="${l.top}" width="${M.w + 8}" height="${l.bottom - l.top}"/></clipPath>`).join('')}</defs>${M.lines.map((l, i) => `<g class="i2-line"><g clip-path="url(#i2b${i})" class="i2-pens" stroke="${l.fill}">${parts[i].keep.map(q => `<path class="i2-pen" fill="none" d="${q.d}"/>`).join('')}</g><g clip-path="url(#i2f${i})"><path fill="${l.fill}" fill-rule="evenodd" d="${l.d}"/></g></g>`).join('')}</svg>`;
   document.body.appendChild(el); document.body.classList.add('intro-on', 'intro-globe', 'intro2-on');
   const cv = el.querySelector('canvas'), g = cv.getContext('2d'), bg = el.querySelector('.i2-bg'), svg = el.querySelector('svg');
-  const fillR = M.lines.map((l, i) => el.querySelector(`#i2f${i} rect`)), penR = M.lines.map((l, i) => el.querySelector(`#i2p${i} rect`)), pens = [...el.querySelectorAll('.i2-pen')];
+  const lineG = [...el.querySelectorAll('.i2-line')], penG = [...el.querySelectorAll('.i2-pens')], fillP = M.lines.map((l, i) => el.querySelector(`#i2f${i} polygon`));
+  /* each outline is drawn as one dash as long as the shape's whole edge, slid into view */
+  const pens = penG.map((grp, i) => [...grp.querySelectorAll('.i2-pen')].map((n, k) => {
+    const len = n.getTotalLength() || 1, q = parts[i].keep[k], at = (q.x0 - parts[i].x0) / Math.max(1, parts[i].x1 - parts[i].x0) * (DRAW - ONE);
+    n.setAttribute('stroke-dasharray', len.toFixed(1) + ' ' + (len + 4).toFixed(1)); n.setAttribute('stroke-dashoffset', len.toFixed(1));
+    return { n, len, at };
+  }));
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   let W = 0, H = 0, home = null, target = null, markTo = null, landed = false, skipped = false, finished = false, revealed = false, raf = 0, last = 0, clock = 0, goT = -1, rot = -1.6, spin = 2.6;
   const globe = Globe.create(Math.min(512, Math.round(Math.min(window.innerWidth, window.innerHeight) * dpr)));
@@ -3822,6 +3844,7 @@ function siteIntro2(AGAIN) {
     W = window.innerWidth; H = window.innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     const w = Math.min(W * 0.86, 760, H * 0.52 * M.w / M.h), h = w * M.h / M.w;
     home = { x: (W - w) / 2, y: H * 0.46 - h / 2, w };   // where the lettering is drawn: the middle of the screen
+    penG.forEach(n => n.setAttribute('stroke-width', (2.4 * M.w / w).toFixed(2)));   // the outline stays the same thickness on any screen
     if (landed) place();
   }
   /* where the page keeps its lettering and its Earth */
@@ -3852,17 +3875,24 @@ function siteIntro2(AGAIN) {
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0); last = now; clock += dt;
     if (typeof window.__intro2T === 'number') clock = window.__intro2T;   // for the tests: hold the opening at one moment
     const t = clock;
-    /* 1. the lettering draws in */
+    /* 1. the lettering: outlines draw, the colour sweeps in, each line settles and kicks */
     M.lines.forEach((l, i) => {
-      const p = inOut(clamp((t - LINES[i][0]) / LINES[i][1])), full = M.w + 8;
-      penR[i].setAttribute('width', (full * clamp(p * 1.04 + (p > 0 ? 0.09 : 0))).toFixed(1));
-      fillR[i].setAttribute('width', (full * clamp(p * 1.1 - 0.1)).toFixed(1));
-      pens[i].style.opacity = (1 - smooth(clamp((t - LINES[i][0] - LINES[i][1]) / 0.25))).toFixed(3);
+      const s0 = START[i], band = l.bottom - l.top, lean = band * 0.3;
+      pens[i].forEach(q => { q.n.setAttribute('stroke-dashoffset', (q.len * (1 - inOut(clamp((t - s0 - q.at) / ONE)))).toFixed(1)); });
+      const fp = outCubic(clamp((t - s0 - FILL_AT) / FILL_FOR)), right = i === 0 && t < START[1] + FILL_AT + FILL_FOR ? parts[0].x1 + 4 : M.w + 4;   // see `parts`
+      const edge = mix(-4 - lean, right + lean, fp), a = Math.min(right, edge + lean), b = Math.min(right, edge - lean);
+      fillP[i].setAttribute('points', `-4,${l.top} ${a.toFixed(1)},${l.top} ${b.toFixed(1)},${l.bottom} -4,${l.bottom}`);
+      penG[i].style.opacity = (1 - smooth(clamp((t - s0 - FILL_AT - FILL_FOR) / 0.2))).toFixed(3);
+      const inP = clamp((t - s0) / 0.55), kick = Math.sin(Math.PI * clamp((t - s0 - FILL_AT - FILL_FOR * 0.55) / 0.26)) * (i === 1 ? 0.06 : 0.035);
+      const k = (1 + 0.08 * (1 - outCubic(inP))) * (1 + kick), dy = band * 0.22 * (1 - outBack(inP));
+      lineG[i].setAttribute('transform', `translate(${parts[i].cx.toFixed(1)},${(parts[i].cy + dy).toFixed(2)}) scale(${k.toFixed(4)}) translate(${(-parts[i].cx).toFixed(1)},${(-parts[i].cy).toFixed(1)})`);
     });
     /* 3. everything goes to its place, once the page is drawn underneath */
     if (goT < 0 && landed && t >= GO_AT) goT = t;
     const r = goT < 0 ? 0 : clamp((t - goT) / GO_FOR), f = inOut(r);
-    const mk = markTo && goT >= 0 ? { x: mix(home.x, markTo.x, f), y: mix(home.y, markTo.y, f), w: mix(home.w, markTo.w, f) } : home;
+    const near = 0.93 + 0.07 * outCubic(clamp(t / 1.5));   // the whole lettering eases closer while it is being drawn
+    const at = markTo && goT >= 0 ? { x: mix(home.x, markTo.x, f), y: mix(home.y, markTo.y, f), w: mix(home.w, markTo.w, f) } : home;
+    const mk = { w: at.w * near, x: at.x + at.w * (1 - near) / 2, y: at.y + at.w * M.h / M.w * (1 - near) / 2 };
     svg.style.transform = `translate(${mk.x.toFixed(2)}px,${mk.y.toFixed(2)}px) scale(${(mk.w / M.w).toFixed(5)})`;
     if (goT >= 0 && !markTo) svg.style.opacity = (1 - smooth(clamp(r / 0.6))).toFixed(3);
     bg.style.opacity = goT < 0 ? '1' : (1 - smooth(clamp((r - 0.12) / 0.62))).toFixed(3);
@@ -3876,10 +3906,10 @@ function siteIntro2(AGAIN) {
         const tx = target ? target.x : W / 2, ty = target ? target.y : H / 2, tr = target ? target.r : Math.min(W, H) * 0.3;
         const cx = mix(px, tx, 0.5), cy = Math.min(py, ty) - Math.min(H * 0.14, 110);   // it leaves upward and comes down onto its place, in one curve
         x = (1 - f) * (1 - f) * px + 2 * (1 - f) * f * cx + f * f * tx; y = (1 - f) * (1 - f) * py + 2 * (1 - f) * f * cy + f * f * ty;
-        R = Math.exp(mix(Math.log(r0), Math.log(tr), f));
-        spin = mix(7.5, 2.4, smooth(r));   // it rolls fast as it leaves and slows as it arrives; the page's globe takes over at this speed
+        R = Math.exp(mix(Math.log(r0), Math.log(tr), f)) * (1 + 0.06 * Math.sin(Math.PI * clamp((r - 0.72) / 0.28)));   // it swells a little past its size and settles
+        spin = mix(9, 2.4, smooth(r));   // it rolls fast as it leaves and slows as it arrives; the page's globe takes over at this speed
         if (!target) g.globalAlpha = 1 - smooth(clamp(r / 0.6));
-      } else spin = mix(5.5, 1.1, smooth(o));
+      } else spin = mix(7, 1.1, smooth(o));
       rot += spin * dt; globe.paint(rot); globe.drawTo(g, x * dpr, y * dpr, R * dpr); g.globalAlpha = 1;
     }
     if (goT >= 0 && r > 0.42) reveal();
