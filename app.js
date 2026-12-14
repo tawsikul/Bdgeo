@@ -1702,6 +1702,8 @@ const Lang = (() => {
     'Log in': 'লগইন', 'Open to everyone: fall from deep space to the Earth\'s core, then take a five-question quiz.': 'সবার জন্য খোলা: মহাকাশ থেকে পৃথিবীর কেন্দ্র পর্যন্ত ঘুরে এসো, তারপর পাঁচ প্রশ্নের কুইজ দাও।', 'Start exploring': 'ঘুরে দেখা শুরু করো',
     'E-Regional Round': 'ই-রিজিওনাল রাউন্ড', 'The online round, taken from home in the exam portal.': 'অনলাইন রাউন্ড, ঘরে বসেই এক্সাম পোর্টালে দেওয়া যায়।', 'Open the exam portal': 'এক্সাম পোর্টাল খোলো',
     'International Affiliation': 'আন্তর্জাতিক অধিভুক্তি', 'Academic Partner': 'একাডেমিক পার্টনার', 'Official Partner': 'অফিসিয়াল পার্টনার', 'Foundation Partner': 'ফাউন্ডেশন পার্টনার',
+    /* the volunteer page */
+    'Join as an Academic Team Volunteer': 'একাডেমিক টিমে ভলান্টিয়ার হিসেবে যোগ দাও', 'Join as an academic team volunteer': 'একাডেমিক টিমে ভলান্টিয়ার হিসেবে যোগ দাও', 'Join as a volunteer': 'ভলান্টিয়ার হিসেবে যোগ দাও', 'Fill in this form to apply to the academic team. The organisers read every application.': 'একাডেমিক টিমে আবেদন করতে এই ফর্মটি পূরণ করো। আয়োজকেরা প্রতিটি আবেদন পড়েন।', 'Name': 'নাম', 'CV (Resume)': 'সিভি (রেজ্যুমে)', 'Current Job': 'বর্তমান পেশা', 'Institution/Company': 'প্রতিষ্ঠান/কোম্পানি', 'Previous Experience': 'আগের অভিজ্ঞতা', 'Optional. A PDF or DOCX file, up to 10 MB.': 'ঐচ্ছিক। পিডিএফ বা DOCX ফাইল, সর্বোচ্চ ১০ এমবি।', 'Only the organisers see what you send here, your CV included.': 'এখানে যা পাঠাবে, সিভিসহ, শুধু আয়োজকেরাই দেখবেন।', 'If you are studying, write Student.': 'পড়াশোনা করলে Student লেখো।', 'Teaching, olympiads, research, writing questions or anything else that fits. If you have none yet, say so.': 'পড়ানো, অলিম্পিয়াড, গবেষণা, প্রশ্ন তৈরি বা এ রকম যেকোনো কিছু। এখনো অভিজ্ঞতা না থাকলে সেটাই লেখো।', 'Send My Application': 'আবেদন পাঠাও', 'Application Sent': 'আবেদন পাঠানো হয়েছে', 'Back to the Home Page': 'হোম পেজে ফিরে যাও',
     /* about, syllabus */
     'BGeO is a yearly contest for students who are curious about geography, geology and the other Earth sciences.': 'বিজিও হলো ভূগোল, ভূতত্ত্ব আর অন্যান্য ভূবিজ্ঞান নিয়ে কৌতূহলী শিক্ষার্থীদের বার্ষিক প্রতিযোগিতা।',
     'How it works': 'যেভাবে হয়', 'What the questions cover': 'প্রশ্ন যা নিয়ে হয়', 'Physical geography': 'প্রাকৃতিক ভূগোল', 'Landforms, rivers, oceans, weather and climate.': 'ভূমিরূপ, নদী, মহাসাগর, আবহাওয়া ও জলবায়ু।',
@@ -2184,6 +2186,13 @@ let CLOUD = REAL_CLOUD, sb = sbReal;
 const REG_PREFIX = '202701';
 const regSerial = no => { const d = String(no || '').replace(/\D/g, ''); return +(d.length > 6 ? d.slice(6) : d) || 0; };
 const KINDS = ['notices', 'resources', 'events', 'team', 'faq', 'results', 'news'];
+/* volunteer applications: the states an admin can give one, and the kinds of CV file taken (extension: [extension kept, type sent]) */
+const VOL_STATUS = [['new', 'New'], ['reviewing', 'In review'], ['accepted', 'Accepted'], ['declined', 'Declined']];
+const CV_KINDS = { pdf: ['pdf', 'application/pdf'], docx: ['docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'] };   // the old .doc kind is not taken: it can carry macros
+/* does the file really start the way its kind does? A PDF starts "%PDF-"; a DOCX is a zip, which starts "PK" 3 4. A renamed file fails here. */
+const cvLooksRight = async (file, ext) => { try { const b = new Uint8Array(await file.slice(0, 8).arrayBuffer()); return ext === 'pdf' ? (b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 && b[4] === 0x2d) : (b[0] === 0x50 && b[1] === 0x4b && b[2] === 3 && b[3] === 4); } catch (e) { return false; } };
+const CV_MAX = 10 * 1024 * 1024;
+const newUuid = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)));
 
 const Store = (() => {
   const KEY = 'bgeo-preview-db', SKEY = 'bgeo-preview-session';
@@ -2265,6 +2274,8 @@ const Store = (() => {
       const mine = users.find(u => u.id === sess.user.id), lvl = mine && mine.role === 'admin' ? (mine.admin_level || 'gate') : '';
       /* campus ambassadors, and who they brought: for main admins only (the database gives the list to nobody else) */
       if (lvl === 'main') { try { fresh.ambassadors = (await fetchAll('ambassadors', ['created_at'])).map(a => ({ id: a.id, name: a.name, phone: a.phone || '', email: a.email || '', college: a.college || '', code: a.code, at: a.created_at })); } catch (e) { fresh.ambassadors = []; } }
+      /* applications sent from the "Join as an Academic Team Volunteer" page: for main admins only, like the ambassadors */
+      if (lvl === 'main') { try { fresh.volunteers = (await fetchAll('volunteer_applications', ['created_at'])).map(a => ({ id: a.id, name: a.name, email: a.email, phone: a.phone, dob: a.dob, job: a.job || '', org: a.org || '', experience: a.experience || '', cvPath: a.cv_path || '', cvName: a.cv_name || '', status: a.status || 'new', at: a.created_at })); } catch (e) { fresh.volunteers = []; } }
       if (lvl === 'gate') { try { fresh.users = fresh.users.concat((await rpcAll('staff_people', ['id'])).map(p => mapUser({ email: '', phone: '', ...p, role: 'participant' }))); } catch (e) { /* the list stays empty */ } }
       if (lvl && lvl !== 'main') { try { fresh.payments = (await rpcAll('staff_paid', ['user_id', 'round'])).map((f, i) => ({ id: 'flag-' + i, userId: f.user_id, round: f.round, amount: 0, method: '', sender: '', trx: '', info: {}, status: f.status, note: '', at: '', checkedAt: null })); } catch (e) { /* no flags */ } }
       fresh.attempts = attempts.map(mapAttempt); fresh.messages = messages.map(mapMsg); fresh.emails = emails.map(mapMail); qs = q; keys = k;
@@ -2467,6 +2478,51 @@ const Store = (() => {
       const next = { name: String(d.name || '').trim() || a.name, phone: String(d.phone || '').trim(), email: String(d.email || '').trim().toLowerCase(), college: String(d.college || '').trim() };
       if (CLOUD) ok(await sb.from('ambassadors').update(next).eq('id', id));
       Object.assign(a, next); save();
+    },
+    /* ---------- volunteer applications ----------
+       Anyone may send one from the "Join as an Academic Team Volunteer" page, with or without a CV. Nobody but a main admin can
+       read, change or remove them: the database's own rules say so, and a CV sits in a private store ("applications") that
+       gives a file only through a link made for a main admin and good for five minutes. */
+    volunteers: () => (db.volunteers || []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at))),
+    async applyVolunteer(d, file) {
+      const t = k => String(d[k] || '').trim();
+      const v = { name: t('name').slice(0, 120), email: t('email').toLowerCase().slice(0, 200), phone: t('phone').slice(0, 30), dob: t('dob'), job: t('job').slice(0, 200), org: t('org').slice(0, 200), experience: t('experience').slice(0, 4000) };
+      if (v.name.length < 2) throw new Error('Type your full name.');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) throw new Error('Type a working email address.');
+      if (v.phone.replace(/\D/g, '').length < 6) throw new Error('Type your phone number.');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v.dob) || v.dob < '1900-01-01' || v.dob >= new Date().toISOString().slice(0, 10)) throw new Error('Choose your date of birth.');
+      if (!v.job) throw new Error('Type your current job. If you are studying, write Student.');
+      if (!v.org) throw new Error('Type your institution or company.');
+      if (!v.experience) throw new Error('Tell us about your previous experience. If you have none yet, say so.');
+      let kind = null;
+      if (file) {
+        kind = CV_KINDS[(String(file.name).match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase()];
+        if (!kind) throw new Error('The CV must be a PDF or a DOCX file.');
+        if (file.size > CV_MAX) throw new Error('The CV is larger than 10 MB. Choose a smaller file.');
+        if (!file.size) throw new Error('The CV file is empty. Choose another file.');
+        if (!(await cvLooksRight(file, kind[0]))) throw new Error(`This file is not a real ${kind[0].toUpperCase()} file. Save your CV as a PDF or DOCX and choose it again.`);
+      }
+      const path = kind ? `cv/${newUuid()}.${kind[0]}` : null, cvName = kind ? String(file.name).slice(0, 200) : null;
+      if (CLOUD) {
+        if (path) { const up = await sb.storage.from('applications').upload(path, file, { contentType: kind[1], upsert: false }); if (up.error) throw new Error('The CV could not be uploaded. Try again in a while, or send the form without it.'); }
+        const r = await sb.from('volunteer_applications').insert({ ...v, cv_path: path, cv_name: cvName }); if (r.error) throw new Error(/too many/i.test(r.error.message || '') ? 'Too many applications have been sent just now. Please try again later.' : 'The application could not be sent. Check your connection and try again.');
+      } else { (db.volunteers = db.volunteers || []).push({ id: uid('v'), ...v, cvPath: path || '', cvName: cvName || '', status: 'new', at: new Date().toISOString() }); save(); }
+    },
+    async setVolunteerStatus(id, status) {
+      if (this.level() !== 'main' || !VOL_STATUS.some(x => x[0] === status)) return;
+      if (CLOUD) ok(await sb.from('volunteer_applications').update({ status }).eq('id', id));
+      const v = (db.volunteers || []).find(x => x.id === id); if (v) v.status = status; save();
+    },
+    /* removes the application and, with it, the CV file */
+    async removeVolunteer(id) {
+      if (this.level() !== 'main') return; const v = (db.volunteers || []).find(x => x.id === id);
+      if (CLOUD) { ok(await sb.from('volunteer_applications').delete().eq('id', id)); if (v && v.cvPath) { try { await sb.storage.from('applications').remove([v.cvPath]); } catch (e) { /* a stray file can be removed in the database's own screen */ } } }
+      db.volunteers = (db.volunteers || []).filter(x => x.id !== id); save();
+    },
+    /* a link to the CV that works for five minutes; '' in the preview, where no file is kept */
+    async volunteerCvUrl(id) {
+      const v = (db.volunteers || []).find(x => x.id === id); if (!v || !v.cvPath || !CLOUD) return '';
+      const r = await sb.storage.from('applications').createSignedUrl(v.cvPath, 300); if (r.error) throw new Error(friendly(r.error)); return r.data.signedUrl;
     },
     async removeAmbassador(id) { if (CLOUD) ok(await sb.from('ambassadors').delete().eq('id', id)); db.ambassadors = (db.ambassadors || []).filter(x => x.id !== id); save(); },
     /* the level of the admin who is logged in: 'main', 'manager', 'gate', or '' for anybody else */
@@ -4133,7 +4189,7 @@ const NAV = [
 /* the links on the top bar of a tablet or computer: two drop-down groups, then the pages people open most.
    On a phone the bar keeps only the logo and buttons, and every page is listed under the menu button. */
 const BAR_MENU = [
-  { label: 'About', items: [['about', 'About the olympiad'], ['team', 'Team and partners'], ['faq', 'Questions and answers'], ['contact', 'Contact']] },
+  { label: 'About', items: [['about', 'About the olympiad'], ['team', 'Team and partners'], ['volunteer', 'Join as a volunteer'], ['faq', 'Questions and answers'], ['contact', 'Contact']] },
   { label: 'Resources', items: [['explore', 'Explore the Earth'], ['dashboard-resources', 'Study resources'], ['eregional', 'E-Regional exam']] },
   { label: 'Notice', to: 'notices' }, { label: 'Schedule', to: 'countdown' }, { label: 'Results', to: 'results' }, { label: 'Registration', to: 'register' },
 ];
@@ -4169,7 +4225,7 @@ function buildShell() {
         <p><strong>Phone:</strong> <a id="foot-phone"></a></p>
       </div>
       <div class="foot-cols">
-        <details class="foot-acc"><summary>Organization${icon('down', 20)}</summary><nav class="foot-links" aria-label="Organization"><a href="#about">About Us</a><a href="#about">Goals</a><a href="#team">Peoples</a><a href="#contact">Join Us</a><a href="#faq">FAQs</a></nav></details>
+        <details class="foot-acc"><summary>Organization${icon('down', 20)}</summary><nav class="foot-links" aria-label="Organization"><a href="#about">About Us</a><a href="#about">Goals</a><a href="#team">Peoples</a><a href="#volunteer">Join Us</a><a href="#faq">FAQs</a></nav></details>
         <details class="foot-acc"><summary>General${icon('down', 20)}</summary><nav class="foot-links" aria-label="General"><a href="#register">Registration</a><a href="#syllabus">Syllabus &amp; Topic</a><a href="#notices">Notice</a><a href="#countdown">Schedule</a><a href="#results">Results</a></nav></details>
       </div>
     </div>
@@ -4342,7 +4398,7 @@ if (PATHS) {
    One table (seo.json), used twice. tools/seo_pages.py writes it into each page's own file, so a search engine that opens
    /about/ reads the About page's own title, description and address before any script runs. And here the same words are put
    in the head each time the visitor moves to another page without loading the site again. */
-const SEO = {"origin":"https://geographyolympiad.org","site":"Bangladesh Geography Olympiad","pages":{"home":{"label":"Home","h1":"Bangladesh Geography Olympiad","title":"Bangladesh Geography Olympiad (BdGeO) | Official Website","desc":"Official website of the 1st Bangladesh Geography Olympiad 2027. Register online, follow notices and key dates, download your admit card and check results."},"about":{"label":"About the olympiad","h1":"About the olympiad","title":"About the Olympiad | Bangladesh Geography Olympiad","desc":"The Bangladesh Geography Olympiad is a yearly contest for students curious about geography, geology and the other Earth sciences. See how it works."},"syllabus":{"label":"Syllabus and topics","h1":"Syllabus and topics","title":"Syllabus and Topics | Bangladesh Geography Olympiad","desc":"What the Bangladesh Geography Olympiad questions are about: the syllabus and its topics."},"team":{"label":"Team and partners","h1":"Team and partners","title":"Team and Partners | Bangladesh Geography Olympiad","desc":"The people and organisations behind the Bangladesh Geography Olympiad."},"faq":{"label":"Questions and answers","h1":"Questions and answers","title":"Questions and Answers | Bangladesh Geography Olympiad","desc":"Quick answers to the questions students ask most about the Bangladesh Geography Olympiad."},"contact":{"label":"Contact","h1":"Contact","title":"Contact | Bangladesh Geography Olympiad","desc":"Reach the organisers of the Bangladesh Geography Olympiad with questions about registration, rounds or results."},"register":{"label":"Registration","h1":"1st Bangladesh Geography Olympiad 2027: Registration","title":"Registration | Bangladesh Geography Olympiad 2027","desc":"Register for the 1st Bangladesh Geography Olympiad 2027. Fill in the online registration form to take part."},"login":{"label":"Log in","h1":"Log in","title":"Log In | Bangladesh Geography Olympiad","desc":"Log in to your Bangladesh Geography Olympiad account to see your admit card, the E-Regional exam and your notices."},"admit-card":{"label":"Download admit card","h1":"Download admit card","title":"Download Admit Card | Bangladesh Geography Olympiad","desc":"Download your Bangladesh Geography Olympiad admit card as a PDF with your registration number and password."},"notices":{"label":"Notice","h1":"Notices","title":"Notices | Bangladesh Geography Olympiad","desc":"Dates, venues, results and every other announcement from the organisers of the Bangladesh Geography Olympiad."},"news":{"label":"News","h1":"News","title":"News | Bangladesh Geography Olympiad","desc":"News, stories and updates from the Bangladesh Geography Olympiad and Team Bangladesh."},"countdown":{"label":"Schedule","h1":"Schedule and key dates","title":"Schedule and Key Dates | Bangladesh Geography Olympiad","desc":"Key dates of the Bangladesh Geography Olympiad, with a countdown to the next round."},"results":{"label":"Results","h1":"Results","title":"Results | Bangladesh Geography Olympiad","desc":"Results of the Bangladesh Geography Olympiad. Pick a round, then search for your name."},"explore":{"label":"Explore the Earth","h1":"Explore the Earth","title":"Explore the Earth | Bangladesh Geography Olympiad","desc":"Fall from deep space to the centre of the Earth as you scroll, then take a geography quiz with about two thousand questions, from the Bangladesh Geography Olympiad."},"privacy":{"label":"Privacy Policy","h1":"Privacy Policy","title":"Privacy Policy | Bangladesh Geography Olympiad","desc":"What the Bangladesh Geography Olympiad website keeps about you, and why."},"terms":{"label":"Terms of Use","h1":"Terms of Use","title":"Terms of Use | Bangladesh Geography Olympiad","desc":"The rules for using the Bangladesh Geography Olympiad website."},"legal":{"label":"Legal","h1":"Legal","title":"Legal | Bangladesh Geography Olympiad","desc":"Who runs the Bangladesh Geography Olympiad website and who owns what is on it."},"sitemap":{"label":"Site Map","h1":"Site Map","title":"Site Map | Bangladesh Geography Olympiad","desc":"Every page on the Bangladesh Geography Olympiad website."}},"adminKey":"8cvctvmzf6o3"};
+const SEO = {"origin":"https://geographyolympiad.org","site":"Bangladesh Geography Olympiad","pages":{"home":{"label":"Home","h1":"Bangladesh Geography Olympiad","title":"Bangladesh Geography Olympiad (BdGeO) | Official Website","desc":"Official website of the 1st Bangladesh Geography Olympiad 2027. Register online, follow notices and key dates, download your admit card and check results."},"about":{"label":"About the olympiad","h1":"About the olympiad","title":"About the Olympiad | Bangladesh Geography Olympiad","desc":"The Bangladesh Geography Olympiad is a yearly contest for students curious about geography, geology and the other Earth sciences. See how it works."},"syllabus":{"label":"Syllabus and topics","h1":"Syllabus and topics","title":"Syllabus and Topics | Bangladesh Geography Olympiad","desc":"What the Bangladesh Geography Olympiad questions are about: the syllabus and its topics."},"team":{"label":"Team and partners","h1":"Team and partners","title":"Team and Partners | Bangladesh Geography Olympiad","desc":"The people and organisations behind the Bangladesh Geography Olympiad."},"volunteer":{"label":"Join as a Volunteer","h1":"Join as an Academic Team Volunteer","title":"Join as an Academic Team Volunteer | Bangladesh Geography Olympiad","desc":"Apply to join the academic team of the Bangladesh Geography Olympiad as a volunteer. Fill in the form and the organisers will read your application."},"faq":{"label":"Questions and answers","h1":"Questions and answers","title":"Questions and Answers | Bangladesh Geography Olympiad","desc":"Quick answers to the questions students ask most about the Bangladesh Geography Olympiad."},"contact":{"label":"Contact","h1":"Contact","title":"Contact | Bangladesh Geography Olympiad","desc":"Reach the organisers of the Bangladesh Geography Olympiad with questions about registration, rounds or results."},"register":{"label":"Registration","h1":"1st Bangladesh Geography Olympiad 2027: Registration","title":"Registration | Bangladesh Geography Olympiad 2027","desc":"Register for the 1st Bangladesh Geography Olympiad 2027. Fill in the online registration form to take part."},"login":{"label":"Log in","h1":"Log in","title":"Log In | Bangladesh Geography Olympiad","desc":"Log in to your Bangladesh Geography Olympiad account to see your admit card, the E-Regional exam and your notices."},"admit-card":{"label":"Download admit card","h1":"Download admit card","title":"Download Admit Card | Bangladesh Geography Olympiad","desc":"Download your Bangladesh Geography Olympiad admit card as a PDF with your registration number and password."},"notices":{"label":"Notice","h1":"Notices","title":"Notices | Bangladesh Geography Olympiad","desc":"Dates, venues, results and every other announcement from the organisers of the Bangladesh Geography Olympiad."},"news":{"label":"News","h1":"News","title":"News | Bangladesh Geography Olympiad","desc":"News, stories and updates from the Bangladesh Geography Olympiad and Team Bangladesh."},"countdown":{"label":"Schedule","h1":"Schedule and key dates","title":"Schedule and Key Dates | Bangladesh Geography Olympiad","desc":"Key dates of the Bangladesh Geography Olympiad, with a countdown to the next round."},"results":{"label":"Results","h1":"Results","title":"Results | Bangladesh Geography Olympiad","desc":"Results of the Bangladesh Geography Olympiad. Pick a round, then search for your name."},"explore":{"label":"Explore the Earth","h1":"Explore the Earth","title":"Explore the Earth | Bangladesh Geography Olympiad","desc":"Fall from deep space to the centre of the Earth as you scroll, then take a geography quiz with about two thousand questions, from the Bangladesh Geography Olympiad."},"privacy":{"label":"Privacy Policy","h1":"Privacy Policy","title":"Privacy Policy | Bangladesh Geography Olympiad","desc":"What the Bangladesh Geography Olympiad website keeps about you, and why."},"terms":{"label":"Terms of Use","h1":"Terms of Use","title":"Terms of Use | Bangladesh Geography Olympiad","desc":"The rules for using the Bangladesh Geography Olympiad website."},"legal":{"label":"Legal","h1":"Legal","title":"Legal | Bangladesh Geography Olympiad","desc":"Who runs the Bangladesh Geography Olympiad website and who owns what is on it."},"sitemap":{"label":"Site Map","h1":"Site Map","title":"Site Map | Bangladesh Geography Olympiad","desc":"Every page on the Bangladesh Geography Olympiad website."}},"adminKey":"8cvctvmzf6o3"};
 /* Sets one tag in the head. The address tags (canonical, og:url) are made here when the page's file left them out: the News page's
    file does, because the same file answers for every story (/news/?id=...), and a fixed address written in it would make a
    shared story point at the list instead of at itself. */
@@ -5066,29 +5122,71 @@ PAGES.contact = () => {
       ${c.socials.map(([label, url]) => `<dt>${label}</dt><dd><a href="${esc(url)}" target="_blank" rel="noopener">${esc(String(url).replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, ''))}</a></dd>`).join('')}</dl></section></div>` };
 };
 
+/* ---------- "Join as an Academic Team Volunteer": a form anyone can send. The organisers read the applications in the admin
+   portal (Volunteers). The eight fields and their order are the organisers' own (handoff of 15 December 2026). ---------- */
+PAGES.volunteer = () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const rows = [
+    [{ key: 'name', label: 'Name', required: true, auto: 'name' }],
+    [{ key: 'email', label: 'Email', type: 'email', required: true, auto: 'email' }, { key: 'phone', label: 'Phone', required: true, auto: 'tel', placeholder: '01XXXXXXXXX' }],
+    [{ key: 'dob', label: 'Date of Birth', type: 'date', required: true, auto: 'bday', min: '1900-01-01', max: today }],
+    'cv',
+    [{ key: 'job', label: 'Current Job', required: true, help: 'If you are studying, write Student.' }, { key: 'org', label: 'Institution/Company', required: true, auto: 'organization' }],
+    [{ key: 'experience', label: 'Previous Experience', type: 'textarea', rows: 6, required: true, help: 'Teaching, olympiads, research, writing questions or anything else that fits. If you have none yet, say so.' }],
+  ];
+  const fields = rows.filter(Array.isArray).flat();
+  return {
+    html: `<div class="wrap narrow">${pageHead('Join as an Academic Team Volunteer', 'Fill in this form to apply to the academic team. The organisers read every application.')}
+      <section class="sheet" id="vol-sheet"><form class="form marks" id="vol-form" novalidate>
+        ${rows.map(r => (r === 'cv' ? `<div class="form-1"><div class="field"><label for="vol-cv">CV (Resume)</label><input id="vol-cv" name="cv" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><small>Optional. A PDF or DOCX file, up to 10 MB.</small></div></div>`
+          : `<div class="${r.length > 1 ? 'form-2' : 'form-1'}">${r.map(f => fieldHtml(f, '', 'vol')).join('')}</div>`)).join('')}
+        <div class="vol-web" aria-hidden="true"><label for="vol-website">Website</label><input id="vol-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <p class="note">Only the organisers see what you send here, your CV included.</p>
+        <div class="check" id="vol-agree-box"><input type="checkbox" name="agree" id="vol-agree"><p class="check-t"><label for="vol-agree">I have read and agree to the <a href="${urlOf('privacy')}" target="_blank" rel="noopener">Privacy Policy</a> and the <a href="${urlOf('terms')}" target="_blank" rel="noopener">Terms of Use</a>.</label><span class="req" aria-hidden="true"> *</span></p></div>
+        <p class="err" role="alert" hidden></p>
+        <div class="btnrow"><button class="btn btn-ocean" type="submit">Send My Application</button></div></form></section></div>`,
+    mount(v) {
+      const form = $('#vol-form', v), err = $('.err', form);
+      const say = (m, el) => { err.textContent = m; err.hidden = false; Sound.play('bad'); if (el) { el.classList.add('bad'); el.focus(); } };
+      form.addEventListener('submit', async e => {
+        e.preventDefault(); const vals = readForm(form, fields), btn = $('button[type=submit]', form), file = form.elements.cv.files[0] || null;
+        err.hidden = true; $$('.bad', form).forEach(x => x.classList.remove('bad'));
+        const miss = missing(fields, vals); if (miss) return say(`Fill in "${miss.label}".`, form.elements[miss.key]);
+        if (!form.elements.agree.checked) return say('Tick the box to agree to the Privacy Policy and the Terms of Use.', form.elements.agree);
+        const sent = () => { $('#vol-sheet', v).innerHTML = `<div class="stack"><h2>Application Sent</h2><p>Thank you, ${esc(vals.name.split(' ')[0])}. The organisers now have your application.</p><div><a class="btn btn-ocean" href="#home">Back to the Home Page</a></div></div>`; $('#vol-sheet', v).scrollIntoView({ block: 'center' }); Sound.play('good'); };
+        if (form.elements.website.value) return sent();   // a box no person sees or fills in: a robot that fills every box is told "sent" and nothing is kept
+        btn.disabled = true; const was = btn.textContent; btn.textContent = file ? 'Sending, with your CV…' : 'Sending…';
+        try { await Store.applyVolunteer(vals, file); sent(); }
+        catch (x) { if (btn.isConnected) { btn.disabled = false; btn.textContent = was; } say(x.message); }
+      });
+    },
+  };
+};
+
 PAGES.syllabus = () => ({ html: `<div class="wrap">${pageHead('Syllabus and topics', 'What the olympiad questions are about.')}
   <section class="sheet"><h2>Topics</h2>${TOPICS_HTML()}
     <p class="note" style="margin-top:10px">The full syllabus will be shared in Notices.</p>
     <div class="btnrow" style="margin-top:14px"><a class="btn btn-ocean" href="#notices">See notices</a><a class="btn btn-quiet" href="#explore">Explore the Earth</a></div></section></div>` });
 
 /* The small print. Written in plain words from how this website actually works; the committee can change the wording. */
-const smallPrint = (title, lead, parts) => ({ html: `<div class="wrap">${pageHead(title, lead)}
+const smallPrint = (title, lead, parts, updated = '28 November 2026') => ({ html: `<div class="wrap">${pageHead(title, lead)}
   <section class="sheet prose">${parts.map(([h, ps]) => `<h2>${h}</h2>${ps.map(x => `<p>${x}</p>`).join('')}`).join('')}
-    <p class="muted">Last updated 28 November 2026. Questions: <a href="mailto:${ORG.email}">${ORG.email}</a></p></section></div>` });
+    <p class="muted">Last updated ${updated}. Questions: <a href="mailto:${ORG.email}">${ORG.email}</a></p></section></div>` });
 PAGES.privacy = () => privacyPage();   // the committee's own policy, set out in 05l-privacy.js
 PAGES.terms = () => smallPrint('Terms of Use', 'The rules for using this website.', [
   ['Your account', ['Register with your own true details. One account for each student.', 'Keep your password to yourself. Tell the organisers if someone else has used your account.']],
   ['The exam', ['Sit the E-Regional exam yourself, without help from other people. The rules shown before the exam starts apply.']],
   ['Fair use', ['Do not try to break into the website, disturb it for others, or collect other people\'s details from it.']],
+  ['Volunteer applications', ['Send only true details about yourself, and only your own CV. A CV must be a PDF or DOCX file of 10 MB or less; do not upload anything else.', 'Sending an application does not promise a place on the academic team. The organisers decide, and may write or call you about it.', 'The organisers may remove an application that is false, abusive or sent by a robot.']],
   ['Changes', ['Dates, venues and rules can change. The Notices page is where the organisers announce them.']],
-]);
+], '15 December 2026');
 PAGES.legal = () => smallPrint('Legal', 'Who runs this website and who owns what is on it.', [
   ['Who we are', [`${ORG.name}, ${ORG.address}.`]],
   ['Copyright', ['The Bangladesh Geography Olympiad name and logo, and the text, questions and pictures made for this website, belong to the committee. Ask before you reuse them.']],
   ['Links', ['Links to other websites are there to help. The committee does not run those websites.']],
 ]);
 PAGES.sitemap = () => {
-  const groups = [['Olympiad', [['home', 'Home'], ['about', 'About the olympiad'], ['syllabus', 'Syllabus and topics'], ['team', 'Team and partners'], ['faq', 'Questions and answers'], ['contact', 'Contact']]],
+  const groups = [['Olympiad', [['home', 'Home'], ['about', 'About the olympiad'], ['syllabus', 'Syllabus and topics'], ['team', 'Team and partners'], ['volunteer', 'Join as an academic team volunteer'], ['faq', 'Questions and answers'], ['contact', 'Contact']]],
     ['Take part', [['register', 'Registration'], ['login', 'Log in'], ['admit-card', 'Download admit card'], ['dashboard', 'Participant dashboard'], ['eregional', 'E-Regional exam'], ['notices', 'Notice'], ['news', 'News'], ['countdown', 'Schedule'], ['results', 'Results']]],
     ['Learn', [['explore', 'Explore the Earth'], ['dashboard-resources', 'Study resources']]],
     ['Small print', [['privacy', 'Privacy Policy'], ['terms', 'Terms of Use'], ['legal', 'Legal']]]];
@@ -6352,7 +6450,9 @@ function xj3(pin, layer, cls) {
    - the hosting company: this website is served by GitHub Pages, not Squarespace;
    - cookies: the text said the site has no Google Analytics or Meta Pixel. It has both, switched on only after a visitor allows
      them in the cookie banner, so section 8 says that;
-   - 5.5 is added: the few other services a page of this website fetches things from. */
+   - 5.5 is added: the few other services a page of this website fetches things from;
+   - 15 December 2026, with the volunteer form: 2.6 is added, with one row in the table of section 3, one item in 9.2 and one in
+     section 10, in the committee's own style. The 90 days in 9.2 follow the committee's existing purge rule; the committee can change them. */
 function privacyPage() {
   const site = '<a href="https://geographyolympiad.org/">geographyolympiad.org</a>', mail = `<a href="mailto:${ORG.email}">${ORG.email}</a>`;
   const ul = items => `<ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>`, ol = items => `<ol>${items.map(x => `<li>${x}</li>`).join('')}</ol>`;
@@ -6363,11 +6463,12 @@ function privacyPage() {
     ['Exam Administration &amp; Integrity', 'Exam responses, submission timestamps, scores, and browser tab-switch warning counts during the online e-Regional Round.'],
     ['Official Communications', 'Email address and mobile phone number to deliver registration confirmations, Admit Card alerts, exam schedules, and result notifications.'],
     ['National Round Logistics', 'T-shirt size and institution details to organize event kits, seating plans, and printed certificates.'],
+    ['Academic Team Volunteer Recruitment', 'Applicant’s full name, email address, phone number, date of birth, current job, institution or company, statement of previous experience, and (only if attached) a CV, to assess applications to volunteer with the BdGeO academic team and to contact the applicant about the outcome.'],   /* site: added with the volunteer form */
     ['International Delegation Registration', 'Verified identity and academic records of the four (4) selected national delegates to register Bangladesh’s official team with the iGeo Steering Committee.'],
   ];
   return { html: `<div class="wrap">${pageHead('Privacy Policy', 'Bangladesh Geography Olympiad (BdGeO)')}
   <section class="sheet prose policy" data-asis>
-    <p><b>Official Portal:</b> ${site}<br><b>Administered By:</b> Mathematics and Science Organization of Netrokona (MASON)<br><b>Effective Date:</b> 10 December 2026<br><b>Last Updated:</b> 10 December 2026</p>
+    <p><b>Official Portal:</b> ${site}<br><b>Administered By:</b> Mathematics and Science Organization of Netrokona (MASON)<br><b>Effective Date:</b> 10 December 2026<br><b>Last Updated:</b> 15 December 2026</p>
 
     <h2>1. Introduction &amp; Scope</h2>
     <p>Welcome to the official portal of the Bangladesh Geography Olympiad (BdGeO) (${site}). BdGeO is organized and administered by the Mathematics and Science Organization of Netrokona (MASON) in academic collaboration with faculty members from the Department of Geography and Environment and the Department of Geology at the University of Dhaka.</p>
@@ -6394,6 +6495,10 @@ function privacyPage() {
       '<b>Browser Tab-Switch Event Logs:</b> To uphold examination fairness without intrusive surveillance, our examination interface detects and logs browser tab-switch or window-exit events during an active test session. We do not use webcam monitoring, microphone recording, screen recording, or background device tracking.'])}
     <h3>2.5 Essential Technical &amp; Session Data</h3>
     <p>Our platform automatically logs minimal technical metadata strictly required for authentication, diagnostics, and cybersecurity, including IP address, browser type, device category, login timestamps, and essential session tokens.</p>
+
+    <h3>2.6 Academic Team Volunteer Applications</h3>
+    <p>When a person applies through the “Join as an Academic Team Volunteer” form on geographyolympiad.org, we collect only what that form asks for: full name, email address, phone number, date of birth, current job, institution or company, a written statement of previous experience, and, only if the applicant chooses to attach one, a CV (a PDF or DOCX file of no more than 10 MB). No account is created and no payment is taken for an application.</p>
+    <p>Applications and CV files are kept in restricted, non-public storage with our database provider. They can be opened only by BdGeO’s main administrators, solely to assess the application and to contact the applicant. They are never published, and never shared outside the organising committee. Applicants are asked not to include sensitive details that the form does not request, such as national identity numbers or financial information, in a CV.</p>
 
     <h2>3. How We Use Your Information</h2>
     <p>We process personal data strictly for educational, administrative, and competition integrity purposes:</p>
@@ -6459,6 +6564,7 @@ function privacyPage() {
     <p>We retain personal contact and verification records only for the duration necessary to administer the annual Olympiad cycle and satisfy statutory financial obligations:</p>
     ${ol(['<b>Permanent Purge Within 90 Days:</b> Within ninety (90) days following the conclusion of the annual Olympiad cycle and finalization of Bangladesh’s iGeo delegation, all sensitive and personally identifiable operational records are permanently and irreversibly deleted from our systems. This purge covers Birth Registration numbers, mobile phone numbers, email addresses, dates of birth, T-shirt sizes, IP logs, and tab-switch logs.',
       '<b>Refund &amp; Financial Audit Record Retention:</b> Non-sensitive payment transaction metadata (transaction reference ID, payment channel, amount paid, timestamp, and payment/refund status) may be retained separately in restricted accounting records solely as required to resolve pending refund claims, reconcile payment gateway settlements with bKash or EPS, and comply with statutory financial auditing obligations of the Mathematics and Science Organization of Netrokona (MASON). Once the statutory audit and refund resolution period expires, these financial logs are permanently deleted.',
+      '<b>Volunteer Application Records:</b> Applications to the academic team, together with any attached CV, are permanently deleted within ninety (90) days after the recruitment round for which they were sent is concluded, or earlier at the applicant’s request (see Section 10). The contact details of applicants who join the academic team are kept for as long as they serve on it.',
       '<b>Permanent Academic Archive (Minimal Non-Sensitive Record Only):</b> To preserve the historical integrity of the Olympiad and enable lifelong verification of certificates and awards for university admissions and scholarships, BdGeO permanently retains only a minimal academic archive consisting of:' + ul(['Full Name', 'Participant ID', 'Competition Year &amp; Category', 'Educational Institution Name', 'Highest Stage Reached &amp; Final Result/Award'])])}
 
     <h2>10. Your Privacy Rights</h2>
@@ -6466,6 +6572,7 @@ function privacyPage() {
     ${ul(['<b>Right to Access:</b> Request confirmation of the personal data held in your candidate profile and obtain a copy of your registration record.',
       '<b>Right to Rectification:</b> Request prompt correction of inaccurate or misspelled profile details (such as your full name, institution name, or category) prior to Admit Card or certificate issuance.',
       '<b>Right to Erasure (Deletion):</b> Request early deletion of your account and personal contact details at any time. (Note: Requesting account deletion during an active competition cycle will withdraw your ongoing participation, and non-sensitive transaction metadata linked to completed payments or refund requests may still be retained strictly as outlined in Section 9.2.)',
+      '<b>Volunteer Applicants:</b> A person who has applied to the academic team may request a copy of the application, its correction, or its deletion together with any attached CV, at any time, by writing to the contact address in Section 13.',
       '<b>Right to Human Review &amp; Withdrawal of Consent:</b> Request a manual review of an automated online exam disqualification (see Section 4) or withdraw consent for the continued publication of specific in-person event media (see Section 7.2).'])}
 
     <h2>11. Governing Law &amp; Jurisdiction</h2>
@@ -7802,14 +7909,14 @@ function d2Glass(v) { const hero = $('.d2-hero', v); lgBand(hero, hero && $('.d2
 
 /* ---------- admin portal: its own screen, only for admin accounts ---------- */
 const ADMIN_TABS = [
-  ['admin', 'Overview', 'compass'], ['admin-people', 'Participants', 'people'], ['admin-ca', 'Campus ambassadors', 'people'], ['admin-attend', 'Attendance', 'check'], ['admin-pay', 'Payments', 'wallet'], ['admin-notices', 'Notices', 'page'], ['admin-news', 'News', 'list'], ['admin-resources', 'Resources', 'book'],
+  ['admin', 'Overview', 'compass'], ['admin-people', 'Participants', 'people'], ['admin-ca', 'Campus ambassadors', 'people'], ['admin-volunteers', 'Volunteers', 'school'], ['admin-attend', 'Attendance', 'check'], ['admin-pay', 'Payments', 'wallet'], ['admin-notices', 'Notices', 'page'], ['admin-news', 'News', 'list'], ['admin-resources', 'Resources', 'book'],
   ['admin-home', 'Home page', 'image'], ['admin-dates', 'Dates', 'calendar'], ['admin-exams', 'E-Regional exam', 'edit'], ['admin-results', 'Results', 'trophy'], ['admin-emails', 'Emails', 'mail'], ['admin-site', 'Site', 'gear'], ['admin-access', 'Portal access', 'lock'], ['admin-sim', 'Simulation', 'user'],
 ];
 /* in the new look, three sections that shared an icon with a neighbour get one of their own */
 const ADM_ICON2 = { 'admin-ca': 'megaphone', 'admin-attend': 'scan', 'admin-notices': 'bell' };
 /* how the sections are grouped in the side menu */
 const ADMIN_GROUPS = [
-  ['Olympiad', ['admin', 'admin-people', 'admin-ca', 'admin-attend', 'admin-pay', 'admin-exams', 'admin-results']],
+  ['Olympiad', ['admin', 'admin-people', 'admin-ca', 'admin-volunteers', 'admin-attend', 'admin-pay', 'admin-exams', 'admin-results']],
   ['Website', ['admin-notices', 'admin-news', 'admin-resources', 'admin-home', 'admin-dates']],
   ['Settings', ['admin-emails', 'admin-site', 'admin-access']],
   ['Check', ['admin-sim']],
@@ -7820,7 +7927,7 @@ const ADMIN_GROUPS = [
                their selection or their admit cards
      gate    : the Attendance page only */
 const LEVEL_NAME = { main: 'Main admin', manager: 'Manager', gate: 'Attendance' };
-const adminTabs = () => { const l = Store.level(); return ADMIN_TABS.map(t => t[0]).filter(id => (l === 'main' ? true : l === 'manager' ? id !== 'admin-pay' && id !== 'admin-access' && id !== 'admin-ca' : id === 'admin-attend')); };
+const adminTabs = () => { const l = Store.level(); return ADMIN_TABS.map(t => t[0]).filter(id => (l === 'main' ? true : l === 'manager' ? id !== 'admin-pay' && id !== 'admin-access' && id !== 'admin-ca' && id !== 'admin-volunteers' : id === 'admin-attend')); };
 const isMain = () => Store.level() === 'main';
 const ADMIN = {};
 function renderAdmin(name) {
@@ -8965,6 +9072,41 @@ ADMIN['admin-ca'] = main => {
     main.querySelectorAll('[data-edit]').forEach(b => { b.onclick = async () => { const a = Store.ambassadors().find(r => r.id === b.dataset.edit), v = await formDialog({ title: `Edit ${a.name}`, submit: 'Save', fields, values: { name: a.name, phone: a.phone, email: a.email, college: a.college } }); if (v) busy(null, async () => { try { await Store.editAmbassador(a.id, v); draw(); toast('Saved', 'good'); } catch (e) { toast(e.message, 'bad'); } }); }; });
     main.querySelectorAll('[data-del]').forEach(b => { b.onclick = async () => { const x = rows.find(r => r.a.id === b.dataset.del);
       if (await confirmDialog(`Remove ${x.a.name} from the ambassadors? The code ${x.a.code} stops working for new students.${x.got.length ? ` The ${plural(x.got.length, 'student')} already registered with it keep their accounts.` : ''}`, 'Remove', true)) busy(null, async () => { try { await Store.removeAmbassador(x.a.id); draw(); } catch (e) { toast(e.message, 'bad'); } }); }; });
+  };
+  draw();
+};
+
+/* ---------- volunteers: the applications sent from "Join as an Academic Team Volunteer" (main admins only) ----------
+   Newest first. Each can be read in full, given a state, have its CV opened, or be removed together with its CV. */
+ADMIN['admin-volunteers'] = main => {
+  const age = dob => { const d = new Date(dob + 'T00:00:00'), n = new Date(); let a = n.getFullYear() - d.getFullYear(); if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--; return Number.isFinite(a) ? a : ''; };
+  const openCv = async v => {
+    if (!CLOUD) return toast('In the preview no CV file is kept. On the live site this opens the file.', 'good');
+    const w = window.open('', '_blank');   // opened at the click itself, so the browser does not block it; the link arrives a moment later
+    try { const url = await Store.volunteerCvUrl(v.id); if (w) w.location = url; else location.assign(url); } catch (e) { if (w) w.close(); toast(e.message, 'bad'); }
+  };
+  const draw = () => {
+    const rows = Store.volunteers(), n = k => rows.filter(v => v.status === k).length;
+    main.innerHTML = `<section class="panel"><div class="panel-head"><h2>Volunteer applications</h2>${rows.length ? `<span class="btnrow"><button type="button" class="btn btn-quiet btn-sm" id="vol-csv">${icon('download', 18)} Download the list</button></span>` : ''}</div>
+      <p class="muted">Sent from the page "Join as an Academic Team Volunteer". ${plural(rows.length, 'application')}${rows.length ? `: ${VOL_STATUS.map(([k, w]) => `${n(k)} ${w.toLowerCase()}`).join(', ')}` : ''}. Only main admins see them. A CV is a file from someone outside the committee: open one only for an applicant you are considering.</p>
+      <div class="vol-list">${rows.map(v => `<div class="rowi vol-row"><div class="grow"><h3>${esc(v.name)}</h3><p>${esc([v.job, v.org].filter(Boolean).join(', '))}</p>
+          <p class="vol-meta"><a href="mailto:${esc(v.email)}">${esc(v.email)}</a><a href="tel:${esc(v.phone.replace(/[^+\d]/g, ''))}">${esc(v.phone)}</a><span>Sent ${esc(fmtDate(v.at))}</span></p></div>
+        <div class="acts"><select class="vol-st" data-st="${v.id}" aria-label="State of ${esc(v.name)}'s application">${VOL_STATUS.map(([k, w]) => `<option value="${k}"${v.status === k ? ' selected' : ''}>${w}</option>`).join('')}</select>
+          <button type="button" class="btn btn-quiet btn-sm" data-read="${v.id}">Read</button>${v.cvPath ? `<button type="button" class="btn btn-quiet btn-sm" data-cv="${v.id}">Open CV</button>` : ''}
+          <button type="button" class="mini del" data-del="${v.id}" aria-label="Remove ${esc(v.name)}'s application">${icon('trash', 18)}</button></div></div>`).join('') || '<p class="empty">No applications yet.</p>'}</div></section>`;
+    const by = id => rows.find(r => r.id === id);
+    const csv = $('#vol-csv', main); if (csv) csv.onclick = () => { const q = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
+      saveAndTell('BGeO-volunteer-applications.csv', new Blob(['\ufeff' + [['Sent', 'Name', 'Email', 'Phone', 'Date of birth', 'Current job', 'Institution/Company', 'Previous experience', 'CV', 'State'].map(q).join(',')].concat(rows.map(v => [fmtDate(v.at), v.name, v.email, v.phone, v.dob, v.job, v.org, v.experience, v.cvPath ? 'Yes' : 'No', (VOL_STATUS.find(x => x[0] === v.status) || ['', ''])[1]].map(q).join(','))).join('\r\n')], { type: 'text/csv;charset=utf-8' })); };
+    main.querySelectorAll('[data-st]').forEach(sel => { sel.onchange = () => busy(null, async () => { try { await Store.setVolunteerStatus(sel.dataset.st, sel.value); draw(); toast('Saved', 'good'); } catch (e) { toast(e.message, 'bad'); draw(); } }); });
+    main.querySelectorAll('[data-read]').forEach(b => { b.onclick = () => { const v = by(b.dataset.read);
+      const d = openDialog({ title: v.name, html: `<dl class="kv"><dt>Email</dt><dd><a href="mailto:${esc(v.email)}">${esc(v.email)}</a></dd><dt>Phone</dt><dd><a href="tel:${esc(v.phone.replace(/[^+\d]/g, ''))}">${esc(v.phone)}</a></dd>
+          <dt>Date of Birth</dt><dd>${esc(fmtDate(v.dob + 'T00:00:00'))}${age(v.dob) !== '' ? ` (age ${age(v.dob)})` : ''}</dd><dt>Current Job</dt><dd>${esc(v.job)}</dd><dt>Institution/Company</dt><dd>${esc(v.org)}</dd>
+          <dt>CV (Resume)</dt><dd>${v.cvPath ? `<button type="button" class="btn btn-quiet btn-sm" id="vol-dcv">Open ${esc(v.cvName || 'the CV')}</button>` : 'Not sent'}</dd><dt>Sent</dt><dd>${esc(fmtDate(v.at))}</dd></dl>
+          <h3 style="margin-top:16px">Previous Experience</h3><p class="vol-exp">${esc(v.experience)}</p>` });
+      const dc = document.getElementById('vol-dcv'); if (dc) dc.onclick = () => openCv(v); return d; }; });
+    main.querySelectorAll('[data-cv]').forEach(b => { b.onclick = () => openCv(by(b.dataset.cv)); });
+    main.querySelectorAll('[data-del]').forEach(b => { b.onclick = async () => { const v = by(b.dataset.del);
+      if (await confirmDialog(`Remove ${v.name}'s application${v.cvPath ? ' and the CV sent with it' : ''}? This cannot be undone.`, 'Remove', true)) busy(null, async () => { try { await Store.removeVolunteer(v.id); draw(); } catch (e) { toast(e.message, 'bad'); } }); }; });
   };
   draw();
 };

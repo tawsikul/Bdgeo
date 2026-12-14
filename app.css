@@ -2380,3 +2380,10 @@ body.intro2-on .hero-mark{visibility:hidden}
   .nextstrip.away{transform:translateY(-100%);opacity:0;pointer-events:none}
 }
 
+/* ---------- 15 December 2026: the volunteer page and its list in the admin portal ---------- */
+.vol-web{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.vol-row{align-items:flex-start}
+.vol-meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.9rem}
+.vol-st{width:auto;min-width:8.5rem;height:36px;padding:0 32px 0 12px;font-size:.9rem}
+.vol-exp{white-space:pre-wrap;overflow-wrap:anywhere}
+
