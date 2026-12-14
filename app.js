@@ -1673,7 +1673,15 @@ const ROOT = PATHS ? '/' : '';
    The choice is kept in the browser. */
 const Lang = (() => {
   let cur = 'en', watch = null;
-  try { if (localStorage.getItem('bgeo-lang') === 'bn') cur = 'bn'; } catch (e) { /* storage may be blocked */ }
+  /* Which language a visitor starts in. A choice they made before on the language switch always wins. With no choice yet, a
+     visitor in Bangladesh or India starts in Bangla and everyone else in English (asked for on 15 December 2026). Where they are
+     is read from the time zone their own device is set to (Asia/Dhaka, Asia/Kolkata), so nothing is looked up or sent anywhere. */
+  const startLang = () => {
+    try { const saved = localStorage.getItem('bgeo-lang'); if (saved === 'bn' || saved === 'en') return saved; } catch (e) { /* storage may be blocked */ }
+    try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; if (/^Asia\/(Dhaka|Dacca|Kolkata|Calcutta)$/.test(tz)) return 'bn'; } catch (e) { /* an old browser: English */ }
+    return 'en';
+  };
+  cur = startLang();
   const bnNum = s => String(s).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
   const BN = {
     /* top bar, menu, footer */
@@ -1844,9 +1852,9 @@ const Lang = (() => {
     } else { if (watch) watch.disconnect(); restore(); }
   }
   function set(l) { l = l === 'bn' ? 'bn' : 'en'; if (l === cur) return; cur = l; try { localStorage.setItem('bgeo-lang', cur); } catch (e) { /* kept until the page is closed */ } apply(); fitBar(); }
-  /* the two flags, drawn small: the Union Jack for English, the red disc on green for Bangla */
+  /* the two flags, drawn small: the Stars and Stripes for English (it was the Union Jack until 15 December 2026), the red disc on green for Bangla */
   const FLAG = {
-    en: '<svg class="flag" viewBox="0 0 60 36" aria-hidden="true"><rect width="60" height="36" fill="#012169"/><path d="M0 0l60 36M60 0L0 36" stroke="#fff" stroke-width="7"/><path d="M0 0l60 36M60 0L0 36" stroke="#c8102e" stroke-width="2.6"/><path d="M30 0v36M0 18h60" stroke="#fff" stroke-width="12"/><path d="M30 0v36M0 18h60" stroke="#c8102e" stroke-width="7"/></svg>',
+    en: '<svg class="flag" viewBox="0 0 60 36" aria-hidden="true"><rect width="60" height="36" fill="#b22234"/><path d="M0 4.154h60M0 9.692h60M0 15.231h60M0 20.769h60M0 26.308h60M0 31.846h60" stroke="#fff" stroke-width="2.77"/><rect width="24" height="19.38" fill="#3c3b6e"/><path d="M2.0 1.94h.01M6.0 1.94h.01M10.0 1.94h.01M14.0 1.94h.01M18.0 1.94h.01M22.0 1.94h.01M4.0 3.88h.01M8.0 3.88h.01M12.0 3.88h.01M16.0 3.88h.01M20.0 3.88h.01M2.0 5.82h.01M6.0 5.82h.01M10.0 5.82h.01M14.0 5.82h.01M18.0 5.82h.01M22.0 5.82h.01M4.0 7.76h.01M8.0 7.76h.01M12.0 7.76h.01M16.0 7.76h.01M20.0 7.76h.01M2.0 9.70h.01M6.0 9.70h.01M10.0 9.70h.01M14.0 9.70h.01M18.0 9.70h.01M22.0 9.70h.01M4.0 11.64h.01M8.0 11.64h.01M12.0 11.64h.01M16.0 11.64h.01M20.0 11.64h.01M2.0 13.58h.01M6.0 13.58h.01M10.0 13.58h.01M14.0 13.58h.01M18.0 13.58h.01M22.0 13.58h.01M4.0 15.52h.01M8.0 15.52h.01M12.0 15.52h.01M16.0 15.52h.01M20.0 15.52h.01M2.0 17.46h.01M6.0 17.46h.01M10.0 17.46h.01M14.0 17.46h.01M18.0 17.46h.01M22.0 17.46h.01" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg>',
     bn: '<svg class="flag" viewBox="0 0 60 36" aria-hidden="true"><rect width="60" height="36" fill="#006a4e"/><circle cx="27" cy="18" r="12" fill="#f42a41"/></svg>',
   };
   /* the switch itself: two buttons side by side, the chosen one filled in */
