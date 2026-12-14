@@ -5495,8 +5495,7 @@ const SCENES = {
   /* The small-print pages: the lines of a contour map */
   contour(r) {
     const loops = (cx, cy, n, gap) => { const ph = [r() * 6.28, r() * 6.28, r() * 6.28]; return Array.from({ length: n }, (_, k) => { const R = gap * (k + 1), pts = []; for (let a = 0; a < 6.283; a += .14) { const w = 1 + .17 * Math.sin(a * 2 + ph[0] + k * .12) + .1 * Math.sin(a * 3 + ph[1]) + .05 * Math.sin(a * 5 + ph[2] + k * .2); pts.push(`${(cx + Math.cos(a) * R * w * 1.5).toFixed(0)} ${(cy + Math.sin(a) * R * w).toFixed(0)}`); } return `<path class="sc-ct" style="--i:${k}" pathLength="1" d="M${pts.join('L')}Z" stroke-width="${k % 3 === 2 ? 2.4 : 1.2}"/>`; }).join(''); };
-    return scSky([[0, '#05235c'], [1, '#0d4a9c']]) + `<g fill="none" stroke="#8fdcff" opacity=".55">${loops(1300, 300, 11, 30)}${loops(520, 660, 9, 36)}</g>`
-      + `<g class="sc-pin" style="transform-origin:1300px 300px"><circle cx="1300" cy="300" r="26" fill="#9ad96f" opacity=".25"/><circle cx="1300" cy="300" r="7" fill="#9ad96f"/></g>`;
+    return scSky([[0, '#05235c'], [1, '#0d4a9c']]) + `<g fill="none" stroke="#8fdcff" opacity=".55">${loops(1300, 300, 11, 30)}${loops(520, 660, 9, 36)}</g>`;   // the lime dot with its halo at the centre of the rings was taken out on 15 December 2026: it marked nothing
   }
 };
 /* the skyline each band ends in: [seed, how high the last ridge stands, its shape] */
