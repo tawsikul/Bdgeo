@@ -1701,7 +1701,7 @@ const Lang = (() => {
     'Participant dashboard': 'অংশগ্রহণকারীর ড্যাশবোর্ড', 'Registered students log in here for their admit card, study resources and notices.': 'রেজিস্ট্রেশন করা শিক্ষার্থীরা এখানে লগইন করে অ্যাডমিট কার্ড, পড়ার রিসোর্স আর নোটিশ পাবে।',
     'Log in': 'লগইন', 'Open to everyone: fall from deep space to the Earth\'s core, then take a five-question quiz.': 'সবার জন্য খোলা: মহাকাশ থেকে পৃথিবীর কেন্দ্র পর্যন্ত ঘুরে এসো, তারপর পাঁচ প্রশ্নের কুইজ দাও।', 'Start exploring': 'ঘুরে দেখা শুরু করো',
     'E-Regional Round': 'ই-রিজিওনাল রাউন্ড', 'The online round, taken from home in the exam portal.': 'অনলাইন রাউন্ড, ঘরে বসেই এক্সাম পোর্টালে দেওয়া যায়।', 'Open the exam portal': 'এক্সাম পোর্টাল খোলো',
-    'International Affiliation': 'আন্তর্জাতিক অধিভুক্তি', 'Academic Partner': 'একাডেমিক পার্টনার', 'Official Partner': 'অফিসিয়াল পার্টনার',
+    'International Affiliation': 'আন্তর্জাতিক অধিভুক্তি', 'Academic Partner': 'একাডেমিক পার্টনার', 'Official Partner': 'অফিসিয়াল পার্টনার', 'Foundation Partner': 'ফাউন্ডেশন পার্টনার',
     /* about, syllabus */
     'BGeO is a yearly contest for students who are curious about geography, geology and the other Earth sciences.': 'বিজিও হলো ভূগোল, ভূতত্ত্ব আর অন্যান্য ভূবিজ্ঞান নিয়ে কৌতূহলী শিক্ষার্থীদের বার্ষিক প্রতিযোগিতা।',
     'How it works': 'যেভাবে হয়', 'What the questions cover': 'প্রশ্ন যা নিয়ে হয়', 'Physical geography': 'প্রাকৃতিক ভূগোল', 'Landforms, rivers, oceans, weather and climate.': 'ভূমিরূপ, নদী, মহাসাগর, আবহাওয়া ও জলবায়ু।',
@@ -4741,13 +4741,14 @@ const STEPS = [
   ['Team Bangladesh', 'Top performers train to represent the country at international olympiads.'],
 ];
 
-/* The partners, in the three groups of the organisers' design, at the foot of the home page. Each card is the organisers' own
+/* The partners, in the four groups of the organisers' design, at the foot of the home page. Each card is the organisers' own
    artwork, used unchanged (media/partners): a pale panel with the partner's logo on it. A card opens the partner's own website in
    a new tab. The cards are still: nothing moves or changes when the pointer is over them. */
 const PARTNERS = [
   ['International Affiliation', [['igeo', 243, 'iGeo, the International Geography Olympiad', 'https://geoolympiad.org'], ['sirius', 242, 'Sirius', 'https://siriusolymp.ru']]],
   ['Academic Partner', [['du', 242, 'Department of Geography and Environment, University of Dhaka', 'https://www.du.ac.bd/body/GEN'], ['princeton', 243, 'Geosciences, Princeton University', 'https://geosciences.princeton.edu'], ['ucberkeley', 243, 'UC Berkeley Geography', 'https://geography.berkeley.edu']]],
   ['Official Partner', [['unsdg', 242, 'Sustainable Development Goals, United Nations', 'https://sdgs.un.org'], ['most', 245, 'Ministry of Science and Technology, Bangladesh', 'https://most.gov.bd']]],
+  ['Foundation Partner', [['natgeo', 244, 'National Geographic', 'https://www.nationalgeographic.org/'], ['esri', 244, 'Esri', 'https://esri.com']]],   // added 15 December 2026 from the organisers' handoff, with their two card files
 ];
 const partnersBand = () => `<section class="band partners" aria-label="Partners"><div class="wrap">${PARTNERS.map(([title, list]) => `
       <div class="pt-group"><h2 class="pt-title">${title}</h2><div class="pt-row">${list.map(([file, w, name, url]) => `<a class="pt-card" href="${url}" target="_blank" rel="noopener" aria-label="${name} (opens in a new tab)"><img src="${ROOT}media/partners/${file}.svg" alt="" width="${w}" height="65" loading="lazy" decoding="async" draggable="false"></a>`).join('')}</div></div>`).join('')}
