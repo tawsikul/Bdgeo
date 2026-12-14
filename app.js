@@ -1690,7 +1690,8 @@ const Lang = (() => {
     'Help us and our partners measure our campaigns.': 'আমাদের ও আমাদের সহযোগীদের প্রচারণার ফল মাপতে সাহায্য করে।',
     'We and our partners use cookies to keep the site working, for statistics and for marketing. You can change or take back your choice at any time under “Cookie settings” at the bottom of the page.': 'সাইট চালু রাখতে, পরিসংখ্যানের জন্য আর মার্কেটিংয়ের জন্য আমরা ও আমাদের সহযোগীরা কুকি ব্যবহার করি। পাতার নিচের “কুকি সেটিংস” থেকে তুমি যেকোনো সময় তোমার পছন্দ বদলাতে বা তুলে নিতে পারো।', 'Privacy Policy': 'গোপনীয়তা নীতি', 'Terms of Use': 'ব্যবহারের শর্ত', 'Legal': 'আইনি তথ্য', 'Site Map': 'সাইট ম্যাপ',
     /* home */
-    'Register Now!': 'এখনই রেজিস্ট্রেশন করো!', 'Register Now': 'এখনই রেজিস্ট্রেশন করো', 'Learn More': 'আরও জানো', 'Next up': 'সামনে', 'Open my dashboard': 'আমার ড্যাশবোর্ড খোলো', 'Registration is closed': 'রেজিস্ট্রেশন বন্ধ',
+    'Register Now!': 'এখনই রেজিস্ট্রেশন করো!', 'Register Now': 'এখনই রেজিস্ট্রেশন করো', 'Learn More': 'আরও জানো', 'Next up': 'সামনে', 'Open my dashboard': 'আমার ড্যাশবোর্ড খোলো', 'Registration is closed': 'রেজিস্ট্রেশন বন্ধ', 'Days': 'দিন', 'Hours': 'ঘণ্টা', 'Minutes': 'মিনিট', 'Seconds': 'সেকেন্ড',
+    'You must select your region according to your institution location.': 'তোমার শিক্ষাপ্রতিষ্ঠান যে অঞ্চলে, সেই অঞ্চলই বেছে নিতে হবে।',
     'From your classroom to Team Bangladesh': 'ক্লাসরুম থেকে টিম বাংলাদেশ', 'Register': 'রেজিস্ট্রেশন', 'Create your account on this website. It takes about two minutes.': 'এই ওয়েবসাইটে তোমার অ্যাকাউন্ট খোলো। মিনিট দুয়েক লাগবে।',
     'Regional Round': 'রিজিওনাল রাউন্ড', 'Dhaka District sits it in person, with an admit card. Everyone else takes the E-Regional Round online.': 'ঢাকা জেলার শিক্ষার্থীরা অ্যাডমিট কার্ড নিয়ে সরাসরি কেন্দ্রে অংশ নেবে। বাকিরা অনলাইনে ই-রিজিওনাল রাউন্ডে অংশ নেবে।',
     'National Round': 'ন্যাশনাল রাউন্ড', 'The best students from every region meet for the final.': 'প্রতিটি অঞ্চলের সেরা শিক্ষার্থীরা চূড়ান্ত পর্বে মুখোমুখি হবে।',
@@ -4752,11 +4753,16 @@ const partnersBand = () => `<section class="band partners" aria-label="Partners"
       <div class="pt-group"><h2 class="pt-title">${title}</h2><div class="pt-row">${list.map(([file, w, name, url]) => `<a class="pt-card" href="${url}" target="_blank" rel="noopener" aria-label="${name} (opens in a new tab)"><img src="${ROOT}media/partners/${file}.svg" alt="" width="${w}" height="65" loading="lazy" decoding="async" draggable="false"></a>`).join('')}</div></div>`).join('')}
     </div></section>`;
 
+/* The countdown to the next date in the Schedule, as a thin banner straight after the globe: days, hours, minutes and seconds.
+   On a computer and an iPad it closes the first screen; on a phone, where the globe fills the bottom of the first screen, a second
+   copy sits just under that screen. The date and its name come from the Schedule, so the organisers change them in the admin portal. */
+const cdBanner = (ev, cls) => { const t = span(new Date(ev.at) - Date.now()); return `<a class="nextup${cls}" href="#countdown"><span class="nu-what"><span class="nu-k">Next up</span><strong>${esc(ev.label)}</strong><span class="nu-when">${fmtDate(ev.at)}</span></span><span class="nu-clock" role="timer" aria-label="Time left">${[['d', 'Days'], ['h', 'Hours'], ['m', 'Minutes'], ['s', 'Seconds']].map(([k, w]) => `<span class="nu-u"><b data-cd="${k}">${k === 'd' ? t.d : pad2(t[k])}</b><i>${w}</i></span>`).join('')}</span><span class="nu-go">Schedule ${icon('next', 16)}</span></a>`; };
+
 PAGES.home = () => {
   const me = Store.me(), ev = Store.nextEvent(), ex = Store.eRegional(), notices = Store.notices().slice(0, 3), news = Store.news();
   const gallery = (Store.db.settings.media || []).map(mediaItemHtml).filter(Boolean);
   const cta = me ? `<a class="btn btn-lime" href="#${me.role === 'admin' ? 'admin' : 'dashboard'}">${me.role === 'admin' ? 'Open the admin portal' : 'Open my dashboard'}</a>`
-    : Store.db.settings.regOpen ? '<a class="btn btn-lime" href="#register">Register Now!</a>' : '<span class="chip chip-sea">Registration is closed</span>';
+    : Store.db.settings.regOpen ? '<a class="btn btn-lime" href="#register">Register Now!</a>' : '';   // while registration is not open only "Learn More" stays (asked for on 14 December 2026)
   const year = REG_PREFIX.slice(0, 4), bn = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
   return {
     html: `<div class="home">
@@ -4770,8 +4776,9 @@ PAGES.home = () => {
         </div>
         <div class="stage" id="stage" tabindex="0" role="img" aria-label="The Earth. Drag it, or press the left and right arrow keys, to spin it. Double-click it, or press Enter, to open the real Earth."><canvas aria-hidden="true"></canvas></div>
       </div>
-      ${ev ? `<a class="nextup" href="#countdown"><span class="nu-what">Next up <strong>${esc(ev.label)}</strong></span><b id="mini" data-mini>${shortSpan(new Date(ev.at) - Date.now())}</b><span class="nu-go">Schedule ${icon('next', 16)}</span></a>` : ''}
+      ${ev ? cdBanner(ev, '') : ''}
     </div></section>
+    ${ev ? `<div class="nu-band"><div class="wrap">${cdBanner(ev, ' nu-below')}</div></div>` : ''}
     <section class="band ground-deep"><div class="wrap">
       <h2>From your classroom to Team Bangladesh</h2>
       <div class="trail" id="trail">
@@ -4821,7 +4828,16 @@ PAGES.home = () => {
         newsClicks(ng);
         const more = $('#news-more', v); if (more) more.onclick = () => { $$('[data-news][hidden]', ng).forEach(b => { b.hidden = false; }); more.remove(); };
       }
-      if (ev) { const els = $$('[data-mini]', v), t = setInterval(() => { const left = shortSpan(new Date(ev.at) - Date.now()); els.forEach(el => { el.textContent = left; }); }, 1000); onLeave(() => clearInterval(t)); }
+      if (ev) {
+        const els = $$('[data-mini]', v), cds = $$('[data-cd]', v);
+        const t = setInterval(() => {
+          const ms = new Date(ev.at) - Date.now(); if (ms <= 0) { clearInterval(t); render(); return; }   // the moment has come: the page draws itself again with the next date
+          const left = shortSpan(ms), u = span(ms); els.forEach(el => { el.textContent = left; }); cds.forEach(el => { const k = el.dataset.cd, n = k === 'd' ? String(u.d) : pad2(u[k]); if (el.textContent !== n) el.textContent = n; });
+        }, 1000); onLeave(() => clearInterval(t));
+        /* on a phone the thin strip under the top bar steps aside while the banner itself is on the screen: one countdown at a time */
+        const strip = $('.nextstrip', v), below = $('.nu-below', v);
+        if (strip && below && 'IntersectionObserver' in window) { const io = new IntersectionObserver(en => { strip.classList.toggle('away', en[0].isIntersecting); }, { rootMargin: '-80px 0px 0px 0px' }); io.observe(below); onLeave(() => io.disconnect()); }
+      }
     },
   };
 };
@@ -6610,7 +6626,7 @@ PAGES.register = () => {
     [{ key: 'medium', label: 'Version', type: 'select', required: true, options: [['', 'Choose your version'], ...VERSIONS] },
       { key: 'phone', label: 'Contact Number', type: 'tel', required: true, auto: 'tel', placeholder: '018XXXXXXXX' }],
     [{ key: 'region', label: 'Division', type: 'select', required: true, options: [['', 'Choose your division'], ...DIVISIONS] },
-      { key: 'district', label: 'District', type: 'select', required: true, options: [['', 'Choose your division first']] }],
+      { key: 'district', label: 'District', type: 'select', required: true, options: [['', 'Choose your division first']], help: 'You must select your region according to your institution location.' }],
     [{ key: 'email', label: 'Email', type: 'email', required: true, auto: 'email', placeholder: 'Notices and selection emails go here' }],
     [{ key: 'ref', label: 'Referral code (only if a campus ambassador gave you one)', auto: 'off', placeholder: 'For example CA-7K3QM' }],
     [{ key: 'password', label: 'Password', type: 'password', required: true, auto: 'new-password', placeholder: 'At least 8 characters' },
@@ -6640,7 +6656,10 @@ PAGES.register = () => {
       /* a student from a district that sits the Regional Round in person is told about the fee before signing up */
       const feeHint = $('#fee-hint', form), fee = Store.fees(), showFee = () => {
         const d = form.elements.district.value, due = fee.on && fee.regional > 0 && d && Store.districtOpen({ district: d });
-        feeHint.hidden = !due; if (due) feeHint.textContent = `Students of ${d} District sit the Regional Round in person. The fee is ${taka(fee.regional)}. You pay it from your dashboard after you register, and your admit card unlocks then.`;
+        const online = !due && d && Store.cardDistricts().length && !Store.districtOpen({ district: d });   // every other district takes the E-Regional Round, which is free
+        feeHint.hidden = !due && !online;
+        if (due) feeHint.textContent = `Students of ${d} District sit the Regional Round in person. The fee is ${taka(fee.regional)}. You pay it from your dashboard after you register, and your admit card unlocks then.`;
+        else if (online) feeHint.textContent = `Students of ${d} District take the E-Regional Round online, from home. It is free.`;
       };
       form.addEventListener('change', showFee);
       form.addEventListener('input', e => { const box = e.target.closest('.bad'); if (box) box.classList.remove('bad'); });
