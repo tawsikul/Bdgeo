@@ -2357,3 +2357,26 @@ body.intro2-on .hero-mark{visibility:hidden}
 /* on a tall screen (an iPad held upright) the climb is taller, so the section is filled by the road itself and not by empty blue */
 @media(min-width:740px) and (min-height:900px){.road-lane{height:clamp(310px,42vh,520px)}}
 
+/* ---------- 14 December 2026: the countdown banner under the globe (cdBanner in src/05-public.js) ----------
+   One thin row: what is next and its date on the left, then days, hours, minutes and seconds in large figures. */
+.nextup{gap:16px 32px;padding:20px 0 24px}
+.nextup .nu-what{display:grid;gap:4px}
+.nextup .nu-k{font-size:.85rem;line-height:1.2;color:#b4cbee}
+.nextup strong{margin-left:0;font:700 1.25rem/1.2 var(--display)}
+.nextup .nu-when{font-size:.95rem;line-height:1.2;color:#d6e5fb}
+.nu-clock{display:flex;gap:clamp(16px,2.6vw,36px);margin-left:auto}
+.nu-u{display:grid;justify-items:center;gap:6px;min-width:3.4ch}
+.nextup .nu-u b{margin:0;font:700 clamp(1.9rem,3.4vw,2.6rem)/1 var(--body);color:#fff;font-variant-numeric:tabular-nums}
+.nu-u i{font-style:normal;font-size:.8rem;line-height:1;color:#b4cbee}
+.nu-band{display:none}
+/* between a phone and a wide screen the guide stands in the bottom right corner: the banner keeps clear of it, and the whole banner is the link to the Schedule */
+@media(min-width:740px) and (max-width:1099px){.nextup .nu-go{display:none}.nextup{padding-right:104px}}
+@media(max-width:739px){
+  .nu-band{display:block;background:#052057;padding:8px 0 16px}
+  .nextup.nu-below{display:grid;gap:20px;padding:24px 0;border-top:0;opacity:1;animation:none}
+  .nu-below .nu-clock{margin-left:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .nu-below .nu-u b{font-size:2.1rem}
+  .nextstrip{transition:transform .2s var(--ease),opacity .2s var(--ease)}
+  .nextstrip.away{transform:translateY(-100%);opacity:0;pointer-events:none}
+}
+
