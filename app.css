@@ -2460,4 +2460,10 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
 .menu .menu-admit:not([hidden]){display:flex;margin:14px auto 0}
 /* 16 December: the line under a top-bar link is always the olympiad's green: on hover, under an open drop-down and on the page you are on */
 .bar-links > a::after,.dd-btn::after{background:var(--lime)}
+/* 16 December: Simulation, Emails. The preview of one email: a subject line, a Phone/Computer switch and the email in a frame. */
+.mv-sub{margin:0 0 12px;font-size:.95rem;overflow-wrap:anywhere}.mv-sub b{margin-right:8px}
+.mv-size{display:flex;gap:8px;margin:0 0 12px}.mv-size .btn[aria-pressed="true"]{background:var(--ocean);border-color:var(--ocean);color:#fff;box-shadow:none}
+.mv-frame{overflow:hidden;height:min(66vh,760px);border-radius:12px;background:#edf4fb}
+.mv-frame iframe{display:block;margin:0 auto;border:0;background:#edf4fb;max-width:none;transform-origin:0 0}
+
 
