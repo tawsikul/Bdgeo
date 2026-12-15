@@ -2465,5 +2465,19 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
 .mv-size{display:flex;gap:8px;margin:0 0 12px}.mv-size .btn[aria-pressed="true"]{background:var(--ocean);border-color:var(--ocean);color:#fff;box-shadow:none}
 .mv-frame{overflow:hidden;height:min(66vh,760px);border-radius:12px;background:#edf4fb}
 .mv-frame iframe{display:block;margin:0 auto;border:0;background:#edf4fb;max-width:none;transform-origin:0 0}
+/* ---------- 16 December 2026: the landing page, cleaned (organisers' notes on a screenshot, and an unslop pass) ----------
+   Top bar: pointing at a link turns it green, an open drop-down stays green, and the list sits flush under its name so the
+   pointer can cross to it. The globe has no glow around it. Lime and blue buttons are one flat colour with no coloured glow.
+   Partner headings are ordinary words, not small capitals. */
+.bar-links > a,.dd-btn{transition:color var(--m-quick) var(--ease)}
+.dd-btn[aria-expanded="true"]{color:var(--lime)}
+@media(hover:hover) and (pointer:fine){.bar-links > a:hover,.dd-btn:hover{color:var(--lime)}}
+.dd-menu::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+.stage canvas{box-shadow:none}
+.btn-lime{background:var(--lime);color:#04214f;box-shadow:none}
+.btn-lime:hover{background:#a9e381}
+.btn-ocean{background:#1757b8;box-shadow:none}
+.btn-ocean:hover{background:#1c62c8}
+.partners .pt-title{text-transform:none;letter-spacing:0;font-weight:500;color:rgba(255,255,255,.72)}
 
 

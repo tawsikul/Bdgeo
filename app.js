@@ -4217,6 +4217,7 @@ const BAR_MENU = [
   { label: 'Resources', items: [['resources', 'Study Resources'], ['explore', 'Explore the Earth'], ['eregional', 'E-Regional exam']] },
   { label: 'Notice', to: 'notices' }, { label: 'Schedule', to: 'countdown' }, { label: 'Results', to: 'results' }, { label: 'Registration', to: 'register' },
 ];
+const HOVERS = typeof matchMedia === 'function' && matchMedia('(hover:hover) and (pointer:fine)').matches;   // a mouse or trackpad
 const closeDrops = () => $$('.dd-btn[aria-expanded="true"]').forEach(b => { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; });
 function buildShell() {
   $('#site').innerHTML = `
@@ -4269,7 +4270,16 @@ function buildShell() {
   /* drop-downs open on a tap and close on a second tap, a tap elsewhere, or Escape */
   document.addEventListener('click', e => {
     const b = e.target.closest('.dd-btn'), open = b && b.getAttribute('aria-expanded') === 'true';
+    /* with a mouse the drop-down is already open from pointing at it: a click on its name keeps it open, it never shuts it */
+    if (b && open && HOVERS && e.detail > 0) { $$('.dd-btn[aria-expanded="true"]').forEach(x => { if (x !== b) { x.setAttribute('aria-expanded', 'false'); x.nextElementSibling.hidden = true; } }); return; }
     closeDrops(); if (b && !open) { b.setAttribute('aria-expanded', 'true'); b.nextElementSibling.hidden = false; Sound.play('open'); }
+  });
+  /* on a computer, pointing at About or Resources opens its list and moving away closes it (after a short wait, so the pointer
+     can cross to the list). A tap, and Enter or Space on a keyboard, still open and close it as before. */
+  $$('.dd').forEach(d => {
+    const b = $('.dd-btn', d); let t = 0;
+    d.addEventListener('pointerenter', e => { if (!HOVERS || e.pointerType !== 'mouse') return; clearTimeout(t); if (b.getAttribute('aria-expanded') !== 'true') { closeDrops(); b.setAttribute('aria-expanded', 'true'); b.nextElementSibling.hidden = false; } });
+    d.addEventListener('pointerleave', e => { if (!HOVERS || e.pointerType !== 'mouse') return; clearTimeout(t); t = setTimeout(() => { if (b.getAttribute('aria-expanded') === 'true') { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; } }, 220); });
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrops(); });
   let ft = 0; window.addEventListener('resize', () => { clearTimeout(ft); ft = setTimeout(fitBar, 120); });
@@ -5854,7 +5864,7 @@ function mountField(host, o) {
   const f = { seen: false, s: 0, draw };
   const size = () => {
     const cw = cv.clientWidth, ch = cv.clientHeight; if (!cw || !ch) return; w = cw; h = ch; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-    const want = deep ? 0 : Math.max(10, Math.min(30, Math.round(w * h / 42000)));   // none on the blue roadmap since 13 December 2026: there they were decoration and said nothing
+    const want = 0;   // no drifting specks anywhere: off the blue roadmap since 13 December 2026 and off the pale areas since 16 December (decoration that said nothing). The grid still answers the cursor or a finger.
     while (specks.length < want) { const a = Math.random() * 6.283, v = 5 + Math.random() * 8; specks.push({ x: Math.random() * w, y: Math.random() * h, bx: Math.cos(a) * v, by: Math.sin(a) * v * 0.7 - 2, ex: 0, ey: 0, r: 1.1 + Math.random() * 1.7, a: (deep ? 0.2 : 0.14) + Math.random() * (deep ? 0.34 : 0.2), ph: Math.random() * 6.283, ink: inks[specks.length % inks.length], z: 0.2 + Math.random() * 0.5 }); }
     specks.length = want;
   };
