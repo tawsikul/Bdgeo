@@ -2424,3 +2424,9 @@ body.intro2-on .hero-mark{visibility:hidden}
 .sy-booklist span{display:block;color:var(--ink-soft);font-size:.92rem}
 .sy-ask{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
 
+/* ---- 15 December 2026: the registration timer between the home page's first screen and the journey, in the Schedule page's countdown look ---- */
+.regcd{background:#052057;padding:clamp(30px,5vw,54px) 0 clamp(10px,2vw,20px)}
+.regcd .cd{padding-top:0;gap:14px}
+.regcd h2{font-size:clamp(1.9rem,7vw,3.2rem)}
+.regcd .onsea{font-weight:600}
+
