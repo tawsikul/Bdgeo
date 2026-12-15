@@ -1726,7 +1726,7 @@ const Lang = (() => {
     'Junior': 'জুনিয়র', 'Secondary': 'সেকেন্ডারি', 'Higher Secondary': 'হায়ার সেকেন্ডারি', 'Secondary & Higher Secondary': 'সেকেন্ডারি ও হায়ার সেকেন্ডারি',
     'Every topic, layer by layer, for all three class groups.': 'তিন গ্রুপের সব টপিক, ধাপে ধাপে।', 'Books to prepare from, grouped by topic.': 'প্রস্তুতির বই, বিষয় অনুযায়ী সাজানো।',
     'Issued 15 December 2026': '১৫ ডিসেম্বর ২০২৬-এ প্রকাশিত', 'Read the Academic Syllabus': 'একাডেমিক সিলেবাস পড়ো', 'More Study Material': 'আরও পড়ার উপকরণ',
-    'What the 1st Bangladesh Geography Olympiad 2027 tests, class by class, and the books to prepare from.': '১ম বাংলাদেশ জিওগ্রাফি অলিম্পিয়াড ২০২৭-এ কী কী থেকে প্রশ্ন আসবে, ক্লাস অনুযায়ী, আর প্রস্তুতির বই।',
+    'The official syllabus and reference book list of the 1st Bangladesh Geography Olympiad 2027.': '১ম বাংলাদেশ জিওগ্রাফি অলিম্পিয়াড ২০২৭-এর অফিসিয়াল সিলেবাস ও রেফারেন্স বইয়ের তালিকা।',
     'The official syllabus and book list, and study material chosen by the organisers.': 'অফিসিয়াল সিলেবাস ও বইয়ের তালিকা, আর আয়োজকদের বাছাই করা পড়ার উপকরণ।',
     'Questions about the syllabus go to the academic team:': 'সিলেবাস নিয়ে প্রশ্ন থাকলে একাডেমিক টিমকে লেখো:',
     'Syllabus and topics': 'সিলেবাস ও বিষয়', 'What the olympiad questions are about.': 'অলিম্পিয়াডের প্রশ্ন কী নিয়ে হয়।', 'Topics': 'বিষয়', 'See notices': 'নোটিশ দেখো',
@@ -4416,7 +4416,7 @@ if (PATHS) {
    One table (seo.json), used twice. tools/seo_pages.py writes it into each page's own file, so a search engine that opens
    /about/ reads the About page's own title, description and address before any script runs. And here the same words are put
    in the head each time the visitor moves to another page without loading the site again. */
-const SEO = {"origin":"https://geographyolympiad.org","site":"Bangladesh Geography Olympiad","pages":{"home":{"label":"Home","h1":"Bangladesh Geography Olympiad","title":"Bangladesh Geography Olympiad (BdGeO) | Official Website","desc":"Official website of the 1st Bangladesh Geography Olympiad 2027. Register online, follow notices and key dates, download your admit card and check results."},"about":{"label":"About the olympiad","h1":"About the olympiad","title":"About the Olympiad | Bangladesh Geography Olympiad","desc":"The Bangladesh Geography Olympiad is a yearly contest for students curious about geography, geology and the other Earth sciences. See how it works."},"syllabus":{"label":"Academic Syllabus","h1":"Academic Syllabus","title":"Academic Syllabus and Book List | Bangladesh Geography Olympiad","desc":"The official academic syllabus of the 1st Bangladesh Geography Olympiad 2027 for Class 6 to 12, aligned with iGeo and MY-GEO, with the reference book list to download."},"resources":{"label":"Study Resources","h1":"Study Resources","title":"Study Resources | Bangladesh Geography Olympiad","desc":"Study material for the Bangladesh Geography Olympiad: the official syllabus, the reference book list and resources chosen by the organisers."},"team":{"label":"Team and partners","h1":"Team and partners","title":"Team and Partners | Bangladesh Geography Olympiad","desc":"The people and organisations behind the Bangladesh Geography Olympiad."},"join-us":{"label":"Join Us","h1":"Join as an Academic Team Volunteer","title":"Join as an Academic Team Volunteer | Bangladesh Geography Olympiad","desc":"Apply to join the academic team of the Bangladesh Geography Olympiad as a volunteer. Fill in the form and the organisers will read your application."},"faq":{"label":"Questions and answers","h1":"Questions and answers","title":"Questions and Answers | Bangladesh Geography Olympiad","desc":"Quick answers to the questions students ask most about the Bangladesh Geography Olympiad."},"contact":{"label":"Contact","h1":"Contact","title":"Contact | Bangladesh Geography Olympiad","desc":"Reach the organisers of the Bangladesh Geography Olympiad with questions about registration, rounds or results."},"register":{"label":"Registration","h1":"1st Bangladesh Geography Olympiad 2027: Registration","title":"Registration | Bangladesh Geography Olympiad 2027","desc":"Register for the 1st Bangladesh Geography Olympiad 2027. Fill in the online registration form to take part."},"login":{"label":"Log in","h1":"Log in","title":"Log In | Bangladesh Geography Olympiad","desc":"Log in to your Bangladesh Geography Olympiad account to see your admit card, the E-Regional exam and your notices."},"admit-card":{"label":"Download admit card","h1":"Download admit card","title":"Download Admit Card | Bangladesh Geography Olympiad","desc":"Download your Bangladesh Geography Olympiad admit card as a PDF with your registration number and password."},"notices":{"label":"Notice","h1":"Notices","title":"Notices | Bangladesh Geography Olympiad","desc":"Dates, venues, results and every other announcement from the organisers of the Bangladesh Geography Olympiad."},"news":{"label":"News","h1":"News","title":"News | Bangladesh Geography Olympiad","desc":"News, stories and updates from the Bangladesh Geography Olympiad and Team Bangladesh."},"countdown":{"label":"Schedule","h1":"Schedule and key dates","title":"Schedule and Key Dates | Bangladesh Geography Olympiad","desc":"Key dates of the Bangladesh Geography Olympiad, with a countdown to the next round."},"results":{"label":"Results","h1":"Results","title":"Results | Bangladesh Geography Olympiad","desc":"Results of the Bangladesh Geography Olympiad. Pick a round, then search for your name."},"explore":{"label":"Explore the Earth","h1":"Explore the Earth","title":"Explore the Earth | Bangladesh Geography Olympiad","desc":"Fall from deep space to the centre of the Earth as you scroll, then take a geography quiz with about two thousand questions, from the Bangladesh Geography Olympiad."},"privacy":{"label":"Privacy Policy","h1":"Privacy Policy","title":"Privacy Policy | Bangladesh Geography Olympiad","desc":"What the Bangladesh Geography Olympiad website keeps about you, and why."},"terms":{"label":"Terms of Use","h1":"Terms of Use","title":"Terms of Use | Bangladesh Geography Olympiad","desc":"The rules for using the Bangladesh Geography Olympiad website."},"legal":{"label":"Legal","h1":"Legal","title":"Legal | Bangladesh Geography Olympiad","desc":"Who runs the Bangladesh Geography Olympiad website and who owns what is on it."},"sitemap":{"label":"Site Map","h1":"Site Map","title":"Site Map | Bangladesh Geography Olympiad","desc":"Every page on the Bangladesh Geography Olympiad website."}},"adminKey":"8cvctvmzf6o3"};
+const SEO = {"origin":"https://geographyolympiad.org","site":"Bangladesh Geography Olympiad","pages":{"home":{"label":"Home","h1":"Bangladesh Geography Olympiad","title":"Bangladesh Geography Olympiad (BdGeO) | Official Website","desc":"Official website of the 1st Bangladesh Geography Olympiad 2027. Register online, follow notices and key dates, download your admit card and check results."},"about":{"label":"About the olympiad","h1":"About the olympiad","title":"About the Olympiad | Bangladesh Geography Olympiad","desc":"The Bangladesh Geography Olympiad is a yearly contest for students curious about geography, geology and the other Earth sciences. See how it works."},"syllabus":{"label":"Academic Syllabus","h1":"Academic Syllabus","title":"Academic Syllabus and Book List | Bangladesh Geography Olympiad","desc":"View and download the official academic syllabus and reference book list of the 1st Bangladesh Geography Olympiad 2027."},"resources":{"label":"Study Resources","h1":"Study Resources","title":"Study Resources | Bangladesh Geography Olympiad","desc":"Study material for the Bangladesh Geography Olympiad: the official syllabus, the reference book list and resources chosen by the organisers."},"team":{"label":"Team and partners","h1":"Team and partners","title":"Team and Partners | Bangladesh Geography Olympiad","desc":"The people and organisations behind the Bangladesh Geography Olympiad."},"join-us":{"label":"Join Us","h1":"Join as an Academic Team Volunteer","title":"Join as an Academic Team Volunteer | Bangladesh Geography Olympiad","desc":"Apply to join the academic team of the Bangladesh Geography Olympiad as a volunteer. Fill in the form and the organisers will read your application."},"faq":{"label":"Questions and answers","h1":"Questions and answers","title":"Questions and Answers | Bangladesh Geography Olympiad","desc":"Quick answers to the questions students ask most about the Bangladesh Geography Olympiad."},"contact":{"label":"Contact","h1":"Contact","title":"Contact | Bangladesh Geography Olympiad","desc":"Reach the organisers of the Bangladesh Geography Olympiad with questions about registration, rounds or results."},"register":{"label":"Registration","h1":"1st Bangladesh Geography Olympiad 2027: Registration","title":"Registration | Bangladesh Geography Olympiad 2027","desc":"Register for the 1st Bangladesh Geography Olympiad 2027. Fill in the online registration form to take part."},"login":{"label":"Log in","h1":"Log in","title":"Log In | Bangladesh Geography Olympiad","desc":"Log in to your Bangladesh Geography Olympiad account to see your admit card, the E-Regional exam and your notices."},"admit-card":{"label":"Download admit card","h1":"Download admit card","title":"Download Admit Card | Bangladesh Geography Olympiad","desc":"Download your Bangladesh Geography Olympiad admit card as a PDF with your registration number and password."},"notices":{"label":"Notice","h1":"Notices","title":"Notices | Bangladesh Geography Olympiad","desc":"Dates, venues, results and every other announcement from the organisers of the Bangladesh Geography Olympiad."},"news":{"label":"News","h1":"News","title":"News | Bangladesh Geography Olympiad","desc":"News, stories and updates from the Bangladesh Geography Olympiad and Team Bangladesh."},"countdown":{"label":"Schedule","h1":"Schedule and key dates","title":"Schedule and Key Dates | Bangladesh Geography Olympiad","desc":"Key dates of the Bangladesh Geography Olympiad, with a countdown to the next round."},"results":{"label":"Results","h1":"Results","title":"Results | Bangladesh Geography Olympiad","desc":"Results of the Bangladesh Geography Olympiad. Pick a round, then search for your name."},"explore":{"label":"Explore the Earth","h1":"Explore the Earth","title":"Explore the Earth | Bangladesh Geography Olympiad","desc":"Fall from deep space to the centre of the Earth as you scroll, then take a geography quiz with about two thousand questions, from the Bangladesh Geography Olympiad."},"privacy":{"label":"Privacy Policy","h1":"Privacy Policy","title":"Privacy Policy | Bangladesh Geography Olympiad","desc":"What the Bangladesh Geography Olympiad website keeps about you, and why."},"terms":{"label":"Terms of Use","h1":"Terms of Use","title":"Terms of Use | Bangladesh Geography Olympiad","desc":"The rules for using the Bangladesh Geography Olympiad website."},"legal":{"label":"Legal","h1":"Legal","title":"Legal | Bangladesh Geography Olympiad","desc":"Who runs the Bangladesh Geography Olympiad website and who owns what is on it."},"sitemap":{"label":"Site Map","h1":"Site Map","title":"Site Map | Bangladesh Geography Olympiad","desc":"Every page on the Bangladesh Geography Olympiad website."}},"adminKey":"8cvctvmzf6o3"};
 /* Sets one tag in the head. The address tags (canonical, og:url) are made here when the page's file left them out: the News page's
    file does, because the same file answers for every story (/news/?id=...), and a fixed address written in it would make a
    shared story point at the list instead of at itself. */
@@ -6584,115 +6584,20 @@ function privacyPage() {
 
 /* ---------- the Academic Syllabus page ----------
    The committee's two official documents of 15 December 2026 (BDGEOC/2026/01/ACD/0001 and /0002), set out as a web page:
-   the syllabus by class group, then the reference book list. The wording is the documents' own. Each document also has a
-   viewer page of its own (/docs/<slug>/, written by tools/docs_pages.py) with the PDF's pages and a Download button. */
+   only the two documents, each with a View and Download button (the organisers asked for nothing else on the page, 15 December).
+   Each document has a viewer page of its own (/docs/<slug>/, written by tools/docs_pages.py) with the PDF's pages and a Download button. */
 const SY_DOCS = [
-  { slug: 'academic-syllabus', title: 'Academic Syllabus', what: 'Every topic, layer by layer, for all three class groups.', ref: 'BDGEOC/2026/01/ACD/0001', pages: 4, size: '3.9 MB', ic: 'list' },
-  { slug: 'reference-book-list', title: 'Reference Book List', what: 'Books to prepare from, grouped by topic.', ref: 'BDGEOC/2026/01/ACD/0002', pages: 3, size: '2.2 MB', ic: 'book' },
+  { slug: 'academic-syllabus', title: 'Academic Syllabus', ic: 'list' },
+  { slug: 'reference-book-list', title: 'Reference Book List', ic: 'book' },
 ];
 /* the rows that open a document: used here and on the Study Resources page */
 const docRows = () => `<div class="sy-docs">${SY_DOCS.map(d => `<article class="sy-doc"><div class="res-ic">${icon(d.ic)}</div>
-  <div class="sy-doc-t"><h3>${d.title}</h3><p class="muted">${d.what}</p>
-    <p class="sy-meta"><span data-asis>Ref ${d.ref}</span><span>Issued 15 December 2026</span><span data-asis>${d.pages} pages, PDF, ${d.size}</span></p></div>
+  <div class="sy-doc-t"><h3>${d.title}</h3></div>
   <a class="btn btn-ocean sy-open" href="/docs/${d.slug}/" target="_blank" rel="noopener" aria-label="View and download the ${d.title} (opens in a new tab)">${icon('download', 18)}<span>View and Download</span></a></article>`).join('')}</div>`;
 
-/* [number, title, [points]] */
-const SY_LAYERS = [
-  { key: 'junior', tab: 'Junior', cls: 'Class 6–8', name: 'Layer 01: Common Base Curriculum',
-    lead: 'Foundational geography required across all categories. Secondary and Higher Secondary participants build directly upon this core.',
-    mods: [
-      ['01', 'Earth & Basic Maps', ['Earth\'s rotation and revolution, seasons, solstices and equinoxes', 'Latitude, longitude, Prime Meridian, International Date Line and time zones', 'Map elements (title, scale, legend, compass rose, grid references)', 'Continents, oceans, major mountain ranges, rivers, deserts and straits']],
-      ['02', 'Weather & Climate', ['Composition and layers of the atmosphere', 'Weather vs. climate and weather elements (temperature, rainfall, wind, humidity, pressure)', 'Major global climate zones', 'Greenhouse effect and global warming']],
-      ['03', 'Landforms & Water', ['Internal structure of the Earth and rock types (igneous, sedimentary, metamorphic)', 'Major landforms (mountains, plateaus, plains, valleys, deltas, islands, coastlines)', 'The water cycle, river courses and basic ocean features']],
-      ['04', 'Resources & Ecosystems', ['Renewable vs. non-renewable resources and soil, forest, water and mineral conservation', 'Major terrestrial biomes and human-environment interaction', 'Introduction to the UN Sustainable Development Goals (SDGs)']],
-      ['05', 'Natural Hazards', ['Earthquakes, volcanoes, floods, tropical cyclones, droughts and landslides', 'Basic disaster preparedness and safety']],
-      ['06', 'People & Settlements', ['Population distribution and density', 'Rural vs. urban settlements', 'World languages, religions and major cultural regions']],
-      ['07', 'Geography of Bangladesh', ['Administrative and physiographic divisions', 'Major rivers (Padma, Jamuna, Meghna, Karnaphuli)', 'Sundarbans, Cox\'s Bazar coast, Chittagong Hill Tracts and haor basins', 'Six seasons and monsoon hazards']],
-      ['08', 'Reading Maps & Charts', ['Bar graphs, line graphs, pie charts, and pictograms', 'Simple thematic and choropleth maps', 'Landscape photograph interpretation']],
-    ] },
-  { key: 'secondary', tab: 'Secondary', cls: 'Class 9–10', name: 'Layer 02: Secondary Extension',
-    lead: 'Builds on Layer 01. Includes the entire Layer 01 Common Base plus the process-based physical, human, and map-reading modules below.',
-    mods: [
-      ['+01', 'Earth & Basic Maps', ['Earth\'s rotation and revolution, seasons, solstices and equinoxes', 'Latitude, longitude, Prime Meridian, International Date Line and time zones', 'Map elements (title, scale, legend, compass rose, grid references)', 'Continents, oceans, major mountain ranges, rivers, deserts and straits']],
-      ['+02', 'Weather & Climate', ['Composition and layers of the atmosphere', 'Weather vs. climate and weather elements (temperature, rainfall, wind, humidity, pressure)', 'Major global climate zones', 'Greenhouse effect and global warming']],
-      ['+03', 'Rivers & Oceans', ['Drainage basins, river hydrographs and groundwater', 'Surface and deep ocean currents, tides and salinity', 'Water scarcity and shared river management']],
-      ['+04', 'Environment & Sustainability', ['Carbon and nitrogen cycles', 'Deforestation, biodiversity loss and conservation', 'Hazard risk vs. vulnerability, early warning and circular economy']],
-      ['+05', 'Population & Migration', ['Demographic Transition Model (DTM) and population pyramids', 'Push-pull migration theory, refugees and remittances', 'Aging populations vs. youth dividend']],
-      ['+06', 'Food, Farming & Economy', ['Subsistence vs. commercial farming, Green Revolution and food security', 'Economic sectors (primary, secondary, tertiary, quaternary) and industrial location', 'Global trade, multinational companies and development indicators (GDP, HDI)']],
-      ['+07', 'Cities & Culture', ['Urbanization, mega cities, informal settlements and urban transport', 'Tourism growth and ecotourism', 'Cultural diffusion and political borders']],
-      ['+08', 'Map Skills & Data', ['Topographic maps (contour lines, cross-sections, slope gradient)', 'Map projections and distortions', 'Climate graphs, scatter plots and aerial/satellite photographs']],
-      ['+09', 'Bangladesh Focus', ['Bengal delta formation and riverbank erosion', 'Coastal salinity intrusion and groundwater arsenic', 'Urban challenges of Dhaka and Chattogram']],
-    ] },
-  { key: 'higher', tab: 'Higher Secondary', cls: 'Class 11–12', name: 'Layer 03: Higher Secondary Extension',
-    lead: 'Builds on Layers 01 and 02. Includes all of Layers 01 and 02 plus the applied, global, and geospatial modules below.',
-    mods: [
-      ['++01', 'Advanced Climate & Weather', ['Climate feedback loops (ice-albedo, water vapor, permafrost)', 'Extreme weather events, IPCC climate scenarios and urban heat islands']],
-      ['++02', 'Applied Geomorphology & Soils', ['Slope stability and landslides', 'Coastal erosion and delta management', 'Soil formation, salinization and desertification']],
-      ['++03', 'Water & Ocean Management', ['Flood management and transboundary river sharing', 'Ocean acidification and sea-level rise impacts']],
-      ['++04', 'Disaster Risk Reduction (DRR)', ['Multi-hazard risk analysis and vulnerability mapping', 'Protective coastal infrastructure (shelterbelts, polders, embankments)', 'Post-disaster recovery and resilience planning']],
-      ['++05', 'Energy & Resource Geopolitics', ['Clean energy transition and renewable power grids', 'Geopolitics of fossil fuels, freshwater and critical minerals', 'Ecological footprint and protected area conservation']],
-      ['++06', 'Global Economy, Cities & Geopolitics', ['Global supply chains, maritime chokepoints and Special Economic Zones (SEZs)', 'Smart and green urban planning, gentrification and public transit', 'Regional economic and geopolitical blocs (BRICS, EU, ASEAN, SAARC)']],
-      ['++07', 'Geospatial Tools & Fieldwork', ['Basic GIS concepts (map layers, vector vs. raster data)', 'Interpreting satellite imagery (land-use change, flooding, urban expansion)', 'Designing simple field surveys and land-use maps']],
-    ] },
-];
-/* [topic, [[book, authors or a note]]] */
-const SY_BOOKS = [
-  { key: 'junior', tab: 'Junior', cls: 'Class 6–8', groups: [
-    ['Physical Geography & Earth', [['Earth Science', 'Edward J. Tarbuck, Frederick K. Lutgens, Dennis G. Tasa'], ['The Geography Book: Activities for Exploring, Mapping, and Enjoying Your World', 'Caroline U. Clarke'], ['DK Earth', 'DK (Dorling Kindersley)']]],
-    ['Human Geography & Places', [['Prisoners of Geography', 'Tim Marshall'], ['Where on Earth?: A Geographer\'s Guide to How Geography Shapes Our World', 'DK (Dorling Kindersley)'], ['The Travel Book: A Journey Through Every Country in the World', 'Lonely Planet Kids']]],
-    ['Environment & Weather', [['Living in the Environment', 'G. Tyler Miller, Scott E. Spoolman (selected introductory chapters)'], ['National Geographic Little Kids / Kids First Big Book of Weather', 'Karen de Seve / National Geographic Kids'], ['Earth Matters', 'DK (Dorling Kindersley)']]],
-    ['Maps & General Reference', [['Oxford School Atlas / Philip\'s Modern School Atlas', ''], ['Geography of Bangladesh', 'Haroun Er Rashid (selected chapters on rivers, landforms, and regions)'], ['Junior Geography & Map Skills Workbook / Sample Junior Olympiad Sets', '']]],
-  ] },
-  { key: 'senior', tab: 'Secondary & Higher Secondary', cls: 'Class 9–12', groups: [
-    ['Physical Geography', [['McKnight\'s Physical Geography: A Landscape Appreciation', 'Tom L. McKnight, Darrel Hess, Redina Finch'], ['Introducing Physical Geography', 'Alan H. Strahler'], ['Geosystems: An Introduction to Physical Geography', 'Robert W. Christopherson, Ginger H. Birkeland'], ['Fundamentals of Physical Geography', 'James F. Petersen, Dorothy Sack, Robert E. Gabler']]],
-    ['Human Geography', [['The Cultural Landscape: An Introduction to Human Geography', 'James M. Rubenstein'], ['Human Geography: People, Place, and Culture', 'Erin H. Fouberg, Alexander B. Murphy'], ['Introduction to Geography: People, Places & Environment', 'Carl T. Dahlman, William H. Renwick']]],
-    ['Environmental Geography', [['Environmental Geography: Science, Land Use, and Earth Systems', 'William M. Marsh, John Grossa Jr.'], ['Living in the Environment', 'G. Tyler Miller, Scott E. Spoolman'], ['Environment: The Science Behind the Stories', 'Jay H. Withgott, Matthew Laposata']]],
-    ['Cartography & Geospatial Skills', [['Making Maps: A Visual Guide to Map Design for GIS', 'John Krygier, Denis Wood'], ['Remote Sensing and Image Interpretation', 'Thomas M. Lillesand, Ralph W. Kiefer, Jonathan W. Chipman'], ['Cartography: Thematic Map Design', 'Borden D. Dent, Jeffrey S. Torguson, Thomas W. Hodler']]],
-    ['Geology', [['Earth Science', 'Edward J. Tarbuck, Frederick K. Lutgens, Dennis G. Tasa'], ['Essentials of Geology', 'Stephen Marshak']]],
-    ['Oceanography & Hydrology', [['Essentials of Oceanography', 'Alan P. Trujillo, Harold V. Thurman'], ['An Invitation to Marine Science', 'Tom Garrison'], ['Hydrology: An Introduction', 'Wilfried Brutsaert']]],
-    ['Meteorology', [['Meteorology Today', 'C. Donald Ahrens'], ['The Atmosphere: An Introduction to Meteorology', 'Frederick K. Lutgens, Edward J. Tarbuck, Redina L. Herman'], ['Practical Meteorology: An Algebra-based Survey of Atmospheric Science', 'Roland Stull']]],
-    ['Miscellaneous & General Reference', [['Oxford School Atlas / Philip\'s Modern School Atlas', ''], ['Geography of Bangladesh', 'Haroun Er Rashid'], ['Prisoners of Geography', 'Tim Marshall'], ['iGeo & MY-GEO Past Question Archives', '']]],
-  ] },
-];
-const syTabs = (name, label, list) => `<div class="chips sy-tabs" role="group" aria-label="${label}">${list.map((x, i) => `<button type="button" data-sy="${name}:${x.key}" aria-pressed="${i ? 'false' : 'true'}"><b>${x.tab}</b> <span data-asis>${x.cls}</span></button>`).join('')}</div>`;
-
 PAGES.syllabus = () => ({
-  html: `<div class="wrap">${pageHead('Academic Syllabus', 'What the 1st Bangladesh Geography Olympiad 2027 tests, class by class, and the books to prepare from.')}
-  <section class="sheet"><h2>Official Documents</h2>${docRows()}</section>
-
-  <section class="sheet"><h2>How the Syllabus Is Built</h2>
-    <div class="prose" data-asis><p>Both the International Geography Olympiad (iGeo) and the Multinational Youth Geography Olympiad (MY-GEO) evaluate students across three core assessment rounds: the Written Response Test, the Multimedia Test and the Practical / Fieldwork Exercise.</p>
-    <p>To build structured preparation for these stages, the Bangladesh Geography Olympiad (BdGeO) organizes its academic framework into four core pillars:</p></div>
-    <ul class="sy-pillars" data-asis><li>Physical Geography</li><li>Human Geography</li><li>Environmental Geography</li><li>Cartography &amp; Geospatial Skills <small>(for practical and fieldwork application)</small></li></ul>
-  </section>
-
-  <section class="sheet" id="sy-topics"><h2>Syllabus by Class</h2>
-    <p class="muted sy-pick">Choose your class group. Each layer builds on the one before it.</p>
-    ${syTabs('layer', 'Class group', SY_LAYERS)}
-    ${SY_LAYERS.map((L, i) => `<div class="sy-panel" data-sy-panel="layer:${L.key}"${i ? ' hidden' : ''} data-asis>
-      <div class="sy-layer"><h3>${L.name}</h3><p>${L.lead}</p></div>
-      <div class="sy-mods">${L.mods.map(([no, title, pts]) => `<article class="sy-mod"><h4><span class="sy-no">${no}</span>${title}</h4><ul>${pts.map(p => `<li>${p}</li>`).join('')}</ul></article>`).join('')}</div></div>`).join('')}
-    <p class="note" style="margin-top:16px" data-asis>Please note: This syllabus outlines the foundational scope for the national competition. Questions may extend beyond these listed topics into broader interdisciplinary themes and advanced real-world applications, particularly at the National Round and International Selection Camp.</p>
-  </section>
-
-  <section class="sheet" id="sy-books"><h2>Reference Book List</h2>
-    <p class="muted sy-pick" data-asis>All of the books listed below are strictly for reference. We do not recommend reading every single book listed here. Instead, pick whichever one or two books from each topic suit your learning style and availability best, since most books within the same category cover more or less the same core topics.</p>
-    ${syTabs('books', 'Book list for', SY_BOOKS)}
-    ${SY_BOOKS.map((B, i) => `<div class="sy-panel" data-sy-panel="books:${B.key}"${i ? ' hidden' : ''} data-asis>
-      <div class="sy-mods">${B.groups.map(([topic, books]) => `<article class="sy-mod"><h4>${topic}</h4><ul class="sy-booklist">${books.map(([t, by]) => `<li><b>${t}</b>${by ? `<span>${by}</span>` : ''}</li>`).join('')}</ul></article>`).join('')}</div></div>`).join('')}
-  </section>
-
-  <section class="sheet sy-ask"><p>Questions about the syllabus go to the academic team: <a class="textlink" href="mailto:academic@geographyolympiad.org" data-asis>academic@geographyolympiad.org</a></p>
-    <div class="btnrow"><a class="btn btn-quiet" href="#resources">Study Resources</a><a class="btn btn-quiet" href="#register">Registration</a></div></section></div>`,
-  mount(v) {
-    v.addEventListener('click', e => {
-      const b = e.target.closest('[data-sy]'); if (!b) return;
-      const [group, key] = b.dataset.sy.split(':');
-      $$(`[data-sy^="${group}:"]`, v).forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-      $$(`[data-sy-panel^="${group}:"]`, v).forEach(p => { p.hidden = p.dataset.syPanel !== `${group}:${key}`; });
-      Sound.play('pick');
-    });
-  },
+  html: `<div class="wrap">${pageHead('Academic Syllabus', 'The official syllabus and reference book list of the 1st Bangladesh Geography Olympiad 2027.')}
+  <section class="sheet"><h2>Official Documents</h2>${docRows()}</section></div>`,
 });
 
 /* ---------- study resources: now a public page ----------
@@ -6702,7 +6607,7 @@ PAGES.resources = () => {
   const cats = RES_CATS.filter(c => list.some(r => r.cat === c));
   return {
     html: `<div class="wrap">${pageHead('Study Resources', 'The official syllabus and book list, and study material chosen by the organisers.')}
-      <section class="sheet"><div class="between"><h2>Official Documents</h2><a class="textlink" href="#syllabus">Read the Academic Syllabus</a></div>${docRows()}</section>
+      <section class="sheet"><h2>Official Documents</h2>${docRows()}</section>
       ${list.length ? `<section class="sheet"><h2>More Study Material</h2>
       <div class="chips" role="group" aria-label="Filter by topic" style="margin:12px 0 4px"><button type="button" aria-pressed="true" data-cat="">All</button>${cats.map(c => `<button type="button" data-asis aria-pressed="false" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
       ${list.map(r => { const url = safeUrl(r.url); return `<article class="res" data-cat="${esc(r.cat)}"><div class="res-ic">${icon(r.cat === 'Past papers' ? 'list' : r.cat === 'Maps and skills' ? 'compass' : 'book')}</div><div>

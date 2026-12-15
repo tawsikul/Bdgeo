@@ -2397,10 +2397,10 @@ body.intro2-on .hero-mark{visibility:hidden}
 .sy-doc{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:14px 16px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
 .sy-doc:first-child{border-top:0}
 .sy-doc:last-child{padding-bottom:2px}
-.sy-doc h3{margin:0 0 2px}
+.sy-doc h3{margin:0}
 .sy-meta{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:6px;font-size:.86rem;color:var(--ink-soft)}
 .sy-open{white-space:nowrap}
-@media(max-width:640px){.sy-doc{grid-template-columns:46px minmax(0,1fr);align-items:start}.sy-open{grid-column:1/-1;width:100%}}
+@media(max-width:640px){.sy-doc{grid-template-columns:46px minmax(0,1fr)}.sy-open{grid-column:1/-1;width:100%}}
 .sy-pillars{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
 .sy-pillars li{padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-weight:600;background:#f7fafd;display:flex;flex-direction:column;justify-content:center;min-height:56px}
 .sy-pillars small{display:block;font-weight:400;color:var(--ink-soft)}
