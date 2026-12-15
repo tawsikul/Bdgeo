@@ -2449,3 +2449,7 @@ body.intro2-on .hero-mark{visibility:hidden}
 @keyframes fl-land{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
 
 
+/* the timer's title and date: one under the other on a phone or tablet, side by side on one line on a computer */
+.regcd-head{display:grid;gap:14px;justify-items:center}
+@media(min-width:1024px){.regcd-head{display:flex;align-items:baseline;justify-content:center;gap:26px;flex-wrap:nowrap}.regcd-head h2,.regcd-head .cd-when{white-space:nowrap}.regcd-head .cd-when{font-size:1.2rem}.regcd-head .cd-when .ic{align-self:center}}
+
