@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference Book List | Bangladesh Geography Olympiad</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#052057">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:400 1rem/1.5 "Anek Bangla","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0a2350;background:#e9eff7}
+a{color:inherit}
+:focus-visible{outline:2px solid #ffc94d;outline-offset:2px}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;background:#052057;color:#fff}
+.back{flex:none;display:grid;place-content:center;width:42px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.35);text-decoration:none}
+.back:hover{background:rgba(255,255,255,.12)}
+.name{flex:1;min-width:0;line-height:1.2}
+.name b{display:block;font-weight:700;font-size:1.06rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name span{display:block;font-size:.84rem;color:#c9dbf6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dl{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;background:#9ad96f;color:#04214f;font-weight:600;text-decoration:none}
+.dl:hover{background:#a9e381}
+.dl:active{transform:translateY(1px)}
+.dl small{font-weight:400;font-size:.84rem;opacity:.85}
+main{width:min(100% - 20px,920px);margin:16px auto 0}
+figure{margin:0 0 6px}
+figure img{display:block;width:100%;height:auto;aspect-ratio:1400/1981;background:#fff;border:1px solid #d5e2f0;border-radius:6px}
+figcaption{padding:6px 2px 12px;font-size:.86rem;color:#4b6088;text-align:right}
+footer{width:min(100% - 20px,920px);margin:6px auto 0;padding:14px 2px 40px;border-top:1px solid #d5e2f0;font-size:.94rem;color:#4b6088}
+footer a{color:#0b3d8f;font-weight:600}
+@media (max-width:520px){.dl small{display:none}.dl{padding:0 14px}.name span{display:none}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="/syllabus/" aria-label="Open the Academic Syllabus page" data-bn-label="একাডেমিক সিলেবাস পাতা খোলো"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <div class="name"><b data-bn="রেফারেন্স বইয়ের তালিকা">Reference Book List</b><span data-bn="১ম বাংলাদেশ জিওগ্রাফি অলিম্পিয়াড ২০২৭">1st Bangladesh Geography Olympiad 2027</span></div>
+  <a class="dl" href="/media/docs/BdGeO-2027-Reference-Book-List.pdf" download="BdGeO-2027-Reference-Book-List.pdf"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span data-bn="পিডিএফ ডাউনলোড">Download PDF</span><small>2.2 MB</small></a>
+</header>
+<main>
+<figure><img src="/media/docs/reference-book-list-1.webp" width="1400" height="1981" alt="Reference Book List, page 1 of 3"><figcaption data-bn="পৃষ্ঠা ১ / ৩">Page 1 of 3</figcaption></figure>
+<figure><img src="/media/docs/reference-book-list-2.webp" width="1400" height="1981" alt="Reference Book List, page 2 of 3" loading="lazy"><figcaption data-bn="পৃষ্ঠা ২ / ৩">Page 2 of 3</figcaption></figure>
+<figure><img src="/media/docs/reference-book-list-3.webp" width="1400" height="1981" alt="Reference Book List, page 3 of 3" loading="lazy"><figcaption data-bn="পৃষ্ঠা ৩ / ৩">Page 3 of 3</figcaption></figure>
+</main>
+<footer><span data-bn="এই লেখাগুলো ওয়েবসাইটেও পড়া যায়:">The same content is on the website as text:</span> <a href="/syllabus/" data-bn="একাডেমিক সিলেবাস">Academic Syllabus</a></footer>
+<script>
+(function () {
+  var bn = false;
+  try { var s = localStorage.getItem('bgeo-lang'); bn = s ? s === 'bn' : /^Asia\/(Dhaka|Dacca|Kolkata|Calcutta)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); } catch (e) {}
+  if (!bn) return;
+  document.documentElement.lang = 'bn';
+  document.querySelectorAll('[data-bn]').forEach(function (x) { x.textContent = x.getAttribute('data-bn'); });
+  document.querySelectorAll('[data-bn-label]').forEach(function (x) { x.setAttribute('aria-label', x.getAttribute('data-bn-label')); });
+})();
+</script>
+</body>
+</html>
