@@ -8002,6 +8002,10 @@ const ADMIN_GROUPS = [
                their selection or their admit cards
      gate    : the Attendance page only */
 const LEVEL_NAME = { main: 'Main admin', manager: 'Manager', gate: 'Attendance' };
+/* One account, the site developer's, carries a title above "Main admin" on the Portal access page and is listed first.
+   It is a name only: what the account may do is a main admin's, and that is decided by the database, not by this line. */
+const TOP_ADMIN = '2ea11b04-82bd-4792-9dc8-52bf15d6f9a0', TOP_TITLE = 'Super Admin';
+const isTop = u => !!u && u.id === TOP_ADMIN && u.role === 'admin' && (u.level || 'main') === 'main';
 const adminTabs = () => { const l = Store.level(); return ADMIN_TABS.map(t => t[0]).filter(id => (l === 'main' ? true : l === 'manager' ? id !== 'admin-pay' && id !== 'admin-access' && id !== 'admin-ca' && id !== 'admin-volunteers' : id === 'admin-attend')); };
 const isMain = () => Store.level() === 'main';
 const ADMIN = {};
@@ -8412,13 +8416,13 @@ ADMIN['admin-attend'] = main => {
 /* ---------- portal access: who may open this portal, and how far (main admins only) ---------- */
 ADMIN['admin-access'] = main => {
   const draw = () => {
-    const staff = Store.staff(), me = Store.me();
+    const staff = Store.staff().sort((x, y) => isTop(y) - isTop(x)), me = Store.me();
     main.innerHTML = `<section class="panel"><div class="panel-head"><h2>Portal access</h2><b>${staff.length} with access</b></div>
       <p class="muted">Who can open this admin portal, and how much each of them can do.</p>
       <dl class="kv"><dt>Main admin</dt><dd>Everything, including payments. Main admins are set by the site developer, not here.</dd>
         <dt>Manager</dt><dd>Notices, news, dates, resources, the exam, results, emails, site settings and attendance. Sees the participants, but cannot add or change them, their selection or their admit cards. No payments.</dd>
         <dt>Attendance</dt><dd>Only the Attendance page: scans admit cards, sees the card, and marks students present.</dd></dl>
-      <div>${staff.map(u => { const l = u.level || 'main'; return `<div class="rowi"><div class="grow"><h3>${esc(u.name)}${u.id === me.id ? ' (you)' : ''}</h3><p>${esc(u.email)}</p></div>${l === 'main' ? `<span class="chip chip-live">${LEVEL_NAME.main}</span>`
+      <div>${staff.map(u => { const l = u.level || 'main'; return `<div class="rowi"><div class="grow"><h3>${esc(u.name)}${u.id === me.id ? ' (you)' : ''}</h3><p>${esc(u.email)}</p></div>${l === 'main' ? `<span class="chip chip-live">${isTop(u) ? TOP_TITLE : LEVEL_NAME.main}</span>`
         : `<div class="acts"><select data-level="${u.id}" aria-label="Access of ${esc(u.name)}"><option value="manager"${l === 'manager' ? ' selected' : ''}>${LEVEL_NAME.manager}</option><option value="gate"${l === 'gate' ? ' selected' : ''}>${LEVEL_NAME.gate}</option></select><button type="button" class="btn btn-quiet btn-sm" data-drop="${u.id}">Remove access</button></div>`}</div>`; }).join('')}</div></section>
     <section class="panel"><h2>Give access</h2><p class="muted">The person first makes an ordinary account on this website, with the Registration form. Then type the email of that account, or its registration number, here.</p>
       <form class="form" id="ac-form" novalidate><div class="form-2"><div class="field"><label for="ac-who">Email or registration number</label><input id="ac-who" name="who" autocomplete="off"></div>
