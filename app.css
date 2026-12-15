@@ -1164,7 +1164,6 @@ body.has-cookies .foot-legal [data-cookies]{display:inline}
 .arrive.seen{opacity:1;transform:none}
 /* the bar lifts off the page once the page has moved under it; with a mouse and a wide screen it turns to glass */
 .bar{transition:background-color var(--m-std) var(--ease),box-shadow var(--m-std) var(--ease)}
-.bar.scrolled{box-shadow:0 12px 30px -18px rgba(0,6,26,.95)}
 @media(min-width:740px) and (hover:hover){@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .bar.scrolled{background:rgba(5,32,87,.8);-webkit-backdrop-filter:saturate(1.5) blur(14px);backdrop-filter:saturate(1.5) blur(14px)}
 }}
@@ -2452,4 +2451,11 @@ body.intro2-on .hero-mark{visibility:hidden}
 /* the timer's title and date: one under the other on a phone or tablet, side by side on one line on a computer
    (for a few minutes on 15 December 2026 the computer view had the title on the left and the clock on the right; that was undone) */
 .regcd-head{display:grid;gap:14px;justify-items:center}
+/* 15 December: the top bar has no shadow under it; its bottom line already marks the edge. While the menu is open the bar is the
+   same solid sheet as the menu. The admit card button in the bar and in the menu is flat lime with no glow, and the menu's one
+   sits in line with the menu's own column. */
+body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:none;backdrop-filter:none}
+.menu .menu-admit,.bar .bar-admit{background:var(--lime);box-shadow:none}
+.menu .menu-admit:hover,.bar .bar-admit:hover{background:#a9e381}
+.menu .menu-admit:not([hidden]){display:flex;margin:14px auto 0}
 
