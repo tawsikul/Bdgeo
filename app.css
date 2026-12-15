@@ -2449,16 +2449,8 @@ body.intro2-on .hero-mark{visibility:hidden}
 @keyframes fl-land{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
 
 
-/* the registration timer on a computer: the title, with its date under it, on the left; the flip clock on the right.
-   On a phone or an upright tablet everything stays centred, one under the other. */
+/* the timer's title and date: one under the other on a phone or tablet, side by side on one line on a computer
+   (for a few minutes on 15 December 2026 the computer view had the title on the left and the clock on the right; that was undone) */
 .regcd-head{display:grid;gap:14px;justify-items:center}
-@media(min-width:1024px){
-  .regcd .cd{grid-template-columns:auto auto;justify-content:space-between;align-items:center;justify-items:start;text-align:left;gap:20px 48px}
-  .regcd-head{justify-items:start;gap:12px}
-  .regcd-head h2,.regcd-head .cd-when{white-space:nowrap}
-  .regcd-head .cd-when{justify-content:flex-start;font-size:1.15rem}
-  .regcd .fc{margin-top:0;justify-content:end}
-  .regcd .fc-cards{font-size:clamp(3.2rem,5.2vw,4.6rem)}
-  .regcd .fc-unit small{text-align:center}
-}
+@media(min-width:1024px){.regcd-head{display:flex;align-items:baseline;justify-content:center;gap:26px;flex-wrap:nowrap}.regcd-head h2,.regcd-head .cd-when{white-space:nowrap}.regcd-head .cd-when{font-size:1.2rem}.regcd-head .cd-when .ic{align-self:center}}
 
