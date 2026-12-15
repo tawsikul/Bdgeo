@@ -4201,7 +4201,7 @@ async function saveAndTell(filename, blob) {
 /* ---------- the public shell: top bar, menu, footer ---------- */
 const NAV = [
   ['home', 'Home', 'compass'], ['about', 'About', 'flag'], ['notices', 'Notice', 'mail'], ['countdown', 'Schedule', 'clock'],
-  ['syllabus', 'Academic Syllabus', 'list'], ['resources', 'Study Resources', 'book'],
+  ['resources', 'Study Resources', 'book'],
   ['explore', 'Explore the Earth', 'globe'], ['eregional', 'E-Regional exam', 'edit'], ['results', 'Results', 'trophy'],
   ['team', 'Team', 'people'], ['faq', 'Questions', 'help'], ['contact', 'Contact', 'pin'],
 ];
@@ -4209,7 +4209,7 @@ const NAV = [
    On a phone the bar keeps only the logo and buttons, and every page is listed under the menu button. */
 const BAR_MENU = [
   { label: 'About', items: [['about', 'About the olympiad'], ['team', 'Team and partners'], ['join-us', 'Join Us'], ['faq', 'Questions and answers'], ['contact', 'Contact']] },
-  { label: 'Resources', items: [['syllabus', 'Academic Syllabus'], ['resources', 'Study Resources'], ['explore', 'Explore the Earth'], ['eregional', 'E-Regional exam']] },
+  { label: 'Resources', items: [['resources', 'Study Resources'], ['explore', 'Explore the Earth'], ['eregional', 'E-Regional exam']] },
   { label: 'Notice', to: 'notices' }, { label: 'Schedule', to: 'countdown' }, { label: 'Results', to: 'results' }, { label: 'Registration', to: 'register' },
 ];
 const closeDrops = () => $$('.dd-btn[aria-expanded="true"]').forEach(b => { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; });
@@ -4245,7 +4245,7 @@ function buildShell() {
       </div>
       <div class="foot-cols">
         <details class="foot-acc"><summary>Organization${icon('down', 20)}</summary><nav class="foot-links" aria-label="Organization"><a href="#about">About Us</a><a href="#about">Goals</a><a href="#team">Peoples</a><a href="#join-us">Join Us</a><a href="#faq">FAQs</a></nav></details>
-        <details class="foot-acc"><summary>General${icon('down', 20)}</summary><nav class="foot-links" aria-label="General"><a href="#register">Registration</a><a href="#syllabus">Academic Syllabus</a><a href="#notices">Notice</a><a href="#countdown">Schedule</a><a href="#results">Results</a></nav></details>
+        <details class="foot-acc"><summary>General${icon('down', 20)}</summary><nav class="foot-links" aria-label="General"><a href="#register">Registration</a><a href="#resources">Study Resources</a><a href="#notices">Notice</a><a href="#countdown">Schedule</a><a href="#results">Results</a></nav></details>
       </div>
     </div>
     <div class="foot-follow" id="foot-follow" hidden><span>Follow us</span><p class="foot-social" id="foot-social"></p></div>
@@ -4356,7 +4356,10 @@ const LOST = 'not-found';
    seo.json ("adminKey") and put here when the site is built. */
 const ADMIN_KEY = "8cvctvmzf6o3";
 const isAdminName = n => n === 'admin' || n.startsWith('admin-');
-const routeName = () => {
+/* pages that have moved: the old address opens the new page (the syllabus now lives on Study Resources, 15 December 2026) */
+const MOVED = { syllabus: 'resources' };
+const routeName = () => { const n = routeRaw(); if (!MOVED[n]) return n; if (PATHS) history.replaceState(null, '', urlOf(MOVED[n])); return MOVED[n]; };
+const routeRaw = () => {
   if (!PATHS) return (location.hash || '').replace(/^#/, '').split('?')[0] || 'home';
   const raw = location.pathname.replace(/^\/+|\/+$/g, '').replace(/^index\.html$/, ''); if (!raw) return 'home';
   if (ADMIN_KEY && raw.startsWith(ADMIN_KEY + '/')) { const n = cleanRoute(raw.slice(ADMIN_KEY.length + 1)); return n && isAdminName(n) ? n : LOST; }
@@ -4417,7 +4420,7 @@ if (PATHS) {
    One table (seo.json), used twice. tools/seo_pages.py writes it into each page's own file, so a search engine that opens
    /about/ reads the About page's own title, description and address before any script runs. And here the same words are put
    in the head each time the visitor moves to another page without loading the site again. */
-const SEO = {"origin":"https://geographyolympiad.org","site":"Bangladesh Geography Olympiad","pages":{"home":{"label":"Home","h1":"Bangladesh Geography Olympiad","title":"Bangladesh Geography Olympiad (BdGeO) | Official Website","desc":"Official website of the 1st Bangladesh Geography Olympiad 2027. Register online, follow notices and key dates, download your admit card and check results."},"about":{"label":"About the olympiad","h1":"About the olympiad","title":"About the Olympiad | Bangladesh Geography Olympiad","desc":"The Bangladesh Geography Olympiad is a yearly contest for students curious about geography, geology and the other Earth sciences. See how it works."},"syllabus":{"label":"Academic Syllabus","h1":"Academic Syllabus","title":"Academic Syllabus and Book List | Bangladesh Geography Olympiad","desc":"View and download the official academic syllabus and reference book list of the 1st Bangladesh Geography Olympiad 2027."},"resources":{"label":"Study Resources","h1":"Study Resources","title":"Study Resources | Bangladesh Geography Olympiad","desc":"Study material for the Bangladesh Geography Olympiad: the official syllabus, the reference book list and resources chosen by the organisers."},"team":{"label":"Team and partners","h1":"Team and partners","title":"Team and Partners | Bangladesh Geography Olympiad","desc":"The people and organisations behind the Bangladesh Geography Olympiad."},"join-us":{"label":"Join Us","h1":"Join as an Academic Team Volunteer","title":"Join as an Academic Team Volunteer | Bangladesh Geography Olympiad","desc":"Apply to join the academic team of the Bangladesh Geography Olympiad as a volunteer. Fill in the form and the organisers will read your application."},"faq":{"label":"Questions and answers","h1":"Questions and answers","title":"Questions and Answers | Bangladesh Geography Olympiad","desc":"Quick answers to the questions students ask most about the Bangladesh Geography Olympiad."},"contact":{"label":"Contact","h1":"Contact","title":"Contact | Bangladesh Geography Olympiad","desc":"Reach the organisers of the Bangladesh Geography Olympiad with questions about registration, rounds or results."},"register":{"label":"Registration","h1":"1st Bangladesh Geography Olympiad 2027: Registration","title":"Registration | Bangladesh Geography Olympiad 2027","desc":"Register for the 1st Bangladesh Geography Olympiad 2027. Fill in the online registration form to take part."},"login":{"label":"Log in","h1":"Log in","title":"Log In | Bangladesh Geography Olympiad","desc":"Log in to your Bangladesh Geography Olympiad account to see your admit card, the E-Regional exam and your notices."},"admit-card":{"label":"Download admit card","h1":"Download admit card","title":"Download Admit Card | Bangladesh Geography Olympiad","desc":"Download your Bangladesh Geography Olympiad admit card as a PDF with your registration number and password."},"notices":{"label":"Notice","h1":"Notices","title":"Notices | Bangladesh Geography Olympiad","desc":"Dates, venues, results and every other announcement from the organisers of the Bangladesh Geography Olympiad."},"news":{"label":"News","h1":"News","title":"News | Bangladesh Geography Olympiad","desc":"News, stories and updates from the Bangladesh Geography Olympiad and Team Bangladesh."},"countdown":{"label":"Schedule","h1":"Schedule and key dates","title":"Schedule and Key Dates | Bangladesh Geography Olympiad","desc":"Key dates of the Bangladesh Geography Olympiad, with a countdown to the next round."},"results":{"label":"Results","h1":"Results","title":"Results | Bangladesh Geography Olympiad","desc":"Results of the Bangladesh Geography Olympiad. Pick a round, then search for your name."},"explore":{"label":"Explore the Earth","h1":"Explore the Earth","title":"Explore the Earth | Bangladesh Geography Olympiad","desc":"Fall from deep space to the centre of the Earth as you scroll, then take a geography quiz with about two thousand questions, from the Bangladesh Geography Olympiad."},"privacy":{"label":"Privacy Policy","h1":"Privacy Policy","title":"Privacy Policy | Bangladesh Geography Olympiad","desc":"What the Bangladesh Geography Olympiad website keeps about you, and why."},"terms":{"label":"Terms of Use","h1":"Terms of Use","title":"Terms of Use | Bangladesh Geography Olympiad","desc":"The rules for using the Bangladesh Geography Olympiad website."},"legal":{"label":"Legal","h1":"Legal","title":"Legal | Bangladesh Geography Olympiad","desc":"Who runs the Bangladesh Geography Olympiad website and who owns what is on it."},"sitemap":{"label":"Site Map","h1":"Site Map","title":"Site Map | Bangladesh Geography Olympiad","desc":"Every page on the Bangladesh Geography Olympiad website."}},"adminKey":"8cvctvmzf6o3"};
+const SEO = {"origin":"https://geographyolympiad.org","site":"Bangladesh Geography Olympiad","pages":{"home":{"label":"Home","h1":"Bangladesh Geography Olympiad","title":"Bangladesh Geography Olympiad (BdGeO) | Official Website","desc":"Official website of the 1st Bangladesh Geography Olympiad 2027. Register online, follow notices and key dates, download your admit card and check results."},"about":{"label":"About the olympiad","h1":"About the olympiad","title":"About the Olympiad | Bangladesh Geography Olympiad","desc":"The Bangladesh Geography Olympiad is a yearly contest for students curious about geography, geology and the other Earth sciences. See how it works."},"resources":{"label":"Study Resources","h1":"Study Resources","title":"Study Resources | Bangladesh Geography Olympiad","desc":"Study material for the Bangladesh Geography Olympiad: the official syllabus, the reference book list and resources chosen by the organisers."},"team":{"label":"Team and partners","h1":"Team and partners","title":"Team and Partners | Bangladesh Geography Olympiad","desc":"The people and organisations behind the Bangladesh Geography Olympiad."},"join-us":{"label":"Join Us","h1":"Join as an Academic Team Volunteer","title":"Join as an Academic Team Volunteer | Bangladesh Geography Olympiad","desc":"Apply to join the academic team of the Bangladesh Geography Olympiad as a volunteer. Fill in the form and the organisers will read your application."},"faq":{"label":"Questions and answers","h1":"Questions and answers","title":"Questions and Answers | Bangladesh Geography Olympiad","desc":"Quick answers to the questions students ask most about the Bangladesh Geography Olympiad."},"contact":{"label":"Contact","h1":"Contact","title":"Contact | Bangladesh Geography Olympiad","desc":"Reach the organisers of the Bangladesh Geography Olympiad with questions about registration, rounds or results."},"register":{"label":"Registration","h1":"1st Bangladesh Geography Olympiad 2027: Registration","title":"Registration | Bangladesh Geography Olympiad 2027","desc":"Register for the 1st Bangladesh Geography Olympiad 2027. Fill in the online registration form to take part."},"login":{"label":"Log in","h1":"Log in","title":"Log In | Bangladesh Geography Olympiad","desc":"Log in to your Bangladesh Geography Olympiad account to see your admit card, the E-Regional exam and your notices."},"admit-card":{"label":"Download admit card","h1":"Download admit card","title":"Download Admit Card | Bangladesh Geography Olympiad","desc":"Download your Bangladesh Geography Olympiad admit card as a PDF with your registration number and password."},"notices":{"label":"Notice","h1":"Notices","title":"Notices | Bangladesh Geography Olympiad","desc":"Dates, venues, results and every other announcement from the organisers of the Bangladesh Geography Olympiad."},"news":{"label":"News","h1":"News","title":"News | Bangladesh Geography Olympiad","desc":"News, stories and updates from the Bangladesh Geography Olympiad and Team Bangladesh."},"countdown":{"label":"Schedule","h1":"Schedule and key dates","title":"Schedule and Key Dates | Bangladesh Geography Olympiad","desc":"Key dates of the Bangladesh Geography Olympiad, with a countdown to the next round."},"results":{"label":"Results","h1":"Results","title":"Results | Bangladesh Geography Olympiad","desc":"Results of the Bangladesh Geography Olympiad. Pick a round, then search for your name."},"explore":{"label":"Explore the Earth","h1":"Explore the Earth","title":"Explore the Earth | Bangladesh Geography Olympiad","desc":"Fall from deep space to the centre of the Earth as you scroll, then take a geography quiz with about two thousand questions, from the Bangladesh Geography Olympiad."},"privacy":{"label":"Privacy Policy","h1":"Privacy Policy","title":"Privacy Policy | Bangladesh Geography Olympiad","desc":"What the Bangladesh Geography Olympiad website keeps about you, and why."},"terms":{"label":"Terms of Use","h1":"Terms of Use","title":"Terms of Use | Bangladesh Geography Olympiad","desc":"The rules for using the Bangladesh Geography Olympiad website."},"legal":{"label":"Legal","h1":"Legal","title":"Legal | Bangladesh Geography Olympiad","desc":"Who runs the Bangladesh Geography Olympiad website and who owns what is on it."},"sitemap":{"label":"Site Map","h1":"Site Map","title":"Site Map | Bangladesh Geography Olympiad","desc":"Every page on the Bangladesh Geography Olympiad website."}},"adminKey":"8cvctvmzf6o3"};
 /* Sets one tag in the head. The address tags (canonical, og:url) are made here when the page's file left them out: the News page's
    file does, because the same file answers for every story (/news/?id=...), and a fixed address written in it would make a
    shared story point at the list instead of at itself. */
@@ -4971,7 +4974,7 @@ PAGES.about = () => ({
   </section>
   <section class="sheet"><h2>What the questions cover</h2>
     ${TOPICS_HTML()}
-    <div class="btnrow" style="margin-top:14px"><a class="btn btn-ocean" href="#syllabus">Read the Academic Syllabus</a></div>
+    <div class="btnrow" style="margin-top:14px"><a class="btn btn-ocean" href="#resources">Study Resources</a></div>
   </section>
   <section class="sheet"><div class="between"><h2>Categories</h2><span class="chip chip-sample">Sample</span></div>
     <div class="tablewrap"><table style="min-width:0"><thead><tr><th>Category</th><th>Classes</th></tr></thead><tbody>
@@ -5038,7 +5041,7 @@ async function boardDialog(ex) {
   const me = Store.me();
   openDialog({ title: 'Leaderboard', html: `<p class="muted">${esc(ex.title)}</p>${rows.length ? `<div class="tablewrap"><table style="min-width:0"><thead><tr><th>Rank</th><th>Name</th><th class="num">Score</th><th class="num">Time</th></tr></thead><tbody>${rows.map(r => `<tr class="${me && r.user.id === me.id ? 'me' : ''}"><td><span class="rank r${esc(r.rank)}">${r.rank}</span></td><td>${esc(r.user.name)}<br><small class="muted">${esc(r.user.region || '')}</small></td><td class="num">${r.attempt.score}/${ex.questions.length}</td><td class="num">${Math.floor(r.attempt.secs / 60)}:${pad2(r.attempt.secs % 60)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Nobody has finished this exam yet.</p>'}` });
 }
-/* the Study Resources page is in 05m-syllabus.js, with the Academic Syllabus */
+/* the Study Resources page is in 05m-syllabus.js, with the two official documents */
 
 /* ---------- explore the Earth ----------
    The page is one long fall towards the planet (earthJourney, 05b-explore.js) and then the quiz. */
@@ -5218,7 +5221,7 @@ PAGES.legal = () => smallPrint('Legal', 'Who runs this website and who owns what
 PAGES.sitemap = () => {
   const groups = [['Olympiad', [['home', 'Home'], ['about', 'About the olympiad'], ['team', 'Team and partners'], ['join-us', 'Join Us'], ['faq', 'Questions and answers'], ['contact', 'Contact']]],
     ['Take part', [['register', 'Registration'], ['login', 'Log in'], ['admit-card', 'Download admit card'], ['dashboard', 'Participant dashboard'], ['eregional', 'E-Regional exam'], ['notices', 'Notice'], ['news', 'News'], ['countdown', 'Schedule'], ['results', 'Results']]],
-    ['Learn', [['syllabus', 'Academic Syllabus'], ['resources', 'Study Resources'], ['explore', 'Explore the Earth']]],
+    ['Learn', [['resources', 'Study Resources'], ['explore', 'Explore the Earth']]],
     ['Small print', [['privacy', 'Privacy Policy'], ['terms', 'Terms of Use'], ['legal', 'Legal']]]];
   return { html: `<div class="wrap">${pageHead('Site Map', 'Every page on this website.')}
     <section class="sheet"><div class="sitemap">${groups.map(([h, links]) => `<div><h2>${h}</h2>${links.map(([to, label]) => `<a href="#${to}">${label}</a>`).join('')}</div>`).join('')}</div></section></div>` };
@@ -5915,7 +5918,7 @@ if (ROAD && !reducedMotion()) { if (document.readyState === 'loading') document.
    The picture is the idea: latitude ends at 90° N, the North Pole, so a pin at "404° N" floats above the site's own turning Earth,
    past the pole, off the map. */
 const LOST_PAGES = {   // page: [its name on the site, what people type when they mean it]
-  home: ['Home', 'home index main start'], about: ['About', 'about aboutus about-us'], syllabus: ['Syllabus', 'syllabus topics'], team: ['Team', 'team people partners committee'],
+  home: ['Home', 'home index main start'], about: ['About', 'about aboutus about-us'], resources: ['Study Resources', 'syllabus topics resources books study'], team: ['Team', 'team people partners committee'],
   faq: ['Questions and answers', 'faq faqs questions help'], contact: ['Contact', 'contact contactus contact-us support'], register: ['Registration', 'register registration signup sign-up join apply'],
   login: ['Login', 'login log-in signin sign-in'], 'admit-card': ['Admit card', 'admit-card admitcard admit card'], notices: ['Notice', 'notices notice announcements'], news: ['News', 'news blog stories'],
   countdown: ['Schedule', 'countdown schedule dates calendar timeline'], results: ['Results', 'results result marks score'], explore: ['Explore the Earth', 'explore earth globe map'],
@@ -6618,9 +6621,10 @@ function privacyPage() {
   </section></div>` };
 }
 
-/* ---------- the Academic Syllabus page ----------
+/* ---------- the official documents (shown on the Study Resources page) ----------
    The committee's two official documents of 15 December 2026 (BDGEOC/2026/01/ACD/0001 and /0002), set out as a web page:
-   only the two documents, each with a View and Download button (the organisers asked for nothing else on the page, 15 December).
+   the two documents, each with a Download button. They had a page of their own for a few hours on 15 December 2026;
+   the organisers kept only Study Resources, and the old address /syllabus/ now opens it (MOVED, 04-ui.js).
    Each document has a viewer page of its own (/docs/<slug>/, written by tools/docs_pages.py) with the PDF's pages and a Download button. */
 const SY_DOCS = [
   { slug: 'academic-syllabus', title: 'Academic Syllabus', ic: 'list' },
@@ -6630,11 +6634,6 @@ const SY_DOCS = [
 const docRows = () => `<div class="sy-docs">${SY_DOCS.map(d => `<article class="sy-doc"><div class="res-ic">${icon(d.ic)}</div>
   <div class="sy-doc-t"><h3>${d.title}</h3></div>
   <a class="btn btn-ocean sy-open" href="/docs/${d.slug}/" target="_blank" rel="noopener" aria-label="Download the ${d.title} (opens in a new tab)">${icon('download', 18)}<span>Download</span></a></article>`).join('')}</div>`;
-
-PAGES.syllabus = () => ({
-  html: `<div class="wrap">${pageHead('Academic Syllabus', 'The official syllabus and reference book list of the 1st Bangladesh Geography Olympiad 2027.')}
-  <section class="sheet"><h2>Official Documents</h2>${docRows()}</section></div>`,
-});
 
 /* ---------- study resources: now a public page ----------
    The committee's two documents first, then whatever the organisers have added in the admin portal. */
@@ -9412,9 +9411,9 @@ const Guide = (() => {
         : [{ nav: 'dashboard', say: ['আগে তোমার ড্যাশবোর্ডে চলো। “{b}” চাপো।', 'First, to your dashboard. Press “{b}”.'] }, { at: one('#logout'), say: ['এই বোতামটা চাপলেই লগআউট।', 'Press this button to log out.'] }]) },
     { id: 'study', keys: ['study', 'resource', 'resources', 'book', 'books', 'material', 'materials', 'prepare', 'preparation', 'পড়া', 'প্রস্তুতি', 'বই', 'রিসোর্স'],
       steps: ({ u }) => (u ? [{ nav: 'dashboard-resources', via: dashTab('dashboard-resources'), say: ['ড্যাশবোর্ডে “{b}” খোলো।', 'Open “{b}” in your dashboard.'] }, { say: ['পড়ার সব রিসোর্স এখানে।', 'All your study resources are here.'] }]
-        : [{ nav: 'resources', say: OPEN }, { say: ['পড়ার সব রিসোর্স এখানে।', 'All the study resources are here.'] }]) },
+        : [{ nav: 'resources', say: OPEN }, { say: ['পড়ার সব রিসোর্স এখানে।', 'All your study resources are here.'] }]) },
     { id: 'syllabus', keys: ['syllabus', 'topic', 'topics', 'chapter', 'what to study', 'what comes', 'সিলেবাস', 'কী পড়ব', 'কী আসবে'],
-      steps: goTo('syllabus', OPEN, ['এই যে, প্রশ্ন আসবে এসব বিষয় থেকেই।', 'Here you go. The questions come from these topics.']) },
+      steps: goTo('resources', OPEN, ['পড়ার সব রিসোর্স এখানে।', 'All your study resources are here.']) },
     { id: 'contact', chip: ['যোগাযোগ', 'Contact'], keys: ['contact', 'phone', 'call', 'address', 'support', 'organiser', 'organizer', 'complain', 'problem', 'jogajog', 'যোগাযোগ', 'ফোন', 'সমস্যা'],
       steps: () => [{ nav: 'contact', say: OPEN }, { say: [`আয়োজকদের লিখতে পারো এই ঠিকানায়: ${mail()}`, `You can write to the organisers at ${mail()}.`], v: ['আয়োজকদের লিখতে পারো এই ঠিকানায়।', 'You can write to the organisers at this address.'] }] },
     { id: 'about', keys: ['what is', 'bgeo', 'bdgeo', 'about', 'অলিম্পিয়াড কী', 'বিজিও', 'কী এটা'],
