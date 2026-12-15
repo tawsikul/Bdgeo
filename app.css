@@ -2430,3 +2430,41 @@ body.intro2-on .hero-mark{visibility:hidden}
 .regcd h2{font-size:clamp(1.9rem,7vw,3.2rem)}
 .regcd .onsea{font-weight:600}
 
+/* ---- the registration timer as a flip clock: each digit is a card in two halves ---- */
+.fc{display:grid;grid-template-columns:repeat(4,auto);justify-content:center;gap:clamp(10px,3.2vw,26px);margin-top:4px}
+.fc-unit small{display:block;margin-top:10px;color:#d6e5fb;font-weight:600}
+.fc-cards{display:flex;gap:clamp(3px,.9vw,6px);justify-content:center;font:800 clamp(2.3rem,10.6vw,5.4rem)/1.34 var(--display);color:var(--lime);font-variant-numeric:tabular-nums}
+.fl{position:relative;display:block;width:.74em;height:1.34em;perspective:420px}
+.fl > span{position:absolute;left:0;right:0;height:50%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fl i{display:block;height:200%;font-style:normal;text-align:center}
+.fl-top,.fl-ft{top:0;background:#103a86;border-radius:.14em .14em 0 0}
+.fl-bot,.fl-fb{bottom:0;background:#0c3078;border-radius:0 0 .14em .14em}
+.fl-bot i,.fl-fb i{transform:translateY(-50%)}
+.fl::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#052057;z-index:3}
+.fl-ft{transform-origin:50% 100%;z-index:2;visibility:hidden}
+.fl-fb{transform-origin:50% 0;z-index:2;transform:rotateX(90deg);visibility:hidden}
+.fl.go .fl-ft{visibility:visible;animation:fl-fall .3s cubic-bezier(.55,.06,.68,.19) forwards}
+.fl.go .fl-fb{visibility:visible;animation:fl-land .3s cubic-bezier(.22,.61,.36,1) .3s forwards}
+@keyframes fl-fall{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
+@keyframes fl-land{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
+
+/* ---- 15 December 2026: the roadmap no longer holds the screen for 3.3 screens of scrolling. It is an ordinary section:
+   as tall as what is in it, the line draws once when it arrives, and there is no dotted grid behind it. ---- */
+.road-zone{height:auto}
+.road-pin{position:relative;top:auto;height:auto;overflow:visible}
+.road-bg{background:#052057}
+.road-bg::after,.rb-top{display:none}
+.road-in{height:auto;max-height:none;padding:clamp(26px,5vw,54px) 0 clamp(38px,6vw,68px)}
+.road-lane path.rl-next{display:none}
+.road-card.on{opacity:1}
+@media(min-width:740px){.road-lane{height:clamp(190px,24vh,260px)}.road-map{align-content:start}.road-head{margin-bottom:8px}}
+@media(max-width:739px){
+  .road-map{padding-bottom:0}
+  .road-card{opacity:1}
+}
+@media(max-width:739px){
+  .road-card .rc-body{grid-template-rows:1fr;transition:none}
+  .road-card .rc-body p{padding-top:6px}
+  .road-card .rc-node{top:clamp(13px,2vh,18px);margin-top:-9px}
+}
+
