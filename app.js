@@ -1801,7 +1801,12 @@ const Lang = (() => {
   };
   const BN_LOW = new Map(Object.keys(BN).map(k2 => [k2.toLowerCase(), BN[k2]]));
   /* wordings with a changing part */
+  /* a date with its weekday ("25 December 2026, Friday"), as the registration timer shows it */
+  const BN_NUM = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+  const BN_MONTH = { January: 'জানুয়ারি', February: 'ফেব্রুয়ারি', March: 'মার্চ', April: 'এপ্রিল', May: 'মে', June: 'জুন', July: 'জুলাই', August: 'আগস্ট', September: 'সেপ্টেম্বর', October: 'অক্টোবর', November: 'নভেম্বর', December: 'ডিসেম্বর' };
+  const BN_DAY = { Monday: 'সোমবার', Tuesday: 'মঙ্গলবার', Wednesday: 'বুধবার', Thursday: 'বৃহস্পতিবার', Friday: 'শুক্রবার', Saturday: 'শনিবার', Sunday: 'রবিবার' };
   const RULES = [
+    [/^(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December) (\d{4}), (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$/, (all, d, mo, y, wd) => `${BN_NUM(d)} ${BN_MONTH[mo]} ${BN_NUM(y)}, ${BN_DAY[wd]}`],
     [/^Class (\d+)$/, (m, n) => 'শ্রেণি ' + bnNum(n)],
     [/^Please fill in "(.+)"\.$/, (m, a) => `“${BN[a] || a}” ঘরটি পূরণ করো।`],
     [/^© (\d{4}) BdGeO\. All rights reserved\.$/, (m, y) => `© ${bnNum(y)} BdGeO। সর্বস্বত্ব সংরক্ষিত।`],
@@ -4880,7 +4885,7 @@ PAGES.home = () => {
     ${ev && !regCd ? `<div class="nu-band"><div class="wrap">${cdBanner(ev, ' nu-below')}</div></div>` : ''}
     ${regCd ? `<section class="regcd" aria-label="Countdown to the start of registration"><div class="wrap cd">
       <div class="regcd-head"><h2>Registration Opens</h2>
-      <p class="cd-when"><span>${icon('calendar', 20)} ${fmtDate(regAt)}, Bangladesh time</span></p></div>
+      <p class="cd-when"><span>${icon('calendar', 20)} ${fmtDate(regAt)}, ${new Intl.DateTimeFormat('en-GB', { timeZone: DHAKA, weekday: 'long' }).format(new Date(regAt))}</span></p></div>
       <div class="fc" role="timer" aria-label="Time left until registration opens">${CD_UNITS.map(([k, name]) => `<div class="fc-unit"><div class="fc-cards" data-ru="${k}"></div><small>${name}</small></div>`).join('')}</div>
     </div></section>` : ''}
     <section class="band ground-deep"><div class="wrap">
