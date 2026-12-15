@@ -1721,7 +1721,7 @@ const Lang = (() => {
     'Higher secondary': 'হায়ার সেকেন্ডারি', 'Class 11 and 12': 'একাদশ ও দ্বাদশ শ্রেণি', 'These groups are placeholders until the organisers confirm them.': 'আয়োজকেরা চূড়ান্ত না করা পর্যন্ত এই ভাগগুলো সাময়িক।',
     'Rules': 'নিয়ম', 'The full rules will be posted in Notices before the first round.': 'প্রথম রাউন্ডের আগে পুরো নিয়ম নোটিশে দেওয়া হবে।',
     'Academic Syllabus': 'একাডেমিক সিলেবাস', 'Study Resources': 'পড়ার রিসোর্স', 'Official Documents': 'অফিসিয়াল ডকুমেন্ট', 'Reference Book List': 'রেফারেন্স বইয়ের তালিকা',
-    'View and Download': 'দেখো ও ডাউনলোড করো', 'How the Syllabus Is Built': 'সিলেবাস যেভাবে সাজানো', 'Syllabus by Class': 'ক্লাস অনুযায়ী সিলেবাস',
+    'Download': 'ডাউনলোড', 'How the Syllabus Is Built': 'সিলেবাস যেভাবে সাজানো', 'Syllabus by Class': 'ক্লাস অনুযায়ী সিলেবাস',
     'Choose your class group. Each layer builds on the one before it.': 'তোমার ক্লাসের গ্রুপ বেছে নাও। প্রতিটি ধাপ আগের ধাপের ওপর দাঁড়িয়ে।',
     'Junior': 'জুনিয়র', 'Secondary': 'সেকেন্ডারি', 'Higher Secondary': 'হায়ার সেকেন্ডারি', 'Secondary & Higher Secondary': 'সেকেন্ডারি ও হায়ার সেকেন্ডারি',
     'Every topic, layer by layer, for all three class groups.': 'তিন গ্রুপের সব টপিক, ধাপে ধাপে।', 'Books to prepare from, grouped by topic.': 'প্রস্তুতির বই, বিষয় অনুযায়ী সাজানো।',
@@ -6593,7 +6593,7 @@ const SY_DOCS = [
 /* the rows that open a document: used here and on the Study Resources page */
 const docRows = () => `<div class="sy-docs">${SY_DOCS.map(d => `<article class="sy-doc"><div class="res-ic">${icon(d.ic)}</div>
   <div class="sy-doc-t"><h3>${d.title}</h3></div>
-  <a class="btn btn-ocean sy-open" href="/docs/${d.slug}/" target="_blank" rel="noopener" aria-label="View and download the ${d.title} (opens in a new tab)">${icon('download', 18)}<span>View and Download</span></a></article>`).join('')}</div>`;
+  <a class="btn btn-ocean sy-open" href="/docs/${d.slug}/" target="_blank" rel="noopener" aria-label="Download the ${d.title} (opens in a new tab)">${icon('download', 18)}<span>Download</span></a></article>`).join('')}</div>`;
 
 PAGES.syllabus = () => ({
   html: `<div class="wrap">${pageHead('Academic Syllabus', 'The official syllabus and reference book list of the 1st Bangladesh Geography Olympiad 2027.')}
