@@ -2452,5 +2452,4 @@ body.intro2-on .hero-mark{visibility:hidden}
 /* the timer's title and date: one under the other on a phone or tablet, side by side on one line on a computer
    (for a few minutes on 15 December 2026 the computer view had the title on the left and the clock on the right; that was undone) */
 .regcd-head{display:grid;gap:14px;justify-items:center}
-@media(min-width:1024px){.regcd-head{display:flex;align-items:baseline;justify-content:center;gap:26px;flex-wrap:nowrap}.regcd-head h2,.regcd-head .cd-when{white-space:nowrap}.regcd-head .cd-when{font-size:1.2rem}.regcd-head .cd-when .ic{align-self:center}}
 
