@@ -1720,6 +1720,7 @@ const Lang = (() => {
     'Categories': 'ক্যাটাগরি', 'Sample': 'নমুনা', 'Category': 'ক্যাটাগরি', 'Classes': 'শ্রেণি', 'Junior': 'জুনিয়র', 'Class 6 to 8': 'ষষ্ঠ থেকে অষ্টম শ্রেণি', 'Secondary': 'সেকেন্ডারি', 'Class 9 and 10': 'নবম ও দশম শ্রেণি',
     'Higher secondary': 'হায়ার সেকেন্ডারি', 'Class 11 and 12': 'একাদশ ও দ্বাদশ শ্রেণি', 'These groups are placeholders until the organisers confirm them.': 'আয়োজকেরা চূড়ান্ত না করা পর্যন্ত এই ভাগগুলো সাময়িক।',
     'Rules': 'নিয়ম', 'The full rules will be posted in Notices before the first round.': 'প্রথম রাউন্ডের আগে পুরো নিয়ম নোটিশে দেওয়া হবে।',
+    'Counting down to': 'কাউন্টডাউন', 'Registration Opens': 'রেজিস্ট্রেশন শুরু হচ্ছে',
     'Academic Syllabus': 'একাডেমিক সিলেবাস', 'Study Resources': 'পড়ার রিসোর্স', 'Official Documents': 'অফিসিয়াল ডকুমেন্ট', 'Reference Book List': 'রেফারেন্স বইয়ের তালিকা',
     'Download': 'ডাউনলোড', 'How the Syllabus Is Built': 'সিলেবাস যেভাবে সাজানো', 'Syllabus by Class': 'ক্লাস অনুযায়ী সিলেবাস',
     'Choose your class group. Each layer builds on the one before it.': 'তোমার ক্লাসের গ্রুপ বেছে নাও। প্রতিটি ধাপ আগের ধাপের ওপর দাঁড়িয়ে।',
@@ -4833,8 +4834,17 @@ const partnersBand = () => `<section class="band partners" aria-label="Partners"
    copy sits just under that screen. The date and its name come from the Schedule, so the organisers change them in the admin portal. */
 const cdBanner = (ev, cls) => { const t = span(new Date(ev.at) - Date.now()); return `<a class="nextup${cls}" href="#countdown"><span class="nu-what"><span class="nu-k">Next up</span><strong>${esc(ev.label)}</strong><span class="nu-when">${fmtDate(ev.at)}</span></span><span class="nu-clock" role="timer" aria-label="Time left">${[['d', 'Days'], ['h', 'Hours'], ['m', 'Minutes'], ['s', 'Seconds']].map(([k, w]) => `<span class="nu-u"><b data-cd="${k}">${k === 'd' ? t.d : pad2(t[k])}</b><i>${w}</i></span>`).join('')}</span><span class="nu-go">Schedule ${icon('next', 16)}</span></a>`; };
 
+/* When registration starts. The organisers gave 25 December 2026; midnight, Bangladesh time, is taken as the moment.
+   A date in the admin's Schedule whose name has "registration" in it replaces this one, so they can move it without the code. */
+const REG_OPENS_AT = '2026-12-25T00:00:00+06:00';
+const regStart = () => { const e = Store.events().find(x => /registration/i.test(x.label || '') && new Date(x.at) > Date.now()); return e ? e.at : REG_OPENS_AT; };
+const CD_UNITS = [['d', 'Days'], ['h', 'Hours'], ['m', 'Minutes'], ['s', 'Seconds']];
 PAGES.home = () => {
-  const me = Store.me(), ev = Store.nextEvent(), ex = Store.eRegional(), notices = Store.notices().slice(0, 3), news = Store.news();
+  const me = Store.me(), ex = Store.eRegional(), notices = Store.notices().slice(0, 3), news = Store.news();
+  /* the registration timer sits between the first screen and the journey while registration has not opened; it is the one
+     countdown on the page then, so the thin "Next up" banner steps aside if it would count to the same thing */
+  const regAt = regStart(), regCd = !Store.db.settings.regOpen && new Date(regAt) > Date.now();
+  const next = Store.nextEvent(), ev = regCd && next && /registration/i.test(next.label || '') ? null : next;
   const gallery = (Store.db.settings.media || []).map(mediaItemHtml).filter(Boolean);
   const cta = me ? `<a class="btn btn-lime" href="#${me.role === 'admin' ? 'admin' : 'dashboard'}">${me.role === 'admin' ? 'Open the admin portal' : 'Open my dashboard'}</a>`
     : Store.db.settings.regOpen ? '<a class="btn btn-lime" href="#register">Register Now!</a>' : '';   // while registration is not open only "Learn More" stays (asked for on 14 December 2026)
@@ -4853,7 +4863,13 @@ PAGES.home = () => {
       </div>
       ${ev ? cdBanner(ev, '') : ''}
     </div></section>
-    ${ev ? `<div class="nu-band"><div class="wrap">${cdBanner(ev, ' nu-below')}</div></div>` : ''}
+    ${ev && !regCd ? `<div class="nu-band"><div class="wrap">${cdBanner(ev, ' nu-below')}</div></div>` : ''}
+    ${regCd ? `<section class="regcd" aria-label="Countdown to the start of registration"><div class="wrap cd">
+      <p class="onsea">Counting down to</p>
+      <h2>Registration Opens</h2>
+      <p class="cd-when"><span>${icon('calendar', 20)} ${fmtDate(regAt)}, Bangladesh time</span></p>
+      <div class="cd-digits" role="timer" aria-label="Time left until registration opens">${CD_UNITS.map(([k, name]) => `<div class="cd-unit"><div class="cd-num" data-ru="${k}"></div><small>${name}</small></div>`).join('')}</div>
+    </div></section>` : ''}
     <section class="band ground-deep"><div class="wrap">
       <h2>From your classroom to Team Bangladesh</h2>
       <div class="trail" id="trail">
@@ -4902,6 +4918,15 @@ PAGES.home = () => {
       if (ng) {
         newsClicks(ng);
         const more = $('#news-more', v); if (more) more.onclick = () => { $$('[data-news][hidden]', ng).forEach(b => { b.hidden = false; }); more.remove(); };
+      }
+      if (regCd) {
+        const boxes = CD_UNITS.map(([k]) => $(`[data-ru="${k}"]`, v)), shown = ['', '', '', ''];
+        const tick = () => {
+          const left = new Date(regAt) - Date.now(); if (left <= 0) { clearInterval(rt); render(); return; }   // the moment has come: the timer leaves the page
+          const t = span(left), vals = [String(t.d).padStart(2, '0'), pad2(t.h), pad2(t.m), pad2(t.s)];
+          vals.forEach((val, i) => { if (val === shown[i]) return; if (val.length !== shown[i].length) boxes[i].innerHTML = digitsHtml(val); else $$('.strip', boxes[i]).forEach((s, k) => s.style.setProperty('--n', val[k])); shown[i] = val; });
+        };
+        const rt = setInterval(tick, 1000); tick(); onLeave(() => clearInterval(rt));
       }
       if (ev) {
         const els = $$('[data-mini]', v), cds = $$('[data-cd]', v);
