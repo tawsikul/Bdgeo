@@ -4876,7 +4876,6 @@ PAGES.home = () => {
     </div></section>
     ${ev && !regCd ? `<div class="nu-band"><div class="wrap">${cdBanner(ev, ' nu-below')}</div></div>` : ''}
     ${regCd ? `<section class="regcd" aria-label="Countdown to the start of registration"><div class="wrap cd">
-      <p class="onsea">Counting down to</p>
       <h2>Registration Opens</h2>
       <p class="cd-when"><span>${icon('calendar', 20)} ${fmtDate(regAt)}, Bangladesh time</span></p>
       <div class="fc" role="timer" aria-label="Time left until registration opens">${CD_UNITS.map(([k, name]) => `<div class="fc-unit"><div class="fc-cards" data-ru="${k}"></div><small>${name}</small></div>`).join('')}</div>
