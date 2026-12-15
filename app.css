@@ -2458,4 +2458,6 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
 .menu .menu-admit,.bar .bar-admit{background:var(--lime);box-shadow:none}
 .menu .menu-admit:hover,.bar .bar-admit:hover{background:#a9e381}
 .menu .menu-admit:not([hidden]){display:flex;margin:14px auto 0}
+/* 16 December: the line under a top-bar link is always the olympiad's green: on hover, under an open drop-down and on the page you are on */
+.bar-links > a::after,.dd-btn::after{background:var(--lime)}
 
