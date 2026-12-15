@@ -2448,23 +2448,4 @@ body.intro2-on .hero-mark{visibility:hidden}
 @keyframes fl-fall{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
 @keyframes fl-land{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
 
-/* ---- 15 December 2026: the roadmap no longer holds the screen for 3.3 screens of scrolling. It is an ordinary section:
-   as tall as what is in it, the line draws once when it arrives, and there is no dotted grid behind it. ---- */
-.road-zone{height:auto}
-.road-pin{position:relative;top:auto;height:auto;overflow:visible}
-.road-bg{background:#052057}
-.road-bg::after,.rb-top{display:none}
-.road-in{height:auto;max-height:none;padding:clamp(26px,5vw,54px) 0 clamp(38px,6vw,68px)}
-.road-lane path.rl-next{display:none}
-.road-card.on{opacity:1}
-@media(min-width:740px){.road-lane{height:clamp(190px,24vh,260px)}.road-map{align-content:start}.road-head{margin-bottom:8px}}
-@media(max-width:739px){
-  .road-map{padding-bottom:0}
-  .road-card{opacity:1}
-}
-@media(max-width:739px){
-  .road-card .rc-body{grid-template-rows:1fr;transition:none}
-  .road-card .rc-body p{padding-top:6px}
-  .road-card .rc-node{top:clamp(13px,2vh,18px);margin-top:-9px}
-}
 
