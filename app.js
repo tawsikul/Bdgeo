@@ -4839,6 +4839,17 @@ const cdBanner = (ev, cls) => { const t = span(new Date(ev.at) - Date.now()); re
 const REG_OPENS_AT = '2026-12-25T00:00:00+06:00';
 const regStart = () => { const e = Store.events().find(x => /registration/i.test(x.label || '') && new Date(x.at) > Date.now()); return e ? e.at : REG_OPENS_AT; };
 const CD_UNITS = [['d', 'Days'], ['h', 'Hours'], ['m', 'Minutes'], ['s', 'Seconds']];
+/* A flip clock's digit: a card in two halves. When the number changes, the top half of the old number falls forward and the
+   bottom half of the new one swings down into place (asked for on 15 December 2026: "we like the flipper"). */
+const flipCard = ch => `<span class="fl" data-v="${ch}">${['fl-top', 'fl-bot', 'fl-ft', 'fl-fb'].map(c => `<span class="${c}"><i>${ch}</i></span>`).join('')}</span>`;
+function flipTo(card, ch) {
+  const old = card.dataset.v; if (old === ch) return; card.dataset.v = ch;
+  const [top, bot, ft, fb] = ['.fl-top i', '.fl-bot i', '.fl-ft i', '.fl-fb i'].map(q => $(q, card));
+  if (reducedMotion()) { [top, bot, ft, fb].forEach(x => { x.textContent = ch; }); return; }
+  top.textContent = ch; ft.textContent = old; fb.textContent = ch;          // the new top waits behind the old top, which falls
+  card.classList.remove('go'); void card.offsetWidth; card.classList.add('go');
+  clearTimeout(card._t); card._t = setTimeout(() => { bot.textContent = ch; ft.textContent = ch; card.classList.remove('go'); }, 620);
+}
 PAGES.home = () => {
   const me = Store.me(), ex = Store.eRegional(), notices = Store.notices().slice(0, 3), news = Store.news();
   /* the registration timer sits between the first screen and the journey while registration has not opened; it is the one
@@ -4868,7 +4879,7 @@ PAGES.home = () => {
       <p class="onsea">Counting down to</p>
       <h2>Registration Opens</h2>
       <p class="cd-when"><span>${icon('calendar', 20)} ${fmtDate(regAt)}, Bangladesh time</span></p>
-      <div class="cd-digits" role="timer" aria-label="Time left until registration opens">${CD_UNITS.map(([k, name]) => `<div class="cd-unit"><div class="cd-num" data-ru="${k}"></div><small>${name}</small></div>`).join('')}</div>
+      <div class="fc" role="timer" aria-label="Time left until registration opens">${CD_UNITS.map(([k, name]) => `<div class="fc-unit"><div class="fc-cards" data-ru="${k}"></div><small>${name}</small></div>`).join('')}</div>
     </div></section>` : ''}
     <section class="band ground-deep"><div class="wrap">
       <h2>From your classroom to Team Bangladesh</h2>
@@ -4924,7 +4935,7 @@ PAGES.home = () => {
         const tick = () => {
           const left = new Date(regAt) - Date.now(); if (left <= 0) { clearInterval(rt); render(); return; }   // the moment has come: the timer leaves the page
           const t = span(left), vals = [String(t.d).padStart(2, '0'), pad2(t.h), pad2(t.m), pad2(t.s)];
-          vals.forEach((val, i) => { if (val === shown[i]) return; if (val.length !== shown[i].length) boxes[i].innerHTML = digitsHtml(val); else $$('.strip', boxes[i]).forEach((s, k) => s.style.setProperty('--n', val[k])); shown[i] = val; });
+          vals.forEach((val, i) => { if (val === shown[i]) return; if (val.length !== shown[i].length) boxes[i].innerHTML = val.split('').map(flipCard).join(''); else $$('.fl', boxes[i]).forEach((c, k) => flipTo(c, val[k])); shown[i] = val; });
         };
         const rt = setInterval(tick, 1000); tick(); onLeave(() => clearInterval(rt));
       }
@@ -5663,9 +5674,8 @@ function mountDoors(learn) {
 
 /* ---------- The journey as a modern roadmap that moves with the scroll ----------
    Live for every visitor. (Opening the site with ?road=0 shows the plain section instead, for that one load.)
-   The section holds still on the screen while the page is scrolled. A line in the Olympiad's blue-to-lime fills in along
-   its path with a bright dot riding its tip. Each numbered stop lights when the dot arrives and its card comes into focus;
-   the cards already passed dim a little. Scrolling back up rewinds it.
+   An ordinary section of the page. When it comes onto the screen a lime line draws itself along the path, once, and each
+   numbered stop lights as the line reaches it. Then it stays as it is: all four cards equally readable.
      on a computer   the path comes in level from the edge of the screen and climbs, step by step, to Team Bangladesh;
                      each stop stands over the middle of its card, and the four cards sit in a row under it
      on a phone      the path runs straight down the left side, and only the card of the current step is open
@@ -5710,7 +5720,7 @@ function mountRoad(view) {
   const rail = $('.road-rail', zone), railFill = $('b', rail), dotV = $('.rd-v', zone), pips = $$('.rc-node', zone);
   const blobs = $$('.rb', zone), wide = window.matchMedia('(min-width:740px)');
   /* the light that answers the cursor or a finger (src/05f-field.js) */
-  const field = mountField($('.road-bg', zone), { tone: 'deep', pinned: true });
+  const field = () => {};   // no dots or specks behind the roadmap (taken out on 15 December 2026)
   let W = 0, H = 0, total = 1, marks = [], idx = -2, cur = 0, target = 0, raf = 0, alive = true, vmax = 1000;
 
   /* the path across a computer screen, drawn in real pixels: it comes in from the left edge and swings through each stop */
@@ -5760,20 +5770,23 @@ function mountRoad(view) {
     blobs[2].style.transform = `translate3d(${(-p * 0.12 * vmax).toFixed(1)}px,${(p * 0.07 * vmax).toFixed(1)}px,0)`; blobs[2].style.opacity = (p * p).toFixed(3);
   }
 
-  /* where the scroll is: the line starts a little after the section sticks and is complete a little before it lets go */
-  const read = () => { const r = zone.getBoundingClientRect(), top = parseFloat(getComputedStyle(pin).top) || 0, span = Math.max(1, r.height - pin.offsetHeight); return clamp((clamp((top - r.top) / span) - 0.03) / 0.85); };
-  const frame = () => {
-    raf = 0; if (!alive || !zone.isConnected) return;
-    target = read(); cur += (target - cur) * 0.16; if (Math.abs(target - cur) < 0.0006) cur = target;   // a short glide after the finger, so the dot never jumps
-    draw(cur); if (cur !== target) raf = requestAnimationFrame(frame);
+  /* The line draws itself once, when the section has come onto the screen. Nothing is pinned: the section is an ordinary
+     part of the page and scrolls like the rest (until 15 December 2026 it held the screen for 3.3 screens of scrolling). */
+  const DUR = 2400; let t0 = 0, done = false;
+  const settle = () => { done = true; cards.forEach(c => c.classList.remove('now')); dot.style.opacity = 0; if (dotV) dotV.style.opacity = 0; };
+  const frame = now => {
+    raf = 0; if (!alive || !zone.isConnected) return; if (!t0) t0 = now;
+    const k = clamp((now - t0) / DUR); cur = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    draw(cur); if (k < 1) raf = requestAnimationFrame(frame); else settle();
   };
-  const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
-  const resize = () => { if (!alive) return; layout(); idx = -2; cur = read(); draw(cur); };
-  layout(); cur = read(); draw(cur);
-  window.addEventListener('scroll', kick, { passive: true }); window.addEventListener('resize', resize);
+  const resize = () => { if (!alive) return; layout(); idx = -2; draw(cur); if (done) settle(); };
+  layout(); draw(0);
+  const io = new IntersectionObserver(en => { if (en.some(e => e.isIntersecting)) { io.disconnect(); if (!raf && !done) raf = requestAnimationFrame(frame); } }, { threshold: 0.3 });
+  io.observe(zone);
+  window.addEventListener('resize', resize);
   const late = setTimeout(resize, 600); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (alive) resize(); });
   return () => {
-    alive = false; cancelAnimationFrame(raf); clearTimeout(late); window.removeEventListener('scroll', kick); window.removeEventListener('resize', resize);
+    alive = false; cancelAnimationFrame(raf); clearTimeout(late); io.disconnect(); window.removeEventListener('resize', resize);
     field(); zone.remove(); deep.classList.remove('road-on'); document.body.classList.remove('road-live'); deep.style.paddingTop = oldPad; trail.hidden = false; h2.hidden = false;
   };
 }
