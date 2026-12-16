@@ -2554,7 +2554,7 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
 /* ---------- 17 December 2026: the admit card button in the bar and the menu (organisers) ----------
    It says "Admit card" and is an outline button like Login. Lime is for the one main action of a screen (Register Now, and
    "Download admit card" on the admit card page itself), so this always-there shortcut no longer competes with it. */
-.menu .menu-admit,.bar .bar-admit{background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.05));color:#fff;border-color:rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}   /* the same fill as Login beside it */
-.menu .menu-admit:hover,.bar .bar-admit:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.85)}
+.menu .menu-admit,.bar .bar-admit{background:none;color:var(--lime);border:1.5px solid var(--lime);box-shadow:none}   /* a lime outline: it must not look like Login beside it (the white outline "just merged"), and it is not a filled lime button either */
+.menu .menu-admit:hover,.bar .bar-admit:hover{background:rgba(154,217,111,.16);border-color:var(--lime)}
 @media(pointer:coarse) and (min-width:1000px){.bar .bar-admit{min-height:44px}}
 
