@@ -1880,7 +1880,9 @@ const Lang = (() => {
     bn: '<svg class="flag" viewBox="0 0 60 36" aria-hidden="true"><rect width="60" height="36" fill="#006a4e"/><circle cx="27" cy="18" r="12" fill="#f42a41"/></svg>',
   };
   /* the switch itself: two buttons side by side, the chosen one filled in */
-  const switchHtml = extra => `<div class="lang-sw ${extra || ''}" role="group" aria-label="Language" data-asis><button type="button" data-lang="en" aria-pressed="${cur === 'en'}" title="English">${FLAG.en}<span>EN</span></button><button type="button" data-lang="bn" aria-pressed="${cur === 'bn'}" title="বাংলা" lang="bn">${FLAG.bn}<span>বাং</span></button></div>`;
+  /* 17 December 2026 (organisers): a plain box with the two short names, no flags: BN | EN. The flags above are kept only
+     for the parts of the site that are switched off. */
+  const switchHtml = extra => `<div class="lang-sw ${extra || ''}" role="group" aria-label="Language" data-asis><button type="button" data-lang="bn" aria-pressed="${cur === 'bn'}" title="বাংলা" aria-label="বাংলা">BN</button><button type="button" data-lang="en" aria-pressed="${cur === 'en'}" title="English" aria-label="English">EN</button></div>`;
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.lang-sw [data-lang]'); if (!b) return; set(b.dataset.lang); });
   return { get cur() { return cur; }, set, apply, switchHtml, FLAG, word: t => (cur === 'bn' ? word(t) : null) };
 })();
@@ -4334,8 +4336,8 @@ function lgGlass() {
   const bar = $('.bar'); if (!bar) return; let n = 0;
   const fit = (el, sides, band, scale, set) => { const id = 'lg-' + (el.dataset.lg || (el.dataset.lg = String(++n))); let lw = 0, lh = 0;
     new ResizeObserver(() => { const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight); if (!w || !h || (w === lw && h === lh)) return; lw = w; lh = h; lgFilter(id, w, h, band, scale, sides); set(`url(#${id})`); }).observe(el); };
-  fit(bar, 'b', 18, 34, u => bar.style.setProperty('--lg-bar', u + ' blur(11px) saturate(1.8) brightness(.5)'));
-  $$('.dd-menu', bar).forEach(m => fit(m, 'ltrb', 16, 30, u => { m.style.backdropFilter = u + ' blur(9px) saturate(1.8) brightness(.45)'; }));
+  /* the bar itself is plain foggy glass since 17 December 2026: the bend made the page's words double up along its lower edge */
+  $$('.dd-menu', bar).forEach(m => fit(m, 'ltrb', 16, 30, u => { m.style.backdropFilter = u + ' blur(20px) saturate(1.6) brightness(.5)'; }));
 }
 /* If the links do not fit beside the logo and buttons (a narrow tablet, or a wider font), the bar falls back to the phone layout
    rather than letting anything overlap. */
@@ -10036,7 +10038,7 @@ async function boot() {
   }
   window.addEventListener('scroll', () => {
     if (queued) return; queued = true;
-    requestAnimationFrame(() => { queued = false; const y = window.scrollY || 0; north.hidden = document.body.classList.contains('is-admin'); bar.classList.toggle('scrolled', y > 10); north.classList.toggle('on', y > Math.max(900, window.innerHeight * 1.5)); north.style.setProperty('--turn', ((y * 0.3) % 360) + 'deg');
+    requestAnimationFrame(() => { queued = false; const y = window.scrollY || 0; north.hidden = true;   /* the compass button was taken out on 17 December 2026 (organisers) */ bar.classList.toggle('scrolled', y > 10); north.classList.toggle('on', y > Math.max(900, window.innerHeight * 1.5)); north.style.setProperty('--turn', ((y * 0.3) % 360) + 'deg');
       /* the compass stays in its corner, at the bottom of the screen; it does not follow the footer */
       const ft = $('#site .foot'), fr = ft && !$('#site').hidden ? ft.getBoundingClientRect() : null;
       /* the mountains above the footer move a little against their sky as they come up the screen */
@@ -10050,7 +10052,8 @@ async function boot() {
   { const sc = $('#foot-scene'); if (sc) sc.classList.add('fs-in'); }
   /* the page is drawn underneath the opening animation, which then brings the Earth down to its place on it */
   if (!drawn) { render(); if (intro) intro.land(); }
-  Guide.start();   // the tiger takes his corner
+  /* The guide tiger was taken off the site on 17 December 2026 (organisers). His code (src/07b-guide.js) is still here:
+     put this line back to bring him back.   Guide.start(); */
   Cookies.start(); // and the visitor is asked about cookies
   Title.start();   // buttons, menus, tabs and page titles in Title Case, from now on
   Lang.apply();    // a visitor who chose Bangla last time gets Bangla again

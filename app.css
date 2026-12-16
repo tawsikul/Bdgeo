@@ -2523,4 +2523,32 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
 .xa-chips button.on{background:var(--lime);border-color:var(--lime);color:#04214f}
 .xa-face.front{box-shadow:0 0 0 2px var(--lime),0 24px 40px -18px rgba(0,0,0,.9)}
 .lost-mean a,.lost-pin b,.lost-nope .lost-say .lost-lead{color:var(--lime)}
+/* ---------- 17 December 2026: the organisers' notes on the top bar ----------
+   - The glass is foggier: more blur and more of the navy tint, so the page behind is soft colour and never readable shapes.
+   - Buttons are a little rounded, not very: one small radius for every button on the public site.
+   - The language switch is a plain box, BN | EN, with no flags.
+   - The compass (back to the top) button and the guide tiger are gone. */
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .bar::before{background:rgba(4,27,76,.78);-webkit-backdrop-filter:blur(30px) saturate(1.5) brightness(.6);backdrop-filter:blur(30px) saturate(1.5) brightness(.6)}
+  .menu{background:rgba(4,27,76,.78);-webkit-backdrop-filter:blur(30px) saturate(1.5) brightness(.6);backdrop-filter:blur(30px) saturate(1.5) brightness(.6)}
+  .dd-menu{background:rgba(16,46,110,.8);-webkit-backdrop-filter:blur(26px) saturate(1.5) brightness(.55);backdrop-filter:blur(26px) saturate(1.5) brightness(.55)}
+}
+@media(prefers-reduced-transparency:reduce){
+  .bar::before{background:#052057;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .menu{background:#052057;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .dd-menu{background:#0a2d74;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+.btn{border-radius:9px}
+.btn-sm,.iconbtn{border-radius:8px}
+.cookie .btn{border-radius:9px}
+.lang-sw{padding:0;overflow:hidden;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.3)}
+.lang-sw button{gap:0;min-height:36px;padding:0 11px;border-radius:0;color:#fff;font:700 .84rem/1 var(--body);letter-spacing:.03em}
+.lang-sw button + button{border-left:1px solid rgba(255,255,255,.3)}
+.lang-sw button[aria-pressed="true"]{background:#fff;color:#04214f}
+.lang-sw button:focus-visible{outline-offset:-3px}
+.lang-bar button{min-height:36px;padding:0 11px}
+@media(hover:hover) and (pointer:fine){.lang-sw button:not([aria-pressed="true"]):hover{background:rgba(255,255,255,.14)}}
+.menu-lang .lang-sw button{min-height:42px;padding:0 16px;font-size:.92rem}
+.north{display:none}
+.foot-legal{padding-left:0}
 
