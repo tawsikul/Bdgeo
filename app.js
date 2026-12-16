@@ -5044,7 +5044,7 @@ PAGES.about = () => ({
     <p class="muted" style="margin-top:10px">These groups are placeholders until the organisers confirm them.</p>
   </section>
   <section class="sheet"><h2>Rules</h2><p style="margin-top:8px">The full rules will be posted in Notices before the first round.</p>
-    <div class="btnrow" style="margin-top:14px"><a class="btn btn-ocean" href="#register">Register Now</a><a class="btn btn-quiet" href="#faq">Questions and answers</a></div>
+    <div class="btnrow" style="margin-top:14px"><a class="btn btn-lime" href="#register">Register Now</a><a class="btn btn-quiet" href="#faq">Questions and answers</a></div>
   </section>
   </div>`,
 });
@@ -5243,7 +5243,7 @@ PAGES['join-us'] = () => {   // its address is /join-us/ (it was /volunteer/ for
         <p class="note">Only the organisers see what you send here, your CV included.</p>
         <div class="check" id="vol-agree-box"><input type="checkbox" name="agree" id="vol-agree"><p class="check-t"><label for="vol-agree">I have read and agree to the <a href="${urlOf('privacy')}" target="_blank" rel="noopener">Privacy Policy</a> and the <a href="${urlOf('terms')}" target="_blank" rel="noopener">Terms of Use</a>.</label><span class="req" aria-hidden="true"> *</span></p></div>
         <p class="err" role="alert" hidden></p>
-        <div class="btnrow"><button class="btn btn-ocean" type="submit">Send My Application</button></div></form></section></div>`,
+        <div class="btnrow"><button class="btn btn-lime" type="submit">Send My Application</button></div></form></section></div>`,
     mount(v) {
       const form = $('#vol-form', v), err = $('.err', form);
       const say = (m, el) => { err.textContent = m; err.hidden = false; Sound.play('bad'); if (el) { el.classList.add('bad'); el.focus(); } };
@@ -6785,7 +6785,7 @@ PAGES.login = () => {
     html: `<div class="wrap narrow">${pageHead('Log in', 'Open your account to see your admit card, the E-Regional exam and your notices.')}
       <section class="sheet"><form class="form" id="login-form" novalidate>${fields.map(f => fieldHtml(f, '', 'li')).join('')}
         <p class="err" role="alert" hidden></p>
-        <div class="btnrow"><button class="btn btn-ocean" type="submit">Log in</button><button type="button" class="btn btn-quiet btn-sm" id="forgot">Forgot password</button></div>
+        <div class="btnrow"><button class="btn btn-lime" type="submit">Log in</button><button type="button" class="btn btn-quiet btn-sm" id="forgot">Forgot password</button></div>
         <p>New here? <a class="textlink" href="#register">Register for the olympiad</a></p></form></section>
       ${CLOUD ? '' : `<section class="sheet stack"><h2>Try the preview</h2><p class="muted">Two sample accounts are ready, so you can look around without signing up.</p>
         <div class="btnrow"><button type="button" class="btn btn-quiet btn-sm" data-sample="student">Fill in the sample student</button><button type="button" class="btn btn-quiet btn-sm" data-sample="admin">Fill in the sample admin</button></div></section>`}</div>`,
@@ -6881,7 +6881,7 @@ PAGES.register = () => {
         <div class="check" id="rg-agree-box"><input type="checkbox" name="agree" id="rg-agree"><p class="check-t"><label for="rg-agree">I have read and agree to the <a href="${urlOf('privacy')}" target="_blank" rel="noopener">Privacy Policy</a>, and I have permission from a parent, legal guardian or my school or college to register.</label></p></div>
         <div class="note" id="mail-hint" role="alert" hidden></div>
         <p class="err" role="alert" hidden></p>${previewNote}
-        <div class="btnrow"><button class="btn btn-ocean" type="submit">Create my account</button><a class="textlink" href="#login">I already have an account</a></div></form></section></div>`,
+        <div class="btnrow"><button class="btn btn-lime" type="submit">Create my account</button><a class="textlink" href="#login">I already have an account</a></div></form></section></div>`,
     mount(v) {
       const form = $('#reg-form', v), err = $('.err', form); linkDistrict(form);
       /* a referral code: an ambassador's link (/register/?ref=CODE) fills the box; the code is remembered while the visitor looks
@@ -7245,7 +7245,7 @@ DASH['dashboard-pay'] = () => {
       <p style="margin-top:8px">${nat ? `You are selected for the National Round. To take your place, fill in this form and pay the fee of <b>${taka(fee)}</b>.` : `Students of ${esc(cardDistrictWords())} sit the Regional Round in person. The fee is <b>${taka(fee)}</b>. Your admit card unlocks after it is paid.`}</p>
       ${f.how ? `<ol class="paysteps"><li><b>Send ${taka(fee)}</b><div class="payhow">${esc(f.how).replace(/\n/g, '<br>')}</div><small>Write your registration number <b>${esc(u.regNo)}</b> as the reference if the app asks for one.</small></li><li><b>Tell us about it</b><small>Fill in the boxes below and send them. The organisers match them with the payment.</small></li></ol>
         <form class="form marks" novalidate data-pay="${r}">${nat ? '<h3 class="paysub">Your National Round details</h3>' : ''}${(nat ? natFields : []).map(x => fieldHtml(x, vals[x.key] || '', 'py-' + r)).join('')}${nat ? '<h3 class="paysub">Your payment</h3>' : ''}${payFields.map(x => fieldHtml(x, '', 'py-' + r)).join('')}
-          <p class="err" role="alert" hidden></p><div><button class="btn btn-ocean" type="submit">${icon('check', 18)} ${nat ? 'Send my registration and payment' : 'Send my payment details'}</button></div></form>`
+          <p class="err" role="alert" hidden></p><div><button class="btn btn-lime" type="submit">${icon('check', 18)} ${nat ? 'Send my registration and payment' : 'Send my payment details'}</button></div></form>`
         : '<p class="note" style="margin-top:12px">The organisers have not published where to send the payment yet. Watch Notices, then come back to this page.</p>'}</section>`;
   };
   const why = !f.on ? 'There is nothing to pay right now. The organisers will announce any fee in Notices.'
@@ -7391,7 +7391,7 @@ const examRules = ex => `<section class="sheet stack"><h2>How the exam works</h2
 function examIntro(ex) {
   return {
     html: examShell(ex, `${examRules(ex)}<section class="sheet stack"><h2>Ready?</h2><p>You will read five short warnings first. The clock starts when you press Start the exam on the last one.</p>
-        <div class="btnrow"><button type="button" class="btn btn-ocean" id="begin">Read the warnings and start</button><a class="btn btn-quiet" href="#dashboard">Not now</a></div></section>`),
+        <div class="btnrow"><button type="button" class="btn btn-lime" id="begin">Read the warnings and start</button><a class="btn btn-quiet" href="#dashboard">Not now</a></div></section>`),
     mount(v) {
       let host = null, stop = null; const close = () => { if (stop) stop(); if (host) host.remove(); host = null; }; onLeave(close);
       $('#begin', v).onclick = () => {
