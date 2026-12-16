@@ -2557,4 +2557,27 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
 .menu .menu-admit,.bar .bar-admit{background:none;color:var(--lime);border:1.5px solid var(--lime);box-shadow:none}   /* a lime outline: it must not look like Login beside it (the white outline "just merged"), and it is not a filled lime button either */
 .menu .menu-admit:hover,.bar .bar-admit:hover{background:rgba(154,217,111,.16);border-color:var(--lime)}
 @media(pointer:coarse) and (min-width:1000px){.bar .bar-admit{min-height:44px}}
+/* ---------- 17 December 2026: the phone and tablet menu, as a plain list (organisers) ----------
+   Page names only, in large type, one under another in three groups; the page you are on is green. No tiles, no icons, no
+   dividing lines: the groups are set apart by space. Under the list, the admit card button and the BN | EN box. */
+.menu{padding:10px 24px 30px}
+.menu-list{display:grid;gap:16px;max-width:640px;margin:0 auto}
+.menu-group{display:grid}
+.menu a{display:flex;align-items:center;gap:0;min-height:46px;padding:0;border-radius:0;background:none;color:#fff;font:600 1.22rem/1.2 var(--body);letter-spacing:-.005em}
+.menu a[hidden]{display:none}
+.menu a[aria-current="page"]{background:none;color:var(--lime)}
+.menu a:active{color:var(--lime)}
+@media(hover:hover) and (pointer:fine){.menu a:hover{color:var(--lime)}}
+.menu-foot{display:flex;align-items:center;gap:12px;max-width:640px;margin:22px auto 0}
+.menu .menu-lang{display:block;max-width:none;margin:0 0 0 auto;padding:0;border-radius:0;background:none}
+.menu .menu-admit,.menu .menu-admit:not([hidden]){display:inline-flex;width:auto;max-width:none;margin:0;min-height:44px;padding:0 18px;font-size:1rem}
+.menu .menu-admit[hidden]{display:none}
+@media(min-width:700px){.menu{padding-top:22px}.menu-list{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:28px}}
+/* The menu sheet is very nearly solid. A whole screen of page names has to stay readable even where a phone does not blur what
+   is behind a large sheet (seen in testing at phone screen densities: the page's own words stayed sharp under the list). The
+   blur stays for the phones that do it; nothing behind can be read either way. */
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .menu{background:rgba(4,25,70,.975)}
+}
+@media(prefers-reduced-transparency:reduce){.menu{background:#052057}}
 

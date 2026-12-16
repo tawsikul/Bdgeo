@@ -1895,7 +1895,7 @@ const Lang = (() => {
    (bKash, QR, E-Regional), and anything the organisers or a student typed (marked data-asis, or outside the list below). */
 const Title = (() => {
   const SMALL = new Set(['a', 'an', 'the', 'and', 'or', 'nor', 'but', 'of', 'to', 'in', 'on', 'for', 'at', 'by', 'with', 'as', 'from', 'per', 'via', 'vs']);
-  const SEL = 'button, .btn, .mini, summary, h1, .bar-links a, .dd-menu a, .menu-grid a, .foot-links a, .foot-legal a, .adm-nav a, .adm-side-foot a, .dash-tabs a, .door h3, .door-go, a.learn, .news-all, .nextup a, .due-go, .skip';
+  const SEL = 'button, .btn, .mini, summary, h1, .bar-links a, .dd-menu a, .menu-list a, .menu-grid a, .foot-links a, .foot-legal a, .adm-nav a, .adm-side-foot a, .dash-tabs a, .door h3, .door-go, a.learn, .news-all, .nextup a, .due-go, .skip';
   const SKIP = '[data-asis], .lang-sw, .tg, .qa, .opts, script, style, textarea, [contenteditable]';
   const bare = w => w.replace(/[^A-Za-z'’-]/g, '').toLowerCase();
   function turn(text) {
@@ -4240,6 +4240,10 @@ const NAV = [
   ['explore', 'Explore the Earth', 'globe'], ['eregional', 'E-Regional exam', 'edit'], ['results', 'Results', 'trophy'],
   ['team', 'Team', 'people'], ['faq', 'Questions', 'help'], ['contact', 'Contact', 'pin'],
 ];
+/* The phone and tablet menu (17 December 2026, organisers: "keep it pro, no icons to make it bulky"): a plain list of page
+   names in three groups, the main pages first; no tiles and no icons. The groups stand side by side on a tablet. */
+const MENU_GROUPS = [['home', 'about', 'notices', 'countdown', 'results', 'register'], ['resources', 'explore', 'eregional'], ['team', 'faq', 'contact', 'dashboard']];
+const MENU_NAME = Object.assign(Object.fromEntries(NAV.map(n => [n[0], n[1]])), { register: 'Registration', dashboard: 'Dashboard' });
 /* the links on the top bar of a tablet or computer: two drop-down groups, then the pages people open most.
    On a phone the bar keeps only the logo and buttons, and every page is listed under the menu button. */
 const BAR_MENU = [
@@ -4263,11 +4267,9 @@ function buildShell() {
       <button type="button" class="iconbtn" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu">${icon('menu')}</button>
     </div>
   </header>
-  <div class="menu" id="menu" hidden><div class="menu-lang"><span>Language</span>${Lang.switchHtml()}</div><nav class="menu-grid" aria-label="All pages">
-    ${NAV.map(n => `<a href="#${n[0]}" data-nav="${n[0]}">${icon(n[2])}<span>${n[1]}</span></a>`).join('')}
-    <a href="#register" data-nav="register">${icon('edit')}<span>Registration</span></a>
-    <a href="#dashboard" data-nav="dashboard">${icon('user')}<span>Dashboard</span></a>
-  </nav><button type="button" class="btn btn-ghost menu-admit" data-admit hidden>${icon('download', 18)}<span>Admit card</span></button></div>
+  <div class="menu" id="menu" hidden><nav class="menu-list" aria-label="All pages">
+    ${MENU_GROUPS.map(g => `<div class="menu-group">${g.map(k => `<a href="#${k}" data-nav="${k}">${MENU_NAME[k]}</a>`).join('')}</div>`).join('')}
+  </nav><div class="menu-foot"><button type="button" class="btn btn-ghost menu-admit" data-admit hidden>Admit card</button><div class="menu-lang">${Lang.switchHtml()}</div></div></div>
   <main id="view" tabindex="-1"></main>
   <footer class="foot">${footScene()}<div class="foot-card">
     <div class="foot-top">
