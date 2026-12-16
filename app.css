@@ -2479,5 +2479,9 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
 .btn-ocean{background:#1757b8;box-shadow:none}
 .btn-ocean:hover{background:#1c62c8}
 .partners .pt-title{text-transform:none;letter-spacing:0;font-weight:500;color:rgba(255,255,255,.72)}
+/* 16 December: Campus ambassadors, the auto-updating sheet window */
+.cs{display:grid;gap:12px}.cs p{margin:0}.cs-steps{margin:0;padding-left:22px;display:grid;gap:4px}
+.cs label{font-weight:600;font-size:.92rem}
+.cs-row{display:flex;gap:8px}.cs-row input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line,#c9d5e6);border-radius:10px;background:#f5f8fc;color:#0a2350;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace}
 
 
