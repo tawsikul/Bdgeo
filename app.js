@@ -1492,12 +1492,19 @@ const Sound = (() => {
      Design skill: one shared audio context started by a tap, one clock reading per sound, fades that never reach zero,
      quiet levels, noise for clicks and air, tones for anything with a pitch, and every noise player tidied away when it ends. */
   let ctx = null, out = null, noiseBuf = null, on = true, playing = null;
+  /* 16 December 2026: the organisers asked for the site's sound to be removed. With FX false nothing here makes a sound: no
+     taps, chimes or opening wind, and the bar has no sound button. The one thing left is the guide tiger's recorded voice,
+     which only plays after a visitor presses the speaker button on his voice box; the audio engine is not even started until
+     then. Set FX to true (and put the bar's sound button back in src/04-ui.js) to bring the sounds back. */
+  const FX = false;
+  const voiceWanted = () => { try { return localStorage.getItem('bgeo-tg-voice') === '1'; } catch (e) { return false; } };
   const LEVEL = 0.8, FLOOR = 0.001, NOISE_UP = 2.4;   // NOISE_UP: a filter throws most of the noise away, so noise is lifted to sit level with the tones
   try { if (localStorage.getItem('bgeo-sound') === 'off') on = false; } catch (e) { /* storage may be blocked */ }
   /* the way out: one level control. (A limiter was tried and taken out: the browser's own one squashes short clicks to a third.)
      Layered sounds are kept well under full scale instead; tools/sound_check.py measures every one. */
   function chain(c) { const lvl = c.createGain(); lvl.gain.value = LEVEL; lvl.connect(c.destination); return lvl; }
   function ensure() {
+    if (!FX && !voiceWanted()) return false;
     try {
       if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; ctx = new AC(); out = chain(ctx); }
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
@@ -1594,17 +1601,17 @@ const Sound = (() => {
     /* the landing: two soft bells, a fifth apart */
     land(now) { bell(now, { f: 659, t: 0.8, g: 0.2 }); bell(now, { f: 988, t: 1.05, g: 0.17, at: 0.16 }); },
   };
-  function play(name) { if (!on || !ctx || !lib[name]) return; try { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); lib[name](ctx.currentTime + 0.005); } catch (e) { /* never let a sound break the page */ } }
+  function play(name) { if (!FX || !on || !ctx || !lib[name]) return; try { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); lib[name](ctx.currentTime + 0.005); } catch (e) { /* never let a sound break the page */ } }
   function toggle() { on = !on; if (!on) { hush(); quiet(); } try { localStorage.setItem('bgeo-sound', on ? 'on' : 'off'); } catch (e) {} if (on && ensure()) play('pick'); return on; }
   /* a recorded sound (the wind of the opening). `data` is the file's bytes, fetched ahead of time; it is unpacked and
      started here, skipping however long the unpacking took so it stays in step with the picture. */
   const unpacked = new WeakMap();
   const unpack = data => { let p = unpacked.get(data); if (!p) { p = new Promise((ok, no) => { const q = ctx.decodeAudioData(data.slice(0), ok, no); if (q && q.catch) q.catch(no); }); unpacked.set(data, p); } return p; };
   /* unpack a recorded sound ahead of the moment it is needed */
-  function prime(data) { if (on && ctx && data) unpack(data).catch(() => {}); }
+  function prime(data) { if (FX && on && ctx && data) unpack(data).catch(() => {}); }
   /* `at`, when given, says how far into its picture a film is right now, so the sound joins it at that very moment */
   async function clip(data, g = 0.7, at) {
-    if (!on || !ctx || !data) return false; const t0 = performance.now();
+    if (!FX || !on || !ctx || !data) return false; const t0 = performance.now();
     try {
       const buf = await unpack(data);
       const late = at ? Math.max(0, at()) : (performance.now() - t0) / 1000; if (late > buf.duration - 0.3) return false;
@@ -1644,7 +1651,7 @@ const Sound = (() => {
     return (await off.startRendering()).getChannelData(0);
   }
   if (window.__bgeoTest) window.__bgeoTest.sound = { render, names: Object.keys(lib) };
-  return { play, clip, prime, hush, line, quiet, toggle, unlock: ensure, ready: () => !!ctx && ctx.state === 'running', get on() { return on; } };
+  return { fx: FX, play, clip, prime, hush, line, quiet, toggle, unlock: ensure, ready: () => !!ctx && ctx.state === 'running', get on() { return on; } };
 })();
 
 /* fees */
@@ -3640,7 +3647,7 @@ function siteIntro() {
      reference sound, following the camera's speed and height, with each place's own sound quietly under it. It is fetched
      while the title screen waits. If it has not arrived or cannot play, the site's own made version plays instead. */
   let windData = null;
-  try { const conn = navigator.connection; if (location.protocol !== 'file:' && !(conn && conn.saveData)) fetch(ROOT + 'media/journey.mp3').then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { windData = b; }).catch(() => {}); } catch (e) { /* no recording */ }
+  try { const conn = navigator.connection; if (Sound.fx && location.protocol !== 'file:' && !(conn && conn.saveData)) fetch(ROOT + 'media/journey.mp3').then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { windData = b; }).catch(() => {}); } catch (e) { /* no recording */ }
   /* ---- the title screen: stars, the Earth with a glow round it, two satellites on their orbits, a pin on Dhaka ---- */
   const stars = []; for (let i = 0; i < 90; i++) stars.push([R(), R(), 0.5 + R() * 1.1, R() * 6.28, 0.6 + R() * 1.4]);
   const ORBITS = [{ rx: 1.46, ry: 0.4, tilt: -0.33, speed: 0.55, at: 0.6, color: '154,217,111' }, { rx: 1.78, ry: 0.56, tilt: 0.42, speed: -0.34, at: 3.4, color: '255,255,255' }];
@@ -3752,7 +3759,7 @@ function siteIntro() {
   let filmData = null, filmOn = false, filmOver = false, filmSound = false, lightUp = 0, lightDown = 0, waited = 0;
   if (film && !fly) { try { const conn = navigator.connection; if (conn && conn.saveData) throw new Error('saving data');
     film.src = ROOT + 'media/' + (FILM2 ? 'enter2' : 'enter') + (window.innerWidth / window.innerHeight < 0.62 ? '-tall.mp4' : '-wide.mp4') + '?v=2'; film.load();   // a tall cut for phones, a wide one for everything else
-    fetch(ROOT + 'media/' + (FILM2 ? 'enter2.mp3' : 'enter.mp3') + '?v=2').then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { filmData = b; }).catch(() => {}); } catch (e) { /* no film: the drawn flight plays */ } }
+    if (Sound.fx) fetch(ROOT + 'media/' + (FILM2 ? 'enter2.mp3' : 'enter.mp3') + '?v=2').then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { filmData = b; }).catch(() => {}); } catch (e) { /* no film: the drawn flight plays */ } }
   /* The light that opens the film. It grows out of Dhaka's pin until it fills the screen; then, once the film is running, it
      thins away with its heart sliding up to where the jungle's sun is, so the light becomes the film's own sun rays. */
   const light = (up, down) => {
@@ -4251,7 +4258,6 @@ function buildShell() {
       <button type="button" class="btn btn-lime btn-sm bar-admit" id="bar-admit" data-admit aria-label="Download admit card" title="Download admit card" hidden><span><i class="long">Download admit card</i><i class="short">Admit card</i></span>${icon('download', 16)}</button>
       <a class="btn btn-ghost btn-sm" id="acct-btn" href="#login">Login</a>
       ${Lang.switchHtml('lang-bar')}
-      <button type="button" class="iconbtn" id="sound-btn" aria-label="Sound effects"></button>
       <button type="button" class="iconbtn" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu">${icon('menu')}</button>
     </div>
   </header>
@@ -4284,8 +4290,8 @@ function buildShell() {
   setFoot(); if (wideFoot.addEventListener) wideFoot.addEventListener('change', setFoot);
   const sb = $('#sound-btn');
   const paintSound = () => { sb.innerHTML = icon(Sound.on ? 'sound' : 'mute'); sb.setAttribute('aria-pressed', Sound.on ? 'true' : 'false'); sb.title = Sound.on ? 'Sound is on' : 'Sound is off'; };
-  paintSound(); sb.addEventListener('click', () => { Sound.toggle(); paintSound(); });
-  document.addEventListener('bgeo-sound', paintSound);   // the guide tiger's voice button can turn the site's sound on
+  if (sb) { paintSound(); sb.addEventListener('click', () => { Sound.toggle(); paintSound(); }); document.addEventListener('bgeo-sound', paintSound); }   // the sound button was taken out on 16 December 2026 (see Sound in src/01-util.js)
+  //   // the guide tiger's voice button can turn the site's sound on
   $('#menu-btn').addEventListener('click', () => ($('#menu').hidden ? openMenu() : closeMenu()));
   $$('[data-admit]').forEach(b => b.addEventListener('click', e => { closeMenu(); admitTap(e.currentTarget); }));
   /* drop-downs open on a tap and close on a second tap, a tap elsewhere, or Escape */
@@ -9579,7 +9585,7 @@ const Guide = (() => {
     { id: 'lang', keys: ['language', 'bangla', 'bengali', 'english', 'translate', 'ভাষা', 'বাংলা', 'ইংরেজি', 'ইংলিশ'],
       steps: () => [{ at: langSwitch, say: ['এই বোতাম দিয়ে সাইটের ভাষা বদলানো যায়: ইংরেজি বা বাংলা। আর আমার ভাষা বদলাতে চাইলে আমার প্রশ্নের বাক্সে দেখো।', 'This switch changes the site between English and Bangla. To change my own language, look in my question box.'] }] },
     { id: 'sound', keys: ['sound', 'voice', 'mute', 'quiet', 'silent', 'volume', 'শব্দ', 'আওয়াজ', 'চুপ'],
-      steps: () => (vis($('#sound-btn')) ? [{ at: one('#sound-btn'), say: ['এই বোতাম সাইটের সব শব্দ চালু-বন্ধ করে। আমার গলা শুনতে চাইলে আমার কথার বাক্সের স্পিকার বোতামটা চাপো।', 'This button turns all the site sounds on or off. To hear my voice, tap the speaker button on my speech box.'] }] : [{ say: ['শব্দের বোতামটা আছে মূল সাইটের একদম উপরে।', 'The sound button is at the very top of the main site.'] }]) },
+      steps: () => (vis($('#sound-btn')) ? [{ at: one('#sound-btn'), say: ['এই বোতাম সাইটের সব শব্দ চালু-বন্ধ করে। আমার গলা শুনতে চাইলে আমার কথার বাক্সের স্পিকার বোতামটা চাপো।', 'This button turns all the site sounds on or off. To hear my voice, tap the speaker button on my speech box.'] }] : [{ say: ['এই সাইটে এখন কোনো শব্দ নেই। আমার গলা শুনতে চাইলে আমার কথার বাক্সের স্পিকার বোতামটা চাপো।', 'This site has no sound effects now. To hear my voice, tap the speaker button on my speech box.'] }]) },
     { id: 'me', keys: ['who are you', 'your name', 'what can you do', 'what do you do', 'help', 'তুমি কে', 'তোমার নাম', 'কী করতে পারো', 'সাহায্য'],
       steps: () => [{ say: ['আমি এই সাইটের গাইড। রেজিস্ট্রেশন থেকে অ্যাডমিট কার্ড, সব আমার খাতায় আছে। আটকে গেলে শুধু জিজ্ঞেস কোরো।', 'I\'m the guide around here. From registration to admit cards, it\'s all on my clipboard. If you get stuck, just ask.'] }] },
     { id: 'hi', keys: ['hello', 'hi', 'hey', 'salam', 'assalamu', 'হ্যালো', 'হাই', 'সালাম', 'আসসালামু'],
