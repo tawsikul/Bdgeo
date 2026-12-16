@@ -2514,4 +2514,13 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
   .menu{background:#052057;-webkit-backdrop-filter:none;backdrop-filter:none}
   .dd-menu{background:#0a2d74;-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+/* ---------- 16 December 2026, evening: one job for each colour (organisers' request) ----------
+   Lime is the accent: the one main action of a screen (Register Now, Log in, Create my account, Send, Download admit card,
+   start the exam) and "you are here". Blue buttons are the second action (Download, See notices, Study Resources). White
+   outline buttons and green text links are the small ones. Amber and red are kept for warnings, deadlines and errors, so the
+   places that used amber only as a highlight (the chosen continent on Explore, the lost page's headline) are lime now.
+   The yellow keyboard focus ring stays: it is there to be seen on any background. */
+.xa-chips button.on{background:var(--lime);border-color:var(--lime);color:#04214f}
+.xa-face.front{box-shadow:0 0 0 2px var(--lime),0 24px 40px -18px rgba(0,0,0,.9)}
+.lost-mean a,.lost-pin b,.lost-nope .lost-say .lost-lead{color:var(--lime)}
 
