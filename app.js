@@ -2195,6 +2195,7 @@ function seed() {
    With a Supabase address and key filled in, the site uses the online database.
    Without them it runs as a preview and keeps sample data in the browser. */
 const SUPA = { url: 'https://wbnrpdphtktkugyzmlce.supabase.co', key: 'sb_publishable_IbnmiMjt68kVLfllTjhPYg_EYtqKkma' };
+let previewSheetLink = '';   // the preview's stand-in for the ambassador sheet link
 const WANT_CLOUD = SUPA.url.indexOf('https://') === 0;
 /* where a confirmation or password email sends the person back to: the home page */
 const SITE_HOME = PATHS ? location.origin + '/' : location.origin + location.pathname;
@@ -2548,6 +2549,26 @@ const Store = (() => {
       const r = await sb.storage.from('applications').createSignedUrl(v.cvPath, 300); if (r.error) throw new Error(friendly(r.error)); return r.data.signedUrl;
     },
     async removeAmbassador(id) { if (CLOUD) ok(await sb.from('ambassadors').delete().eq('id', id)); db.ambassadors = (db.ambassadors || []).filter(x => x.id !== id); save(); },
+    /* The ambassador sheet: a Google Sheet reads the ranking by itself through a secret link (the database function ca_sheet).
+       The sheet shows phone numbers and emails, so only a main admin sees, makes or removes the link. With no link the
+       function answers nobody. In the preview the link is a made-up one kept only until the page is closed. */
+    async sheetLink() {
+      if (this.level() !== 'main') throw new Error('Only a main admin can see the sheet link.');
+      if (!CLOUD) return previewSheetLink;
+      const r = await sb.from('sheet_links').select('token').eq('id', 'ca').maybeSingle(); if (r.error) throw new Error(friendly(r.error));
+      return r.data ? r.data.token : '';
+    },
+    async makeSheetLink() {
+      if (this.level() !== 'main') throw new Error('Only a main admin can make the sheet link.');
+      const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'; let token = '';
+      while (token.length < 48) crypto.getRandomValues(new Uint8Array(64)).forEach(x => { if (token.length < 48 && x < 256 - 256 % abc.length) token += abc[x % abc.length]; });
+      if (CLOUD) ok(await sb.from('sheet_links').upsert({ id: 'ca', token, created_at: new Date().toISOString() })); else previewSheetLink = token;
+      return token;
+    },
+    async dropSheetLink() {
+      if (this.level() !== 'main') throw new Error('Only a main admin can switch the sheet link off.');
+      if (CLOUD) ok(await sb.from('sheet_links').delete().eq('id', 'ca')); else previewSheetLink = '';
+    },
     /* the level of the admin who is logged in: 'main', 'manager', 'gate', or '' for anybody else */
     level() { const u = me(); return u && u.role === 'admin' ? (u.level || (CLOUD ? 'gate' : 'main')) : ''; },
     staff: () => db.users.filter(u => u.role === 'admin').sort((a, b) => ({ main: 0, manager: 1, gate: 2 }[a.level || 'main'] - { main: 0, manager: 1, gate: 2 }[b.level || 'main']) || String(a.name).localeCompare(String(b.name))),
@@ -9194,6 +9215,37 @@ ADMIN.admin = main => {
   chartsLive(main);
 };
 
+/* ---------- campus ambassadors, the auto-updating sheet ----------
+   A Google Sheet can keep this ranking by itself: one formula (IMPORTDATA) reads it through a secret link, and Google reads it
+   again about every hour while the sheet is open. The sheet carries phone numbers and emails, so the window says so plainly, and
+   a main admin can make a new link (the old one stops at once) or switch it off. */
+async function caSheetDialog() {
+  let token; try { token = await Store.sheetLink(); } catch (e) { return toast(e.message, 'bad'); }
+  const d = openDialog({ title: 'Auto-updating sheet', html: '<div class="cs"></div>' }), box = $('.cs', d);
+  const real = /^https:/.test(SUPA.url), formula = () => `=IMPORTDATA("${real ? SUPA.url : 'https://preview.example'}/rest/v1/rpc/ca_sheet?apikey=${real ? SUPA.key : 'preview'}&k=${token}")`;
+  const what = 'The sheet shows every ambassador\'s name, college, phone number, email, code, link and how many students they brought.';
+  const paint = () => {
+    box.innerHTML = token ? `<p>A Google Sheet can show this ranking and keep it up to date by itself, about every hour while the sheet is open.</p>
+        <ol class="cs-steps"><li>Open a new Google Sheet.</li><li>Tap cell A1 and paste the formula below.</li><li>If Google asks, press "Allow access".</li></ol>
+        <label for="cs-f">Formula</label><div class="cs-row"><input id="cs-f" readonly value="${esc(formula())}"><button type="button" class="btn btn-ocean btn-sm" id="cs-copy">Copy</button></div>
+        <p class="muted">${what} Anyone who has this formula can read all of that, so give it only to the committee. If it gets out, make a new link: the old one stops working at once.${real ? '' : ' This is the preview, so this link is not a real one.'}</p>
+        <div class="btnrow"><button type="button" class="btn btn-quiet btn-sm" id="cs-new">Make a new link</button><button type="button" class="btn btn-quiet btn-sm" id="cs-off">Switch it off</button></div>`
+      : `<p>A Google Sheet can show this ranking and keep it up to date by itself, about every hour while the sheet is open. It reads the ranking through a secret link.</p>
+        <p class="muted">${what} Anyone who has the link can read all of that, so give it only to the committee. You can switch the link off here at any time.</p>
+        <div class="btnrow"><button type="button" class="btn btn-ocean" id="cs-new">Make the link</button></div>`;
+    const f = $('#cs-f', box); if (f) { f.onfocus = () => f.select(); $('#cs-copy', box).onclick = async () => { toast(await copyText(formula()) ? 'Formula copied' : 'Could not copy. Press and hold the formula to copy it.', 'good'); }; }
+    $('#cs-new', box).onclick = async e => {
+      if (token && !(await confirmDialog('Make a new link? A sheet that uses the old formula stops updating until the new formula is pasted into it.', 'Make a new link'))) return;
+      busy(e.currentTarget || null, async () => { try { token = await Store.makeSheetLink(); paint(); toast('The link is ready. Copy the formula into a Google Sheet.', 'good'); } catch (x) { toast(x.message, 'bad'); } });
+    };
+    const off = $('#cs-off', box); if (off) off.onclick = async () => {
+      if (!(await confirmDialog('Switch the sheet link off? Every sheet that uses it stops updating. The ambassadors and their codes stay as they are.', 'Switch it off', true))) return;
+      busy(null, async () => { try { await Store.dropSheetLink(); token = ''; paint(); toast('Switched off', 'good'); } catch (x) { toast(x.message, 'bad'); } });
+    };
+  };
+  paint();
+}
+
 /* ---------- campus ambassadors: who they are, their codes, and who they brought (main admins only) ---------- */
 ADMIN['admin-ca'] = main => {
   const fields = [{ key: 'name', label: 'Name', required: true }, { key: 'phone', label: 'Phone', placeholder: '01XXXXXXXXX' }, { key: 'email', label: 'Email', type: 'email' }, { key: 'college', label: 'College' }];
@@ -9203,7 +9255,7 @@ ADMIN['admin-ca'] = main => {
     const by = {}; Store.participants().forEach(p => { if (p.ref) (by[p.ref] = by[p.ref] || []).push(p); });
     const rows = Store.ambassadors().map(a => ({ a, got: by[a.code] || [] })).sort((x, y) => y.got.length - x.got.length || y.got.filter(paidP).length - x.got.filter(paidP).length || x.a.name.localeCompare(y.a.name));
     const total = rows.reduce((n, x) => n + x.got.length, 0), max = Math.max(1, ...rows.map(x => x.got.length)), fees = Store.db.settings.feesOn;
-    main.innerHTML = `<section class="panel"><div class="panel-head"><h2>Campus ambassadors</h2><span class="btnrow"><button type="button" class="btn btn-ocean btn-sm" id="ca-add">${icon('plus', 18)} Add an ambassador</button>${rows.length ? `<button type="button" class="btn btn-quiet btn-sm" id="ca-csv">${icon('download', 18)} Download the ranking</button>` : ''}</span></div>
+    main.innerHTML = `<section class="panel"><div class="panel-head"><h2>Campus ambassadors</h2><span class="btnrow"><button type="button" class="btn btn-ocean btn-sm" id="ca-add">${icon('plus', 18)} Add an ambassador</button>${rows.length ? `<button type="button" class="btn btn-quiet btn-sm" id="ca-csv">${icon('download', 18)} Download the ranking</button>` : ''}<button type="button" class="btn btn-quiet btn-sm" id="ca-sheet">${icon('link', 18)} Auto-updating sheet</button></span></div>
       <p class="muted">Each ambassador gets a referral code. A student types it on the registration form, or opens the ambassador's link, which fills it in. The student is then counted for that ambassador. ${plural(rows.length, 'ambassador')}, ${plural(total, 'student')} brought in. Ranked by students registered.</p>
       <div class="ca-list">${rows.map((x, i) => `<div class="rowi ca-row"><span class="rank r${i + 1}">${i + 1}</span><div class="grow"><h3>${esc(x.a.name)}</h3><p>${esc([x.a.college, x.a.phone, x.a.email].filter(Boolean).join(', ') || 'No contact details')}</p>
           <div class="ca-code"><code>${esc(x.a.code)}</code><button type="button" class="btn btn-quiet btn-sm" data-copy="${esc(x.a.code)}">Copy code</button><button type="button" class="btn btn-quiet btn-sm" data-copy="${esc(link(x.a.code))}">Copy link</button></div>
@@ -9215,6 +9267,7 @@ ADMIN['admin-ca'] = main => {
     const csv = $('#ca-csv', main); if (csv) csv.onclick = () => { const q = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
       saveAndTell('BGeO-campus-ambassadors.csv', new Blob(['\ufeff' + [['Rank', 'Name', 'College', 'Phone', 'Email', 'Code', 'Link', 'Registered', 'Paid'].map(q).join(',')].concat(rows.map((x, i) => [i + 1, x.a.name, x.a.college, x.a.phone, x.a.email, x.a.code, link(x.a.code), x.got.length, x.got.filter(paidP).length].map(q).join(','))).join('\r\n')], { type: 'text/csv;charset=utf-8' })); };
     main.querySelectorAll('[data-copy]').forEach(b => { b.onclick = async () => { toast(await copyText(b.dataset.copy) ? 'Copied' : 'Could not copy: ' + b.dataset.copy, 'good'); }; });
+    $('#ca-sheet', main).onclick = caSheetDialog;
     main.querySelectorAll('[data-see]').forEach(b => { b.onclick = () => { const x = rows.find(r => r.a.id === b.dataset.see);
       openDialog({ title: `${x.a.name}: ${plural(x.got.length, 'student')}`, html: `<p class="muted">Registered with the code ${esc(x.a.code)}.</p>${x.got.length ? `<div class="tablewrap"><table style="min-width:0"><thead><tr><th>Name</th><th>Registration no.</th><th>Institution</th><th>Registered</th>${fees ? '<th>Fee</th>' : ''}</tr></thead><tbody>${x.got.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.regNo)}</td><td>${esc(p.institution || '')}<br><small class="muted">${esc(placeOf(p))}</small></td><td>${fmtDate(p.createdAt)}</td>${fees ? `<td>${paidP(p) ? 'Paid' : 'Not paid'}</td>` : ''}</tr>`).join('')}</tbody></table></div>` : '<p class="empty">Nobody has registered with this code yet.</p>'}<div class="dlg-actions"><button type="button" class="btn btn-ocean btn-sm" data-close>Close</button></div>` }); }; });
     main.querySelectorAll('[data-edit]').forEach(b => { b.onclick = async () => { const a = Store.ambassadors().find(r => r.id === b.dataset.edit), v = await formDialog({ title: `Edit ${a.name}`, submit: 'Save', fields, values: { name: a.name, phone: a.phone, email: a.email, college: a.college } }); if (v) busy(null, async () => { try { await Store.editAmbassador(a.id, v); draw(); toast('Saved', 'good'); } catch (e) { toast(e.message, 'bad'); } }); }; });
