@@ -4303,8 +4303,33 @@ function buildShell() {
     d.addEventListener('pointerleave', e => { if (!HOVERS || e.pointerType !== 'mouse') return; clearTimeout(t); t = setTimeout(() => { if (b.getAttribute('aria-expanded') === 'true') { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; } }, 220); });
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrops(); });
+  lgGlass();
   let ft = 0; window.addEventListener('resize', () => { clearTimeout(ft); ft = setTimeout(fitBar, 120); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBar);
+}
+/* ---- liquid glass: the bend along the edges of the bar and of its drop-down lists ----
+   The glass itself is CSS (styles.css, 16 December). Here, on a computer in a Chromium browser (the only kind that lets an SVG
+   filter work on what lies behind an element), each piece of glass gets a displacement map of its own size: neutral in the middle,
+   and pushing the picture inwards along the edges, the way thick glass bends what is under its rim. Other browsers, phones and
+   visitors who ask for less transparency keep the plain glass. */
+const LG_BEND = (() => { try { const u = navigator.userAgentData;
+  return !!u && u.brands.some(b => b.brand === 'Chromium') && matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-transparency: reduce)').matches && !window.__BGEO_NOGLASS; } catch (e) { return false; } })();
+function lgFilter(id, w, h, band, scale, sides) {
+  /* red carries the sideways push, green the up-and-down push; 128 is "leave it where it is" */
+  const stop = (o, v, ch) => `<stop offset='${o.toFixed(4)}' stop-color='rgb(${ch === 'r' ? v + ',0,0' : '0,' + v + ',0'})'/>`;
+  const ramp = (len, ch, lo, hi) => { const b = Math.min(0.5, band / len); return (lo ? stop(0, 255, ch) + stop(b * 0.3, 176, ch) + stop(b * 0.65, 140, ch) : '') + stop(lo ? b : 0, 128, ch) + stop(hi ? 1 - b : 1, 128, ch) + (hi ? stop(1 - b * 0.65, 116, ch) + stop(1 - b * 0.3, 80, ch) + stop(1, 0, ch) : ''); };
+  const map = `<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'><defs><linearGradient id='x' x1='0' x2='1' y1='0' y2='0'>${ramp(w, 'r', sides.includes('l'), sides.includes('r'))}</linearGradient><linearGradient id='y' x1='0' x2='0' y1='0' y2='1'>${ramp(h, 'g', sides.includes('t'), sides.includes('b'))}</linearGradient></defs><rect width='${w}' height='${h}' fill='url(%23x)'/><rect width='${w}' height='${h}' fill='url(%23y)' style='mix-blend-mode:screen'/></svg>`;
+  let host = $('#lg-defs'); if (!host) { host = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); host.id = 'lg-defs'; host.setAttribute('aria-hidden', 'true'); host.setAttribute('width', '0'); host.setAttribute('height', '0'); host.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; document.body.appendChild(host); }
+  const old = document.getElementById(id); if (old) old.remove();
+  host.insertAdjacentHTML('beforeend', `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="data:image/svg+xml;utf8,${map}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="${scale}" xChannelSelector="R" yChannelSelector="G"/></filter>`);
+}
+function lgGlass() {
+  if (!LG_BEND || typeof ResizeObserver !== 'function') return;
+  const bar = $('.bar'); if (!bar) return; let n = 0;
+  const fit = (el, sides, band, scale, set) => { const id = 'lg-' + (el.dataset.lg || (el.dataset.lg = String(++n))); let lw = 0, lh = 0;
+    new ResizeObserver(() => { const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight); if (!w || !h || (w === lw && h === lh)) return; lw = w; lh = h; lgFilter(id, w, h, band, scale, sides); set(`url(#${id})`); }).observe(el); };
+  fit(bar, 'b', 18, 34, u => bar.style.setProperty('--lg-bar', u + ' blur(11px) saturate(1.8) brightness(.5)'));
+  $$('.dd-menu', bar).forEach(m => fit(m, 'ltrb', 16, 30, u => { m.style.backdropFilter = u + ' blur(9px) saturate(1.8) brightness(.45)'; }));
 }
 /* If the links do not fit beside the logo and buttons (a narrow tablet, or a wider font), the bar falls back to the phone layout
    rather than letting anything overlap. */

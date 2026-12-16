@@ -2484,4 +2484,34 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
 .cs label{font-weight:600;font-size:.92rem}
 .cs-row{display:flex;gap:8px}.cs-row input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line,#c9d5e6);border-radius:10px;background:#f5f8fc;color:#0a2350;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace}
 
+/* ---------- 16 December 2026, evening: the top bar's links, and liquid glass (organisers' request) ----------
+   Links: no line under them any more. Pointing at one turns it green, pressing it keeps it green, the page you are on and an open
+   drop-down are green.
+   Glass: the bar, its drop-down lists and the phone's menu are tinted glass that blurs and deepens the page behind them. The bar's
+   glass is painted on ::before so that the drop-down lists inside the bar can see the page too (glass inside glass sees nothing).
+   On a computer in Chrome or Edge the script lgGlass (src/04-ui.js) also bends the page along the glass edges; everywhere else the
+   glass is the same but without the bend. Without backdrop-filter, or when the visitor asks for less transparency, everything
+   stays the solid sheets it was. */
+.bar-links > a::after,.dd-btn::after{content:none}
+@media(hover:hover) and (pointer:fine){.bar-links > a:active,.dd-btn:active{color:var(--lime)}}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .bar,.bar.scrolled,body:has(#menu:not([hidden])) .bar{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom-color:transparent}
+  .bar::before{content:"";position:absolute;inset:0 0 -1px;z-index:-1;pointer-events:none;background:rgba(4,27,76,.64);
+    -webkit-backdrop-filter:var(--lg-bar,blur(18px) saturate(1.8) brightness(.5));backdrop-filter:var(--lg-bar,blur(18px) saturate(1.8) brightness(.5));
+    box-shadow:inset 0 -1px 0 rgba(255,255,255,.16)}
+  body:has(#menu:not([hidden])) .bar::before{box-shadow:none}
+  .menu{background:rgba(4,27,76,.64);-webkit-backdrop-filter:blur(26px) saturate(1.8) brightness(.5);backdrop-filter:blur(26px) saturate(1.8) brightness(.5)}
+  .dd-menu{top:calc(100% + 20px);background:rgba(22,54,120,.72);-webkit-backdrop-filter:blur(16px) saturate(1.8) brightness(.45);backdrop-filter:blur(16px) saturate(1.8) brightness(.45);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.3),0 18px 36px -22px rgba(1,10,34,.7)}
+  .dd-menu::before{top:-22px;height:22px}
+  .dd-menu a{color:#fff}
+  .dd-menu a:hover{background:rgba(255,255,255,.1)}
+  .dd-menu a[aria-current="page"]{background:none;color:var(--lime)}
+  .dd-menu a[aria-current="page"]:hover{background:rgba(255,255,255,.06)}
+}
+@media(prefers-reduced-transparency:reduce){
+  .bar::before{background:#052057;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .menu{background:#052057;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .dd-menu{background:#0a2d74;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
 
