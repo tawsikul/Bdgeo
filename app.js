@@ -4257,7 +4257,7 @@ function buildShell() {
       ${BAR_MENU.map((m, i) => (m.items ? `<div class="dd"><button type="button" class="dd-btn" aria-expanded="false" data-dd="${i}">${m.label} ${icon('down', 14)}</button><div class="dd-menu" hidden>${m.items.map(x => `<a href="#${x[0]}" data-nav="${x[0]}">${x[1]}</a>`).join('')}</div></div>` : `<a href="#${m.to}" data-nav="${m.to}">${m.label}</a>`)).join('')}
     </nav>
     <div class="bar-tools">
-      <button type="button" class="btn btn-lime btn-sm bar-admit" id="bar-admit" data-admit aria-label="Download admit card" title="Download admit card" hidden><span><i class="long">Download admit card</i><i class="short">Admit card</i></span>${icon('download', 16)}</button>
+      <button type="button" class="btn btn-ghost btn-sm bar-admit" id="bar-admit" data-admit aria-label="Admit card" title="Admit card" hidden><span>Admit card</span>${icon('download', 16)}</button>
       <a class="btn btn-ghost btn-sm" id="acct-btn" href="#login">Login</a>
       ${Lang.switchHtml('lang-bar')}
       <button type="button" class="iconbtn" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu">${icon('menu')}</button>
@@ -4267,7 +4267,7 @@ function buildShell() {
     ${NAV.map(n => `<a href="#${n[0]}" data-nav="${n[0]}">${icon(n[2])}<span>${n[1]}</span></a>`).join('')}
     <a href="#register" data-nav="register">${icon('edit')}<span>Registration</span></a>
     <a href="#dashboard" data-nav="dashboard">${icon('user')}<span>Dashboard</span></a>
-  </nav><button type="button" class="btn btn-lime menu-admit" data-admit hidden>${icon('download', 18)}<span>Download admit card</span></button></div>
+  </nav><button type="button" class="btn btn-ghost menu-admit" data-admit hidden>${icon('download', 18)}<span>Admit card</span></button></div>
   <main id="view" tabindex="-1"></main>
   <footer class="foot">${footScene()}<div class="foot-card">
     <div class="foot-top">
