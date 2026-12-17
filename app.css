@@ -2598,7 +2598,8 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
 .xs-facts dd{margin:0;font:800 clamp(1.3rem,2.1vw,1.85rem)/1.1 var(--display);color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 16px rgba(0,0,0,.5)}
 .xs-facts dt{font-size:.9rem;line-height:1.35;color:rgba(255,255,255,.84);max-width:26ch;text-shadow:0 1px 12px rgba(0,0,0,.6)}
 .xs{position:relative;z-index:2;height:calc(var(--n,4) * 220vh + 210vh);margin-top:-170vh;pointer-events:none}   /* starts under the end of the globe, so its first scene can wipe in while the globe is still held */
-.xs-pin{position:sticky;top:var(--bar-h);height:calc(100vh - var(--bar-h));height:calc(100svh - var(--bar-h));overflow:hidden;color:#fff}
+.xs-pin,.xp3 .xj-pin{height:calc(100vh - var(--bar-h));height:calc(100dvh - var(--bar-h))}   /* the screen as it is now: on an iPad the browser's own bar folds away while scrolling, and a screen measured with the bar showing left a strip of the page's colour under every scene */
+.xs-pin{position:sticky;top:var(--bar-h);overflow:hidden;color:#fff}
 /* a scene waits off to the right; its inside is pushed back the other way, so the picture hardly moves while the scene's
    edge crosses the screen. Only transform and opacity move. */
 .xs-ly{position:absolute;inset:0;overflow:hidden;background:var(--bg,#041230);visibility:hidden;transform:translate3d(100%,0,0);transition:transform .95s cubic-bezier(.77,0,.18,1),visibility 0s .95s}
