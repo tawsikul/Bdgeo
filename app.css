@@ -2752,10 +2752,12 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
 }
 
 /* 17 December 2026 (evening): the Admit card button is a filled button (the organisers: coloured words alone "is slop").
-   Its fill is the palette's lagoon blue with dark words: amber and red stay for warnings and deadlines, lime is the main
-   action and the mark of the page you are on, and white is Login. No outline, no glow. The download sign stays beside the words. */
-.menu .menu-admit,.bar .bar-admit{background:var(--lagoon);border:0;box-shadow:none;color:var(--ink);font-weight:700}
-.menu .menu-admit:hover,.bar .bar-admit:hover{background:#8fdde6;border:0;color:var(--ink)}
+   Its fill is the site's green (lime) with dark words. No outline, no glow. The download sign stays beside the words. */
+.menu .menu-admit,.bar .bar-admit{background:var(--lime);border:0;box-shadow:none;color:#04214f;font-weight:700}   /* the organisers chose the site's green (22:09, 17 Dec): that it matches Register does not matter to the team */
+.menu .menu-admit:hover,.bar .bar-admit:hover{background:#a9e381;border:0;color:#04214f}
+/* and less round: the controls in the top bar and at the foot of the phone menu */
+.bar .btn,.bar .iconbtn,.menu .menu-admit{border-radius:5px}
+.bar .lang-sw,.menu .lang-sw{border-radius:5px}
 .menu .menu-admit,.menu .menu-admit:not([hidden]){padding:0 18px}
 @media(min-width:1000px){.bar .bar-admit{padding:0 14px;gap:8px}}
 .menu .menu-admit{gap:8px}   /* the download sign is back beside the words (the organisers missed it) */
