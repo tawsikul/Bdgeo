@@ -6893,8 +6893,9 @@ function xsGlobe(keys) {
      - while a shot is on screen, scrolling pushes the camera in, and near things grow faster than far ones (the depth
        picture says how near each dot is), so it moves like a camera on a dolly and stays smooth at any scroll speed,
        because nothing is played back frame by frame;
-     - going from one shot to the next is a transition chosen to fit the subject (liquid for water, wind streaks into the
-       cyclone, burning into the volcano, tiles and blinds where a plain change fits, a rising sheet into the mountains).
+     - going from one shot to the next is a hard-edged transition: blinds, a rising sheet (stack) or tiles. Only two
+       subjects get a soft one that suits them, wind streaks for the cyclone and burning for the volcano; nothing else
+       ripples or wobbles (the organisers asked for that).
        The scroll itself plays it, forwards and backwards, over the first part of each shot, and the camera keeps moving
        through it, so nothing stops and starts. What is shown chases the scroll smoothly and is never allowed through a
        transition faster than it takes to see it: after a fast flick the film plays on for a moment and catches up;
@@ -6906,7 +6907,7 @@ function xsGlobe(keys) {
 const XQ = [
   { img: 'coast_a', into: 'letters', w: 1.7, lay: 'bl', k: 'The coast', h: ['Where the sea', 'meets the land'], p: 'Bangladesh opens onto the Bay of Bengal. Tides, waves and river mud redraw this edge of the country every year.',
     alt: 'Open sea at sunrise, seen from low over the water, with a line of forest on the far shore.' },
-  { img: 'coast_b', into: 'liquid', lay: 'r', k: 'Cox\u2019s Bazar', h: ['120 km of', 'unbroken beach'], p: 'One of the longest natural sea beaches in the world.', facts: [['710 km', 'of coastline'], ['2', 'high tides every day']],
+  { img: 'coast_b', into: 'blinds', lay: 'r', k: 'Cox\u2019s Bazar', h: ['120 km of', 'unbroken beach'], p: 'One of the longest natural sea beaches in the world.', facts: [['710 km', 'of coastline'], ['2', 'high tides every day']],
     alt: 'The water\u2019s edge: surf running along a wide beach with forest behind it.' },
   { img: 'mountains_a', into: 'stack', w: 2.3, lay: 'word', word: 'Himalaya', wz: 0.3, k: 'The mountains', p: 'Where the Indian plate pushes into Asia, the land has nowhere to go but up.',
     alt: 'Snow mountains round a blue lake in morning light.' },
@@ -6914,7 +6915,7 @@ const XQ = [
     alt: 'Low over the lake, with the snow peaks reflected in the water.' },
   { img: 'delta_a', into: 'parts', parts: ['Rivers', 'Land'], w: 1.7, lay: 'bc', k: 'The delta', h: ['Rivers that build land'], p: 'In the monsoon the great rivers fill their whole bed and spread new mud over the floodplain.',
     alt: 'A wide river at golden hour, winding between islands of sand towards the sun.' },
-  { img: 'delta_b', into: 'liquid', lay: 'r', k: 'Closer', h: ['Char'], p: 'An island of sand. The river builds it in one season and can take it back in the next. People farm it while it lasts.',
+  { img: 'delta_b', into: 'stack', lay: 'r', k: 'Closer', h: ['Char'], p: 'An island of sand. The river builds it in one season and can take it back in the next. People farm it while it lasts.',
     alt: 'Lower over the river: a long sand island and small boats on calm water.' },
   { img: 'delta_c', into: 'blinds', lay: 'l', k: 'Closer still', h: ['Country', 'boats'], p: 'Flat hulls, made for water that is often only knee deep.', facts: [['2,500 km', 'the Ganges (Padma)'], ['2,900 km', 'the Brahmaputra (Jamuna)']],
     alt: 'Wooden country boats on the river near a sand bank.' },
@@ -6922,7 +6923,7 @@ const XQ = [
     alt: 'A tropical cyclone seen from straight above: white spiral arms of cloud round a small dark eye, over blue sea.' },
   { img: 'cyclone_b', into: 'wind', lay: 'r', par: 0.22, k: 'Closer', h: ['Rainbands'], p: 'Spiral arms of thunderstorms, hundreds of kilometres long. Each one brings a burst of wind and heavy rain as it passes.',
     alt: 'The edge of the storm: bands of cloud curving in towards the centre.' },
-  { img: 'cyclone_c', into: 'liquid', lay: 'l', par: 0.3, k: 'The centre', h: ['The eye'], p: 'Calm and clear, 30 to 60 km wide. The strongest wind and rain are in the wall of cloud around it.',
+  { img: 'cyclone_c', into: 'wind', lay: 'l', par: 0.3, k: 'The centre', h: ['The eye'], p: 'Calm and clear, 30 to 60 km wide. The strongest wind and rain are in the wall of cloud around it.',
     alt: 'The eye of the cyclone: a round hole in the cloud with the sea visible far below.' },
   { img: 'volcano_a', into: 'burn', w: 1.2, lay: 'bl', k: 'The volcano', h: ['Where the', 'Earth opens'], p: 'Rock melts deep below and finds a way up. Barren Island in the Andaman Sea is the only active volcano in South Asia.',
     alt: 'A volcano at dusk standing in the sea, a dark column of ash above it and two streams of glowing lava on its side.' },
