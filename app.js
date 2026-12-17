@@ -1714,7 +1714,7 @@ const Lang = (() => {
     'Tropic of Cancer, 23.4° N': 'কর্কটক্রান্তি রেখা, ২৩.৪° উত্তর', 'This line of latitude runs right across the middle of Bangladesh.': 'এই অক্ষরেখাটি বাংলাদেশের ঠিক মাঝখান দিয়ে গেছে।',
     'Latest notices': 'সর্বশেষ নোটিশ', 'Referral code (only if a campus ambassador gave you one)': 'রেফারেল কোড (ক্যাম্পাস অ্যাম্বাসেডর দিয়ে থাকলে)', 'For example CA-7K3QM': 'যেমন CA-7K3QM', 'No campus ambassador has this code. Check it, or leave the box empty.': 'এই কোডটি কোনো ক্যাম্পাস অ্যাম্বাসেডরের নয়। আবার দেখে নাও, অথবা ঘরটি ফাঁকা রাখো।', 'All news': 'সব খবর', 'Stories and updates from the olympiad.': 'অলিম্পিয়াডের খবর ও আপডেট।', 'Share this news': 'খবরটি শেয়ার করো', 'Share': 'শেয়ার', 'Copy link': 'লিংক কপি করো', 'More news': 'আরও খবর', 'Link copied': 'লিংক কপি হয়েছে', 'All notices': 'সব নোটিশ', 'News': 'খবর', 'Show older news': 'আগের খবর দেখো', 'Learn and take part': 'শেখো আর অংশ নাও',
     'Participant dashboard': 'অংশগ্রহণকারীর ড্যাশবোর্ড', 'Registered students log in here for their admit card, study resources and notices.': 'রেজিস্ট্রেশন করা শিক্ষার্থীরা এখানে লগইন করে অ্যাডমিট কার্ড, পড়ার রিসোর্স আর নোটিশ পাবে।',
-    'Log in': 'লগইন', 'Open to everyone: fall from deep space to the Earth\'s core, then take a five-question quiz.': 'সবার জন্য খোলা: মহাকাশ থেকে পৃথিবীর কেন্দ্র পর্যন্ত ঘুরে এসো, তারপর পাঁচ প্রশ্নের কুইজ দাও।', 'Start exploring': 'ঘুরে দেখা শুরু করো',
+    'Log in': 'লগইন', 'Open to everyone: fall from deep space to the Earth\'s core, then take a five-question quiz.': 'সবার জন্য খোলা: মহাকাশ থেকে পৃথিবীর কেন্দ্র পর্যন্ত ঘুরে এসো, তারপর পাঁচ প্রশ্নের কুইজ দাও।', 'Open to everyone: travel a coast, the mountains, a delta, a cyclone, a volcano and a city, then take a five-question quiz.': 'সবার জন্য খোলা: উপকূল, পর্বত, বদ্বীপ, ঘূর্ণিঝড়, আগ্নেয়গিরি আর শহর ঘুরে দেখো, তারপর পাঁচ প্রশ্নের কুইজ দাও।', 'Start exploring': 'ঘুরে দেখা শুরু করো',
     'E-Regional Round': 'ই-রিজিওনাল রাউন্ড', 'The online round, taken from home in the exam portal.': 'অনলাইন রাউন্ড, ঘরে বসেই এক্সাম পোর্টালে দেওয়া যায়।', 'Open the exam portal': 'এক্সাম পোর্টাল খোলো',
     'International Affiliation': 'আন্তর্জাতিক অধিভুক্তি', 'Academic Partner': 'একাডেমিক পার্টনার', 'Official Partner': 'অফিসিয়াল পার্টনার', 'Foundation Partner': 'ফাউন্ডেশন পার্টনার',
     /* the volunteer page */
@@ -3357,7 +3357,7 @@ function siteIntro() {
   /* The opening is now made from the olympiad's own lettering and globe: siteIntro2, in the next file (asked for on 12 December 2026).
      The flight below is kept and nobody sees it by chance: only an address ending in ?intro=flight, ?film=1, 2 or 3, or ?gate=2 plays it. */
   const FLIGHT = /[?&]intro=flight(&|$)/.test(BOOT_SEARCH);
-  if (!FLIGHT && !/[?&](film|gate)=\d(&|$)/.test(BOOT_SEARCH)) return siteIntro2(/[?&]intro=1(&|$)/.test(BOOT_SEARCH));
+  if (!FLIGHT && !/[?&](film|gate)=\d(&|$)/.test(BOOT_SEARCH)) return /[?&]intro=draw(&|$)/.test(BOOT_SEARCH) ? siteIntro2(true) : siteIntro3(/[?&]intro=1(&|$)/.test(BOOT_SEARCH));   // the logo cutout (03b3-intro.js) since 18 December 2026; ?intro=draw plays the drawn lettering it replaced
   /* The flight as a film of real places (media/enter-wide.mp4, media/enter-tall.mp4): every visitor sees it on their first
      visit to the home page. An address ending in ?film=1 plays it again, every time. */
   /* Being tried: the second film, in game graphics: the camera flies backward at one height through jungle, desert, pyramids,
@@ -4034,6 +4034,96 @@ function siteIntro2(AGAIN) {
   return {
     /* the page is drawn underneath now, so the lettering and the Earth know where their places are */
     land() { if (finished) return; landed = true; place(); if (skipped) quit(); },
+    cancel() { skipped = true; end(); },
+  };
+}
+
+/* ---------- the opening as a logo cutout (asked for on 18 December 2026: "more professional and more aesthetic", with a
+   logo cutout reveal) ----------
+   One dark blue sheet covers the page. About two and a half seconds:
+   1. The olympiad's lettering rises into place line by line, each line coming up from behind its own edge.
+   2. The letters stop being paint and become windows: the home page shows through them.
+   3. The camera goes forward through one stroke of the big green word until that window is the whole screen.
+      Behind it the first screen of the page settles from slightly large to its own size, and its words come in.
+   One canvas, nothing else. It plays once per visit, on the home page; an address ending in ?intro=1 plays it every time,
+   and ?intro=draw plays the opening it replaced (siteIntro2). A tap or a key skips it. Reduced motion: no opening. */
+function siteIntro3(AGAIN) {
+  if (reducedMotion() || (seenOnce('bgeo-intro') && !AGAIN) || routeName() !== 'home' || window.__BGEO_NOINTRO) return null;
+  let paths; try { paths = HERO_MARK.lines.map(l => new Path2D(l.d)); } catch (e) { return null; }
+  markSeen('bgeo-intro');
+  const M = HERO_MARK, clamp = v => Math.max(0, Math.min(1, v)), mix = (a, b, f) => a + (b - a) * f;
+  const outExpo = v => v >= 1 ? 1 : 1 - Math.pow(2, -10 * v), smooth = v => v * v * (3 - 2 * v);
+  const RISE_AT = [0.16, 0.27, 0.38], RISE_FOR = 0.95, HOLD = 1.42, OPEN_FOR = 1.25, WINDOW_FOR = 0.3;
+
+  /* the deepest point inside a stroke of the big word, near the middle of the lettering: the camera goes through there.
+     Found by drawing the word small and measuring, for every painted dot, how far it is from the nearest edge. */
+  const hole = (() => {
+    const S = 0.5, w = Math.ceil(M.w * S), h = Math.ceil(M.h * S), c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.scale(S, S); g.fill(paths[1]);
+    let px; try { px = g.getImageData(0, 0, w, h).data; } catch (e) { return { x: M.w * 0.42, y: (M.lines[1].top + M.lines[1].bottom) / 2, r: 6 }; }
+    const d = new Float32Array(w * h), BIG = 1e6;
+    for (let i = 0; i < w * h; i++) d[i] = px[i * 4 + 3] > 127 ? BIG : 0;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (d[i]) d[i] = Math.min(d[i], d[i - 1] + 1, d[i - w] + 1, d[i - w - 1] + 1.41, d[i - w + 1] + 1.41); }
+    for (let y = h - 2; y > 0; y--) for (let x = w - 2; x > 0; x--) { const i = y * w + x; if (d[i]) d[i] = Math.min(d[i], d[i + 1] + 1, d[i + w] + 1, d[i + w + 1] + 1.41, d[i + w - 1] + 1.41); }
+    let best = 0, bx = w * 0.45, by = h * 0.4;
+    for (let y = 1; y < h - 1; y++) for (let x = Math.round(w * 0.3); x < w * 0.7; x++) { const v = d[y * w + x]; if (v < BIG && v > best) { best = v; bx = x; by = y; } }
+    return { x: bx / S, y: by / S, r: Math.max(3, best / S * 0.86) };
+  })();
+
+  const el = document.createElement('div'); el.className = 'intro3'; el.innerHTML = '<canvas aria-hidden="true"></canvas>';
+  document.body.appendChild(el); document.body.classList.add('intro-on', 'intro3-on');
+  const cv = el.querySelector('canvas'), g = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1, s0 = 1, ox = 0, oy = 0, K = 60, t0 = 0, raf = 0, goT = -1, landed = false, skipped = false, finished = false, opened = false, sheet = null;
+  function size() {
+    W = window.innerWidth; H = window.innerHeight; dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const lw = Math.min(W * 0.8, H * 1.15, 680); s0 = lw / M.w; ox = (W - lw) / 2; oy = H * 0.47 - M.h * s0 / 2;
+    K = Math.hypot(W, H) / 2 / (hole.r * s0) * 1.08;   // how much closer the camera must come for that one stroke to cover the screen
+    sheet = g.createLinearGradient(0, 0, 0, cv.height); sheet.addColorStop(0, '#062a6c'); sheet.addColorStop(0.55, '#041c4d'); sheet.addColorStop(1, '#03123a');
+  }
+  size(); window.addEventListener('resize', size);
+  /* the page's own first screen comes in behind the window */
+  function open() {
+    if (opened) return; opened = true; el.classList.add('opening');
+    document.body.classList.add('intro3-open'); document.body.classList.remove('intro-on');
+  }
+  function end() {
+    if (finished) return; finished = true; cancelAnimationFrame(raf); window.removeEventListener('resize', size); window.removeEventListener('keydown', onKey);
+    open(); document.body.classList.remove('intro3-on'); el.remove();
+    setTimeout(() => document.body.classList.remove('intro3-open'), 1500);
+  }
+  function frame(now) {
+    if (finished) return; raf = requestAnimationFrame(frame);
+    if (!t0) t0 = now; const t = (now - t0) / 1000;
+    if (goT < 0 && landed && t >= HOLD) goT = t;
+    const r = goT < 0 ? 0 : clamp((t - goT) / OPEN_FOR), f = Math.pow(r, 2.6) * 0.82 + smooth(r) * 0.18;   // slow to leave, then straight through
+    const k = Math.exp(Math.log(K) * f) * (1 + 0.035 * smooth(clamp(t / (HOLD + 0.2))));   // the lettering never sits dead still: it eases a little closer while it waits
+    /* the chosen point starts where it is in the lettering and is in the middle of the screen by the time the window is wide */
+    const hx0 = ox + hole.x * s0, hy0 = oy + hole.y * s0, m = smooth(clamp(f * 2.2)), hx = mix(hx0, W / 2, m), hy = mix(hy0, H / 2, m);
+    const win = goT < 0 ? 0 : smooth(clamp((t - goT) / WINDOW_FOR)), sc = s0 * k * dpr;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    g.fillStyle = sheet; g.fillRect(0, 0, cv.width, cv.height);
+    M.lines.forEach((l, i) => {
+      const e = outExpo(clamp((t - RISE_AT[i]) / RISE_FOR)); if (e <= 0) return;
+      const band = l.bottom - l.top;
+      g.setTransform(sc, 0, 0, sc, (hx - hole.x * s0 * k) * dpr, (hy - hole.y * s0 * k) * dpr);
+      g.save();
+      g.beginPath(); g.rect(-8, l.top, M.w + 16, band); g.clip();   // a line's traced shape is kept to its own band, as on the page
+      if (e < 1) g.translate(0, (1 - e) * (band + 6));   // each line comes up from behind its own lower edge
+      if (win > 0) { g.globalCompositeOperation = 'destination-out'; g.globalAlpha = win; g.fill(paths[i]); }
+      if (win < 1) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1 - win; g.fillStyle = l.fill; g.fill(paths[i]); }
+      g.restore();
+    });
+    if (goT >= 0 && r > 0.3) open();
+    if (goT >= 0 && r >= 1) end();
+  }
+  const quit = () => { open(); el.classList.add('skipping'); setTimeout(end, 240); };
+  const skip = () => { if (skipped || finished) return; skipped = true; if (landed) quit(); };
+  const onKey = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') skip(); };
+  el.addEventListener('click', skip); window.addEventListener('keydown', onKey);
+  raf = requestAnimationFrame(frame);
+  return {
+    land() { if (finished) return; landed = true; if (skipped) quit(); },   // the page is drawn underneath now: there is something to open onto
     cancel() { skipped = true; end(); },
   };
 }
@@ -4978,9 +5068,9 @@ PAGES.home = () => {
     <section class="band band-learn"><div class="wrap">
       <h2>Learn and take part</h2>
       <div class="doors">
-        <a class="door" href="#${me ? (me.role === 'admin' ? 'admin' : 'dashboard') : 'login'}"><h3>Participant dashboard</h3><p>${me ? 'Your admit card, study resources and notices.' : 'Registered students log in here for their admit card, study resources and notices.'}</p><span class="door-go">${me ? 'Open the dashboard' : 'Log in'} ${icon('next', 16)}</span></a>
-        <a class="door" href="#explore"><h3>Explore the Earth</h3><p>Open to everyone: fall from deep space to the Earth's core, then take a five-question quiz.</p><span class="door-go">Start exploring ${icon('next', 16)}</span></a>
-        <a class="door" href="#eregional"><h3>E-Regional Round</h3><p>${ex ? (Store.examState(ex) === 'live' ? 'The online round is open now.' : Store.examState(ex) === 'soon' ? `The online round opens on ${fmtDate(ex.opensAt)}.` : 'The online round has been held. See your result.') : 'The online round, taken from home in the exam portal.'}</p><span class="door-go">Open the exam portal ${icon('next', 16)}</span></a>
+        <a class="door door-main" href="#${me ? (me.role === 'admin' ? 'admin' : 'dashboard') : 'login'}">${DOOR_ART.dash}<div class="door-body"><h3>Participant dashboard</h3><p>${me ? 'Your admit card, study resources and notices.' : 'Registered students log in here for their admit card, study resources and notices.'}</p><span class="door-go">${me ? 'Open the dashboard' : 'Log in'} ${icon('next', 16)}</span></div></a>
+        <a class="door" href="#explore">${DOOR_ART.explore()}<div class="door-body"><h3>Explore the Earth</h3><p>Open to everyone: travel a coast, the mountains, a delta, a cyclone, a volcano and a city, then take a five-question quiz.</p><span class="door-go">Start exploring ${icon('next', 16)}</span></div></a>
+        <a class="door" href="#eregional">${DOOR_ART.exam}<div class="door-body"><h3>E-Regional Round</h3><p>${ex ? (Store.examState(ex) === 'live' ? 'The online round is open now.' : Store.examState(ex) === 'soon' ? `The online round opens on ${fmtDate(ex.opensAt)}.` : 'The online round has been held. See your result.') : 'The online round, taken from home in the exam portal.'}</p><span class="door-go">Open the exam portal ${icon('next', 16)}</span></div></a>
       </div>
       ${gallery.length ? `<div class="sub reel-wrap"><h2>Photos and videos</h2><div class="reel media-reel" tabindex="0" aria-label="Photos and videos" style="margin-top:22px">${gallery.join('')}</div></div>` : ''}
     </div></section>
@@ -4988,6 +5078,7 @@ PAGES.home = () => {
     </div>`,
     mount(v) {
       const stage = $('#stage', v); if (!document.body.classList.contains('intro-globe')) stage.classList.add('settle');
+      $$('.door', v).forEach(d => onLeave(tiltCard(d, d, { mx: 5, my: 6, touch: 'none', persp: 900 })));   // the three cards lean a little towards the pointer (computers only)
       onLeave(mountHeroStage(stage));
       /* the one moving moment below the hero: the river fills, and each stop lights up, as this section is scrolled through */
       const trail = $('#trail', v), stops = $$('.stop', trail), marks = [0.03, 0.36, 0.68, 0.97];
@@ -5312,6 +5403,14 @@ PAGES.sitemap = () => {
     ['Small print', [['privacy', 'Privacy Policy'], ['terms', 'Terms of Use'], ['legal', 'Legal']]]];
   return { html: `<div class="wrap">${pageHead('Site Map', 'Every page on this website.')}
     <section class="sheet"><div class="sitemap">${groups.map(([h, links]) => `<div><h2>${h}</h2>${links.map(([to, label]) => `<a href="#${to}">${label}</a>`).join('')}</div>`).join('')}</div></section></div>` };
+};
+/* The pictures at the top of the three "Learn and take part" cards (18 December 2026). Drawn, not photographs of real
+   documents: a card with a face and lines for the dashboard's admit card, scenes from the Explore film, an answer sheet for
+   the online round. They carry no words, so there is nothing in them to translate or to mistake for a real record. */
+const DOOR_ART = {
+  dash: '<div class="door-art da-dash" aria-hidden="true"><i class="da-sheet da-back"><u></u><u></u><u></u><u></u></i><div class="da-sheet da-card"><b></b><div><p><u></u><u></u><u></u></p><i class="da-face"></i></div><em></em></div></div>',
+  explore: () => `<div class="door-art da-xp" aria-hidden="true"><img src="${ROOT}media/explore2/mountains_b_m.webp" alt="" width="1024" height="1024" loading="lazy" decoding="async"><span><img src="${ROOT}media/explore2/cyclone_a_m.webp" alt="" width="1024" height="1024" loading="lazy" decoding="async"><img src="${ROOT}media/explore2/volcano_a_m.webp" alt="" width="1024" height="1024" loading="lazy" decoding="async"></span></div>`,
+  exam: '<div class="door-art da-exam" aria-hidden="true"><div class="da-sheet da-q"><p><i></i><i></i><i></i><i></i><i></i></p><b></b><b></b><ul><li><span>A</span><i></i></li><li class="on"><span>B</span><i></i></li><li><span>C</span><i></i></li><li><span>D</span><i></i></li></ul></div></div>',
 };
 
 /* ---------- Explore the Earth: a fall from deep space to the centre of the planet ----------
@@ -5811,7 +5910,7 @@ function mountRoad(view) {
   const rail = $('.road-rail', zone), railFill = $('b', rail), dotV = $('.rd-v', zone), pips = $$('.rc-node', zone);
   const blobs = $$('.rb', zone), wide = window.matchMedia('(min-width:740px)');
   /* the light that answers the cursor or a finger (src/05f-field.js) */
-  const field = mountField($('.road-bg', zone), { tone: 'deep', pinned: true });
+  const field = () => {};   // the dotted light that followed the pointer left on 18 December 2026 ("grids like Freeform"): the ground is shaded relief now (styles.css)
   let W = 0, H = 0, total = 1, marks = [], idx = -2, cur = 0, target = 0, raf = 0, alive = true, vmax = 1000;
 
   /* the path across a computer screen, drawn in real pixels: it comes in from the left edge and swings through each stop */
@@ -5990,7 +6089,7 @@ function startFields() {
     wait = 0;
     live.forEach((off, el) => { if (!el.isConnected) { off(); live.delete(el); } });
     if (document.body.classList.contains('is-admin')) return;
-    $$('#site .ground-light, #dash .page-light, #examp .page-light')   /* not the public inner pages any more: they are plain (17 Dec 2026, organisers) */.forEach(el => { if (!live.has(el) && !el.closest('#admin')) live.set(el, mountField(el, { tone: 'light' })); });
+    $$('#dash .page-light, #examp .page-light')   /* not the home page's pale band either, since 18 Dec 2026 */   /* not the public inner pages any more: they are plain (17 Dec 2026, organisers) */.forEach(el => { if (!live.has(el) && !el.closest('#admin')) live.set(el, mountField(el, { tone: 'light' })); });
   };
   const later = () => { if (!wait) wait = setTimeout(sync, 140); };
   const mo = new MutationObserver(later); ['#site', '#dash', '#examp'].forEach(q => { const el = document.querySelector(q); if (el) mo.observe(el, { childList: true, subtree: true }); });
@@ -6311,6 +6410,7 @@ function xp2Mount(v) {
       if (hover) { card.addEventListener('pointermove', onMove); card.addEventListener('pointerleave', onOut); } else { window.addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
       onLeave(() => { cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); }); } }
   /* ---- 5. the records: a hand of cards ---- */
+  { const handBox = $('#xa-hand', v); if (handBox) onLeave(tiltCard(handBox.parentNode || handBox, handBox, { mx: 14, my: 16, sx: 8, sy: -7, persp: 1000 })); }   // the hand leans: towards the pointer, or with the scroll on a touch screen (the "tilting card" of the catalogue)
   const hand = $('#xa-hand', v), cards = $$('.xa-card', v), count = $('#xa-count', v); let cur = 0, hx = null, moved = 0;
   const deal = () => { cards.forEach((c, i) => { const d = i - cur, far = Math.abs(d) > 3; c.style.transform = `rotate(${(d * 11).toFixed(1)}deg) translateY(${(Math.abs(d) * 6).toFixed(0)}px) scale(${d === 0 ? 1 : 0.94})`; c.style.opacity = far ? 0 : d === 0 ? 1 : 0.62 - Math.abs(d) * 0.08; c.style.zIndex = 20 - Math.abs(d); c.classList.toggle('front', d === 0); c.setAttribute('aria-hidden', d === 0 ? 'false' : 'true'); }); count.textContent = `${cur + 1} / ${cards.length}`; };
   const turn = d => { const next = Math.max(0, Math.min(cards.length - 1, cur + d)); if (next !== cur) { cur = next; deal(); tap(); } };
@@ -6322,6 +6422,23 @@ function xp2Mount(v) {
   cards.forEach((c, i) => { c.onclick = () => { if (!moved && i !== cur) turn(i > cur ? 1 : -1); }; });
   deal();
   onLeave(() => { if (raf) cancelAnimationFrame(raf); raf = 0; seen = false; if (io) io.disconnect(); window.removeEventListener('resize', onSize); window.removeEventListener('scroll', onScroll); ringArc.off(); wallArc.off(); });
+}
+
+/* A card that leans (the "tilting card" of the effects catalogue). host: the element the pointer is read over; inner: the
+   element that turns. Where there is a pointer it leans towards it; on a touch screen it follows the scroll instead
+   (touch: 'none' switches that off). Reduced motion: nothing. Returns the function that removes it. */
+function tiltCard(host, inner, o) {
+  if (!host || !inner || reducedMotion()) return () => {};
+  o = o || {}; const mx = o.mx || 14, my = o.my || 18, P = o.persp || 1000;
+  const hover = window.matchMedia('(hover:hover) and (pointer:fine)').matches; if (!hover && o.touch === 'none') return () => {};
+  let rx = 0, ry = 0, tx = 0, ty = 0, raf = 0;
+  const step = () => { raf = 0; rx += (tx - rx) * .12; ry += (ty - ry) * .12; const rest = Math.abs(tx) + Math.abs(ty) + Math.abs(rx) + Math.abs(ry) < .03;
+    inner.style.transform = rest ? '' : `perspective(${P}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`; if (Math.abs(tx - rx) + Math.abs(ty - ry) > .02) raf = requestAnimationFrame(step); };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(step); };
+  const onMove = e => { const r = host.getBoundingClientRect(); ty = ((e.clientX - r.left) / r.width - .5) * my; tx = (.5 - (e.clientY - r.top) / r.height) * mx; kick(); }, onOut = () => { tx = ty = 0; kick(); };
+  const onScroll = () => { const r = host.getBoundingClientRect(), h = window.innerHeight; if (r.bottom < 0 || r.top > h) return; const k = Math.max(-1, Math.min(1, ((r.top + r.height / 2) / h - .5) * 2)); tx = k * (o.sx || 8); ty = k * (o.sy || -6); kick(); };
+  if (hover) { host.addEventListener('pointermove', onMove); host.addEventListener('pointerleave', onOut); } else { window.addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
+  return () => { cancelAnimationFrame(raf); host.removeEventListener('pointermove', onMove); host.removeEventListener('pointerleave', onOut); window.removeEventListener('scroll', onScroll); inner.style.transform = ''; };
 }
 
 /* ---------- Explore the Earth: the longer fall (being tried with the atlas: only an address ending in ?explore=2) ----------

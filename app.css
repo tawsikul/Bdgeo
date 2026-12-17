@@ -2791,3 +2791,83 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
   #view .pg-about .sheet.prose > p:last-child{margin-bottom:0}
 }
 
+/* ---------- the opening as a logo cutout (18 December 2026; 03b3-intro.js) ---------- */
+.intro3{position:fixed;inset:0;z-index:120;cursor:pointer;overflow:hidden}
+.intro3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.intro3.opening{pointer-events:none}
+.intro3.skipping{opacity:0;pointer-events:none;transition:opacity .22s}
+/* behind the window the headline block settles from slightly large to its own size. Only the words: a transform on the whole
+   first screen would re-anchor the globe on a phone, where it is placed against the screen itself */
+body.intro3-on .hero-copy,body.intro3-open .hero-copy{transform-origin:0 50%}
+body.intro3-on:not(.intro3-open) .hero-copy{transform:scale(1.07)}
+body.intro3-open .hero-copy{animation:heroOpen 1.35s cubic-bezier(.16,1,.3,1) both}
+@keyframes heroOpen{from{transform:scale(1.07)}to{transform:none}}
+
+/* ---------- grounds (18 December 2026): the dotted "Freeform" grids and the light that chased the pointer are gone.
+   Every dark ground keeps its own colour and gains shaded relief, the way an atlas shades the sea floor and the mountains:
+   one grey picture laid over the colour (tools/relief.py; invented terrain). No particles, no lines, nothing moving. ---------- */
+.sea{background-image:url(media/ground/relief-sea.webp),linear-gradient(90deg,#01296f 0%,#17498e 52%,#336eb4 100%);background-size:cover,auto;background-position:50% 50%,0 0;background-blend-mode:soft-light,normal}
+/* the route: the land rises under the climbing path; the heading keeps calm water above it */
+.road-bg{background-image:linear-gradient(180deg,#052057 0%,rgba(5,32,87,.86) 16%,rgba(5,32,87,0) 52%),url(media/ground/relief-land.webp),linear-gradient(180deg,#052057 0%,#04173d 52%,#052057 100%);background-size:auto,cover,auto;background-position:0 0,50% 100%,0 0;background-repeat:no-repeat;background-blend-mode:normal,soft-light,normal}
+.road-bg::after{content:none}
+/* the pale band of news and notices: clean paper */
+#site .band.ground-light{background-image:linear-gradient(180deg,#f6f9fd 0%,#eef3fa 100%)}
+
+/* ---------- Explore the Earth, after the film: each band's ground belongs to its subject ---------- */
+.xp3 .xa-sec{border-image:none}
+.xp3 #xa-land,.xp3 #xa-seas,.xp3 #xa-rec{overflow:visible}   /* the page itself clips sideways (.xp-after), so the band may run to both edges */
+.xp3 .xa-sec::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;margin-left:-50vw;z-index:-1;pointer-events:none;background-color:var(--band,#041230);background-repeat:no-repeat;background-size:cover;background-position:50% 50%}
+/* the planet: the deep sea floor at night */
+.xp3 #xa-holo::before{background-image:linear-gradient(180deg,#041230 0%,rgba(4,18,48,0) 30%),url(media/ground/relief-sea.webp),linear-gradient(180deg,#041230 0%,#062257 55%,#041230 100%);background-size:auto,cover,auto;background-blend-mode:normal,soft-light,normal}
+/* the land: mountain relief in the colour of earth */
+.xp3 #xa-land::before{background-image:linear-gradient(180deg,#26221b 0%,rgba(38,34,27,0) 34%),url(media/ground/relief-land.webp),linear-gradient(180deg,#2b251c 0%,#3b2f20 60%,#26221b 100%);background-size:auto,cover,auto;background-blend-mode:normal,soft-light,normal}
+/* the air: the band is the climb itself, black space at the top and daylight at the ground */
+.xp3 #xa-air::before{background-image:linear-gradient(180deg,#030a1e 0%,#071c47 20%,#0d3566 46%,#1a5596 74%,#2f76b8 100%)}
+/* the oceans: sunlit water above, the dark floor below */
+.xp3 #xa-seas::before{background-image:url(media/ground/relief-sea.webp),linear-gradient(180deg,#0b5563 0%,#06343f 46%,#03212a 100%);background-size:cover,auto;background-position:50% 100%,0 0;background-blend-mode:soft-light,normal}
+/* the records: layers of rock, the oldest at the bottom */
+.xp3 #xa-rec::before{background-image:linear-gradient(180deg,#33210f 0%,rgba(51,33,15,.9) 20%,rgba(51,33,15,0) 58%),url(media/ground/strata.webp),linear-gradient(180deg,#3a2612 0%,#2a1a0b 100%);background-size:auto,cover,auto;background-position:0 0,50% 100%,0 0;background-blend-mode:normal,soft-light,normal}
+
+/* ---------- "Learn and take part": three cards, each with a picture of what is behind it (18 December 2026) ---------- */
+.band-learn .doors{gap:18px}
+@media(min-width:760px){.band-learn .doors{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.door{display:flex;flex-direction:column;gap:0;min-height:0;padding:0;border-radius:16px;background:#052057;border:1px solid rgba(255,255,255,.16);overflow:hidden;will-change:transform}
+.door::before{content:none!important}
+.door-art{position:relative;flex:none;aspect-ratio:16/10;overflow:hidden;background:#0b3d8f}
+.door-body{flex:1;display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:20px 20px 22px}
+.door h3{font-size:1.36rem;line-height:1.15;padding:0}
+.door p{max-width:none;color:#cfe0f7;line-height:1.45}
+.door .door-go{justify-self:start;align-self:end;display:inline-flex;align-items:center;gap:8px;min-height:42px;margin-top:10px;padding:0 16px;border-radius:9px;background:var(--azure);color:#fff;font-weight:700}
+.door.door-main .door-go{background:var(--lime);color:#04214f}
+@media(hover:hover){.door:hover{background:#08296a;border-color:rgba(255,255,255,.34)}.door:hover .door-art > img,.door:hover .da-card,.door:hover .da-q{transform:var(--up)}}
+.door-art > img,.da-card,.da-q{transition:transform .5s var(--ease)}
+.da-sheet{position:absolute;border-radius:9px}
+/* 1. the dashboard: an admit card on a second sheet */
+.da-dash{background-image:url(media/ground/relief-sea.webp),linear-gradient(135deg,#0b3d8f 0%,#2f6db8 100%);background-size:cover;background-blend-mode:soft-light,normal}
+.da-back{left:46%;top:17%;width:44%;height:96%;background:#bcd0ea;transform:rotate(7deg);display:flex;flex-direction:column;gap:7%;padding:22% 9% 0 30%}
+.da-back u{display:block;height:4.2%;border-radius:3px;background:#8ea9cf}.da-back u:nth-child(2){width:70%}.da-back u:nth-child(4){width:54%}
+.da-card{--up:rotate(-5deg) translateY(-5%);left:13%;top:13%;width:50%;height:104%;background:#fff;transform:rotate(-5deg);display:flex;flex-direction:column;gap:8%;padding:7% 6% 0;box-shadow:0 16px 26px -16px rgba(2,12,40,.75)}
+.da-card > b{flex:none;height:7%;width:58%;border-radius:3px;background:var(--lime)}
+.da-card > div{flex:none;height:30%;display:flex;gap:9%;align-items:stretch}
+.da-card p{flex:1;margin:0;display:flex;flex-direction:column;justify-content:center;gap:17%}
+.da-card p u{display:block;height:13%;border-radius:3px;background:#c5d3e8}.da-card p u:first-child{background:#04214f;width:86%}.da-card p u:last-child{width:62%}
+.da-face{flex:none;height:100%;aspect-ratio:4/5;border-radius:6px;background:radial-gradient(circle at 50% 36%,#7f97bd 0 21%,transparent 22%),radial-gradient(ellipse 62% 44% at 50% 104%,#7f97bd 0 98%,transparent 100%),#dbe6f4}
+.da-card em{flex:none;height:11%;width:66%;border-radius:5px;background:#04214f}
+/* 2. Explore the Earth: three scenes of the film */
+.da-xp > img{--up:scale(1.05);width:100%;height:100%;object-fit:cover;object-position:50% 62%;display:block}
+.da-xp span{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+.da-xp span img{width:54px;height:54px;object-fit:cover;border-radius:7px;border:2px solid #fff;display:block;box-shadow:0 8px 14px -8px rgba(2,12,40,.8)}
+/* 3. the online round: an answer sheet with one answer chosen */
+.da-exam{background-image:url(media/ground/relief-land.webp),linear-gradient(135deg,#04214f 0%,#0b3d8f 100%);background-size:cover;background-blend-mode:soft-light,normal}
+.da-q{--up:translateY(-5%);left:14%;top:13%;width:72%;height:110%;background:#fff;display:flex;flex-direction:column;gap:5%;padding:6% 7% 0;box-shadow:0 16px 26px -16px rgba(2,12,40,.75)}
+.da-q p{flex:none;margin:0;height:3.2%;display:flex;gap:4%}.da-q p i{flex:1;border-radius:3px;background:#d5e2f0}.da-q p i:first-child,.da-q p i:nth-child(2){background:#0b3d8f}
+.da-q > b{flex:none;height:5%;width:88%;border-radius:3px;background:#04214f}.da-q > b + b{width:52%;margin-top:-2%}
+.da-q ul{flex:none;list-style:none;margin:2% 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.da-q li{display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:6px;background:#eef3fa}
+.da-q li span{flex:none;width:18px;height:18px;border-radius:5px;display:grid;place-items:center;background:#fff;color:#04214f;font:700 10px/1 var(--body)}
+.da-q li i{flex:none;height:6px;width:54%;border-radius:3px;background:#b9c9e0}.da-q li:nth-child(2) i{width:68%}.da-q li:nth-child(3) i{width:42%}
+.da-q li.on{background:var(--lime)}.da-q li.on span{background:#04214f;color:#fff}.da-q li.on i{background:#04214f}
+@media(max-width:759px){.home .door{flex:0 0 84%}}
+/* the hand of record cards leans as one (05h-atlas.js, tiltCard) */
+.xa-hand{will-change:transform}
+
