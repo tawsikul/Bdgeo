@@ -2756,8 +2756,10 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
 .menu .menu-admit,.bar .bar-admit{background:var(--lime);border:0;box-shadow:none;color:#04214f;font-weight:700}   /* the organisers chose the site's green (22:09, 17 Dec): that it matches Register does not matter to the team */
 .menu .menu-admit:hover,.bar .bar-admit:hover{background:#a9e381;border:0;color:#04214f}
 /* and less round: the controls in the top bar and at the foot of the phone menu */
-.bar .btn,.bar .iconbtn,.menu .menu-admit{border-radius:5px}
-.bar .lang-sw,.menu .lang-sw{border-radius:5px}
+/* 22:16, 17 Dec: 5px was "too much square"; the shape he likes is the first screen's green button (9px corners on a 49px
+   button), so the smaller controls here carry the same proportion */
+.bar .btn,.bar .iconbtn,.bar .lang-sw{border-radius:7px}
+.menu .menu-admit,.menu .lang-sw{border-radius:8px}
 .menu .menu-admit,.menu .menu-admit:not([hidden]){padding:0 18px}
 @media(min-width:1000px){.bar .bar-admit{padding:0 14px;gap:8px}}
 .menu .menu-admit{gap:8px}   /* the download sign is back beside the words (the organisers missed it) */
