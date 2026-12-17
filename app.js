@@ -4269,7 +4269,7 @@ function buildShell() {
   </header>
   <div class="menu" id="menu" hidden><nav class="menu-list" aria-label="All pages">
     ${MENU_GROUPS.map(g => `<div class="menu-group">${g.map(k => `<a href="#${k}" data-nav="${k}">${MENU_NAME[k]}</a>`).join('')}</div>`).join('')}
-  </nav><div class="menu-foot"><button type="button" class="btn btn-ghost menu-admit" data-admit hidden>Admit card</button><div class="menu-lang">${Lang.switchHtml()}</div></div></div>
+  </nav><div class="menu-foot"><button type="button" class="btn btn-ghost menu-admit" data-admit hidden><span>Admit card</span>${icon('download', 18)}</button><div class="menu-lang">${Lang.switchHtml()}</div></div></div>
   <main id="view" tabindex="-1"></main>
   <footer class="foot">${footScene()}<div class="foot-card">
     <div class="foot-top">

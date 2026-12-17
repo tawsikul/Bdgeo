@@ -2753,11 +2753,12 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
 
 /* 17 December 2026 (evening): the Admit card button is a filled button (the organisers: coloured words alone "is slop").
    Its fill is the palette's lagoon blue with dark words: amber and red stay for warnings and deadlines, lime is the main
-   action and the mark of the page you are on, and white is Login. No outline, no glow; where the words show, no sign beside them. */
+   action and the mark of the page you are on, and white is Login. No outline, no glow. The download sign stays beside the words. */
 .menu .menu-admit,.bar .bar-admit{background:var(--lagoon);border:0;box-shadow:none;color:var(--ink);font-weight:700}
 .menu .menu-admit:hover,.bar .bar-admit:hover{background:#8fdde6;border:0;color:var(--ink)}
 .menu .menu-admit,.menu .menu-admit:not([hidden]){padding:0 18px}
-@media(min-width:1000px){.bar .bar-admit{padding:0 14px}.bar .bar-admit svg{display:none}}
+@media(min-width:1000px){.bar .bar-admit{padding:0 14px;gap:8px}}
+.menu .menu-admit{gap:8px}   /* the download sign is back beside the words (the organisers missed it) */
 
 /* ---------- 17 December 2026 (evening): the public inner pages, made plain (organisers: "glows, dots and stuffs") ----------
    Taken off every inner page: the drawn banner scene with its stars, beams and glow, the torn lower edge, the short colour
