@@ -5125,25 +5125,39 @@ const XJ_SCENES = [
   ['Inside the Earth', 'h2', 'Cut it open', 'Under your feet: a thin crust, a mantle of slowly flowing rock, an outer core of liquid iron, and a solid inner core about as hot as the surface of the Sun.', ['Crust: 5 to 70 km', 'Mantle: about 2,900 km', 'Outer core: about 2,200 km', 'Inner core: about 1,220 km radius']],
   ['Back in orbit', 'h2', 'Now prove it', `${(GEO.total + QUIZ_POOL.length).toLocaleString('en-US')} questions are waiting below.`, []],
 ];
+/* 17 December 2026 (organisers): the page keeps the globe for its opening (three places for the camera: deep space, the day
+   side, then down towards Bangladesh), and then four film scenes on the ground take over (05n-scenes.js). The block models with
+   their pointing labels, the longer fall and the one-swipe-one-scene scrolling are no longer used on this page. */
+const XJ3_KEYS = [
+  [6.2, 118, 8, 0.62, 0.02, 0, 0.34, 0, 0, 0, 0, 1],
+  [3.25, 32, 14, 0.62, 0.02, 0, 0.36, 0, 0, 0, 0, 1],
+  [2.3, 16, 23.7, 1.0, 0.02, 0, 0.5, 1, 0, 0, 0, 1.2],
+];
+const XJ3_SCENES = [
+  ['Deep space', 'h1', 'Explore the Earth', 'Scroll, and fall towards the only planet we know has life on it.', []],
+  ['The day side', 'h2', 'A blue marble', 'Water covers most of it. The whole planet is 12,742 km across and turns once every 24 hours.', [['71%', 'covered by water'], ['12,742 km', 'across'], ['1,670 km/h', 'spin at the Equator']]],
+  ['Over Bangladesh', 'h2', 'Now go closer', 'Four places on the ground, and four ways the Earth is shaped: by the sea, by colliding plates, by rivers and by people.', []],
+];
 PAGES.explore = () => ({
-  html: `<div class="xp">
+  html: `<div class="xp xp3">
     <div class="xj" id="xj"><div class="xj-pin">
-      <canvas id="xj-gl" role="img" aria-label="The Earth seen from space. As the page scrolls, the camera falls towards it, passes the night side and Bangladesh, and the planet opens to show its core."></canvas>
+      <canvas id="xj-gl" role="img" aria-label="The Earth seen from space. As the page scrolls, the camera falls towards it and comes down over Bangladesh."></canvas>
       <div class="xj-shade" aria-hidden="true"></div>
-      ${(EXPLORE2 && XJ2_FRAG ? XJ2_SCENES : XJ_SCENES).map(([name, tag, head, text, chips], i) => `<section class="xj-cap" data-name="${name}"><${tag}>${head}</${tag}><p>${text}</p>${chips.length ? `<div class="xj-chips">${chips.map(c => `<span>${c}</span>`).join('')}</div>` : ''}${i === 0 ? `<p class="xj-cue">${icon('down', 20)} Scroll</p>` : i === (EXPLORE2 && XJ2_FRAG ? XJ2_SCENES : XJ_SCENES).length - 1 ? `<div><button type="button" class="btn btn-lime" id="xj-quiz">Take the quiz ${icon('down', 18)}</button></div>` : ''}</section>`).join('')}
+      ${XJ3_SCENES.map(([name, tag, head, text, facts], i) => `<section class="xj-cap" data-name="${name}"><${tag}>${head}</${tag}><p>${text}</p>${facts.length ? xsFacts(facts) : ''}${i === 0 ? `<p class="xj-cue">${icon('down', 20)} Scroll</p>` : ''}</section>`).join('')}
       <div class="xj-hud" aria-hidden="true"><span id="xj-name"></span><b><i id="xj-alt">0</i> km</b><small>above the surface</small></div>
       <div class="xj-bar" aria-hidden="true"></div>
     </div></div>
+    ${xsHtml(`<div class="xs-go"><button type="button" class="btn btn-lime" id="xj-quiz">Take the quiz ${icon('down', 18)}</button></div>`)}
     <div class="xp-after"><div class="wrap">
       ${EXPLORE2 ? xp2Html() : ''}
       <section class="qf" id="xp-quiz"><div class="qf-top"><div><h2>Quick fire</h2><p>Five questions each round, from a bank of ${(GEO.total + QUIZ_POOL.length).toLocaleString('en-US')}: countries, capitals, continents, coasts, islands, rivers, mountains, deserts, lakes and the districts of Bangladesh. No timer, no login.</p></div><span class="qf-score" id="qf-score"></span></div><div id="qf"></div></section>
     </div></div>
   </div>`,
   mount(v) {
-    earthJourney(v, EXPLORE2 ? xj2(v) : undefined);
-    if (EXPLORE2) xp2Mount(v);   // the atlas under the journey, being tried (05h-atlas.js)
-    xpSmooth(v);   // smooth scrolling, being tried with it (05j-smooth.js)
-    $('#xj-quiz', v).onclick = () => { xpGo($('#xp-quiz', v)); Sound.play('tap'); };
+    earthJourney(v, undefined, XJ3_KEYS);
+    xsMount(v);
+    if (EXPLORE2) xp2Mount(v);   // the atlas under the scenes (05h-atlas.js)
+    $('#xj-quiz', v).onclick = () => { const q = $('#xp-quiz', v); if (typeof xpGo === 'function') xpGo(q); else q.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' }); };
     $('#qf', v).bank = GEO.total + QUIZ_POOL.length; $('#qf', v).sample = n => GEO.deal(n);   // for the tests
     /* quick fire */
     const box = $('#qf', v), tally = $('#qf-score', v); let qs = [], at = 0, score = 0, marks = [];
@@ -5392,8 +5406,8 @@ const XJ_KEYS = [
   [3.1, 30, 13, 0.62, 0.02, 0, 0.34, 0, 1, 0, 0, 1],
   [5.2, 44, 8, 0.5, 0.02, 0, 0.3, 0, 0, 0, 0, 1],
 ];
-function earthJourney(v, X) {   // X: the longer fall being tried (05i-journey2.js); without it, the seven scenes above
-  const KEYS = X ? X.keys : XJ_KEYS;
+function earthJourney(v, X, K) {   // X: the longer fall (05i-journey2.js); K: another list of camera places (the page now passes its three)
+  const KEYS = K || (X ? X.keys : XJ_KEYS);
   const wrap = $('#xj', v), pin = $('.xj-pin', v), canvas = $('#xj-gl', v), caps = $$('.xj-cap', v), alt = $('#xj-alt', v), name = $('#xj-name', v), N = KEYS.length;
   const still = reducedMotion(), small = window.matchMedia('(pointer:coarse)').matches || window.innerWidth < 760, rad = d => d * Math.PI / 180;
   wrap.style.setProperty('--n', N);
@@ -6728,6 +6742,90 @@ PAGES.resources = () => {
     },
   };
 };
+
+/* ---------- Explore the Earth: four film scenes (17 December 2026, organisers) ----------
+   After the globe, the page goes down to the surface: the coast at sunrise, snow mountains in morning light, a river delta at
+   golden hour, a city at dusk. Each scene was built and rendered in Blender (the files are in the workspace, /home/claude/3d/scenes)
+   with a real photographed sky for its light and real ground textures, both from Poly Haven (CC0). The camera moves through
+   the scene; twenty frames of that move are kept as pictures, and scrolling plays them, each frame fading into the next.
+   Why pictures and not live 3D: a phone only has to draw one small picture per step, so scrolling stays smooth. A phone held
+   upright gets its own tall set. Only the scene on screen is drawn, and a scene's pictures are fetched as it comes near.
+   Every scene has its own backdrop colour (seen before its pictures arrive), so the page is no longer one black sky. */
+const XS_N = 20;
+const XS_SCENES = [
+  { id: 'coast', bg: '#9fb0c9', name: 'The coast', head: 'Where the sea meets the land',
+    text: 'Bangladesh opens onto the Bay of Bengal. Tides, waves and river mud redraw this edge of the country every year.',
+    facts: [['710 km', 'of coastline'], ['120 km', 'of unbroken beach at Cox\u2019s Bazar'], ['2', 'high tides every day']],
+    alt: 'Open sea at sunrise. The camera flies low over the water, then turns to follow a long beach with forest behind it.' },
+  { id: 'mountains', bg: '#6f86a8', name: 'The mountains', head: 'Raised by a slow collision',
+    text: 'The Himalayas rose where the Indian plate pushes into Asia, and they are still rising. Their snow feeds the Ganges and the Brahmaputra.',
+    facts: [['8,849 m', 'Mount Everest, the highest point'], ['2,400 km', 'from end to end'], ['50 million', 'years since the plates met']],
+    alt: 'Snow mountains in morning light. The camera flies up a valley, low over a lake, towards a great peak.' },
+  { id: 'delta', bg: '#6a4a36', name: 'The delta', head: 'Rivers that build land',
+    text: 'In the dry season the great rivers shrink into channels around islands of sand called chars. In the monsoon they fill the whole bed and spread new mud over the floodplain.',
+    facts: [['2,500 km', 'the Ganges (Padma)'], ['2,900 km', 'the Brahmaputra (Jamuna)'], ['Largest', 'river delta on Earth']],
+    alt: 'A wide river at golden hour. The camera glides low along the water past sand islands, fields and villages, towards the sun.' },
+  { id: 'city', bg: '#2a2340', name: 'The city', head: 'Where people gather',
+    text: 'More than half of all people now live in towns and cities. Dhaka grew on the bank of the Buriganga into one of the most crowded cities in the world.',
+    facts: [['Over half', 'of all people live in cities'], ['10 million', 'people or more make a megacity'], ['Buriganga', 'the river Dhaka stands on']],
+    alt: 'A dense city at dusk. The camera comes down over the rooftops into a long avenue as the windows light up.' },
+];
+const xsFacts = facts => `<dl class="xs-facts">${facts.map(([n, l]) => `<div><dt>${l}</dt><dd>${n}</dd></div>`).join('')}</dl>`;
+function xsHtml(lastBtn) {
+  return `<div class="xs" id="xs">${XS_SCENES.map((s, i) => `<section class="xs-ch" data-scene="${s.id}" style="--bg:${s.bg}"><div class="xs-pin">
+    <canvas class="xs-cv" role="img" aria-label="${s.alt}"></canvas><div class="xs-scrim" aria-hidden="true"></div>
+    <div class="xs-copy"><div class="wrap"><p class="xs-kicker"><b>${s.name}</b><span>${i + 1} of ${XS_SCENES.length}</span></p><h2>${s.head}</h2><p class="xs-lede">${s.text}</p>${xsFacts(s.facts)}${i === XS_SCENES.length - 1 ? lastBtn : ''}</div></div>
+  </div></section>`).join('')}</div>`;
+}
+function xsMount(v) {
+  const tall = () => window.innerHeight > window.innerWidth * 1.05, pad = i => String(i).padStart(2, '0');
+  const BMP = typeof createImageBitmap === 'function';   // frames are unpacked off the main thread, a few around the one on show, so scrolling never waits for a picture to decode
+  const chs = $$('.xs-ch', v).map(sec => { const cv = $('.xs-cv', sec); return { sec, pin: $('.xs-pin', sec), cv, ctx: cv.getContext('2d', { alpha: false }), id: sec.dataset.scene, set: '', imgs: [], ok: [], bmp: [], pend: [], on: false, near: false, last: -1 }; });
+  let dead = false, raf = 0;
+  const free = (c, lo, hi) => c.bmp.forEach((b, j) => { if (b && (j < lo || j > hi)) { b.close(); c.bmp[j] = null; } });
+  function want(c, i) {
+    if (!BMP) return;
+    free(c, i - 4, i + 7);
+    for (let j = Math.max(0, i - 2); j <= Math.min(XS_N - 1, i + 5); j++) {
+      if (!c.ok[j] || c.bmp[j] || c.pend[j]) continue;
+      c.pend[j] = true; const set = c.set;
+      createImageBitmap(c.imgs[j]).then(b => {
+        if (c.set === set) c.pend[j] = false;
+        if (dead || c.set !== set || !c.near || c.bmp[j]) { b.close(); return; }
+        c.bmp[j] = b; draw(c, true);
+      }, () => { if (c.set === set) c.pend[j] = false; });
+    }
+  }
+  const pic = (c, k) => BMP ? c.bmp[k] : (c.ok[k] ? c.imgs[k] : null);
+  function draw(c, force) {
+    if (!c.imgs.length) return;
+    const r = c.sec.getBoundingClientRect(), room = r.height - c.pin.offsetHeight, p = Math.max(0, Math.min(1, room > 0 ? -r.top / room : 0));
+    const f = p * (XS_N - 1), i = Math.min(XS_N - 1, Math.floor(f)), a = Math.round((f - i) * 10) / 10, key = i * 10 + a * 10;
+    want(c, i);
+    if (key === c.last && !force) return;
+    let base = i; while (base > 0 && !pic(c, base)) base--;                  // until a frame is ready, hold the nearest earlier one
+    if (!pic(c, base)) return;
+    const next = base === i && a > 0 ? pic(c, i + 1) : null;
+    c.ctx.globalAlpha = 1; c.ctx.drawImage(pic(c, base), 0, 0, c.cv.width, c.cv.height);
+    if (next) { c.ctx.globalAlpha = a; c.ctx.drawImage(next, 0, 0, c.cv.width, c.cv.height); c.ctx.globalAlpha = 1; }
+    c.last = base === i && (a === 0 || next || i === XS_N - 1) ? key : -1;   // not the exact frame yet: draw again when it arrives
+    c.cv.dataset.frame = key; c.sec.classList.add('ready');
+  }
+  function load(c) {
+    const set = tall() ? 't' : 'w'; if (c.set === set) return; free(c, 1, 0); c.set = set; c.ok = []; c.bmp = []; c.pend = []; c.last = -1;
+    c.imgs = Array.from({ length: XS_N }, (_, i) => { const im = new Image(); im.decoding = 'async';
+      im.onload = () => { if (dead || c.set !== set) return; if (!c.ok.length || c.cv.width !== im.naturalWidth) { c.cv.width = im.naturalWidth; c.cv.height = im.naturalHeight; } c.ok[i] = true; if (c.near) draw(c, true); };
+      im.src = `${ROOT}media/explore/${c.id}/${set}/${pad(i)}.webp`; return im; });
+  }
+  const tick = () => { raf = 0; if (dead) return; chs.forEach(c => { if (c.on) draw(c); }); };
+  const onScroll = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  const near = new IntersectionObserver(es => es.forEach(e => { const c = chs.find(x => x.sec === e.target); c.near = e.isIntersecting; if (c.near) { load(c); draw(c, true); } else free(c, 1, 0); }), { rootMargin: '130% 0px' });
+  const seen = new IntersectionObserver(es => es.forEach(e => { const c = chs.find(x => x.sec === e.target); c.on = e.isIntersecting; if (c.on) draw(c, true); }));
+  chs.forEach(c => { near.observe(c.sec); seen.observe(c.sec); });
+  const onSize = () => { chs.forEach(c => { if (c.set) { load(c); if (c.near) draw(c, true); } }); onScroll(); };
+  window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onSize);
+  onLeave(() => { dead = true; cancelAnimationFrame(raf); near.disconnect(); seen.disconnect(); chs.forEach(c => free(c, 1, 0)); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onSize); });
+}
 
 /* ---------- log in, register, my account ---------- */
 const logoImg = new Image(); logoImg.src = LOGO_FULL;
