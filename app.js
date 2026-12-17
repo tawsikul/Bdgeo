@@ -5147,7 +5147,7 @@ PAGES.explore = () => ({
       <div class="xj-hud" aria-hidden="true"><span id="xj-name"></span><b><i id="xj-alt">0</i> km</b><small>above the surface</small></div>
       <div class="xj-bar" aria-hidden="true"></div>
     </div></div>
-    ${xsHtml(`<div class="xs-go"><button type="button" class="btn btn-lime" id="xj-quiz">Take the quiz ${icon('down', 18)}</button></div>`)}
+    ${xqHtml(`<div class="xq-go"><button type="button" class="btn btn-lime" id="xj-quiz">Take the quiz ${icon('down', 18)}</button></div>`)}
     <div class="xp-after"><div class="wrap">
       ${EXPLORE2 ? xp2Html() : ''}
       <section class="qf" id="xp-quiz"><div class="qf-top"><div><h2>Quick fire</h2><p>Five questions each round, from a bank of ${(GEO.total + QUIZ_POOL.length).toLocaleString('en-US')}: countries, capitals, continents, coasts, islands, rivers, mountains, deserts, lakes and the districts of Bangladesh. No timer, no login.</p></div><span class="qf-score" id="qf-score"></span></div><div id="qf"></div></section>
@@ -5155,7 +5155,7 @@ PAGES.explore = () => ({
   </div>`,
   mount(v) {
     earthJourney(v, xsGlobe(XJ3_KEYS), XJ3_KEYS);
-    xsMount(v);
+    xqMount(v);
     if (EXPLORE2) xp2Mount(v);   // the atlas under the scenes (05h-atlas.js)
     $('#xj-quiz', v).onclick = () => { const q = $('#xp-quiz', v); if (typeof xpGo === 'function') xpGo(q); else q.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' }); };
     $('#qf', v).bank = GEO.total + QUIZ_POOL.length; $('#qf', v).sample = n => GEO.deal(n);   // for the tests
@@ -6211,9 +6211,14 @@ function xp2Html() {
       <div class="xa-air"><img class="xa-sky" src="${ROOT}media/atlas/sky.webp" alt="" width="720" height="1286" loading="lazy" decoding="async">${XA_AIR.map((a, i) => `<article class="xa-strip"><span class="xa-alt">${['10,000 km', '600 km', '85 km', '50 km', '12 km'][i]}</span><div class="xa-strip-in"><h3>${a[0]}</h3><b>${a[1]}</b><p>${a[2]}</p><ul>${a[3].map(t => `<li>${t}</li>`).join('')}</ul></div></article>`).join('')}<span class="xa-alt xa-alt-0">Sea level, 0 km</span></div>
     </section>
     <section class="xa-sec" id="xa-seas">
-      <div class="xa-head"><h2>Five oceans, one water</h2><p>One connected body of salt water with five names. Slide the wall, or tap an ocean.</p></div>
-      <div class="xa-stage xa-in" id="xa-wall" tabindex="0" role="group" aria-roledescription="carousel" aria-label="The five oceans"><div class="xa-ring">${XA_SEAS.map((o, i) => `<figure class="xa-face"><img src="${ROOT}media/atlas/sea${i}.webp" alt="" width="600" height="796" loading="lazy" decoding="async" draggable="false"><i class="xa-shade"></i><figcaption>${o[0]}<small>${o[1]}</small></figcaption></figure>`).join('')}</div></div>
-      <div class="xa-turn"><button type="button" class="xa-arrow" data-wall="-1" aria-label="Previous ocean">${icon('back', 20)}</button><div class="xa-panel xa-panel-wide" id="xa-sea-panel" aria-live="polite"></div><button type="button" class="xa-arrow" data-wall="1" aria-label="Next ocean">${icon('next', 20)}</button></div>
+      <div class="xo">
+        <div class="xo-text">
+          <h2>Five oceans, one water</h2>
+          <div class="xo-names" role="tablist" aria-label="The five oceans">${XA_SEAS.map((o, i) => `<button type="button" role="tab" data-sea="${i}" aria-selected="false">${o[0]}</button>`).join('')}</div>
+          <div class="xo-info" id="xo-info" role="tabpanel" aria-live="polite"></div>
+        </div>
+        <div class="xo-card" id="xo-card" aria-hidden="true"><div class="xo-tilt">${XA_SEAS.map((o, i) => `<img src="${ROOT}media/atlas/sea${i}.webp" alt="" width="600" height="796" loading="lazy" decoding="async" draggable="false">`).join('')}<b class="xo-name" id="xo-name"></b><span class="xo-area" id="xo-area"></span></div></div>
+      </div>
     </section>
     <section class="xa-sec" id="xa-rec">
       <div class="xa-head"><h2>The record holders</h2><p>A hand of cards. Swipe it, or use the arrows.</p></div>
@@ -6290,8 +6295,19 @@ function xp2Mount(v) {
   const onScroll = () => { if (!airTick) { airTick = true; requestAnimationFrame(slide); } };
   if (!still) { window.addEventListener('scroll', onScroll, { passive: true }); slide(); }
   /* ---- 4. the wall of oceans ---- */
-  const seaPanel = $('#xa-sea-panel', v), wallArc = xaArc($('#xa-wall', v), { step: 27, radius: 2.14, inside: true, onFront: i => { const o = XA_SEAS[i]; say(seaPanel, `<h3>${o[0]} Ocean</h3>${xaRows([['Area', o[1]], ['Average depth', o[2]], ['Deepest point', o[3]]])}<p>${o[4]}</p>`); } });
-  $$('[data-wall]', v).forEach(b => { b.onclick = () => { wallArc.step(+b.dataset.wall); tap(); }; });
+  /* ---- 4. the oceans: one large picture that leans in 3D, the five names beside it, and plain facts with no box round them ---- */
+  { const info = $('#xo-info', v), card = $('#xo-card', v), tilt = $('.xo-tilt', card), pics = $$('img', tilt), tabs = $$('[data-sea]', v), nm = $('#xo-name', v), ar = $('#xo-area', v); let at = -1;
+    const pick = i => { if (i === at) return; at = i; const o = XA_SEAS[i]; tabs.forEach((t, n) => t.setAttribute('aria-selected', n === i ? 'true' : 'false')); pics.forEach((im, n) => im.classList.toggle('on', n === i));
+      nm.textContent = o[0] + ' Ocean'; ar.textContent = o[1]; say(info, `<p>${o[4]}</p>${xaRows([['Area', o[1]], ['Average depth', o[2]], ['Deepest point', o[3]]])}`); if (typeof Lang !== 'undefined' && Lang.apply) { try { Lang.apply(tilt); } catch (e) { /* stays in English */ } } };
+    tabs.forEach((t, i) => { t.onclick = () => { pick(i); tap(); }; t.onkeydown = e => { const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0; if (d) { e.preventDefault(); const n = (i + d + tabs.length) % tabs.length; pick(n); tabs[n].focus(); } }; });
+    pick(2);
+    /* the lean: towards the pointer where there is one; on a touch screen it follows the scroll instead */
+    if (!reducedMotion()) { let rx = 0, ry = 0, tx = 0, ty = 0, raf = 0, hover = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+      const step = () => { raf = 0; rx += (tx - rx) * .12; ry += (ty - ry) * .12; tilt.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`; if (Math.abs(tx - rx) + Math.abs(ty - ry) > .02) raf = requestAnimationFrame(step); }, kick = () => { if (!raf) raf = requestAnimationFrame(step); };
+      const onMove = e => { const r = card.getBoundingClientRect(); ty = ((e.clientX - r.left) / r.width - .5) * 18; tx = (.5 - (e.clientY - r.top) / r.height) * 14; kick(); }, onOut = () => { tx = ty = 0; kick(); };
+      const onScroll = () => { const r = card.getBoundingClientRect(), h = window.innerHeight; if (r.bottom < 0 || r.top > h) return; const k = ((r.top + r.height / 2) / h - .5) * 2; tx = Math.max(-1, Math.min(1, k)) * 9; ty = Math.max(-1, Math.min(1, k)) * -7; kick(); };
+      if (hover) { card.addEventListener('pointermove', onMove); card.addEventListener('pointerleave', onOut); } else { window.addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
+      onLeave(() => { cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); }); } }
   /* ---- 5. the records: a hand of cards ---- */
   const hand = $('#xa-hand', v), cards = $$('.xa-card', v), count = $('#xa-count', v); let cur = 0, hx = null, moved = 0;
   const deal = () => { cards.forEach((c, i) => { const d = i - cur, far = Math.abs(d) > 3; c.style.transform = `rotate(${(d * 11).toFixed(1)}deg) translateY(${(Math.abs(d) * 6).toFixed(0)}px) scale(${d === 0 ? 1 : 0.94})`; c.style.opacity = far ? 0 : d === 0 ? 1 : 0.62 - Math.abs(d) * 0.08; c.style.zIndex = 20 - Math.abs(d); c.classList.toggle('front', d === 0); c.setAttribute('aria-hidden', d === 0 ? 'false' : 'true'); }); count.textContent = `${cur + 1} / ${cards.length}`; };
@@ -6867,6 +6883,211 @@ function xsGlobe(keys) {
     before(gl, U, k) { gl.uniform1f(U.uCloudAmt, k[13]); gl.uniform1f(U.uCyc, k[14]); gl.uniform1f(U.uNightAmt, k[15]); },
     after() {}, off() {},
   };
+}
+
+/* ---------- Explore the Earth: the film, as shots (17 December 2026, organisers) ----------
+   After the globe the page is a run of shots held on one sticky screen: two on the coast, two in the mountains, three on the
+   river delta, three over a cyclone, two at a volcano, two in a city, and a closing line. Every shot is one sharp still with a
+   depth picture beside it (both rendered in Blender from the scenes in the workspace, /home/claude/3d; the cyclone is drawn
+   from noise as a satellite sees it). One WebGL canvas draws them:
+     - while a shot is on screen, scrolling pushes the camera in, and near things grow faster than far ones (the depth
+       picture says how near each dot is), so it moves like a camera on a dolly and stays smooth at any scroll speed,
+       because nothing is played back frame by frame;
+     - going from one shot to the next is a short timed transition chosen to fit the subject: liquid for the sea, a ripple
+       on the river, wind streaks into the cyclone, burning into the volcano, tiles and blinds where a plain change fits,
+       a rising sheet (stack) into the mountains;
+     - three chapters open with a reveal tied to the scroll: the coast shows through the letters of a word that grows until
+       you are inside it, the delta opens between two words that slide apart, the city grows from a small framed picture;
+     - in the first mountain shot a word stands in the scene, in front of the far peaks and behind the near slope.
+   The words sit where each shot leaves room for them, so the layout changes from shot to shot. Headings rise line by line.
+   Without WebGL the shots still change, as plain pictures. With reduced motion the camera stays still and shots fade. */
+const XQ = [
+  { img: 'coast_a', into: 'letters', w: 1.7, lay: 'bl', k: 'The coast', h: ['Where the sea', 'meets the land'], p: 'Bangladesh opens onto the Bay of Bengal. Tides, waves and river mud redraw this edge of the country every year.',
+    alt: 'Open sea at sunrise, seen from low over the water, with a line of forest on the far shore.' },
+  { img: 'coast_b', into: 'liquid', lay: 'r', k: 'Cox\u2019s Bazar', h: ['120 km of', 'unbroken beach'], p: 'One of the longest natural sea beaches in the world.', facts: [['710 km', 'of coastline'], ['2', 'high tides every day']],
+    alt: 'The water\u2019s edge: surf running along a wide beach with forest behind it.' },
+  { img: 'mountains_a', into: 'stack', w: 1.3, lay: 'word', word: 'Himalaya', wz: 0.3, k: 'The mountains', p: 'Where the Indian plate pushes into Asia, the land has nowhere to go but up.',
+    alt: 'Snow mountains round a blue lake in morning light.' },
+  { img: 'mountains_b', into: 'blinds', lay: 'l', k: 'Still rising', h: ['Raised by a', 'slow collision'], p: 'The plates met about 50 million years ago and have not stopped. The snow up here feeds the Ganges and the Brahmaputra.', facts: [['8,849 m', 'Mount Everest'], ['2,400 km', 'from end to end']],
+    alt: 'Low over the lake, with the snow peaks reflected in the water.' },
+  { img: 'delta_a', into: 'parts', parts: ['Rivers', 'Land'], w: 1.7, lay: 'bc', k: 'The delta', h: ['Rivers that build land'], p: 'In the monsoon the great rivers fill their whole bed and spread new mud over the floodplain.',
+    alt: 'A wide river at golden hour, winding between islands of sand towards the sun.' },
+  { img: 'delta_b', into: 'ripple', lay: 'r', k: 'Closer', h: ['Char'], p: 'An island of sand. The river builds it in one season and can take it back in the next. People farm it while it lasts.',
+    alt: 'Lower over the river: a long sand island and small boats on calm water.' },
+  { img: 'delta_c', into: 'ripple', lay: 'l', k: 'Closer still', h: ['Country', 'boats'], p: 'Flat hulls, made for water that is often only knee deep.', facts: [['2,500 km', 'the Ganges (Padma)'], ['2,900 km', 'the Brahmaputra (Jamuna)']],
+    alt: 'Wooden country boats on the river near a sand bank.' },
+  { img: 'cyclone_a', into: 'wind', w: 1.2, lay: 'tl', par: 0.22, k: 'The cyclone', h: ['A storm', 'that spins'], p: 'Warm sea feeds it. The Bay of Bengal is one of the places on Earth where such storms are born and turn towards the coast.',
+    alt: 'A tropical cyclone seen from straight above: white spiral arms of cloud round a small dark eye, over blue sea.' },
+  { img: 'cyclone_b', into: 'wind', lay: 'r', par: 0.22, k: 'Closer', h: ['Rainbands'], p: 'Spiral arms of thunderstorms, hundreds of kilometres long. Each one brings a burst of wind and heavy rain as it passes.',
+    alt: 'The edge of the storm: bands of cloud curving in towards the centre.' },
+  { img: 'cyclone_c', into: 'liquid', lay: 'l', par: 0.3, k: 'The centre', h: ['The eye'], p: 'Calm and clear, 30 to 60 km wide. The strongest wind and rain are in the wall of cloud around it.',
+    alt: 'The eye of the cyclone: a round hole in the cloud with the sea visible far below.' },
+  { img: 'volcano_a', into: 'burn', w: 1.2, lay: 'bl', k: 'The volcano', h: ['Where the', 'Earth opens'], p: 'Rock melts deep below and finds a way up. Barren Island in the Andaman Sea is the only active volcano in South Asia.',
+    alt: 'A volcano at dusk standing in the sea, a dark column of ash above it and two streams of glowing lava on its side.' },
+  { img: 'volcano_b', into: 'burn', lay: 'l', k: 'Closer', h: ['Lava'], p: 'Rock hot enough to flow, at around 1,000 \u00b0C. When it cools, it is new land.',
+    alt: 'Close to the cone: lava running down two channels from the crater.' },
+  { img: 'city_a', into: 'hero', herot: 'The city', w: 1.7, lay: 'bl', k: 'The city', h: ['Where people', 'gather'], p: 'More than half of all people now live in towns and cities.',
+    alt: 'A dense city at dusk from above the rooftops, windows lit, traffic on a long avenue.' },
+  { img: 'city_b', into: 'tiles', lay: 'r', k: 'Dhaka', h: ['Grown on', 'a river bank'], p: 'It grew beside the Buriganga into one of the most crowded cities in the world.', facts: [['10 million', 'people or more make a megacity']],
+    alt: 'Street level in the city at dusk, between tall blocks with lit windows.' },
+  { img: 'city_b', into: 'none', end: true, w: 1.3, lay: 'end' },
+];
+const XQ_END = 'Sea, rock, river, storm, fire and people. Geography is how they shape one another, and how they shape us.';
+const XQ_MODE = { fade: 0, burn: 1, liquid: 2, ripple: 3, wind: 4, blinds: 5, tiles: 6, stack: 7 };
+const XQ_FRAG = `precision mediump float;
+uniform sampler2D CA,ZA,CB,ZB,WD;
+uniform vec4 fitA,fitB,hole,holeC,word;
+uniform vec3 ppA,ppB;
+uniform float t,mode,dim,asp,wordZ;
+varying vec2 uv;
+float hash(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+float fbm(vec2 q){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*noise(q);q*=2.03;a*=.5;}return s;}
+vec3 wordOn(vec3 c,vec2 u,float z){vec2 w=(u-word.xy)/(word.zw*2.)+.5;if(w.x>0.&&w.x<1.&&w.y>0.&&w.y<1.){float k=1.-smoothstep(wordZ-.03,wordZ+.03,z);float sh=texture2D(WD,w+vec2(-.004,.03)).a*k;c*=1.-sh*.28;c=mix(c,vec3(1.),texture2D(WD,w).a*k);}return c;}
+vec3 shotA(vec2 u){vec2 q=(u-.5)*fitA.xy;float z=texture2D(ZA,clamp(fitA.zw+q,0.,1.)).r;float s=1.+ppA.x*(.05+ppA.y*z);vec2 p=clamp(fitA.zw+q/s,0.,1.);vec3 c=texture2D(CA,p).rgb;if(ppA.z>.5)c=wordOn(c,u,texture2D(ZA,p).r);return c;}
+vec3 shotB(vec2 u){vec2 q=(u-.5)*fitB.xy;float z=texture2D(ZB,clamp(fitB.zw+q,0.,1.)).r;float s=1.+ppB.x*(.05+ppB.y*z);vec2 p=clamp(fitB.zw+q/s,0.,1.);vec3 c=texture2D(CB,p).rgb;if(ppB.z>.5)c=wordOn(c,u,texture2D(ZB,p).r);
+  if(hole.z>0.){vec2 d=vec2((abs(uv.x-hole.x)-hole.z)*asp,abs(uv.y-hole.y)-hole.w)+holeC.a;float sd=length(max(d,0.))+min(max(d.x,d.y),0.)-holeC.a;c=mix(c,holeC.rgb,smoothstep(-.0015,.0015,sd));}
+  return c;}
+void main(){vec3 c;vec2 u=uv;
+  if(t>=1.)c=shotB(u);
+  else if(t<=0.)c=shotA(u);
+  else if(mode<.5)c=mix(shotA(u),shotB(u),t);
+  else if(mode<1.5){float n=fbm(u*vec2(5.*asp,5.)),e=t*1.3-.15;float k=smoothstep(e-.03,e+.03,n);c=mix(shotB(u),shotA(u),k);float g=1.-smoothstep(0.,.045,abs(n-e));c+=g*g*vec3(1.,.42,.1)*.85;}
+  else if(mode<2.5){vec2 d=vec2(fbm(u*3.+1.7),fbm(u*3.+9.1))-.5;c=mix(shotA(u+d*t*.4),shotB(u-d*(1.-t)*.4),smoothstep(.25,.75,t));}
+  else if(mode<3.5){vec2 q=u-.5;q.x*=asp;float r=length(q),f=t*(.62*max(asp,1./asp)+.75)-.1;float w=sin((r-f)*34.)*.03*(1.-smoothstep(0.,.22,abs(r-f)));vec2 o=normalize(q+1e-4)*w;c=mix(shotB(u+o),shotA(u+o),smoothstep(f-.015,f+.015,r));}
+  else if(mode<4.5){float s=noise(vec2(u.y*60.,3.));float e=t*1.5-.25;float m=smoothstep(e-.18,e+.02,u.x+(s-.5)*.3);c=mix(shotB(u),shotA(vec2(u.x-t*t*(.25+s*.9),u.y)),m);}
+  else if(mode<5.5){float n=asp>1.?10.:6.;float i=floor(u.x*n);float pl=clamp(t*1.9-i*(.9/n),0.,1.);pl=pl*pl*(3.-2.*pl);c=(1.-u.y)<pl?shotB(u):shotA(u);}
+  else if(mode<6.5){vec2 g=asp>1.?vec2(8.,5.):vec2(5.,8.);vec2 cell=floor(u*g),f=fract(u*g)-.5;float pl=clamp(t*2.5-(cell.x+(g.y-1.-cell.y))*(1.4/(g.x+g.y)),0.,1.);pl=pl*pl*(3.-2.*pl);c=max(abs(f.x),abs(f.y))<pl*.5?shotB(u):shotA(u);}
+  else{float e=t*t*(3.-2.*t);if(u.y<e)c=shotB(vec2(u.x,u.y+1.-e));else{float s=1.-e*.1;c=shotA((u-.5)/s+.5)*(1.-e*.6);}}
+  gl_FragColor=vec4(c*(1.-dim),1.);}`;
+
+function xqHtml(lastBtn) {
+  const lines = h => `<h2 class="xq-h">${h.map((l, i) => `<span class="ln"><span style="--i:${i}">${l}</span></span>`).join('')}</h2>`;
+  return `<div class="xq" id="xq" style="--n:${XQ.reduce((s, q) => s + (q.w || 1), 0).toFixed(2)}"><div class="xq-pin">
+    <canvas class="xq-gl" role="img" aria-label="${XQ[0].alt}"></canvas>
+    <div class="xq-letters" aria-hidden="true"><b>COAS<span>T</span></b></div>
+    ${XQ.map((q, i) => q.end ? `<section class="xq-s lay-end" data-i="${i}"><div class="wrap"><p class="xq-words">${XQ_END.split(' ').map((w, n) => `<i style="--i:${n}">${w}</i>`).join(' ')}</p>${lastBtn}</div></section>`
+      : `<section class="xq-s lay-${q.lay}" data-i="${i}">${q.parts ? `<div class="xq-parts" aria-hidden="true"><span>${q.parts[0]}</span><span>${q.parts[1]}</span></div>` : ''}${q.herot ? `<p class="xq-herot" aria-hidden="true">${q.herot}</p>` : ''}
+      <div class="xq-box"><p class="xq-k xq-f" style="--j:0">${q.k}</p>${q.h ? lines(q.h) : ''}<p class="xq-p xq-f" style="--j:1">${q.p}</p>${q.facts ? `<div class="xq-f" style="--j:2">${xsFacts(q.facts)}</div>` : ''}</div></section>`).join('')}
+    <div class="xs-dim" aria-hidden="true"></div>
+  </div></div>`;
+}
+
+function xqMount(v) {
+  const stage = $('#xq', v), pin = $('.xq-pin', stage), cv = $('.xq-gl', stage), dimEl = $('.xs-dim', stage), after = $('.xp-after', v), quiz = $('#xj-quiz', stage);
+  const secs = $$('.xq-s', stage), letters = $('.xq-letters', stage), lb = $('b', letters), still = reducedMotion();
+  const N = XQ.length, W = XQ.map(q => q.w || 1), TOT = W.reduce((a, b) => a + b, 0), cl = x => Math.max(0, Math.min(1, x)), ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const reveal = q => q.into === 'letters' || q.into === 'parts' || q.into === 'hero';
+  const small = Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1) < 1500, src = (n, z) => `${ROOT}media/explore2/${n}${z ? '_z' : small ? '_m' : ''}.webp`;
+  let dead = false, raf = 0, cur = -2, shown = -1, trans = null, fS = 0, dimS = 0, last = 0, barTop = 0, tailPx = 0, wordFor = '', near = false, dirty = true;
+  const measure = () => { barTop = parseFloat(getComputedStyle(pin).top) || 0; tailPx = after ? Math.max(0, -(parseFloat(getComputedStyle(after).marginTop) || 0)) : 0; };
+
+  /* ---------- WebGL ---------- */
+  let gl = null, U = {}; try { gl = cv.getContext('webgl', { antialias: false, alpha: false }); } catch (e) { gl = null; }
+  if (gl) {
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null; };
+    const vs = sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 uv;void main(){uv=a*.5+.5;gl_Position=vec4(a,0.,1.);}'), fs = sh(gl.FRAGMENT_SHADER, XQ_FRAG), pr = gl.createProgram();
+    if (vs && fs) { gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr); }
+    if (vs && fs && gl.getProgramParameter(pr, gl.LINK_STATUS)) {
+      gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      ['fitA', 'fitB', 'hole', 'holeC', 'word', 'ppA', 'ppB', 't', 'mode', 'dim', 'asp', 'wordZ'].forEach(n => { U[n] = gl.getUniformLocation(pr, n); });
+      ['CA', 'ZA', 'CB', 'ZB', 'WD'].forEach((n, i) => gl.uniform1i(gl.getUniformLocation(pr, n), i));
+      cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; cx = null; });
+    } else gl = null;
+  }
+  let cx = gl ? null : cv.getContext('2d');
+  /* the pictures of a shot: kept for the shot on screen and its neighbours, dropped for the rest */
+  const pics = {};
+  function pic(name) {
+    let p = pics[name]; if (p) return p; p = pics[name] = { c: new Image(), z: new Image(), n: 0, tc: null, tz: null, ok: false };
+    const done = () => { if (dead || pics[name] !== p) return; if (++p.n < 2) return; p.ok = true;
+      if (gl) [['tc', p.c, gl.RGB], ['tz', p.z, gl.LUMINANCE]].forEach(([k, im, fmt]) => { try { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, fmt, fmt, gl.UNSIGNED_BYTE, im);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); p[k] = t; } catch (e) { p.ok = false; } });
+      dirty = true; kick(); };
+    p.c.decoding = p.z.decoding = 'async'; p.c.onload = p.z.onload = done; p.c.src = src(name); p.z.src = src(name, true); return p;
+  }
+  function keep(k) { const want = new Set(); for (let i = k - 1; i <= k + 1; i++) if (i >= 0 && i < N) want.add(XQ[i].img); if (trans) { want.add(XQ[trans.from].img); want.add(XQ[trans.to].img); }
+    want.forEach(n => pic(n)); Object.keys(pics).forEach(n => { if (!want.has(n)) { const p = pics[n]; if (gl) { if (p.tc) gl.deleteTexture(p.tc); if (p.tz) gl.deleteTexture(p.tz); } p.c.onload = p.z.onload = null; delete pics[n]; } }); }
+  /* the word that stands in the mountain shot, drawn once into a texture */
+  let wordTex = null, wordAsp = 4;
+  function wordUp(text) {
+    if (!gl || wordFor === text) return; wordFor = text;
+    const fam = getComputedStyle($('.xq-h', stage) || stage).fontFamily, draw = () => { if (dead || !gl) return; const c = document.createElement('canvas'), g = c.getContext('2d'); g.font = `800 300px ${fam}`; const w = Math.ceil(g.measureText(text).width) + 40; c.width = Math.min(2048, w); c.height = 360; const k = c.width / w;
+      g.setTransform(k, 0, 0, 1, 0, 0); g.font = `800 300px ${fam}`; g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.fillText(text, 20, 280); wordAsp = w / 360;
+      wordTex = wordTex || gl.createTexture(); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, wordTex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.activeTexture(gl.TEXTURE0); dirty = true; kick(); };
+    (document.fonts && document.fonts.load ? document.fonts.load(`800 100px ${fam}`).catch(() => {}) : Promise.resolve()).then(draw);
+  }
+
+  /* ---------- where the scroll is ---------- */
+  function place() {
+    const r = stage.getBoundingClientRect(), H = pin.offsetHeight, room = r.height - H, s = barTop - r.top, lead = H * 0.1, span = room - lead - tailPx;
+    let u = span > 0 ? (s - lead) / span * TOT : -1, k = -1, f = 0;
+    if (u >= 0) { u = Math.min(u, TOT - 1e-4); k = 0; while (k < N - 1 && u >= W[k]) { u -= W[k]; k++; } f = cl(u / W[k]); }
+    return { k, f, over: tailPx > 0 ? cl((s - (room - tailPx)) / tailPx) : 0 };
+  }
+  function go(k) {     // a new shot is wanted: start the change from the one on screen
+    if (trans) { shown = trans.to; trans = null; }
+    if (k < 0) { shown = -1; return; }
+    if (shown < 0 || shown === k || XQ[k].img === XQ[shown].img) { shown = k; return; }
+    const fwd = k > shown, kind = XQ[fwd ? k : shown].into, m = still || !(kind in XQ_MODE) ? 0 : XQ_MODE[kind];
+    trans = { from: shown, to: k, mode: m, t0: 0, dur: m === 0 ? 550 : m === 7 || m === 5 || m === 6 ? 1050 : 1250 };
+  }
+  function fit(q, a) {    // how the square picture covers a screen of shape a (width over height)
+    const sx = a >= 1 ? 1 : a, sy = a >= 1 ? 1 / a : 1, fx = q.fx === undefined ? .5 : q.fx, fy = 1 - (q.fy === undefined ? (a >= 1 ? .47 : .5) : q.fy);
+    return [sx, sy, Math.min(1 - sx / 2, Math.max(sx / 2, fx)), Math.min(1 - sy / 2, Math.max(sy / 2, fy))];
+  }
+  function frame(now) {
+    raf = 0; if (dead) return; const dt = Math.min(80, now - (last || now)); last = now; const st = place();
+    if (st.k !== cur) { cur = st.k; go(cur); stage.classList.toggle('live', cur >= 0); if (quiz) quiz.tabIndex = cur === N - 1 ? 0 : -1; if (cur >= 0) { fS = cur === shown && !trans ? fS : st.f; if (near) keep(cur); cv.setAttribute('aria-label', XQ[cur].alt || XQ[N - 2].alt); } dirty = true; }
+    if (cur < 0) { secs.forEach(s => s.classList.remove('on')); letters.classList.remove('on'); return; }
+    const q = XQ[cur], k = still ? 1 : 1 - Math.exp(-dt / 120); fS += (st.f - fS) * k; if (Math.abs(st.f - fS) < .0006) fS = st.f; else dirty = true;
+    const dimT = (q.end ? .74 : 0) + st.over * .6 * (q.end ? .35 : 1); dimS += (dimT - dimS) * (still ? 1 : 1 - Math.exp(-dt / 160)); if (Math.abs(dimT - dimS) < .003) dimS = dimT; else dirty = true;
+    /* the timed change between two shots */
+    let A = shown, B = shown, t = 1, mode = 0;
+    if (trans) { const pa = pic(XQ[trans.from].img), pb = pic(XQ[trans.to].img); if (!pa.ok || !pb.ok) trans.t0 = 0; else { if (!trans.t0) trans.t0 = now; const x = cl((now - trans.t0) / trans.dur), e = ease(x), fwd = trans.to > trans.from;
+        A = fwd ? trans.from : trans.to; B = fwd ? trans.to : trans.from; t = fwd ? e : 1 - e; mode = trans.mode; if (x >= 1) { shown = trans.to; trans = null; A = B = shown; t = 1; } } dirty = true; }
+    const rv = reveal(q) && !still, open = rv ? cl(fS / .5) : 1, push = i => still ? 0 : i < cur ? 1 : i > cur ? 0 : (reveal(XQ[i]) ? cl((fS - .42) / .58) : fS);
+    /* the words */
+    const busy = !!trans && trans.to === cur && trans.to > trans.from;
+    secs.forEach((s, i) => { const on = i === cur && open > .96 && (!trans || (trans.to > trans.from && t > .55)); if (on !== s._on) { s._on = on; s.classList.toggle('on', on); }
+      const x = s._x || (s._x = $('.xq-parts', s) || $('.xq-herot', s) || 0); if (x) { const vis = i === cur && open < 1 ? 'visible' : 'hidden'; if (x._v !== vis) { x._v = vis; x.style.visibility = vis; } if (i === cur) { x.style.setProperty('--p', open.toFixed(4)); x.style.opacity = (busy ? cl((t - .35) / .5) : 1).toFixed(3); } } });
+    if (q.end) secs[cur].style.setProperty('--p', cl(fS * 1.5).toFixed(3));
+    const lt = q.into === 'letters' && !still && open < 1; if (lt !== letters._on) { letters._on = lt; letters.classList.toggle('on', lt); } if (lt) lb.style.setProperty('--p', open.toFixed(4));
+    if (!dirty) return; dirty = false;
+    const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2), pw = Math.max(2, Math.round(w * dpr)), ph = Math.max(2, Math.round(h * dpr)), a = w / h;
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; if (gl) gl.viewport(0, 0, pw, ph); }
+    const pA = pic(XQ[A].img), pB = pic(XQ[B].img);
+    if (gl && pA.ok && pB.ok && pA.tc && pB.tc) {
+      [[0, pA.tc], [1, pA.tz], [2, pB.tc], [3, pB.tz]].forEach(([n, tx]) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, tx); });
+      const qa = XQ[A], qb = XQ[B]; if (qa.word) wordUp(qa.word); if (qb.word) wordUp(qb.word);
+      gl.uniform4fv(U.fitA, fit(qa, a)); gl.uniform4fv(U.fitB, fit(qb, a)); gl.uniform3f(U.ppA, push(A), qa.par === undefined ? .32 : qa.par, qa.word && wordTex ? 1 : 0); gl.uniform3f(U.ppB, push(B), qb.par === undefined ? .32 : qb.par, qb.word && wordTex ? 1 : 0);
+      gl.uniform1f(U.t, t); gl.uniform1f(U.mode, mode); gl.uniform1f(U.dim, dimS); gl.uniform1f(U.asp, a);
+      const wq = qb.word ? qb : qa.word ? qa : null; if (wq) { const pu = push(wq === qb ? B : A), hw = Math.min(.44, .24 / a + .21), hh = hw * a / wordAsp; gl.uniform4f(U.word, a >= 1 ? .43 : .5, (a >= 1 ? .6 : a > .6 ? .7 : .6) - pu * .05, hw, hh); gl.uniform1f(U.wordZ, wq.wz || .3); }
+      /* the opening of the delta (a slit between two words) and of the city (a small framed picture), both drawn as a hole that grows */
+      const hq = (qb.into === 'parts' || qb.into === 'hero') && !still ? qb : null, o = hq ? (B === cur ? open : B < cur ? 1 : 0) : 1;
+      if (hq && o < 1) { const e = o * o * (3 - 2 * o);
+        if (hq.into === 'parts') { gl.uniform4f(U.hole, .5, .5, .03 + .47 * e, .2 + .3 * e); gl.uniform4f(U.holeC, .043, .055, .075, .02 * (1 - e)); }
+        else { const hw = a >= 1 ? .2 : .36; gl.uniform4f(U.hole, .5, .5 - .09 * (1 - e), hw + (.5 - hw) * e, .2 + .3 * e); gl.uniform4f(U.holeC, .925, .91, .882, .045 * (1 - e)); }
+      } else gl.uniform4f(U.hole, 0, 0, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    } else if (cx && pB.ok) {   // no WebGL: the pictures, plainly
+      const drawPic = (p, al) => { const s = Math.max(pw / p.c.naturalWidth, ph / p.c.naturalHeight), dw = p.c.naturalWidth * s, dh = p.c.naturalHeight * s; cx.globalAlpha = al; cx.drawImage(p.c, (pw - dw) / 2, (ph - dh) / 2, dw, dh); };
+      if (pA.ok && t < 1) drawPic(pA, 1); drawPic(pB, t >= 1 ? 1 : t); cx.globalAlpha = dimS; cx.fillStyle = '#000'; cx.fillRect(0, 0, pw, ph); cx.globalAlpha = 1;
+    } else dirty = true;
+    const d = Math.round(st.over * 20) / 20; if (d !== dimEl._d) { dimEl._d = d; dimEl.style.opacity = (d * .5).toFixed(2); }
+    if (dirty || trans || fS !== st.f || dimS !== dimT) kick();
+  }
+  const kick = () => { if (!raf && !dead) raf = requestAnimationFrame(frame); };
+  const onScroll = () => { dirty = true; kick(); };
+  const io = new IntersectionObserver(es => { near = es[0].isIntersecting; if (near) { keep(Math.max(0, cur)); } dirty = true; kick(); }, { rootMargin: '150% 0px' }); io.observe(stage);
+  const onSize = () => { measure(); const sp = $('span', lb); if (sp) { const kp = lb.style.transform; lb.style.transform = 'none'; const r = sp.getBoundingClientRect(), rb = lb.getBoundingClientRect(); lb.style.transform = kp;   // the word grows about the stem of its last letter, which ends up covering the screen
+      if (rb.width) { lb.style.setProperty('--ox', ((r.left + r.width / 2 - rb.left) / rb.width * 100).toFixed(2) + '%'); lb.style.setProperty('--oy', ((r.top + r.height * .6 - rb.top) / rb.height * 100).toFixed(2) + '%'); } } dirty = true; kick(); };
+  measure(); onSize(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!dead) onSize(); });
+  window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onSize); kick();
+  onLeave(() => { dead = true; cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onSize);
+    Object.keys(pics).forEach(n => { pics[n].c.onload = pics[n].z.onload = null; }); if (gl) { const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); } });
 }
 
 /* ---------- log in, register, my account ---------- */
