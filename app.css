@@ -2759,3 +2759,30 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
 .menu .menu-admit,.menu .menu-admit:not([hidden]){padding:0}
 @media(min-width:1000px){.bar .bar-admit{padding:0 6px}.bar .bar-admit svg{display:none}}
 
+/* ---------- 17 December 2026 (evening): the public inner pages, made plain (organisers: "glows, dots and stuffs") ----------
+   Taken off every inner page: the drawn banner scene with its stars, beams and glow, the torn lower edge, the short colour
+   bar under the title, the coloured washes and the dotted field behind the page, the tinted card with its coloured tab and
+   glow shadow, and the fade-in of each section as it scrolls into view. What is left: a flat navy band with the title and
+   one line, a flat pale page, and white sheets with a hairline edge. The About text now uses the width of a computer screen:
+   its heading stands at the left and the paragraphs run beside it. The dashboard and the exam keep their own look. */
+#view .page-light{background:#f3f6fa}
+#view .page-light::before{content:none}
+#view .page-light.fx-light{background-image:none}
+#view .page-light .pagehead{min-height:0;align-content:start;padding-top:clamp(30px,5vw,58px);padding-bottom:clamp(26px,4vw,46px);margin-bottom:clamp(20px,3vw,32px);background:var(--abyss);-webkit-mask-image:none;mask-image:none;clip-path:none}
+#view .page-light .pagehead::before,#view .page-light .pagehead::after{content:none}
+#view .page-light .pagehead > .scene{display:none}
+#view .page-light .pagehead h1{text-shadow:none}
+#view .page-light .pagehead h1::after{content:none}
+#view .page-light .pagehead p{text-shadow:none;color:#d6e5fb}
+#view .page-light .pagehead > *{animation:none}
+#view .page-light .sheet{border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:none}
+#view .page-light .sheet::before{content:none}
+#view .page-light .arrive{opacity:1;transform:none;transition:none}
+@media(min-width:900px){
+  #view .pg-about .sheet.prose{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);column-gap:clamp(28px,5vw,72px);row-gap:0;align-items:start;padding:clamp(26px,3.4vw,40px)}
+  #view .pg-about .sheet.prose > h2{grid-column:1;grid-row:1 / span 6;margin:0;font-size:clamp(1.5rem,2.3vw,2rem);line-height:1.15}
+  #view .pg-about .sheet.prose > :not(h2){grid-column:2;max-width:68ch}
+  #view .pg-about .sheet.prose > p:first-of-type{margin-top:0}
+  #view .pg-about .sheet.prose > p:last-child{margin-bottom:0}
+}
+
