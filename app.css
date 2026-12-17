@@ -2655,7 +2655,7 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
    One sticky screen with one canvas. The words of each shot sit where that shot leaves room: bottom left, a panel at the
    right or the left, top left over the cyclone, centred under the delta, and one closing line with the quiz button at its
    right. Headings rise line by line from behind an edge; the smaller lines follow. No counter. */
-.xq{position:relative;z-index:2;height:calc(var(--n,16) * 135vh + 210vh);margin-top:-170vh;pointer-events:none}
+.xq{position:relative;z-index:2;height:calc(var(--n,16) * 150vh + 210vh);margin-top:-170vh;pointer-events:none}
 .xq-pin{position:sticky;top:var(--bar-h);height:calc(100vh - var(--bar-h));height:calc(100dvh - var(--bar-h));overflow:hidden;isolation:isolate;color:#fff;background:#000;opacity:0;transition:opacity .6s ease}
 .xq.live .xq-pin{opacity:1}
 .xq-gl{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -2709,7 +2709,7 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
 .xq-words i{font-style:normal;opacity:calc(.2 + .8 * clamp(0,var(--p,0) * 19 - var(--i),1))}
 .xq-go{flex:none;margin-bottom:.5rem}
 @media(max-width:820px),(orientation:portrait){
-  .xq{height:calc(var(--n,16) * 120vh + 210vh)}
+  .xq{height:calc(var(--n,16) * 135vh + 210vh)}
   .xq-h,.lay-r .xq-h,.lay-l .xq-h{font-size:clamp(2rem,9.4vw,3.1rem)}
   .xq-p{margin-top:12px;font-size:1rem;line-height:1.5}
   .lay-bl .xq-box,.lay-word .xq-box,.lay-r .xq-box,.lay-l .xq-box{left:var(--gut);right:var(--gut);top:auto;bottom:clamp(22px,5vh,44px);width:auto;transform:none}
