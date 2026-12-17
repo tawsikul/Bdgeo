@@ -7072,8 +7072,8 @@ function xqMount(v) {
         if (qa.word) wordUp(qa.word); if (q.word) wordUp(q.word);
         gl.uniform4fv(U.fitA, fit(qa, a)); gl.uniform4fv(U.fitB, fit(q, a)); gl.uniform3f(U.ppA, push(A), qa.par === undefined ? .32 : qa.par, qa.word && wordTex && t < 1 ? 1 : 0); gl.uniform3f(U.ppB, push(k), q.par === undefined ? .32 : q.par, q.word && wordTex ? 1 : 0);
         gl.uniform1f(U.t, t); gl.uniform1f(U.mode, mode); gl.uniform1f(U.dim, dimS); gl.uniform1f(U.asp, a);
-        /* the word starts whole in the sky and sinks behind the range as the scroll goes on, growing a little: the ridge eats it from below */
-        const wq = q.word ? q : qa.word && t < 1 ? qa : null; if (wq) { const ws = still ? .35 : wq === q ? cl((f - .22) / .78) : 1, e = ws * ws * (3 - 2 * ws), hw = Math.min(.46, .24 / a + .22) * (1 + .12 * e), hh = hw * a / wordAsp; gl.uniform4f(U.word, .5, .575 + hh * 1.12 - e * (hh * 1.2), hw, hh); gl.uniform1f(U.wordZ, wq.wz || .3); }
+        /* the word starts hidden behind the range and rises out of it into the sky as the scroll goes on, growing a little (sinking the other way "looked creepy", organisers) */
+        const wq = q.word ? q : qa.word && t < 1 ? qa : null; if (wq) { const ws = still ? .35 : wq === q ? cl((f - .22) / .78) : 1, e = ws * ws * (3 - 2 * ws), hw = Math.min(.46, .24 / a + .22) * (1 + .12 * e), hh = hw * a / wordAsp; gl.uniform4f(U.word, .5, .575 + hh * 1.12 - (1 - e) * (hh * 1.75), hw, hh); gl.uniform1f(U.wordZ, wq.wz || .3); }
         /* the opening of the delta (a slit between two words) and of the city (a small framed picture), both drawn as a hole that grows */
         if (rv && q.into !== 'letters' && open < 1) { const e = open * open * (3 - 2 * open);
           if (q.into === 'parts') { gl.uniform4f(U.hole, .5, .5, .03 + .47 * e, .2 + .3 * e); gl.uniform4f(U.holeC, .043, .055, .075, .02 * (1 - e)); }
