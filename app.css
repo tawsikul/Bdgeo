@@ -2586,7 +2586,8 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
    line naming the place, a large heading, one short paragraph at most 60 characters wide, and up to three facts as a number
    over a label. The words stay where they are while the picture moves; nothing fades in section by section. */
 .xp3{background:#041230}
-.xp3 .xj{height:calc(var(--n,3) * 112vh)}
+.xp3 .xj{height:calc(var(--n,3) * 112vh + 115vh)}   /* the last 115vh: the planet rests on its last place while the first scene wipes in over it */
+.xp3 .xj-bar{display:none}
 .xp3 .xj-cap{width:min(600px,48%);margin-top:-9em}
 .xp3 .xj-cap h1,.xp3 .xj-cap h2,.xs-copy h2{font-size:clamp(2.2rem,5.4vw,4.5rem);line-height:1;letter-spacing:-.025em;color:#fff;text-shadow:0 2px 28px rgba(0,0,0,.45)}
 .xp3 .xj-cap h1{font-size:clamp(2.5rem,6.2vw,5.2rem)}
@@ -2596,12 +2597,29 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
 .xs-facts > div{display:flex;flex-direction:column-reverse;gap:4px;min-width:0}
 .xs-facts dd{margin:0;font:800 clamp(1.3rem,2.1vw,1.85rem)/1.1 var(--display);color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 16px rgba(0,0,0,.5)}
 .xs-facts dt{font-size:.9rem;line-height:1.35;color:rgba(255,255,255,.84);max-width:26ch;text-shadow:0 1px 12px rgba(0,0,0,.6)}
-.xs-ch{position:relative;height:330vh;background:var(--bg,#041230)}
-.xs-pin{position:sticky;top:var(--bar-h);height:calc(100vh - var(--bar-h));height:calc(100svh - var(--bar-h));overflow:hidden;color:#fff;background:var(--bg,#041230)}
+.xs{position:relative;z-index:2;height:calc(var(--n,4) * 220vh + 210vh);margin-top:-170vh;pointer-events:none}   /* starts under the end of the globe, so its first scene can wipe in while the globe is still held */
+.xs-pin{position:sticky;top:var(--bar-h);height:calc(100vh - var(--bar-h));height:calc(100svh - var(--bar-h));overflow:hidden;color:#fff}
+/* a scene waits off to the right; its inside is pushed back the other way, so the picture hardly moves while the scene's
+   edge crosses the screen. Only transform and opacity move. */
+.xs-ly{position:absolute;inset:0;overflow:hidden;background:var(--bg,#041230);visibility:hidden;transform:translate3d(100%,0,0);transition:transform .95s cubic-bezier(.77,0,.18,1),visibility 0s .95s}
+.xs-in{position:absolute;inset:0;transform:translate3d(-86%,0,0);transition:transform .95s cubic-bezier(.77,0,.18,1)}
+.xs-ly.in{visibility:visible;transform:none;transition:transform .95s cubic-bezier(.77,0,.18,1),visibility 0s}
+.xs-ly.in .xs-in{transform:none}
+.xs.live .xs-ly.top{pointer-events:auto}
+.xs-dim{position:absolute;inset:0;background:#030916;opacity:0;pointer-events:none}
 .xs-cv{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;opacity:0;transition:opacity .5s var(--ease)}
-.xs-ch.ready .xs-cv{opacity:1}
+.xs-ly.ready .xs-cv{opacity:1}
 .xs-scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(3,9,22,.7) 0,rgba(3,9,22,.64) 36%,rgba(3,9,22,0) 68%),linear-gradient(0deg,rgba(3,9,22,.72),rgba(3,9,22,.32) 42%,rgba(3,9,22,0) 68%)}   /* shade from the left and from below: the words sit bottom left, and every line has to read over the brightest part of every frame */
-.xs-copy{position:absolute;left:0;right:0;bottom:clamp(28px,7vh,76px)}
+.xs-copy{position:absolute;left:0;right:0;bottom:clamp(28px,7vh,76px);transform:translate3d(-100%,0,0);transition:transform .95s cubic-bezier(.77,0,.18,1)}   /* held still on the screen while the scene's edge passes over it */
+.xs-ly.in .xs-copy{transform:none}
+.xs-copy .wrap{opacity:0;transform:translate3d(0,16px,0);transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.xs-ly.in .xs-copy .wrap{opacity:1;transform:none;transition:opacity .6s var(--ease) .45s,transform .8s var(--ease) .45s}
+@media(prefers-reduced-motion:reduce){
+  .xs-ly,.xs-ly.in{transform:none;opacity:0;transition:opacity .3s linear,visibility 0s .3s}
+  .xs-ly.in{opacity:1;transition:opacity .3s linear,visibility 0s}
+  .xs-in,.xs-copy,.xs-copy .wrap{transform:none!important;transition:none}
+  .xs-copy .wrap{opacity:1}
+}
 .xs-kicker{display:flex;align-items:baseline;gap:14px;margin:0 0 12px;font:600 .95rem/1.2 var(--body);color:rgba(255,255,255,.82);text-shadow:0 1px 12px rgba(0,0,0,.6)}
 .xs-kicker b{font-weight:700;color:var(--lime)}
 .xs-copy h2{max-width:17ch}
@@ -2610,7 +2628,7 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
   .xp3 .xj-cap{width:auto;margin-top:0}
   .xp3 .xj-cap h1,.xp3 .xj-cap h2,.xs-copy h2{font-size:clamp(2rem,9.6vw,3rem)}
   .xp3 .xj-cap p,.xs-lede{margin-top:12px;font-size:1rem;line-height:1.5}
-  .xs-ch{height:280vh}
+  .xs{height:calc(var(--n,4) * 190vh + 210vh)}
   .xs-scrim{background:linear-gradient(0deg,rgba(3,9,22,.88),rgba(3,9,22,.66) 46%,rgba(3,9,22,0) 78%)}
   .xs-copy{bottom:clamp(22px,5vh,44px)}
   .xs-facts{grid-template-columns:1fr;gap:9px;margin-top:18px}
@@ -2630,5 +2648,5 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
 .xp3 #xa-air{--band:#0d3566}
 .xp3 #xa-seas{--band:#06343f}
 .xp3 #xa-rec{--band:#33210f}
-.xp3 .xp-after{padding-top:0}
+.xp3 .xp-after{padding-top:0;position:relative;z-index:3;margin-top:-100vh}   /* the atlas slides up over the last scene, which stays held and darkens (05n-scenes.js) */
 

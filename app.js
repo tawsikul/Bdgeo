@@ -5129,10 +5129,10 @@ const XJ_SCENES = [
    side, then down towards Bangladesh), and then four film scenes on the ground take over (05n-scenes.js). The block models with
    their pointing labels, the longer fall and the one-swipe-one-scene scrolling are no longer used on this page. */
 const XJ3_KEYS = [
-  [6.2, 118, 8, 0.62, 0.02, 0, 0.34, 0, 0, 0, 0, 1],
-  [3.25, 32, 14, 0.62, 0.02, 0, 0.36, 0, 0, 0, 0, 1],
-  [2.3, 16, 23.7, 1.0, 0.02, 0, 0.5, 1, 0, 0, 0, 1.2],
-];
+  [6.2, 118, 8, 0.62, 0.02, 0, 0.34, 0, 0, 0, 0, 1, 62, 1, 0, 0, 33130],
+  [3.25, 32, 14, 0.62, 0.02, 0, 0.36, 0, 0, 0, 0, 1, 62, 0.95, 0, 0, 14330],
+  [2.3, 16, 23.7, 1.0, 0.02, 0, 0.5, 1, 0, 0, 0, 1.2, 90.4, 0.9, 0, 0, 8280],
+];   // as XJ2_KEYS (05i-journey2.js): the last five are the longitude held in front, how much cloud, the cyclone, the city lights and the height to show
 const XJ3_SCENES = [
   ['Deep space', 'h1', 'Explore the Earth', 'Scroll, and fall towards the only planet we know has life on it.', []],
   ['The day side', 'h2', 'A blue marble', 'Water covers most of it. The whole planet is 12,742 km across and turns once every 24 hours.', [['71%', 'covered by water'], ['12,742 km', 'across'], ['1,670 km/h', 'spin at the Equator']]],
@@ -5140,8 +5140,8 @@ const XJ3_SCENES = [
 ];
 PAGES.explore = () => ({
   html: `<div class="xp xp3">
-    <div class="xj" id="xj"><div class="xj-pin">
-      <canvas id="xj-gl" role="img" aria-label="The Earth seen from space. As the page scrolls, the camera falls towards it and comes down over Bangladesh."></canvas>
+    <div class="xj" id="xj" data-tail="115"><div class="xj-pin">
+      <canvas id="xj-gl" role="img" aria-label="The Earth seen from space. As the page scrolls, the camera falls towards it and comes round over Bangladesh."></canvas>
       <div class="xj-shade" aria-hidden="true"></div>
       ${XJ3_SCENES.map(([name, tag, head, text, facts], i) => `<section class="xj-cap" data-name="${name}"><${tag}>${head}</${tag}><p>${text}</p>${facts.length ? xsFacts(facts) : ''}${i === 0 ? `<p class="xj-cue">${icon('down', 20)} Scroll</p>` : ''}</section>`).join('')}
       <div class="xj-hud" aria-hidden="true"><span id="xj-name"></span><b><i id="xj-alt">0</i> km</b><small>above the surface</small></div>
@@ -5154,7 +5154,7 @@ PAGES.explore = () => ({
     </div></div>
   </div>`,
   mount(v) {
-    earthJourney(v, undefined, XJ3_KEYS);
+    earthJourney(v, xsGlobe(XJ3_KEYS), XJ3_KEYS);
     xsMount(v);
     if (EXPLORE2) xp2Mount(v);   // the atlas under the scenes (05h-atlas.js)
     $('#xj-quiz', v).onclick = () => { const q = $('#xp-quiz', v); if (typeof xpGo === 'function') xpGo(q); else q.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' }); };
@@ -5412,7 +5412,7 @@ function earthJourney(v, X, K) {   // X: the longer fall (05i-journey2.js); K: a
   const still = reducedMotion(), small = window.matchMedia('(pointer:coarse)').matches || window.innerWidth < 760, rad = d => d * Math.PI / 180;
   wrap.style.setProperty('--n', N);
   /* where the scroll has got to, as a scene number with a fraction; each scene rests a little before the camera moves on */
-  const progress = () => { const r = wrap.getBoundingClientRect(), room = r.height - pin.offsetHeight; return Math.max(0, Math.min(1, room > 0 ? -r.top / room : 0)) * (N - 1); };
+  const progress = () => { const r = wrap.getBoundingClientRect(), room = r.height - pin.offsetHeight - (+wrap.dataset.tail || 0) * window.innerHeight / 100; return Math.max(0, Math.min(1, room > 0 ? -r.top / room : 0)) * (N - 1); };
   const ease = x => { x = Math.max(0, Math.min(1, (x - 0.16) / 0.68)); return x * x * x * (x * (x * 6 - 15) + 10); };
   const at = p => { const i = Math.min(N - 2, Math.floor(p)), f = ease(p - i), a = KEYS[i], b = KEYS[i + 1]; return a.map((x, k) => x + (b[k] - x) * f); };
   let lastCap = '', lastAlt = '';
@@ -6772,16 +6772,22 @@ const XS_SCENES = [
 ];
 const xsFacts = facts => `<dl class="xs-facts">${facts.map(([n, l]) => `<div><dt>${l}</dt><dd>${n}</dd></div>`).join('')}</dl>`;
 function xsHtml(lastBtn) {
-  return `<div class="xs" id="xs">${XS_SCENES.map((s, i) => `<section class="xs-ch" data-scene="${s.id}" style="--bg:${s.bg}"><div class="xs-pin">
-    <canvas class="xs-cv" role="img" aria-label="${s.alt}"></canvas><div class="xs-scrim" aria-hidden="true"></div>
+  return `<div class="xs" id="xs" style="--n:${XS_SCENES.length}"><div class="xs-pin">${XS_SCENES.map((s, i) => `<section class="xs-ly" data-scene="${s.id}" style="--bg:${s.bg}">
+    <div class="xs-in"><canvas class="xs-cv" role="img" aria-label="${s.alt}"></canvas><div class="xs-scrim" aria-hidden="true"></div></div>
     <div class="xs-copy"><div class="wrap"><p class="xs-kicker"><b>${s.name}</b><span>${i + 1} of ${XS_SCENES.length}</span></p><h2>${s.head}</h2><p class="xs-lede">${s.text}</p>${xsFacts(s.facts)}${i === XS_SCENES.length - 1 ? lastBtn : ''}</div></div>
-  </div></section>`).join('')}</div>`;
+  </section>`).join('')}<div class="xs-dim" aria-hidden="true"></div></div></div>`;
 }
+/* One sticky screen holds all four scenes, one over the other. The scroll plays the camera of the scene on top; when it
+   reaches the scene's end, the next scene wipes in across the screen (a short timed move, in the stylesheet), so no edge
+   between two pictures ever scrolls past. The first scene wipes in over the globe while the globe is still held, and the
+   last one darkens as the atlas slides up over it. */
 function xsMount(v) {
+  const stage = $('#xs', v), pin = $('.xs-pin', stage), dim = $('.xs-dim', stage), after = $('.xp-after', v), quiz = $('#xj-quiz', stage);
   const tall = () => window.innerHeight > window.innerWidth * 1.05, pad = i => String(i).padStart(2, '0');
   const BMP = typeof createImageBitmap === 'function';   // frames are unpacked off the main thread, a few around the one on show, so scrolling never waits for a picture to decode
-  const chs = $$('.xs-ch', v).map(sec => { const cv = $('.xs-cv', sec); return { sec, pin: $('.xs-pin', sec), cv, ctx: cv.getContext('2d', { alpha: false }), id: sec.dataset.scene, set: '', imgs: [], ok: [], bmp: [], pend: [], on: false, near: false, last: -1 }; });
-  let dead = false, raf = 0;
+  const L = $$('.xs-ly', stage).map((sec, n) => { const cv = $('.xs-cv', sec); return { n, sec, cv, ctx: cv.getContext('2d', { alpha: false }), id: sec.dataset.scene, set: '', imgs: [], ok: [], bmp: [], pend: [], t: 0, live: false, last: -1 }; });
+  const N = L.length; let dead = false, raf = 0, cur = -2, near = false, lastDim = -1, barTop = 0, tailPx = 0;
+  const measure = () => { barTop = parseFloat(getComputedStyle(pin).top) || 0; tailPx = after ? Math.max(0, -(parseFloat(getComputedStyle(after).marginTop) || 0)) : 0; };
   const free = (c, lo, hi) => c.bmp.forEach((b, j) => { if (b && (j < lo || j > hi)) { b.close(); c.bmp[j] = null; } });
   function want(c, i) {
     if (!BMP) return;
@@ -6791,16 +6797,15 @@ function xsMount(v) {
       c.pend[j] = true; const set = c.set;
       createImageBitmap(c.imgs[j]).then(b => {
         if (c.set === set) c.pend[j] = false;
-        if (dead || c.set !== set || !c.near || c.bmp[j]) { b.close(); return; }
+        if (dead || c.set !== set || !c.live || c.bmp[j]) { b.close(); return; }
         c.bmp[j] = b; draw(c, true);
       }, () => { if (c.set === set) c.pend[j] = false; });
     }
   }
   const pic = (c, k) => BMP ? c.bmp[k] : (c.ok[k] ? c.imgs[k] : null);
-  function draw(c, force) {
-    if (!c.imgs.length) return;
-    const r = c.sec.getBoundingClientRect(), room = r.height - c.pin.offsetHeight, p = Math.max(0, Math.min(1, room > 0 ? -r.top / room : 0));
-    const f = p * (XS_N - 1), i = Math.min(XS_N - 1, Math.floor(f)), a = Math.round((f - i) * 10) / 10, key = i * 10 + a * 10;
+  function draw(c, force) {   // c.t: how far through its camera move the scene is, 0 to 1
+    if (!c.imgs.length || !c.live) return;
+    const f = c.t * (XS_N - 1), i = Math.min(XS_N - 1, Math.floor(f)), a = Math.round((f - i) * 10) / 10, key = i * 10 + a * 10;
     want(c, i);
     if (key === c.last && !force) return;
     let base = i; while (base > 0 && !pic(c, base)) base--;                  // until a frame is ready, hold the nearest earlier one
@@ -6814,17 +6819,54 @@ function xsMount(v) {
   function load(c) {
     const set = tall() ? 't' : 'w'; if (c.set === set) return; free(c, 1, 0); c.set = set; c.ok = []; c.bmp = []; c.pend = []; c.last = -1;
     c.imgs = Array.from({ length: XS_N }, (_, i) => { const im = new Image(); im.decoding = 'async';
-      im.onload = () => { if (dead || c.set !== set) return; if (!c.ok.length || c.cv.width !== im.naturalWidth) { c.cv.width = im.naturalWidth; c.cv.height = im.naturalHeight; } c.ok[i] = true; if (c.near) draw(c, true); };
+      im.onload = () => { if (dead || c.set !== set) return; if (!c.ok.length || c.cv.width !== im.naturalWidth) { c.cv.width = im.naturalWidth; c.cv.height = im.naturalHeight; } c.ok[i] = true; draw(c, true); };
       im.src = `${ROOT}media/explore/${c.id}/${set}/${pad(i)}.webp`; return im; });
   }
-  const tick = () => { raf = 0; if (dead) return; chs.forEach(c => { if (c.on) draw(c); }); };
+  function place() {   // which scene is on top, and how far through it the scroll is
+    const r = stage.getBoundingClientRect(), H = pin.offsetHeight, room = r.height - H, s = barTop - r.top, lead = H * 0.1;
+    const per = (room - lead - tailPx) / N, P = per > 0 ? (s - lead) / per : -1, k = P < 0 ? -1 : Math.min(N - 1, Math.floor(P));
+    return { k, f: k < 0 ? 0 : Math.max(0, Math.min(1, (P - k) / 0.94)), over: tailPx > 0 ? Math.max(0, Math.min(1, (s - (room - tailPx)) / tailPx)) : 0 };
+  }
+  function tick() {
+    raf = 0; if (dead) return; const st = place();
+    if (st.k !== cur) {
+      cur = st.k; stage.classList.toggle('live', cur >= 0); if (quiz) quiz.tabIndex = cur === N - 1 ? 0 : -1;
+      L.forEach(c => { c.sec.classList.toggle('in', c.n <= cur); c.sec.classList.toggle('top', c.n === cur);
+        c.live = near && c.n >= cur - 1 && c.n <= cur + 1; if (c.n < cur) c.t = 1; else if (c.n > cur) c.t = 0;   // the scene below rests on its last frame, the one waiting on its first
+        if (c.live) { load(c); if (c.n !== cur) draw(c, true); } else free(c, 1, 0); });
+    }
+    if (cur >= 0) { const c = L[cur]; c.t = st.f; draw(c); }
+    const d = Math.round(st.over * 20) / 20; if (d !== lastDim) { lastDim = d; dim.style.opacity = (d * 0.72).toFixed(2); }
+  }
   const onScroll = () => { if (!raf) raf = requestAnimationFrame(tick); };
-  const near = new IntersectionObserver(es => es.forEach(e => { const c = chs.find(x => x.sec === e.target); c.near = e.isIntersecting; if (c.near) { load(c); draw(c, true); } else free(c, 1, 0); }), { rootMargin: '130% 0px' });
-  const seen = new IntersectionObserver(es => es.forEach(e => { const c = chs.find(x => x.sec === e.target); c.on = e.isIntersecting; if (c.on) draw(c, true); }));
-  chs.forEach(c => { near.observe(c.sec); seen.observe(c.sec); });
-  const onSize = () => { chs.forEach(c => { if (c.set) { load(c); if (c.near) draw(c, true); } }); onScroll(); };
-  window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onSize);
-  onLeave(() => { dead = true; cancelAnimationFrame(raf); near.disconnect(); seen.disconnect(); chs.forEach(c => free(c, 1, 0)); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onSize); });
+  const io = new IntersectionObserver(es => { near = es[0].isIntersecting; cur = -2; onScroll(); }, { rootMargin: '120% 0px' }); io.observe(stage);
+  const onSize = () => { measure(); L.forEach(c => { if (c.set) { load(c); draw(c, true); } }); cur = -2; onScroll(); };
+  measure(); window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onSize); onScroll();
+  onLeave(() => { dead = true; cancelAnimationFrame(raf); io.disconnect(); L.forEach(c => free(c, 1, 0)); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onSize); });
+}
+/* The planet at the top, drawn sharp: the 4k map and a real cloud map (the shader of 05i-journey2.js) with this page's three
+   camera places. Without that shader the page falls back to the plain planet. */
+function xsGlobe(keys) {
+  if (typeof XJ2_FRAG === 'undefined' || !XJ2_FRAG) return undefined;
+  return {
+    keys, frag: XJ2_FRAG, uniforms: ['uCloud', 'uNight', 'uCloudOn', 'uNightOn', 'uCloudAmt', 'uCyc', 'uNightAmt'],
+    map: small => 'media/atlas/' + (small && (window.devicePixelRatio || 1) < 2 ? 'earth2k.jpg' : 'earth4k.jpg'),
+    alt: k => (Math.round(k[16] / 10) * 10).toLocaleString('en-US'),
+    textures(gl, U, small, kick) {
+      [['uCloud', 'uCloudOn', 'clouds2k.jpg', 1], ['uNight', 'uNightOn', '', 2]].forEach(([u, on, file, unit]) => {
+        const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.uniform1i(U[u], unit); gl.uniform1f(U[on], 0); gl.activeTexture(gl.TEXTURE0);
+        if (!file) return;
+        const im = new Image(); im.onload = () => { try { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.uniform1f(U[on], 1); } catch (e) { /* the clouds stay out */ } gl.activeTexture(gl.TEXTURE0); kick(); };
+        im.src = ROOT + 'media/atlas/' + file;
+      });
+    },
+    before(gl, U, k) { gl.uniform1f(U.uCloudAmt, k[13]); gl.uniform1f(U.uCyc, k[14]); gl.uniform1f(U.uNightAmt, k[15]); },
+    after() {}, off() {},
+  };
 }
 
 /* ---------- log in, register, my account ---------- */
