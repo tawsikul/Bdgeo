@@ -6893,9 +6893,11 @@ function xsGlobe(keys) {
      - while a shot is on screen, scrolling pushes the camera in, and near things grow faster than far ones (the depth
        picture says how near each dot is), so it moves like a camera on a dolly and stays smooth at any scroll speed,
        because nothing is played back frame by frame;
-     - going from one shot to the next is a short timed transition chosen to fit the subject: liquid for the sea, a ripple
-       on the river, wind streaks into the cyclone, burning into the volcano, tiles and blinds where a plain change fits,
-       a rising sheet (stack) into the mountains;
+     - going from one shot to the next is a transition chosen to fit the subject (liquid for water, wind streaks into the
+       cyclone, burning into the volcano, tiles and blinds where a plain change fits, a rising sheet into the mountains).
+       The scroll itself plays it, forwards and backwards, over the first part of each shot, and the camera keeps moving
+       through it, so nothing stops and starts. What is shown chases the scroll smoothly and is never allowed through a
+       transition faster than it takes to see it: after a fast flick the film plays on for a moment and catches up;
      - three chapters open with a reveal tied to the scroll: the coast shows through the letters of a word that grows until
        you are inside it, the delta opens between two words that slide apart, the city grows from a small framed picture;
      - in the first mountain shot a word stands in the scene, in front of the far peaks and behind the near slope.
@@ -6906,15 +6908,15 @@ const XQ = [
     alt: 'Open sea at sunrise, seen from low over the water, with a line of forest on the far shore.' },
   { img: 'coast_b', into: 'liquid', lay: 'r', k: 'Cox\u2019s Bazar', h: ['120 km of', 'unbroken beach'], p: 'One of the longest natural sea beaches in the world.', facts: [['710 km', 'of coastline'], ['2', 'high tides every day']],
     alt: 'The water\u2019s edge: surf running along a wide beach with forest behind it.' },
-  { img: 'mountains_a', into: 'stack', w: 1.3, lay: 'word', word: 'Himalaya', wz: 0.3, k: 'The mountains', p: 'Where the Indian plate pushes into Asia, the land has nowhere to go but up.',
+  { img: 'mountains_a', into: 'stack', w: 2.3, lay: 'word', word: 'Himalaya', wz: 0.3, k: 'The mountains', p: 'Where the Indian plate pushes into Asia, the land has nowhere to go but up.',
     alt: 'Snow mountains round a blue lake in morning light.' },
-  { img: 'mountains_b', into: 'blinds', lay: 'l', k: 'Still rising', h: ['Raised by a', 'slow collision'], p: 'The plates met about 50 million years ago and have not stopped. The snow up here feeds the Ganges and the Brahmaputra.', facts: [['8,849 m', 'Mount Everest'], ['2,400 km', 'from end to end']],
+  { img: 'mountains_b', into: 'blinds', w: 1.6, lay: 'l', k: 'Still rising', h: ['Raised by a', 'slow collision'], p: 'The plates met about 50 million years ago and have not stopped. The snow up here feeds the Ganges and the Brahmaputra.', facts: [['8,849 m', 'Mount Everest'], ['2,400 km', 'from end to end']],
     alt: 'Low over the lake, with the snow peaks reflected in the water.' },
   { img: 'delta_a', into: 'parts', parts: ['Rivers', 'Land'], w: 1.7, lay: 'bc', k: 'The delta', h: ['Rivers that build land'], p: 'In the monsoon the great rivers fill their whole bed and spread new mud over the floodplain.',
     alt: 'A wide river at golden hour, winding between islands of sand towards the sun.' },
-  { img: 'delta_b', into: 'ripple', lay: 'r', k: 'Closer', h: ['Char'], p: 'An island of sand. The river builds it in one season and can take it back in the next. People farm it while it lasts.',
+  { img: 'delta_b', into: 'liquid', lay: 'r', k: 'Closer', h: ['Char'], p: 'An island of sand. The river builds it in one season and can take it back in the next. People farm it while it lasts.',
     alt: 'Lower over the river: a long sand island and small boats on calm water.' },
-  { img: 'delta_c', into: 'ripple', lay: 'l', k: 'Closer still', h: ['Country', 'boats'], p: 'Flat hulls, made for water that is often only knee deep.', facts: [['2,500 km', 'the Ganges (Padma)'], ['2,900 km', 'the Brahmaputra (Jamuna)']],
+  { img: 'delta_c', into: 'blinds', lay: 'l', k: 'Closer still', h: ['Country', 'boats'], p: 'Flat hulls, made for water that is often only knee deep.', facts: [['2,500 km', 'the Ganges (Padma)'], ['2,900 km', 'the Brahmaputra (Jamuna)']],
     alt: 'Wooden country boats on the river near a sand bank.' },
   { img: 'cyclone_a', into: 'wind', w: 1.2, lay: 'tl', par: 0.22, k: 'The cyclone', h: ['A storm', 'that spins'], p: 'Warm sea feeds it. The Bay of Bengal is one of the places on Earth where such storms are born and turn towards the coast.',
     alt: 'A tropical cyclone seen from straight above: white spiral arms of cloud round a small dark eye, over blue sea.' },
@@ -6976,10 +6978,12 @@ function xqHtml(lastBtn) {
 function xqMount(v) {
   const stage = $('#xq', v), pin = $('.xq-pin', stage), cv = $('.xq-gl', stage), dimEl = $('.xs-dim', stage), after = $('.xp-after', v), quiz = $('#xj-quiz', stage);
   const secs = $$('.xq-s', stage), letters = $('.xq-letters', stage), lb = $('b', letters), still = reducedMotion();
-  const N = XQ.length, W = XQ.map(q => q.w || 1), TOT = W.reduce((a, b) => a + b, 0), cl = x => Math.max(0, Math.min(1, x)), ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const N = XQ.length, W = XQ.map(q => q.w || 1), TOT = W.reduce((a, b) => a + b, 0), CUM = W.map((_, i) => W.slice(0, i).reduce((a, b) => a + b, 0)), cl = x => Math.max(0, Math.min(1, x));
   const reveal = q => q.into === 'letters' || q.into === 'parts' || q.into === 'hero';
+  /* the first part of a shot's scroll is its way in: how much of it, for each shot */
+  const TZ = XQ.map((q, i) => i === 0 || q.end || XQ[i - 1].img === q.img ? 0 : reveal(q) ? .1 : .3);
   const small = Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1) < 1500, src = (n, z) => `${ROOT}media/explore2/${n}${z ? '_z' : small ? '_m' : ''}.webp`;
-  let dead = false, raf = 0, cur = -2, shown = -1, trans = null, fS = 0, dimS = 0, last = 0, barTop = 0, tailPx = 0, wordFor = '', near = false, dirty = true;
+  let dead = false, raf = 0, cur = -2, G = -1, dimS = 0, last = 0, barTop = 0, tailPx = 0, wordFor = '', dirty = true;
   const measure = () => { barTop = parseFloat(getComputedStyle(pin).top) || 0; tailPx = after ? Math.max(0, -(parseFloat(getComputedStyle(after).marginTop) || 0)) : 0; };
 
   /* ---------- WebGL ---------- */
@@ -6993,10 +6997,10 @@ function xqMount(v) {
       const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
       ['fitA', 'fitB', 'hole', 'holeC', 'word', 'ppA', 'ppB', 't', 'mode', 'dim', 'asp', 'wordZ'].forEach(n => { U[n] = gl.getUniformLocation(pr, n); });
       ['CA', 'ZA', 'CB', 'ZB', 'WD'].forEach((n, i) => gl.uniform1i(gl.getUniformLocation(pr, n), i));
-      cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; cx = null; });
+      cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; });
     } else gl = null;
   }
-  let cx = gl ? null : cv.getContext('2d');
+  const cx = gl ? null : cv.getContext('2d');
   /* the pictures of a shot: kept for the shot on screen and its neighbours, dropped for the rest */
   const pics = {};
   function pic(name) {
@@ -7007,7 +7011,7 @@ function xqMount(v) {
       dirty = true; kick(); };
     p.c.decoding = p.z.decoding = 'async'; p.c.onload = p.z.onload = done; p.c.src = src(name); p.z.src = src(name, true); return p;
   }
-  function keep(k) { const want = new Set(); for (let i = k - 1; i <= k + 1; i++) if (i >= 0 && i < N) want.add(XQ[i].img); if (trans) { want.add(XQ[trans.from].img); want.add(XQ[trans.to].img); }
+  function keep(k, also) { const want = new Set(); for (let i = k - 1; i <= k + 1; i++) if (i >= 0 && i < N) want.add(XQ[i].img); if (also >= 0 && also < N) want.add(XQ[also].img);
     want.forEach(n => pic(n)); Object.keys(pics).forEach(n => { if (!want.has(n)) { const p = pics[n]; if (gl) { if (p.tc) gl.deleteTexture(p.tc); if (p.tz) gl.deleteTexture(p.tz); } p.c.onload = p.z.onload = null; delete pics[n]; } }); }
   /* the word that stands in the mountain shot, drawn once into a texture */
   let wordTex = null, wordAsp = 4;
@@ -7020,68 +7024,68 @@ function xqMount(v) {
     (document.fonts && document.fonts.load ? document.fonts.load(`800 100px ${fam}`).catch(() => {}) : Promise.resolve()).then(draw);
   }
 
-  /* ---------- where the scroll is ---------- */
+  /* ---------- where the scroll is, as a place in the film: shots counted by their lengths ---------- */
   function place() {
     const r = stage.getBoundingClientRect(), H = pin.offsetHeight, room = r.height - H, s = barTop - r.top, lead = H * 0.1, span = room - lead - tailPx;
-    let u = span > 0 ? (s - lead) / span * TOT : -1, k = -1, f = 0;
-    if (u >= 0) { u = Math.min(u, TOT - 1e-4); k = 0; while (k < N - 1 && u >= W[k]) { u -= W[k]; k++; } f = cl(u / W[k]); }
-    return { k, f, over: tailPx > 0 ? cl((s - (room - tailPx)) / tailPx) : 0 };
+    const u = span > 0 ? (s - lead) / span * TOT : -1;
+    return { u: u < 0 ? -1 : Math.min(u, TOT - 1e-4), over: tailPx > 0 ? cl((s - (room - tailPx)) / tailPx) : 0 };
   }
-  function go(k) {     // a new shot is wanted: start the change from the one on screen
-    if (trans) { shown = trans.to; trans = null; }
-    if (k < 0) { shown = -1; return; }
-    if (shown < 0 || shown === k || XQ[k].img === XQ[shown].img) { shown = k; return; }
-    const fwd = k > shown, kind = XQ[fwd ? k : shown].into, m = still || !(kind in XQ_MODE) ? 0 : XQ_MODE[kind];
-    trans = { from: shown, to: k, mode: m, t0: 0, dur: m === 0 ? 550 : m === 7 || m === 5 || m === 6 ? 1050 : 1250 };
-  }
+  const split = g => { let k = 0; while (k < N - 1 && g >= CUM[k + 1]) k++; return { k, f: cl((g - CUM[k]) / W[k]) }; };
   function fit(q, a) {    // how the square picture covers a screen of shape a (width over height)
     const sx = a >= 1 ? 1 : a, sy = a >= 1 ? 1 / a : 1, fx = q.fx === undefined ? .5 : q.fx, fy = 1 - (q.fy === undefined ? (a >= 1 ? .47 : .5) : q.fy);
     return [sx, sy, Math.min(1 - sx / 2, Math.max(sx / 2, fx)), Math.min(1 - sy / 2, Math.max(sy / 2, fy))];
   }
   function frame(now) {
     raf = 0; if (dead) return; const dt = Math.min(80, now - (last || now)); last = now; const st = place();
-    if (st.k !== cur) { cur = st.k; go(cur); stage.classList.toggle('live', cur >= 0); if (quiz) quiz.tabIndex = cur === N - 1 ? 0 : -1; if (cur >= 0) { fS = cur === shown && !trans ? fS : st.f; if (near) keep(cur); cv.setAttribute('aria-label', XQ[cur].alt || XQ[N - 2].alt); } dirty = true; }
-    if (cur < 0) { secs.forEach(s => s.classList.remove('on')); letters.classList.remove('on'); return; }
-    const q = XQ[cur], k = still ? 1 : 1 - Math.exp(-dt / 120); fS += (st.f - fS) * k; if (Math.abs(st.f - fS) < .0006) fS = st.f; else dirty = true;
+    if (st.u < 0) { if (cur !== -1) { cur = -1; G = -1; stage.classList.remove('live'); secs.forEach(s => { s._on = false; s.classList.remove('on'); }); letters._on = false; letters.classList.remove('on'); if (quiz) quiz.tabIndex = -1; } return; }
+    /* what is shown chases the scroll. Through a shot's way in it may not go faster than the eye can follow, so a
+       transition is always seen whole; far behind, it skips ahead to just before where the scroll has stopped. */
+    if (G < 0) G = st.u;
+    let d = st.u - G; if (Math.abs(d) > 2.4) { G = st.u - Math.sign(d) * 1.15; d = st.u - G; dirty = true; }
+    if (still || Math.abs(d) < .0005) G = st.u; else {
+      const at = split(G), q0 = XQ[at.k], tz = TZ[at.k], rv0 = reveal(q0);
+      const lim = at.f < tz ? tz * W[at.k] / (rv0 ? .5 : .95) : rv0 && at.f < tz + .42 ? .42 * W[at.k] / 1.2 : 2.6;      // shot-lengths a second
+      let stp = d * (1 - Math.exp(-dt / 130)); const mx = lim * dt / 1000; stp = Math.max(-mx, Math.min(mx, stp)); G += stp; dirty = true;
+      const to = split(G).k; if (to !== at.k && !pic(XQ[to].img).ok) G = to > at.k ? CUM[to] - 1e-3 : CUM[at.k] + 1e-3;                // the next picture has not arrived: wait at the edge
+    }
+    const { k, f } = split(G), q = XQ[k];
+    if (k !== cur) { cur = k; stage.classList.add('live'); if (quiz) quiz.tabIndex = cur === N - 1 ? 0 : -1; keep(cur, split(st.u).k); cv.setAttribute('aria-label', q.alt || XQ[N - 2].alt); dirty = true; }
     const dimT = (q.end ? .74 : 0) + st.over * .6 * (q.end ? .35 : 1); dimS += (dimT - dimS) * (still ? 1 : 1 - Math.exp(-dt / 160)); if (Math.abs(dimT - dimS) < .003) dimS = dimT; else dirty = true;
-    /* the timed change between two shots */
-    let A = shown, B = shown, t = 1, mode = 0;
-    if (trans) { const pa = pic(XQ[trans.from].img), pb = pic(XQ[trans.to].img); if (!pa.ok || !pb.ok) trans.t0 = 0; else { if (!trans.t0) trans.t0 = now; const x = cl((now - trans.t0) / trans.dur), e = ease(x), fwd = trans.to > trans.from;
-        A = fwd ? trans.from : trans.to; B = fwd ? trans.to : trans.from; t = fwd ? e : 1 - e; mode = trans.mode; if (x >= 1) { shown = trans.to; trans = null; A = B = shown; t = 1; } } dirty = true; }
-    const rv = reveal(q) && !still, open = rv ? cl(fS / .5) : 1, push = i => still ? 0 : i < cur ? 1 : i > cur ? 0 : (reveal(XQ[i]) ? cl((fS - .42) / .58) : fS);
+    const rv = reveal(q) && !still, tz = TZ[k], A = tz ? k - 1 : k, x = tz ? cl(f / tz) : 1, open = rv ? cl((f - tz) / .42) : 1;
+    const pA = pic(XQ[A].img), pB = pic(q.img), t = A === k || !pA.ok ? 1 : x, mode = still || !(q.into in XQ_MODE) ? 0 : XQ_MODE[q.into];
+    const push = i => still ? 0 : i < k - 1 ? 1 : i === k - 1 ? 1 + .14 * x : i > k ? 0 : rv ? cl((f - tz - .36) / (.64 - tz)) : f;   // the shot going out keeps moving while the next comes in
     /* the words */
-    const busy = !!trans && trans.to === cur && trans.to > trans.from;
-    secs.forEach((s, i) => { const on = i === cur && open > .96 && (!trans || (trans.to > trans.from && t > .55)); if (on !== s._on) { s._on = on; s.classList.toggle('on', on); }
-      const x = s._x || (s._x = $('.xq-parts', s) || $('.xq-herot', s) || 0); if (x) { const vis = i === cur && open < 1 ? 'visible' : 'hidden'; if (x._v !== vis) { x._v = vis; x.style.visibility = vis; } if (i === cur) { x.style.setProperty('--p', open.toFixed(4)); x.style.opacity = (busy ? cl((t - .35) / .5) : 1).toFixed(3); } } });
-    if (q.end) secs[cur].style.setProperty('--p', cl(fS * 1.5).toFixed(3));
+    secs.forEach((s, i) => { const on = i === k && open > .96 && t > .62; if (on !== s._on) { s._on = on; s.classList.toggle('on', on); }
+      const e = s._x === undefined ? (s._x = $('.xq-parts', s) || $('.xq-herot', s) || null) : s._x; if (e) { const vis = i === k && open < 1 ? 'visible' : 'hidden'; if (e._v !== vis) { e._v = vis; e.style.visibility = vis; } if (i === k) { e.style.setProperty('--p', open.toFixed(4)); e.style.opacity = (cl((t - .4) / .5) * (q.herot ? cl(1 - open * 2.6) : 1)).toFixed(3); } } });
+    if (q.end) secs[k].style.setProperty('--p', cl(f * 1.5).toFixed(3));
     const lt = q.into === 'letters' && !still && open < 1; if (lt !== letters._on) { letters._on = lt; letters.classList.toggle('on', lt); } if (lt) lb.style.setProperty('--p', open.toFixed(4));
-    if (!dirty) return; dirty = false;
-    const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2), pw = Math.max(2, Math.round(w * dpr)), ph = Math.max(2, Math.round(h * dpr)), a = w / h;
-    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; if (gl) gl.viewport(0, 0, pw, ph); }
-    const pA = pic(XQ[A].img), pB = pic(XQ[B].img);
-    if (gl && pA.ok && pB.ok && pA.tc && pB.tc) {
-      [[0, pA.tc], [1, pA.tz], [2, pB.tc], [3, pB.tz]].forEach(([n, tx]) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, tx); });
-      const qa = XQ[A], qb = XQ[B]; if (qa.word) wordUp(qa.word); if (qb.word) wordUp(qb.word);
-      gl.uniform4fv(U.fitA, fit(qa, a)); gl.uniform4fv(U.fitB, fit(qb, a)); gl.uniform3f(U.ppA, push(A), qa.par === undefined ? .32 : qa.par, qa.word && wordTex ? 1 : 0); gl.uniform3f(U.ppB, push(B), qb.par === undefined ? .32 : qb.par, qb.word && wordTex ? 1 : 0);
-      gl.uniform1f(U.t, t); gl.uniform1f(U.mode, mode); gl.uniform1f(U.dim, dimS); gl.uniform1f(U.asp, a);
-      const wq = qb.word ? qb : qa.word ? qa : null; if (wq) { const pu = push(wq === qb ? B : A), hw = Math.min(.44, .24 / a + .21), hh = hw * a / wordAsp; gl.uniform4f(U.word, a >= 1 ? .43 : .5, (a >= 1 ? .6 : a > .6 ? .7 : .6) - pu * .05, hw, hh); gl.uniform1f(U.wordZ, wq.wz || .3); }
-      /* the opening of the delta (a slit between two words) and of the city (a small framed picture), both drawn as a hole that grows */
-      const hq = (qb.into === 'parts' || qb.into === 'hero') && !still ? qb : null, o = hq ? (B === cur ? open : B < cur ? 1 : 0) : 1;
-      if (hq && o < 1) { const e = o * o * (3 - 2 * o);
-        if (hq.into === 'parts') { gl.uniform4f(U.hole, .5, .5, .03 + .47 * e, .2 + .3 * e); gl.uniform4f(U.holeC, .043, .055, .075, .02 * (1 - e)); }
-        else { const hw = a >= 1 ? .2 : .36; gl.uniform4f(U.hole, .5, .5 - .09 * (1 - e), hw + (.5 - hw) * e, .2 + .3 * e); gl.uniform4f(U.holeC, .925, .91, .882, .045 * (1 - e)); }
-      } else gl.uniform4f(U.hole, 0, 0, 0, 0);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    } else if (cx && pB.ok) {   // no WebGL: the pictures, plainly
-      const drawPic = (p, al) => { const s = Math.max(pw / p.c.naturalWidth, ph / p.c.naturalHeight), dw = p.c.naturalWidth * s, dh = p.c.naturalHeight * s; cx.globalAlpha = al; cx.drawImage(p.c, (pw - dw) / 2, (ph - dh) / 2, dw, dh); };
-      if (pA.ok && t < 1) drawPic(pA, 1); drawPic(pB, t >= 1 ? 1 : t); cx.globalAlpha = dimS; cx.fillStyle = '#000'; cx.fillRect(0, 0, pw, ph); cx.globalAlpha = 1;
-    } else dirty = true;
-    const d = Math.round(st.over * 20) / 20; if (d !== dimEl._d) { dimEl._d = d; dimEl.style.opacity = (d * .5).toFixed(2); }
-    if (dirty || trans || fS !== st.f || dimS !== dimT) kick();
+    if (dirty) { dirty = false;
+      const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2), pw = Math.max(2, Math.round(w * dpr)), ph = Math.max(2, Math.round(h * dpr)), a = w / h;
+      if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; if (gl) gl.viewport(0, 0, pw, ph); }
+      const qa = XQ[A], uA = pA.ok && pA.tc ? pA : pB;
+      if (gl && pB.ok && pB.tc) {
+        [[0, uA.tc], [1, uA.tz], [2, pB.tc], [3, pB.tz]].forEach(([n, tx]) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, tx); });
+        if (qa.word) wordUp(qa.word); if (q.word) wordUp(q.word);
+        gl.uniform4fv(U.fitA, fit(qa, a)); gl.uniform4fv(U.fitB, fit(q, a)); gl.uniform3f(U.ppA, push(A), qa.par === undefined ? .32 : qa.par, qa.word && wordTex && t < 1 ? 1 : 0); gl.uniform3f(U.ppB, push(k), q.par === undefined ? .32 : q.par, q.word && wordTex ? 1 : 0);
+        gl.uniform1f(U.t, t); gl.uniform1f(U.mode, mode); gl.uniform1f(U.dim, dimS); gl.uniform1f(U.asp, a);
+        const wq = q.word ? q : qa.word && t < 1 ? qa : null; if (wq) { const pu = push(wq === q ? k : A), hw = Math.min(.44, .24 / a + .21), hh = hw * a / wordAsp; gl.uniform4f(U.word, a >= 1 ? .43 : .5, (a >= 1 ? .6 : a > .6 ? .7 : .6) - pu * .06, hw, hh); gl.uniform1f(U.wordZ, wq.wz || .3); }
+        /* the opening of the delta (a slit between two words) and of the city (a small framed picture), both drawn as a hole that grows */
+        if (rv && q.into !== 'letters' && open < 1) { const e = open * open * (3 - 2 * open);
+          if (q.into === 'parts') { gl.uniform4f(U.hole, .5, .5, .03 + .47 * e, .2 + .3 * e); gl.uniform4f(U.holeC, .043, .055, .075, .02 * (1 - e)); }
+          else { const hw = a >= 1 ? .2 : .36; gl.uniform4f(U.hole, .5, .5 - .09 * (1 - e), hw + (.5 - hw) * e, .2 + .3 * e); gl.uniform4f(U.holeC, .925, .91, .882, .045 * (1 - e)); }
+        } else gl.uniform4f(U.hole, 0, 0, 0, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      } else if (cx && pB.ok) {   // no WebGL: the pictures, plainly
+        const drawPic = (p, al) => { const s = Math.max(pw / p.c.naturalWidth, ph / p.c.naturalHeight), dw = p.c.naturalWidth * s, dh = p.c.naturalHeight * s; cx.globalAlpha = al; cx.drawImage(p.c, (pw - dw) / 2, (ph - dh) / 2, dw, dh); };
+        if (pA.ok && t < 1) drawPic(pA, 1); drawPic(pB, t >= 1 ? 1 : t); cx.globalAlpha = dimS; cx.fillStyle = '#000'; cx.fillRect(0, 0, pw, ph); cx.globalAlpha = 1;
+      } else dirty = true;
+    }
+    const dd = Math.round(st.over * 20) / 20; if (dd !== dimEl._d) { dimEl._d = dd; dimEl.style.opacity = (dd * .5).toFixed(2); }
+    if (dirty || G !== st.u || dimS !== dimT) kick();
   }
   const kick = () => { if (!raf && !dead) raf = requestAnimationFrame(frame); };
   const onScroll = () => { dirty = true; kick(); };
-  const io = new IntersectionObserver(es => { near = es[0].isIntersecting; if (near) { keep(Math.max(0, cur)); } dirty = true; kick(); }, { rootMargin: '150% 0px' }); io.observe(stage);
+  const io = new IntersectionObserver(es => { if (es[0].isIntersecting) keep(Math.max(0, cur), -1); dirty = true; kick(); }, { rootMargin: '150% 0px' }); io.observe(stage);
   const onSize = () => { measure(); const sp = $('span', lb); if (sp) { const kp = lb.style.transform; lb.style.transform = 'none'; const r = sp.getBoundingClientRect(), rb = lb.getBoundingClientRect(); lb.style.transform = kp;   // the word grows about the stem of its last letter, which ends up covering the screen
       if (rb.width) { lb.style.setProperty('--ox', ((r.left + r.width / 2 - rb.left) / rb.width * 100).toFixed(2) + '%'); lb.style.setProperty('--oy', ((r.top + r.height * .6 - rb.top) / rb.height * 100).toFixed(2) + '%'); } } dirty = true; kick(); };
   measure(); onSize(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!dead) onSize(); });
