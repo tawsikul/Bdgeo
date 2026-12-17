@@ -2751,3 +2751,11 @@ body:has(#menu:not([hidden])) .bar{background:#052057;-webkit-backdrop-filter:no
   .xo-card{order:-1;max-width:420px;width:100%;justify-self:center}
 }
 
+/* 17 December 2026 (evening): the Admit card button is only its words: no fill, no outline. Its colour is the palette's
+   lagoon blue: amber and red stay for warnings and deadlines, lime already marks the page you are on, and white is Login.
+   Where the bar is too narrow for the words it is the download sign alone; where the words show, the sign is left out. */
+.menu .menu-admit,.bar .bar-admit{background:none;border:0;box-shadow:none;color:var(--lagoon);font-weight:700}
+.menu .menu-admit:hover,.bar .bar-admit:hover{background:none;border:0;color:#a6e6ee}
+.menu .menu-admit,.menu .menu-admit:not([hidden]){padding:0}
+@media(min-width:1000px){.bar .bar-admit{padding:0 6px}.bar .bar-admit svg{display:none}}
+
