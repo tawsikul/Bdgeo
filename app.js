@@ -4526,6 +4526,8 @@ function render() {
   /* the dashboard is its own screen, only for people who are logged in; visitors get the public site */
   const isDash = !isAdmin && isDashRoute(name) && !!Store.me();
   document.body.classList.toggle('is-admin', isAdmin); document.body.classList.toggle('is-dash', isDash || isPortal);
+  /* session recordings (Microsoft Clarity, only with cookie consent): on the dashboard, the exam and the admin portal every word on the page is masked, so no participant's details are ever recorded */
+  if (isAdmin || isDash || isPortal) document.body.setAttribute('data-clarity-mask', 'True'); else document.body.removeAttribute('data-clarity-mask');
   /* the admin portal and the personal pages are kept out of search engines */
   const lost = PATHS && !isAdmin && !isPortal && !isDashRoute(name) && !PAGES[name];   // an address that is no page of this site
   { let m = document.querySelector('meta[name="robots"]'); const hide = isAdmin || isDashRoute(name) || isPortal || lost; if (hide && !m) { m = document.createElement('meta'); m.name = 'robots'; document.head.appendChild(m); } if (m) m.content = hide ? 'noindex, nofollow' : 'index, follow'; }
@@ -5988,7 +5990,7 @@ function startFields() {
     wait = 0;
     live.forEach((off, el) => { if (!el.isConnected) { off(); live.delete(el); } });
     if (document.body.classList.contains('is-admin')) return;
-    $$('#site .page-light, #site .ground-light, #dash .page-light, #examp .page-light').forEach(el => { if (!live.has(el) && !el.closest('#admin')) live.set(el, mountField(el, { tone: 'light' })); });
+    $$('#site .ground-light, #dash .page-light, #examp .page-light')   /* not the public inner pages any more: they are plain (17 Dec 2026, organisers) */.forEach(el => { if (!live.has(el) && !el.closest('#admin')) live.set(el, mountField(el, { tone: 'light' })); });
   };
   const later = () => { if (!wait) wait = setTimeout(sync, 140); };
   const mo = new MutationObserver(later); ['#site', '#dash', '#examp'].forEach(q => { const el = document.querySelector(q); if (el) mo.observe(el, { childList: true, subtree: true }); });
@@ -6685,8 +6687,9 @@ function privacyPage() {
     ${ul(['<b>Purpose:</b> Essential cookies are used solely to maintain authenticated login sessions, enforce session security, protect forms against Cross-Site Request Forgery (CSRF), and preserve state integrity during online examinations. Disabling essential cookies in your browser settings may prevent you from signing into your candidate dashboard or completing the online e-Regional Round.',
       '<b>Your choice:</b> When you first open this website it asks whether you accept cookies. “Decline all” keeps only the essential ones. “Accept all” also starts the two kinds below, and “Show cookies” lets you switch each on or off. “Cookie settings” at the bottom of every page lets you change your answer at any time.',
       '<b>Statistics (only with your consent):</b> Google Tag Manager and Google Analytics, tools from Google that the organizers use to count visits and see which pages are opened. Google may set cookies in your browser and receives technical details such as your browser, your device and the pages you open.',
+      '<b>Statistics (only with your consent):</b> Microsoft Clarity, a tool from Microsoft that shows the organizers how pages are used: where visitors click, how far they scroll, and recordings of visits to the public pages. What you type into forms is hidden from it, and on the dashboard, the online exam and the organizers’ pages all text is hidden. Microsoft may set cookies in your browser and receives the same kind of technical details.',
       '<b>Marketing (only with your consent):</b> the Meta Pixel, a tool from Meta (the company behind Facebook and Instagram) that the organizers use to see how many visits come from their Facebook and Instagram pages. Meta may set cookies in your browser and receives the same kind of technical details.',
-      '<b>No adverts, no registration data:</b> This website shows no adverts and does not send your registration details to Google or to Meta.'])}
+      '<b>No adverts, no registration data:</b> This website shows no adverts and does not send your registration details to Google, to Microsoft or to Meta.'])}
 
     <h2>9. Data Security, Incident Response &amp; Retention Schedule</h2>
     <h3>9.1 Security Safeguards &amp; Breach Notification</h3>
@@ -6909,7 +6912,7 @@ const XQ = [
     alt: 'Open sea at sunrise, seen from low over the water, with a line of forest on the far shore.' },
   { img: 'coast_b', into: 'blinds', lay: 'r', k: 'Cox\u2019s Bazar', h: ['120 km of', 'unbroken beach'], p: 'One of the longest natural sea beaches in the world.', facts: [['710 km', 'of coastline'], ['2', 'high tides every day']],
     alt: 'The water\u2019s edge: surf running along a wide beach with forest behind it.' },
-  { img: 'mountains_a', into: 'stack', w: 2.3, lay: 'word', word: 'Himalaya', wz: 0.3, k: 'The mountains', p: 'Where the Indian plate pushes into Asia, the land has nowhere to go but up.',
+  { img: 'mountains_a', into: 'stack', w: 2.3, lay: 'word', word: 'Himalaya', wz: 0.13, par: 0.6, k: 'The mountains', p: 'Where the Indian plate pushes into Asia, the land has nowhere to go but up.',
     alt: 'Snow mountains round a blue lake in morning light.' },
   { img: 'mountains_b', into: 'blinds', w: 1.6, lay: 'l', k: 'Still rising', h: ['Raised by a', 'slow collision'], p: 'The plates met about 50 million years ago and have not stopped. The snow up here feeds the Ganges and the Brahmaputra.', facts: [['8,849 m', 'Mount Everest'], ['2,400 km', 'from end to end']],
     alt: 'Low over the lake, with the snow peaks reflected in the water.' },
@@ -7069,7 +7072,8 @@ function xqMount(v) {
         if (qa.word) wordUp(qa.word); if (q.word) wordUp(q.word);
         gl.uniform4fv(U.fitA, fit(qa, a)); gl.uniform4fv(U.fitB, fit(q, a)); gl.uniform3f(U.ppA, push(A), qa.par === undefined ? .32 : qa.par, qa.word && wordTex && t < 1 ? 1 : 0); gl.uniform3f(U.ppB, push(k), q.par === undefined ? .32 : q.par, q.word && wordTex ? 1 : 0);
         gl.uniform1f(U.t, t); gl.uniform1f(U.mode, mode); gl.uniform1f(U.dim, dimS); gl.uniform1f(U.asp, a);
-        const wq = q.word ? q : qa.word && t < 1 ? qa : null; if (wq) { const pu = push(wq === q ? k : A), hw = Math.min(.44, .24 / a + .21), hh = hw * a / wordAsp; gl.uniform4f(U.word, a >= 1 ? .43 : .5, (a >= 1 ? .6 : a > .6 ? .7 : .6) - pu * .06, hw, hh); gl.uniform1f(U.wordZ, wq.wz || .3); }
+        /* the word starts whole in the sky and sinks behind the range as the scroll goes on, growing a little: the ridge eats it from below */
+        const wq = q.word ? q : qa.word && t < 1 ? qa : null; if (wq) { const ws = still ? .35 : wq === q ? cl((f - .22) / .78) : 1, e = ws * ws * (3 - 2 * ws), hw = Math.min(.46, .24 / a + .22) * (1 + .12 * e), hh = hw * a / wordAsp; gl.uniform4f(U.word, .5, .575 + hh * 1.12 - e * (hh * 1.2), hw, hh); gl.uniform1f(U.wordZ, wq.wz || .3); }
         /* the opening of the delta (a slit between two words) and of the city (a small framed picture), both drawn as a hole that grows */
         if (rv && q.into !== 'letters' && open < 1) { const e = open * open * (3 - 2 * open);
           if (q.into === 'parts') { gl.uniform4f(U.hole, .5, .5, .03 + .47 * e, .2 + .3 * e); gl.uniform4f(U.holeC, .043, .055, .075, .02 * (1 - e)); }
@@ -10285,7 +10289,7 @@ const Cookies = (() => {
   function close() { if (box) { box.remove(); box = null; } document.body.classList.remove('cookie-open'); }
   /* the cookies of a kind that is switched off are taken away again, as far as a page can */
   function forget(kinds) {
-    const names = [kinds.stats ? '_ga|_gid|_gat|_gcl' : '', kinds.ads ? '_fbp|_fbc' : ''].filter(Boolean).join('|'); if (!names) return;
+    const names = [kinds.stats ? '_ga|_gid|_gat|_gcl|_clck|_clsk' : '', kinds.ads ? '_fbp|_fbc' : ''].filter(Boolean).join('|'); if (!names) return;
     const re = new RegExp('^(' + names + ')'), host = location.hostname, tops = [host, '.' + host, '.' + host.split('.').slice(-2).join('.')];
     document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(n => re.test(n)).forEach(n => tops.forEach(d => { document.cookie = `${n}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=${d}`; document.cookie = `${n}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`; }));
   }
