@@ -1692,7 +1692,7 @@ const Lang = (() => {
   const bnNum = s => String(s).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
   const BN = {
     /* top bar, menu, footer */
-    'Home': 'হোম', 'About': 'পরিচিতি', 'About the olympiad': 'অলিম্পিয়াড সম্পর্কে', 'Team and partners': 'টিম ও সহযোগী', 'Questions and answers': 'প্রশ্ন ও উত্তর', 'Contact': 'যোগাযোগ',
+    'Home': 'হোম', 'All study resources': 'সব পড়ার রিসোর্স', 'Back': 'পেছনে', 'The film': 'ভ্রমণের ফিল্ম', 'The planet in your hands': 'হাতের মুঠোয় পৃথিবী', 'Eight faces of the land': 'ভূমির আট রূপ', 'The air, layer by layer': 'বায়ুমণ্ডলের স্তর', 'Five oceans, one water': 'পাঁচ মহাসাগর', 'The record holders': 'রেকর্ডধারীরা', 'Quick fire quiz': 'ঝটপট কুইজ', 'Human geography': 'মানবিক ভূগোল', 'Maps and skills': 'মানচিত্র ও দক্ষতা', 'Past papers': 'আগের প্রশ্নপত্র', 'About': 'পরিচিতি', 'About the olympiad': 'অলিম্পিয়াড সম্পর্কে', 'Team and partners': 'টিম ও সহযোগী', 'Questions and answers': 'প্রশ্ন ও উত্তর', 'Contact': 'যোগাযোগ',
     'Resources': 'রিসোর্স', 'Explore the Earth': 'পৃথিবী ঘুরে দেখো', 'Study resources': 'পড়ার রিসোর্স', 'E-Regional exam': 'ই-রিজিওনাল পরীক্ষা', 'Notice': 'নোটিশ', 'Schedule': 'সময়সূচি', 'Results': 'ফলাফল',
     'Registration': 'রেজিস্ট্রেশন', 'Download admit card': 'অ্যাডমিট কার্ড ডাউনলোড', 'Admit card': 'অ্যাডমিট কার্ড', 'Login': 'লগইন', 'Dashboard': 'ড্যাশবোর্ড', 'Team': 'টিম', 'Questions': 'প্রশ্নোত্তর',
     'Menu': 'মেনু', 'Sound effects': 'শব্দ', 'Sound is on': 'শব্দ চালু', 'Sound is off': 'শব্দ বন্ধ', 'Language': 'ভাষা',
@@ -4357,6 +4357,36 @@ const BAR_MENU = [
   { label: 'Resources', items: [['resources', 'Study Resources'], ['explore', 'Explore the Earth'], ['eregional', 'E-Regional exam']] },
   { label: 'Notice', to: 'notices' }, { label: 'Schedule', to: 'countdown' }, { label: 'Results', to: 'results' }, { label: 'Registration', to: 'register' },
 ];
+/* The menu as rows that open into further rows (18 December 2026; the organisers sent the phone menu of a mapping company's
+   site: "make the menu like this, add a divider like this and add subdivision, like Resources, then Study Resources, then
+   this and that"). Only the pattern is taken: full-width rows with a line under each, an arrow on a row that opens a
+   further list, and a way back at the top of that list. A row with `jump` opens its page at one part of it; `cat` opens
+   Study Resources already filtered to that topic. */
+const MENU_TREE = [
+  { to: 'home', label: 'Home' },
+  { label: 'About', items: [{ to: 'about', label: 'About the olympiad' }, { to: 'team', label: 'Team and partners' }, { to: 'join-us', label: 'Join Us' }, { to: 'faq', label: 'Questions and answers' }, { to: 'contact', label: 'Contact' }] },
+  { label: 'Resources', items: [
+    { label: 'Study Resources', items: [{ to: 'resources', label: 'All study resources' }, { to: 'resources', jump: 'res-docs', label: 'Official Documents' }].concat(RES_CATS.map(c => ({ to: 'resources', jump: 'res-more', cat: c, label: c }))) },
+    { label: 'Explore the Earth', items: [{ to: 'explore', label: 'The film' }, { to: 'explore', jump: 'xa-holo', label: 'The planet in your hands' }, { to: 'explore', jump: 'xa-land', label: 'Eight faces of the land' }, { to: 'explore', jump: 'xa-air', label: 'The air, layer by layer' },
+      { to: 'explore', jump: 'xa-seas', label: 'Five oceans, one water' }, { to: 'explore', jump: 'xa-rec', label: 'The record holders' }, { to: 'explore', jump: 'xp-quiz', label: 'Quick fire quiz' }] },
+    { to: 'eregional', label: 'E-Regional exam' }] },
+  { to: 'notices', label: 'Notice' }, { to: 'countdown', label: 'Schedule' }, { to: 'results', label: 'Results' }, { to: 'register', label: 'Registration' }, { to: 'dashboard', label: 'Dashboard' },
+];
+const MENU_ARROW = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function menuHtml() {
+  const panels = []; let n = 0;
+  const build = (items, title, parent) => {
+    const id = n++, rows = [];
+    panels[id] = '';   // keeps the order: a list comes before the lists it opens
+    items.forEach(it => {
+      if (it.items) { const sub = build(it.items, it.label, id); rows.push(`<button type="button" class="mn-r mn-more" data-open="${sub}"><span>${it.label}</span>${MENU_ARROW}</button>`); }
+      else rows.push(`<a class="mn-r" href="#${it.to}"${it.jump || it.cat ? ` data-jump="${it.jump || ''}"${it.cat ? ` data-cat="${esc(it.cat)}"` : ''}` : ` data-nav="${it.to}"`}><span>${it.label}</span></a>`);
+    });
+    panels[id] = `<div class="mn-p" data-p="${id}"${id ? ' hidden' : ''}>${id ? `<button type="button" class="mn-r mn-back" data-open="${parent}" data-back>${MENU_ARROW}<span>Back</span></button><p class="mn-t">${title}</p>` : ''}${rows.join('')}</div>`;
+    return id;
+  };
+  build(MENU_TREE, '', 0); return panels.join('');
+}
 const HOVERS = typeof matchMedia === 'function' && matchMedia('(hover:hover) and (pointer:fine)').matches;   // a mouse or trackpad
 const closeDrops = () => $$('.dd-btn[aria-expanded="true"]').forEach(b => { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; });
 function buildShell() {
@@ -4373,8 +4403,8 @@ function buildShell() {
       <button type="button" class="iconbtn" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu">${icon('menu')}</button>
     </div>
   </header>
-  <div class="menu" id="menu" hidden><nav class="menu-list" aria-label="All pages">
-    ${MENU_GROUPS.map(g => `<div class="menu-group">${g.map(k => `<a href="#${k}" data-nav="${k}">${MENU_NAME[k]}</a>`).join('')}</div>`).join('')}
+  <div class="menu" id="menu" hidden><nav class="mn" id="mn" aria-label="All pages">
+    ${menuHtml()}
   </nav><div class="menu-foot"><button type="button" class="btn btn-ghost menu-admit" data-admit hidden><span>Admit card</span>${icon('download', 18)}</button><div class="menu-lang">${Lang.switchHtml()}</div></div></div>
   <main id="view" tabindex="-1"></main>
   <footer class="foot">${footScene()}<div class="foot-card">
@@ -4403,6 +4433,16 @@ function buildShell() {
   if (sb) { paintSound(); sb.addEventListener('click', () => { Sound.toggle(); paintSound(); }); document.addEventListener('bgeo-sound', paintSound); }   // the sound button was taken out on 16 December 2026 (see Sound in src/01-util.js)
   //   // the guide tiger's voice button can turn the site's sound on
   $('#menu-btn').addEventListener('click', () => ($('#menu').hidden ? openMenu() : closeMenu()));
+  $('#mn').addEventListener('click', e => {
+    const b = e.target.closest('[data-open]');
+    if (b) menuShow(+b.dataset.open, b.hasAttribute('data-back'), b);
+  });
+  window.addEventListener('click', e => {   // on the window, before the page's own link handling can swallow the tap
+    const a = e.target.closest && e.target.closest('#mn a[data-jump]'); if (!a) return;
+    const page = a.dataset.route || a.getAttribute('href').replace(/^[#/]+|\/+$/g, '');   // links are rewritten to real addresses (/explore/) once the page is up
+    try { sessionStorage.setItem('bgeo-jump', JSON.stringify({ page, id: a.dataset.jump, cat: a.dataset.cat || '', t: Date.now() })); } catch (err) {}
+    if (routeName() === page) { closeMenu(); menuJump(); }   // already there: the address does not change, so nothing else would close the menu or move the page
+  }, true);
   $$('[data-admit]').forEach(b => b.addEventListener('click', e => { closeMenu(); admitTap(e.currentTarget); }));
   /* drop-downs open on a tap and close on a second tap, a tap elsewhere, or Escape */
   document.addEventListener('click', e => {
@@ -4480,7 +4520,28 @@ function arriveOnScroll(root) {
   onLeave(() => io.disconnect());
 }
 function openMenu() { $('#menu').hidden = false; const b = $('#menu-btn'); b.setAttribute('aria-expanded', 'true'); b.innerHTML = icon('close'); Sound.play('open'); }
-function closeMenu() { closeDrops(); const m = $('#menu'); if (!m || m.hidden) return; m.hidden = true; const b = $('#menu-btn'); b.setAttribute('aria-expanded', 'false'); b.innerHTML = icon('menu'); }
+/* A menu row can open a page at one part of it. The wish is kept for a few seconds (it has to survive the change of page,
+   which may be a fresh load), and carried out once that page is on screen. */
+function menuJump() {
+  let j = null; try { j = JSON.parse(sessionStorage.getItem('bgeo-jump') || 'null'); } catch (e) {}
+  if (!j || Date.now() - j.t > 9000 || routeName() !== j.page) return; try { sessionStorage.removeItem('bgeo-jump'); } catch (e) {}
+  const t0 = Date.now(), bar = () => (($('.bar') || {}).offsetHeight || 0) + 8;
+  const go = () => {
+    const el = j.id && document.getElementById(j.id);
+    if (routeName() !== j.page) return; if (!el) { if (Date.now() - t0 < 5000) setTimeout(go, 150); return; }
+    if (j.cat) { const chip = $$('#view .chips button').find(x => x.dataset.cat === j.cat); if (chip) chip.click(); }
+    const to = () => Math.max(0, el.getBoundingClientRect().top + window.scrollY - bar());
+    window.scrollTo(0, to()); [500, 1300].forEach(ms => setTimeout(() => { if (routeName() === j.page && Math.abs(to() - window.scrollY) > 40) window.scrollTo(0, to()); }, ms));   // again once the page has settled
+  };
+  setTimeout(go, 200);
+}
+function menuShow(id, back, from) {   // one list on screen at a time; the new one comes in from the side it lies on
+  const mn = $('#mn'); if (!mn) return; const cur = $('.mn-p:not([hidden])', mn), nx = $(`.mn-p[data-p="${id}"]`, mn); if (!nx || nx === cur) return;
+  if (cur) { cur.hidden = true; cur.classList.remove('in', 'in-back'); if (!back && from) nx._from = from; }
+  nx.hidden = false; nx.classList.remove('in', 'in-back'); void nx.offsetWidth; nx.classList.add(back ? 'in-back' : 'in');
+  const f = back ? (cur && cur._from) || $('.mn-r', nx) : $('.mn-back', nx); if (f && from) { try { f.focus({ preventScroll: true }); } catch (e) {} } $('#menu').scrollTop = 0;
+}
+function closeMenu() { closeDrops(); const m = $('#menu'); if (!m || m.hidden) return; m.hidden = true; menuShow(0, true); const b = $('#menu-btn'); b.setAttribute('aria-expanded', 'false'); b.innerHTML = icon('menu'); }
 /* the organisers' details. An admin can change the email, phone, address and social links under Admin, Site. */
 const ORG = { name: 'Bangladesh Geography Olympiad Committee', address: 'Prothom Alo Bhaban, 1st Floor, 19 Karwan Bazar, Dhaka, Bangladesh, 1215', email: 'support@geographyolympiad.org', phone: '+880 9638-713534',
   socials: { facebook: 'https://www.facebook.com/BdGeOC', instagram: 'https://www.instagram.com/bdgeographyolympiad', x: 'https://www.x.com/BdGeOC', linkedin: 'https://www.linkedin.com/company/bdgeographyolympiad', bluesky: 'https://bsky.app/profile/bdgeoc.bsky.social' } };
@@ -4628,7 +4689,7 @@ function seoOne(o) {
 function render() {
   const name = routeName();
   cleanups.forEach(f => { try { f(); } catch (e) { /* keep going */ } }); cleanups = [];
-  closeMenu();
+  closeMenu(); menuJump();   // a menu row may have asked for one part of this page
   /* old addresses of the exam list now lead to the exam portal */
   if (name === 'exams' || name === 'dashboard-exams' || name === 'exam') { setRoute('eregional'); return render(); }
   const isAdmin = name === 'admin' || name.startsWith('admin-'), isPortal = isExamRoute(name);
@@ -6882,8 +6943,8 @@ PAGES.resources = () => {
   const cats = RES_CATS.filter(c => list.some(r => r.cat === c));
   return {
     html: `<div class="wrap">${pageHead('Study Resources', 'The official syllabus and book list, and study material chosen by the organisers.')}
-      <section class="sheet"><h2>Official Documents</h2>${docRows()}</section>
-      ${list.length ? `<section class="sheet"><h2>More Study Material</h2>
+      <section class="sheet" id="res-docs"><h2>Official Documents</h2>${docRows()}</section>
+      ${list.length ? `<section class="sheet" id="res-more"><h2>More Study Material</h2>
       <div class="chips" role="group" aria-label="Filter by topic" style="margin:12px 0 4px"><button type="button" aria-pressed="true" data-cat="">All</button>${cats.map(c => `<button type="button" data-asis aria-pressed="false" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
       ${list.map(r => { const url = safeUrl(r.url); return `<article class="res" data-cat="${esc(r.cat)}"><div class="res-ic">${icon(r.cat === 'Past papers' ? 'list' : r.cat === 'Maps and skills' ? 'compass' : 'book')}</div><div>
         <h3>${esc(r.title)}</h3><p class="muted">${esc(r.desc || '')}</p>
