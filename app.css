@@ -2871,3 +2871,11 @@ body.intro3-open .hero-copy{animation:heroOpen 1.35s cubic-bezier(.16,1,.3,1) bo
 /* the hand of record cards leans as one (05h-atlas.js, tiltCard) */
 .xa-hand{will-change:transform}
 
+/* ---------- 18 December 2026: quieter controls ("remove hovering from the social icons in footer", and on buttons
+   "remove the jump up or pop animation, it feels off"). Buttons no longer lift when pointed at, nor shrink when pressed,
+   and the sheen that crossed them on hover or tap is gone with it. Colour changes stay, so a press still answers. ---------- */
+.foot-social a,.foot-social a:hover,.foot-social a:active{background:none;transform:none;transition:none}
+.btn:hover,.btn:active,.iconbtn:hover,.iconbtn:active,.mini:active{transform:none}
+.btn::after,.btn:hover::after,.btn:active::after{transform:translateX(-130%);transition:none}
+.adm-shell .btn:active,.adm-shell .mini:active,.adm-shell .iconbtn:active,.adm-shell .tabs button:active{transform:none}
+
