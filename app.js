@@ -7045,9 +7045,9 @@ const XQ = [
     alt: 'Open sea at sunrise, seen from low over the water, with a line of forest on the far shore.' },
   { img: 'coast_b', into: 'blinds', lay: 'r', k: 'Cox\u2019s Bazar', h: ['120 km of', 'unbroken beach'], p: 'One of the longest natural sea beaches in the world.', facts: [['710 km', 'of coastline'], ['2', 'high tides every day']],
     alt: 'The water\u2019s edge: surf running along a wide beach with forest behind it.' },
-  { img: 'mountains_a', into: 'stack', w: 2.3, lay: 'word', word: 'Himalaya', wz: 0.13, par: 0.6, k: 'The mountains', p: 'Where the Indian plate pushes into Asia, the land has nowhere to go but up.',
+  { img: 'mountains_film', film: 1, into: 'stack', w: 2.3, lay: 'word', word: 'Himalaya', wz: 0.13, par: 0, k: 'The mountains', p: 'Where the Indian plate pushes into Asia, the land has nowhere to go but up.',
     alt: 'Snow mountains round a blue lake in morning light.' },
-  { img: 'mountains_b', into: 'blinds', w: 1.6, lay: 'l', k: 'Still rising', h: ['Raised by a', 'slow collision'], p: 'The plates met about 50 million years ago and have not stopped. The snow up here feeds the Ganges and the Brahmaputra.', facts: [['8,849 m', 'Mount Everest'], ['2,400 km', 'from end to end']],
+  { img: 'mountains_film', film: 1, into: 'blinds', w: 1.6, lay: 'l', par: 0, k: 'Still rising', h: ['Raised by a', 'slow collision'], p: 'The plates met about 50 million years ago and have not stopped. The snow up here feeds the Ganges and the Brahmaputra.', facts: [['8,849 m', 'Mount Everest'], ['2,400 km', 'from end to end']],
     alt: 'Low over the lake, with the snow peaks reflected in the water.' },
   { img: 'delta_a', into: 'parts', parts: ['Rivers', 'Land'], w: 1.7, lay: 'bc', k: 'The delta', h: ['Rivers that build land'], p: 'In the monsoon the great rivers fill their whole bed and spread new mud over the floodplain.',
     alt: 'A wide river at golden hour, winding between islands of sand towards the sun.' },
@@ -7055,11 +7055,11 @@ const XQ = [
     alt: 'Lower over the river: a long sand island and small boats on calm water.' },
   { img: 'delta_c', into: 'blinds', lay: 'l', k: 'Closer still', h: ['Country', 'boats'], p: 'Flat hulls, made for water that is often only knee deep.', facts: [['2,500 km', 'the Ganges (Padma)'], ['2,900 km', 'the Brahmaputra (Jamuna)']],
     alt: 'Wooden country boats on the river near a sand bank.' },
-  { img: 'cyclone_a', into: 'wind', w: 1.2, lay: 'tl', par: 0.22, k: 'The cyclone', h: ['A storm', 'that spins'], p: 'Warm sea feeds it. The Bay of Bengal is one of the places on Earth where such storms are born and turn towards the coast.',
+  { img: 'cyclone_a', into: 'wind', w: 1.2, lay: 'tl', par: 0.32, k: 'The cyclone', h: ['A storm', 'that spins'], p: 'Warm sea feeds it. The Bay of Bengal is one of the places on Earth where such storms are born and turn towards the coast.',
     alt: 'A tropical cyclone seen from straight above: white spiral arms of cloud round a small dark eye, over blue sea.' },
-  { img: 'cyclone_b', into: 'wind', lay: 'r', par: 0.22, k: 'Closer', h: ['Rainbands'], p: 'Spiral arms of thunderstorms, hundreds of kilometres long. Each one brings a burst of wind and heavy rain as it passes.',
+  { img: 'cyclone_b', into: 'wind', lay: 'r', par: 0.32, k: 'Closer', h: ['Rainbands'], p: 'Spiral arms of thunderstorms, hundreds of kilometres long. Each one brings a burst of wind and heavy rain as it passes.',
     alt: 'The edge of the storm: bands of cloud curving in towards the centre.' },
-  { img: 'cyclone_c', into: 'wind', lay: 'l', par: 0.3, k: 'The centre', h: ['The eye'], p: 'Calm and clear, 30 to 60 km wide. The strongest wind and rain are in the wall of cloud around it.',
+  { img: 'cyclone_c', into: 'wind', lay: 'l', par: 0.42, k: 'The centre', h: ['The eye'], p: 'Calm and clear, 30 to 60 km wide. The strongest wind and rain are in the wall of cloud around it.',
     alt: 'The eye of the cyclone: a round hole in the cloud with the sea visible far below.' },
   { img: 'volcano_a', into: 'burn', w: 1.2, lay: 'bl', k: 'The volcano', h: ['Where the', 'Earth opens'], p: 'Rock melts deep below and finds a way up. Barren Island in the Andaman Sea is the only active volcano in South Asia.',
     alt: 'A volcano at dusk standing in the sea, a dark column of ash above it and two streams of glowing lava on its side.' },
@@ -7141,7 +7141,7 @@ function xqMount(v) {
   /* the pictures of a shot: kept for the shot on screen and its neighbours, dropped for the rest */
   const pics = {};
   function pic(name) {
-    let p = pics[name]; if (p) return p; p = pics[name] = { c: new Image(), z: new Image(), n: 0, tc: null, tz: null, ok: false };
+    let p = pics[name]; if (p) return p; if (name === 'mountains_film') return filmPic(name); p = pics[name] = { c: new Image(), z: new Image(), n: 0, tc: null, tz: null, ok: false };
     const done = () => { if (dead || pics[name] !== p) return; if (++p.n < 2) return; p.ok = true;
       if (gl) [['tc', p.c, gl.RGB], ['tz', p.z, gl.LUMINANCE]].forEach(([k, im, fmt]) => { try { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, fmt, fmt, gl.UNSIGNED_BYTE, im);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); p[k] = t; } catch (e) { p.ok = false; } });
@@ -7149,7 +7149,31 @@ function xqMount(v) {
     p.c.decoding = p.z.decoding = 'async'; p.c.onload = p.z.onload = done; p.c.src = src(name); p.z.src = src(name, true); return p;
   }
   function keep(k, also) { const want = new Set(); for (let i = k - 1; i <= k + 1; i++) if (i >= 0 && i < N) want.add(XQ[i].img); if (also >= 0 && also < N) want.add(XQ[also].img);
-    want.forEach(n => pic(n)); Object.keys(pics).forEach(n => { if (!want.has(n)) { const p = pics[n]; if (gl) { if (p.tc) gl.deleteTexture(p.tc); if (p.tz) gl.deleteTexture(p.tz); } p.c.onload = p.z.onload = null; delete pics[n]; } }); }
+    want.forEach(n => pic(n)); Object.keys(pics).forEach(n => { if (!want.has(n)) { const p = pics[n]; if (gl) { if (p.tc) gl.deleteTexture(p.tc); if (p.tz) gl.deleteTexture(p.tz); } if (p.film) p.fr = []; else p.c.onload = p.z.onload = null; delete pics[n]; } }); }
+  /* The mountain film (18 December 2026, after a reel the organisers sent: "at the mountain part, we can do something like
+     this"): one unbroken camera move, from high over a sea of cloud down to the great peak, as 120 frames. The two mountain
+     shots share it, with no cut between them; the frame shown is the one nearest the scroll among those that have arrived.
+     Frames come in four passes (every 8th, 4th, 2nd, then the rest), so the move can be scrubbed coarsely within a second or two. */
+  const FILM_N = 120, FILM_K = XQ.findIndex(q => q.film), filmSrc = (i, z) => `${ROOT}media/explore2/film/${z ? 'z' : small ? 's' : 'm'}_${String(i).padStart(3, '0')}.webp`;
+  function filmPic(name) {
+    const p = pics[name] = { film: true, c: null, z: null, tc: null, tz: null, ok: false, fr: [], at: -1 };
+    if (gl) ['tc', 'tz'].forEach(k => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); p[k] = t; });
+    const order = [FILM_N - 1]; [8, 4, 2, 1].forEach(st => { for (let i = 0; i < FILM_N; i += st) if (order.indexOf(i) < 0) order.push(i); });
+    let qi = 0, live = 0, got = 0;
+    const next = () => { while (live < 4 && qi < order.length) { const i = order[qi++], f = p.fr[i] = { c: new Image(), z: new Image(), n: 0, ok: false, bad: false }; live++;
+      const done = () => { if (dead || pics[name] !== p || f.bad) return; if (++f.n < 2) return; f.ok = true; live--; if (++got >= 16) p.ok = true; dirty = true; kick(); next(); };
+      const fail = () => { if (f.bad || pics[name] !== p) return; f.bad = true; live--; next(); };
+      f.c.decoding = f.z.decoding = 'async'; f.c.onload = f.z.onload = done; f.c.onerror = f.z.onerror = fail; f.c.src = filmSrc(i); f.z.src = filmSrc(i, true); } };
+    next(); return p;
+  }
+  function filmShow(p, x) {   // x: 0 to 1 along the film
+    const t = Math.round(cl(x) * (FILM_N - 1)); let b = -1;
+    for (let d = 0; d < FILM_N && b < 0; d++) { if (p.fr[t - d] && p.fr[t - d].ok) b = t - d; else if (p.fr[t + d] && p.fr[t + d].ok) b = t + d; }
+    if (b < 0 || b === p.at) return; const f = p.fr[b]; p.at = b; p.c = f.c; p.z = f.z;
+    if (gl) { gl.activeTexture(gl.TEXTURE0); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      try { gl.bindTexture(gl.TEXTURE_2D, p.tc); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, f.c); gl.bindTexture(gl.TEXTURE_2D, p.tz); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, f.z); } catch (e) {} }
+  }
   /* the word that stands in the mountain shot, drawn once into a texture */
   let wordTex = null, wordAsp = 4;
   function wordUp(text) {
@@ -7190,7 +7214,7 @@ function xqMount(v) {
     const dimT = (q.end ? .74 : 0) + st.over * .6 * (q.end ? .35 : 1); dimS += (dimT - dimS) * (still ? 1 : 1 - Math.exp(-dt / 160)); if (Math.abs(dimT - dimS) < .003) dimS = dimT; else dirty = true;
     const rv = reveal(q) && !still, tz = TZ[k], A = tz ? k - 1 : k, x = tz ? cl(f / tz) : 1, open = rv ? cl((f - tz) / .42) : 1;
     const pA = pic(XQ[A].img), pB = pic(q.img), t = A === k || !pA.ok ? 1 : x, mode = still || !(q.into in XQ_MODE) ? 0 : XQ_MODE[q.into];
-    const push = i => still ? 0 : i < k - 1 ? 1 : i === k - 1 ? 1 + .14 * x : i > k ? 0 : rv ? cl((f - tz - .36) / (.64 - tz)) : f;   // the shot going out keeps moving while the next comes in
+    const push = i => still || XQ[i].film ? 0 : i < k - 1 ? 1 : i === k - 1 ? 1 + .14 * x : i > k ? 0 : rv ? cl((f - tz - .36) / (.64 - tz)) : f;   // the shot going out keeps moving while the next comes in
     /* the words */
     secs.forEach((s, i) => { const on = i === k && open > .96 && t > .62; if (on !== s._on) { s._on = on; s.classList.toggle('on', on); }
       const e = s._x === undefined ? (s._x = $('.xq-parts', s) || $('.xq-herot', s) || null) : s._x; if (e) { const vis = i === k && open < 1 ? 'visible' : 'hidden'; if (e._v !== vis) { e._v = vis; e.style.visibility = vis; } if (i === k) { e.style.setProperty('--p', open.toFixed(4)); e.style.opacity = (cl((t - .4) / .5) * (q.herot ? cl(1 - open * 2.6) : 1)).toFixed(3); } } });
@@ -7200,13 +7224,14 @@ function xqMount(v) {
       const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2), pw = Math.max(2, Math.round(w * dpr)), ph = Math.max(2, Math.round(h * dpr)), a = w / h;
       if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; if (gl) gl.viewport(0, 0, pw, ph); }
       const qa = XQ[A], uA = pA.ok && pA.tc ? pA : pB;
+      { const fp = pB.film ? pB : pA.film ? pA : null; if (fp && fp.ok) filmShow(fp, still ? (k <= FILM_K ? .62 : 1) : (G - CUM[FILM_K]) / (W[FILM_K] + W[FILM_K + 1])); }
       if (gl && pB.ok && pB.tc) {
         [[0, uA.tc], [1, uA.tz], [2, pB.tc], [3, pB.tz]].forEach(([n, tx]) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, tx); });
         if (qa.word) wordUp(qa.word); if (q.word) wordUp(q.word);
-        gl.uniform4fv(U.fitA, fit(qa, a)); gl.uniform4fv(U.fitB, fit(q, a)); gl.uniform3f(U.ppA, push(A), qa.par === undefined ? .32 : qa.par, qa.word && wordTex && t < 1 ? 1 : 0); gl.uniform3f(U.ppB, push(k), q.par === undefined ? .32 : q.par, q.word && wordTex ? 1 : 0);
+        gl.uniform4fv(U.fitA, fit(qa, a)); gl.uniform4fv(U.fitB, fit(q, a)); gl.uniform3f(U.ppA, push(A), qa.par === undefined ? .46 : qa.par, qa.word && wordTex && t < 1 ? 1 : 0); gl.uniform3f(U.ppB, push(k), q.par === undefined ? .46 : q.par, q.word && wordTex ? 1 : 0);
         gl.uniform1f(U.t, t); gl.uniform1f(U.mode, mode); gl.uniform1f(U.dim, dimS); gl.uniform1f(U.asp, a);
         /* the word starts hidden behind the range and rises out of it into the sky as the scroll goes on, growing a little (sinking the other way "looked creepy", organisers) */
-        const wq = q.word ? q : qa.word && t < 1 ? qa : null; if (wq) { const ws = still ? .35 : wq === q ? cl((f - .22) / .78) : 1, e = ws * ws * (3 - 2 * ws), hw = Math.min(.46, .24 / a + .22) * (1 + .12 * e), hh = hw * a / wordAsp; gl.uniform4f(U.word, .5, .575 + hh * 1.12 - (1 - e) * (hh * 1.75), hw, hh); gl.uniform1f(U.wordZ, wq.wz || .3); }
+        const wq = q.word ? q : qa.word && t < 1 ? qa : null; if (wq) { const ws = still ? .35 : wq === q ? cl((f - .22) / .78) : 1, e = ws * ws * (3 - 2 * ws), hw = Math.min(.46, .24 / a + .22) * (1 + .12 * e), hh = hw * a / wordAsp; gl.uniform4f(U.word, .5, .575 + hh * 1.12 - (1 - e) * (hh * 1.75), hw, hh); gl.uniform1f(U.wordZ, wq.film && pB.film && pB.at >= 0 ? XQ_FILM_WZ[pB.at] || .3 : wq.film && pA.film && pA.at >= 0 ? XQ_FILM_WZ[pA.at] || .3 : wq.wz || .3); }
         /* the opening of the delta (a slit between two words) and of the city (a small framed picture), both drawn as a hole that grows */
         if (rv && q.into !== 'letters' && open < 1) { const e = open * open * (3 - 2 * open);
           if (q.into === 'parts') { gl.uniform4f(U.hole, .5, .5, .03 + .47 * e, .2 + .3 * e); gl.uniform4f(U.holeC, .043, .055, .075, .02 * (1 - e)); }
@@ -7214,7 +7239,7 @@ function xqMount(v) {
         } else gl.uniform4f(U.hole, 0, 0, 0, 0);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       } else if (cx && pB.ok) {   // no WebGL: the pictures, plainly
-        const drawPic = (p, al) => { const s = Math.max(pw / p.c.naturalWidth, ph / p.c.naturalHeight), dw = p.c.naturalWidth * s, dh = p.c.naturalHeight * s; cx.globalAlpha = al; cx.drawImage(p.c, (pw - dw) / 2, (ph - dh) / 2, dw, dh); };
+        const drawPic = (p, al) => { if (!p.c) return; const s = Math.max(pw / p.c.naturalWidth, ph / p.c.naturalHeight), dw = p.c.naturalWidth * s, dh = p.c.naturalHeight * s; cx.globalAlpha = al; cx.drawImage(p.c, (pw - dw) / 2, (ph - dh) / 2, dw, dh); };
         if (pA.ok && t < 1) drawPic(pA, 1); drawPic(pB, t >= 1 ? 1 : t); cx.globalAlpha = dimS; cx.fillStyle = '#000'; cx.fillRect(0, 0, pw, ph); cx.globalAlpha = 1;
       } else dirty = true;
     }
@@ -7231,6 +7256,9 @@ function xqMount(v) {
   onLeave(() => { dead = true; cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onSize);
     Object.keys(pics).forEach(n => { pics[n].c.onload = pics[n].z.onload = null; }); if (gl) { const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); } });
 }
+/* more depth in every still shot (18 December 2026, "a little bit more depth to every single one"): the near parts of a picture now come about half as far again towards the camera as the far parts while a shot plays (.32 to .46; the cyclone .22 to .32 and .3 to .42) */
+/* how near the word stands in each frame of the mountain film: just behind the great peak, by the camera's distance from it (3d/seq.py) */
+const XQ_FILM_WZ = [0.125,0.125,0.125,0.125,0.125,0.125,0.126,0.126,0.126,0.127,0.127,0.128,0.128,0.129,0.13,0.131,0.131,0.132,0.134,0.135,0.136,0.137,0.139,0.141,0.142,0.144,0.146,0.148,0.15,0.152,0.154,0.157,0.159,0.161,0.163,0.166,0.168,0.17,0.173,0.176,0.178,0.181,0.184,0.187,0.19,0.194,0.197,0.2,0.204,0.208,0.211,0.215,0.219,0.223,0.228,0.232,0.237,0.242,0.246,0.252,0.257,0.262,0.268,0.273,0.279,0.285,0.291,0.298,0.304,0.311,0.318,0.325,0.333,0.341,0.349,0.358,0.366,0.375,0.384,0.392,0.401,0.409,0.418,0.426,0.433,0.441,0.447,0.454,0.46,0.465,0.47,0.474,0.479,0.482,0.485,0.488,0.491,0.493,0.495,0.497,0.498,0.499,0.5,0.501,0.502,0.503,0.504,0.504,0.505,0.505,0.506,0.506,0.506,0.507,0.507,0.507,0.507,0.507,0.508,0.508];
 
 /* ---------- log in, register, my account ---------- */
 const logoImg = new Image(); logoImg.src = LOGO_FULL;
