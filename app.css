@@ -2806,19 +2806,19 @@ body.intro3-open .hero-copy{animation:heroOpen 1.35s cubic-bezier(.16,1,.3,1) bo
 /* ---------- grounds (18 December 2026): the dotted "Freeform" grids and the light that chased the pointer are gone.
    Every dark ground keeps its own colour and gains shaded relief, the way an atlas shades the sea floor and the mountains:
    one grey picture laid over the colour (tools/relief.py; invented terrain). No particles, no lines, nothing moving. ---------- */
-.sea{background-image:url(media/ground/relief-sea.webp),linear-gradient(90deg,#01296f 0%,#17498e 52%,#336eb4 100%);background-size:cover,auto;background-position:50% 50%,0 0;background-blend-mode:soft-light,normal}
+.sea{background-color:#0d3b86;background-image:radial-gradient(120% 95% at 88% 4%,#4a86cc 0%,rgba(74,134,204,.55) 26%,rgba(74,134,204,0) 60%),radial-gradient(95% 85% at 0% 100%,#011a4f 0%,rgba(1,26,79,.6) 34%,rgba(1,26,79,0) 66%),radial-gradient(70% 60% at 24% 12%,rgba(9,52,122,.85) 0%,rgba(9,52,122,0) 72%),linear-gradient(158deg,#01296f 0%,#124387 46%,#2a65ad 100%)}   /* 18 Dec, later: the same blues, but light falling from the top right into deep water at the bottom left, not a flat left-to-right fade. No texture under the blue ("don't add that paper texture") */
 /* the route: the land rises under the climbing path; the heading keeps calm water above it */
-.road-bg{background-image:linear-gradient(180deg,#052057 0%,rgba(5,32,87,.86) 16%,rgba(5,32,87,0) 52%),url(media/ground/relief-land.webp),linear-gradient(180deg,#052057 0%,#04173d 52%,#052057 100%);background-size:auto,cover,auto;background-position:0 0,50% 100%,0 0;background-repeat:no-repeat;background-blend-mode:normal,soft-light,normal}
+.road-bg{background-image:radial-gradient(110% 62% at 100% 0%,#0c3f8e 0%,rgba(12,63,142,.5) 32%,rgba(12,63,142,0) 64%),linear-gradient(180deg,#052057 0%,#04173d 58%,#052057 100%);background-repeat:no-repeat}   /* light at the top right, where the path climbs to; no texture */
 .road-bg::after{content:none}
 /* the pale band of news and notices: clean paper */
-#site .band.ground-light{background-image:linear-gradient(180deg,#f6f9fd 0%,#eef3fa 100%)}
+#site .band.ground-light{background-color:#f4f7fc;background-image:url(media/ground/relief-paper.webp);background-size:cover;background-position:50% 50%;background-blend-mode:multiply}   /* the shaded relief belongs here, on the pale band, as on a paper map */
 
 /* ---------- Explore the Earth, after the film: each band's ground belongs to its subject ---------- */
 .xp3 .xa-sec{border-image:none}
 .xp3 #xa-land,.xp3 #xa-seas,.xp3 #xa-rec{overflow:visible}   /* the page itself clips sideways (.xp-after), so the band may run to both edges */
 .xp3 .xa-sec::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;margin-left:-50vw;z-index:-1;pointer-events:none;background-color:var(--band,#041230);background-repeat:no-repeat;background-size:cover;background-position:50% 50%}
 /* the planet: the deep sea floor at night */
-.xp3 #xa-holo::before{background-image:linear-gradient(180deg,#041230 0%,rgba(4,18,48,0) 30%),url(media/ground/relief-sea.webp),linear-gradient(180deg,#041230 0%,#062257 55%,#041230 100%);background-size:auto,cover,auto;background-blend-mode:normal,soft-light,normal}
+.xp3 #xa-holo::before{background-image:radial-gradient(100% 60% at 50% 38%,#08296a 0%,rgba(8,41,106,0) 70%),linear-gradient(180deg,#041230 0%,#051b47 55%,#041230 100%)}
 /* the land: mountain relief in the colour of earth */
 .xp3 #xa-land::before{background-image:linear-gradient(180deg,#26221b 0%,rgba(38,34,27,0) 34%),url(media/ground/relief-land.webp),linear-gradient(180deg,#2b251c 0%,#3b2f20 60%,#26221b 100%);background-size:auto,cover,auto;background-blend-mode:normal,soft-light,normal}
 /* the air: the band is the climb itself, black space at the top and daylight at the ground */
@@ -2843,7 +2843,7 @@ body.intro3-open .hero-copy{animation:heroOpen 1.35s cubic-bezier(.16,1,.3,1) bo
 .door-art > img,.da-card,.da-q{transition:transform .5s var(--ease)}
 .da-sheet{position:absolute;border-radius:9px}
 /* 1. the dashboard: an admit card on a second sheet */
-.da-dash{background-image:url(media/ground/relief-sea.webp),linear-gradient(135deg,#0b3d8f 0%,#2f6db8 100%);background-size:cover;background-blend-mode:soft-light,normal}
+.da-dash{background-image:linear-gradient(135deg,#0b3d8f 0%,#2f6db8 100%)}
 .da-back{left:46%;top:17%;width:44%;height:96%;background:#bcd0ea;transform:rotate(7deg);display:flex;flex-direction:column;gap:7%;padding:22% 9% 0 30%}
 .da-back u{display:block;height:4.2%;border-radius:3px;background:#8ea9cf}.da-back u:nth-child(2){width:70%}.da-back u:nth-child(4){width:54%}
 .da-card{--up:rotate(-5deg) translateY(-5%);left:13%;top:13%;width:50%;height:104%;background:#fff;transform:rotate(-5deg);display:flex;flex-direction:column;gap:8%;padding:7% 6% 0;box-shadow:0 16px 26px -16px rgba(2,12,40,.75)}
@@ -2858,7 +2858,7 @@ body.intro3-open .hero-copy{animation:heroOpen 1.35s cubic-bezier(.16,1,.3,1) bo
 .da-xp span{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
 .da-xp span img{width:54px;height:54px;object-fit:cover;border-radius:7px;border:2px solid #fff;display:block;box-shadow:0 8px 14px -8px rgba(2,12,40,.8)}
 /* 3. the online round: an answer sheet with one answer chosen */
-.da-exam{background-image:url(media/ground/relief-land.webp),linear-gradient(135deg,#04214f 0%,#0b3d8f 100%);background-size:cover;background-blend-mode:soft-light,normal}
+.da-exam{background-image:linear-gradient(135deg,#04214f 0%,#0b3d8f 100%)}
 .da-q{--up:translateY(-5%);left:14%;top:13%;width:72%;height:110%;background:#fff;display:flex;flex-direction:column;gap:5%;padding:6% 7% 0;box-shadow:0 16px 26px -16px rgba(2,12,40,.75)}
 .da-q p{flex:none;margin:0;height:3.2%;display:flex;gap:4%}.da-q p i{flex:1;border-radius:3px;background:#d5e2f0}.da-q p i:first-child,.da-q p i:nth-child(2){background:#0b3d8f}
 .da-q > b{flex:none;height:5%;width:88%;border-radius:3px;background:#04214f}.da-q > b + b{width:52%;margin-top:-2%}

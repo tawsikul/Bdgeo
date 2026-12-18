@@ -4058,7 +4058,7 @@ function siteIntro3(AGAIN) {
   const inOut = v => v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2;
   /* the build, per line (small top line, big green word, bottom line): when its outline starts to draw and when its colour starts to flood */
   const DRAW_AT = [0.26, 0.1, 0.34], DRAW_FOR = 0.95, INK_AT = [0.92, 0.7, 1.02], INK_FOR = 0.62, DASH = 150;
-  const HOLD = 1.95, OPEN_FOR = 1.25, WINDOW_FOR = 0.3;
+  const HOLD = 1.68, OPEN_FOR = 1.05, WINDOW_FOR = 0.22;   // the build ends at 1.64 s: no waiting after it ("the pause after logo build-up is too big")
 
   /* the deepest point inside a stroke of the big word, near the middle of the lettering: the camera goes through there.
      Found by drawing the word small and measuring, for every painted dot, how far it is from the nearest edge. */
@@ -4101,7 +4101,7 @@ function siteIntro3(AGAIN) {
     if (finished) return; raf = requestAnimationFrame(frame);
     if (!t0) t0 = now; const t = (now - t0) / 1000;
     if (goT < 0 && landed && t >= HOLD) goT = t;
-    const r = goT < 0 ? 0 : clamp((t - goT) / OPEN_FOR), f = Math.pow(r, 2.6) * 0.82 + smooth(r) * 0.18;   // slow to leave, then straight through
+    const r = goT < 0 ? 0 : clamp((t - goT) / OPEN_FOR), f = Math.pow(r, 1.9) * 0.8 + r * 0.2;   // slow to leave, then straight through
     const k = Math.exp(Math.log(K) * f) * (0.93 + 0.07 * outExpo(clamp(t / 1.7)) + 0.02 * clamp(t / (HOLD + 0.4)));   // while it builds the lettering comes a little closer, and it never sits dead still after
     /* the chosen point starts where it is in the lettering and is in the middle of the screen by the time the window is wide */
     const hx0 = ox + hole.x * s0, hy0 = oy + hole.y * s0, m = smooth(clamp(f * 2.2)), hx = mix(hx0, W / 2, m), hy = mix(hy0, H / 2, m);
