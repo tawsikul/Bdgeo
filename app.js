@@ -1698,12 +1698,12 @@ const Lang = (() => {
     'Menu': 'মেনু', 'Sound effects': 'শব্দ', 'Sound is on': 'শব্দ চালু', 'Sound is off': 'শব্দ বন্ধ', 'Language': 'ভাষা',
     'Bangladesh Geography Olympiad Committee': 'বাংলাদেশ জিওগ্রাফি অলিম্পিয়াড কমিটি', 'Address:': 'ঠিকানা:', 'Email:': 'ইমেইল:', 'Phone:': 'ফোন:',
     'Organization': 'সংগঠন', 'About Us': 'আমাদের সম্পর্কে', 'Goals': 'লক্ষ্য', 'Peoples': 'সদস্যবৃন্দ', 'Join Us': 'যোগ দাও', 'FAQs': 'সাধারণ প্রশ্ন', 'General': 'সাধারণ', 'Syllabus & Topic': 'সিলেবাস ও বিষয়',
-    'Follow us': 'আমাদের অনুসরণ করো', 'Cookie settings': 'কুকি সেটিংস', 'Your data, your choice': 'তোমার তথ্য, তোমার সিদ্ধান্ত', 'Accept all': 'সব গ্রহণ করি', 'Decline all': 'সব প্রত্যাখ্যান করি', 'Show cookies': 'কুকি দেখাও', 'Hide cookies': 'কুকি লুকাও', 'Save my choice': 'আমার পছন্দ সেভ করো',
+    'Follow us': 'আমাদের অনুসরণ করো', 'Cookie Preferences': 'কুকি পছন্দ', 'Your data, your choice': 'তোমার তথ্য, তোমার সিদ্ধান্ত', 'Accept all': 'সব গ্রহণ করি', 'Decline all': 'সব প্রত্যাখ্যান করি', 'Show cookies': 'কুকি দেখাও', 'Hide cookies': 'কুকি লুকাও', 'Save my choice': 'আমার পছন্দ সেভ করো',
     'Necessary': 'প্রয়োজনীয়', 'Statistics': 'পরিসংখ্যান', 'Marketing': 'মার্কেটিং', 'Always on': 'সবসময় চালু',
     'Keep you logged in and remember choices such as your language.': 'তোমাকে লগইন অবস্থায় রাখে আর ভাষার মতো পছন্দগুলো মনে রাখে।',
     'Help us understand how the site is used, so we can improve it.': 'সাইট কীভাবে ব্যবহার হচ্ছে তা বুঝতে সাহায্য করে, যাতে আমরা সাইটকে আরও ভালো করতে পারি।',
     'Help us and our partners measure our campaigns.': 'আমাদের ও আমাদের সহযোগীদের প্রচারণার ফল মাপতে সাহায্য করে।',
-    'We and our partners use cookies to keep the site working, for statistics and for marketing. You can change or take back your choice at any time under “Cookie settings” at the bottom of the page.': 'সাইট চালু রাখতে, পরিসংখ্যানের জন্য আর মার্কেটিংয়ের জন্য আমরা ও আমাদের সহযোগীরা কুকি ব্যবহার করি। পাতার নিচের “কুকি সেটিংস” থেকে তুমি যেকোনো সময় তোমার পছন্দ বদলাতে বা তুলে নিতে পারো।', 'Privacy Policy': 'গোপনীয়তা নীতি', 'Terms of Use': 'ব্যবহারের শর্ত', 'Legal': 'আইনি তথ্য', 'Site Map': 'সাইট ম্যাপ',
+    'We and our partners use cookies to keep the site working, for statistics and for marketing. You can change or take back your choice at any time under “Cookie Preferences” at the bottom of the page.': 'সাইট চালু রাখতে, পরিসংখ্যানের জন্য আর মার্কেটিংয়ের জন্য আমরা ও আমাদের সহযোগীরা কুকি ব্যবহার করি। পাতার নিচের “কুকি পছন্দ” থেকে তুমি যেকোনো সময় তোমার পছন্দ বদলাতে বা তুলে নিতে পারো।', 'Privacy Policy': 'গোপনীয়তা নীতি', 'Terms of Use': 'ব্যবহারের শর্ত', 'Legal': 'আইনি তথ্য', 'Site Map': 'সাইট ম্যাপ',
     /* home */
     'Register Now!': 'এখনই রেজিস্ট্রেশন করো!', 'Register Now': 'এখনই রেজিস্ট্রেশন করো', 'Learn More': 'আরও জানো', 'Next up': 'সামনে', 'Open my dashboard': 'আমার ড্যাশবোর্ড খোলো', 'Registration is closed': 'রেজিস্ট্রেশন বন্ধ', 'Days': 'দিন', 'Hours': 'ঘণ্টা', 'Minutes': 'মিনিট', 'Seconds': 'সেকেন্ড',
     'You must select your region according to your institution location.': 'তোমার শিক্ষাপ্রতিষ্ঠান যে অঞ্চলে, সেই অঞ্চলই বেছে নিতে হবে।',
@@ -4393,7 +4393,7 @@ function buildShell() {
     </div>
     <div class="foot-follow" id="foot-follow" hidden><span>Follow us</span><p class="foot-social" id="foot-social"></p></div>
     <div class="foot-base"><small>&copy; ${new Date().getFullYear()} BdGeO. All rights reserved.${CLOUD ? '' : ' Preview build with sample data. Sign-ups made here stay in this browser only.'}</small>
-      <nav class="foot-legal" aria-label="Legal"><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a><a href="#legal">Legal</a><a href="#sitemap">Site Map</a><a href="#privacy" data-cookies>Cookie settings</a></nav></div>
+      <nav class="foot-legal" aria-label="Legal"><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a><a href="#legal">Legal</a><a href="#sitemap">Site Map</a><a href="#privacy" data-cookies><svg class="ck-ic" viewBox="0 0 30 14" aria-hidden="true" focusable="false"><rect width="30" height="14" rx="7" fill="#2e6df6"/><path d="M7 1.3h9.4l-2.7 11.4H7A5.7 5.7 0 0 1 7 1.3z" fill="#fff"/><path d="M5.9 7.3l2.1 2.1 3.7-4.4" fill="none" stroke="#2e6df6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.4 4.7l4.3 4.6M23.7 4.7l-4.3 4.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg><span>Cookie Preferences</span></a></nav></div>
   </div></footer>`;
   /* in the footer the two groups of links are folded on a phone (tap a heading to open it) and always open on wider screens */
   const wideFoot = window.matchMedia('(min-width: 740px)'), setFoot = () => $$('.foot-acc').forEach(d => { d.open = wideFoot.matches; });
@@ -6821,7 +6821,7 @@ function privacyPage() {
     <h2>8. Cookies &amp; Local Browser Storage</h2>
     <p>By default geographyolympiad.org uses strictly essential cookies and browser storage tokens only. Statistics and marketing cookies are optional, and start only if you allow them.</p>
     ${ul(['<b>Purpose:</b> Essential cookies are used solely to maintain authenticated login sessions, enforce session security, protect forms against Cross-Site Request Forgery (CSRF), and preserve state integrity during online examinations. Disabling essential cookies in your browser settings may prevent you from signing into your candidate dashboard or completing the online e-Regional Round.',
-      '<b>Your choice:</b> When you first open this website it asks whether you accept cookies. “Decline all” keeps only the essential ones. “Accept all” also starts the two kinds below, and “Show cookies” lets you switch each on or off. “Cookie settings” at the bottom of every page lets you change your answer at any time.',
+      '<b>Your choice:</b> When you first open this website it asks whether you accept cookies. “Decline all” keeps only the essential ones. “Accept all” also starts the two kinds below, and “Show cookies” lets you switch each on or off. “Cookie Preferences” at the bottom of every page lets you change your answer at any time.',
       '<b>Statistics (only with your consent):</b> Google Tag Manager and Google Analytics, tools from Google that the organizers use to count visits and see which pages are opened. Google may set cookies in your browser and receives technical details such as your browser, your device and the pages you open.',
       '<b>Statistics (only with your consent):</b> Microsoft Clarity, a tool from Microsoft that shows the organizers how pages are used: where visitors click, how far they scroll, and recordings of visits to the public pages. What you type into forms is hidden from it, and on the dashboard, the online exam and the organizers’ pages all text is hidden. Microsoft may set cookies in your browser and receives the same kind of technical details.',
       '<b>Marketing (only with your consent):</b> the Meta Pixel, a tool from Meta (the company behind Facebook and Instagram) that the organizers use to see how many visits come from their Facebook and Instagram pages. Meta may set cookies in your browser and receives the same kind of technical details.',
@@ -10449,7 +10449,7 @@ const Guide = (() => {
    allowed it: "Accept all" allows both, "Decline all" neither, and "Show cookies" opens the list, where each of the two has
    its own switch. The card follows the organisers' reference (a heading with a cookie, one plain sentence, three buttons) and
    names no products; the Privacy page does. The answer is remembered on that device (localStorage 'bgeo-cookies': 'yes',
-   'no', 'stats' or 'ads'), and "Cookie settings" in the footer opens the card again. The preview build has no counters, so it
+   'no', 'stats' or 'ads'), and "Cookie Preferences" in the footer opens the card again. The preview build has no counters, so it
    never asks. What is "necessary" and needs no asking: staying logged in, and remembering choices such as the language. */
 const Cookies = (() => {
   const KEY = 'bgeo-cookies'; let box = null;
@@ -10480,7 +10480,7 @@ const Cookies = (() => {
     const now = choice(), w = wants(now);
     box = document.createElement('section'); box.className = 'cookie'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Cookies');
     box.innerHTML = `<h2>${ICON}<span>Your data, your choice</span></h2>
-      <div class="cookie-text"><span>We and our partners use cookies to keep the site working, for statistics and for marketing. You can change or take back your choice at any time under “Cookie settings” at the bottom of the page.</span> <a href="#privacy">Privacy Policy</a></div>
+      <div class="cookie-text"><span>We and our partners use cookies to keep the site working, for statistics and for marketing. You can change or take back your choice at any time under “Cookie Preferences” at the bottom of the page.</span> <a href="#privacy">Privacy Policy</a></div>
       <div class="cookie-list" id="cookie-list" hidden>
         ${row('', 'Necessary', 'Keep you logged in and remember choices such as your language.')}
         ${row('stats', 'Statistics', 'Help us understand how the site is used, so we can improve it.')}
@@ -10495,11 +10495,11 @@ const Cookies = (() => {
     show.addEventListener('click', () => unfold(list.hidden));
     $('[data-yes]', box).addEventListener('click', () => decide('yes')); $('[data-no]', box).addEventListener('click', () => decide('no'));
     $('[data-save]', box).addEventListener('click', () => { const s = sw('stats').checked, a = sw('ads').checked; decide(s && a ? 'yes' : s ? 'stats' : a ? 'ads' : 'no'); });
-    if (now !== null) unfold(true);   // someone who comes back through "Cookie settings" sees what they chose
+    if (now !== null) unfold(true);   // someone who comes back through "Cookie Preferences" sees what they chose
   }
   function start() {
     if (!needed()) return;
-    document.body.classList.add('has-cookies');   // shows "Cookie settings" in the footer
+    document.body.classList.add('has-cookies');   // shows "Cookie Preferences" in the footer
     document.addEventListener('click', e => { const a = e.target.closest('[data-cookies]'); if (!a) return; e.preventDefault(); e.stopPropagation(); open(); }, true);
     const look = () => { if (choice() === null && !busy()) open(); else if (box && busy()) close(); };
     setInterval(look, 500); look();
