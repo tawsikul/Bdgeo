@@ -4040,8 +4040,10 @@ function siteIntro2(AGAIN) {
 
 /* ---------- the opening as a logo cutout (asked for on 18 December 2026: "more professional and more aesthetic", with a
    logo cutout reveal) ----------
-   One dark blue sheet covers the page. About two and a half seconds:
-   1. The olympiad's lettering rises into place line by line, each line coming up from behind its own edge.
+   One dark blue sheet covers the page. About three seconds:
+   1. The logo builds itself (asked for later the same day: "first we need a logo build up", not a logo that only comes up
+      from below). Its outline is drawn as many short strokes that grow around every letter until they meet; then the colour
+      floods in behind a slanted edge, the big green word first; the whole lettering eases a little closer as it completes.
    2. The letters stop being paint and become windows: the home page shows through them.
    3. The camera goes forward through one stroke of the big green word until that window is the whole screen.
       Behind it the first screen of the page settles from slightly large to its own size, and its words come in.
@@ -4053,7 +4055,10 @@ function siteIntro3(AGAIN) {
   markSeen('bgeo-intro');
   const M = HERO_MARK, clamp = v => Math.max(0, Math.min(1, v)), mix = (a, b, f) => a + (b - a) * f;
   const outExpo = v => v >= 1 ? 1 : 1 - Math.pow(2, -10 * v), smooth = v => v * v * (3 - 2 * v);
-  const RISE_AT = [0.16, 0.27, 0.38], RISE_FOR = 0.95, HOLD = 1.42, OPEN_FOR = 1.25, WINDOW_FOR = 0.3;
+  const inOut = v => v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2;
+  /* the build, per line (small top line, big green word, bottom line): when its outline starts to draw and when its colour starts to flood */
+  const DRAW_AT = [0.26, 0.1, 0.34], DRAW_FOR = 0.95, INK_AT = [0.92, 0.7, 1.02], INK_FOR = 0.62, DASH = 150;
+  const HOLD = 1.95, OPEN_FOR = 1.25, WINDOW_FOR = 0.3;
 
   /* the deepest point inside a stroke of the big word, near the middle of the lettering: the camera goes through there.
      Found by drawing the word small and measuring, for every painted dot, how far it is from the nearest edge. */
@@ -4097,21 +4102,32 @@ function siteIntro3(AGAIN) {
     if (!t0) t0 = now; const t = (now - t0) / 1000;
     if (goT < 0 && landed && t >= HOLD) goT = t;
     const r = goT < 0 ? 0 : clamp((t - goT) / OPEN_FOR), f = Math.pow(r, 2.6) * 0.82 + smooth(r) * 0.18;   // slow to leave, then straight through
-    const k = Math.exp(Math.log(K) * f) * (1 + 0.035 * smooth(clamp(t / (HOLD + 0.2))));   // the lettering never sits dead still: it eases a little closer while it waits
+    const k = Math.exp(Math.log(K) * f) * (0.93 + 0.07 * outExpo(clamp(t / 1.7)) + 0.02 * clamp(t / (HOLD + 0.4)));   // while it builds the lettering comes a little closer, and it never sits dead still after
     /* the chosen point starts where it is in the lettering and is in the middle of the screen by the time the window is wide */
     const hx0 = ox + hole.x * s0, hy0 = oy + hole.y * s0, m = smooth(clamp(f * 2.2)), hx = mix(hx0, W / 2, m), hy = mix(hy0, H / 2, m);
     const win = goT < 0 ? 0 : smooth(clamp((t - goT) / WINDOW_FOR)), sc = s0 * k * dpr;
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     g.fillStyle = sheet; g.fillRect(0, 0, cv.width, cv.height);
     M.lines.forEach((l, i) => {
-      const e = outExpo(clamp((t - RISE_AT[i]) / RISE_FOR)); if (e <= 0) return;
-      const band = l.bottom - l.top;
+      const band = l.bottom - l.top, draw = inOut(clamp((t - DRAW_AT[i]) / DRAW_FOR)), ink = inOut(clamp((t - INK_AT[i]) / INK_FOR));
+      if (draw <= 0) return;
       g.setTransform(sc, 0, 0, sc, (hx - hole.x * s0 * k) * dpr, (hy - hole.y * s0 * k) * dpr);
       g.save();
       g.beginPath(); g.rect(-8, l.top, M.w + 16, band); g.clip();   // a line's traced shape is kept to its own band, as on the page
-      if (e < 1) g.translate(0, (1 - e) * (band + 6));   // each line comes up from behind its own lower edge
-      if (win > 0) { g.globalCompositeOperation = 'destination-out'; g.globalAlpha = win; g.fill(paths[i]); }
-      if (win < 1) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1 - win; g.fillStyle = l.fill; g.fill(paths[i]); }
+      if (win > 0) {   // built: the letters turn from paint into windows
+        g.globalCompositeOperation = 'destination-out'; g.globalAlpha = win; g.fill(paths[i]);
+        if (win < 1) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1 - win; g.fillStyle = l.fill; g.fill(paths[i]); }
+      } else {
+        if (ink < 1) {   // the outline: short strokes all round every letter, growing until they join
+          g.lineWidth = 1.5 / (s0 * k); g.lineJoin = 'round'; g.strokeStyle = l.fill; g.globalAlpha = 1 - ink * ink;
+          g.setLineDash(draw >= 1 ? [] : [draw * DASH, (1 - draw) * DASH]); g.lineDashOffset = -i * 40; g.stroke(paths[i]); g.setLineDash([]);
+        }
+        if (ink > 0) {   // the colour floods in from the left behind a slanted edge
+          const lean = band * 0.42, x = mix(-lean - 12, M.w + lean + 12, ink);
+          g.globalAlpha = 1; g.beginPath(); g.moveTo(-12, l.top); g.lineTo(x + lean, l.top); g.lineTo(x - lean, l.bottom); g.lineTo(-12, l.bottom); g.closePath(); g.clip();
+          g.fillStyle = l.fill; g.fill(paths[i]);
+        }
+      }
       g.restore();
     });
     if (goT >= 0 && r > 0.3) open();
