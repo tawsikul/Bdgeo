@@ -7149,16 +7149,18 @@ function xqMount(v) {
     p.c.decoding = p.z.decoding = 'async'; p.c.onload = p.z.onload = done; p.c.src = src(name); p.z.src = src(name, true); return p;
   }
   function keep(k, also) { const want = new Set(); for (let i = k - 1; i <= k + 1; i++) if (i >= 0 && i < N) want.add(XQ[i].img); if (also >= 0 && also < N) want.add(XQ[also].img);
-    want.forEach(n => pic(n)); Object.keys(pics).forEach(n => { if (!want.has(n)) { const p = pics[n]; if (gl) { if (p.tc) gl.deleteTexture(p.tc); if (p.tz) gl.deleteTexture(p.tz); } if (p.film) p.fr = []; else p.c.onload = p.z.onload = null; delete pics[n]; } }); }
+    want.forEach(n => pic(n)); Object.keys(pics).forEach(n => { if (!want.has(n)) { const p = pics[n]; if (gl) { if (p.tc) gl.deleteTexture(p.tc); if (p.tz) gl.deleteTexture(p.tz); if (p.tc2) gl.deleteTexture(p.tc2); if (p.tz2) gl.deleteTexture(p.tz2); } if (p.film) p.fr = []; else p.c.onload = p.z.onload = null; delete pics[n]; } }); }
   /* The mountain film (18 December 2026, after a reel the organisers sent: "at the mountain part, we can do something like
-     this"): one unbroken camera move, from high over a sea of cloud down to the great peak, as 120 frames. The two mountain
+     this"): one unbroken camera move, from high over a sea of cloud down to the great peak, as 96 frames, with the
+     graphics chip blending each frame into the next so the move never steps (the first version showed whole frames only and was "pixely and jittery"). The two mountain
      shots share it, with no cut between them; the frame shown is the one nearest the scroll among those that have arrived.
      Frames come in four passes (every 8th, 4th, 2nd, then the rest), so the move can be scrubbed coarsely within a second or two. */
-  const FILM_N = 120, FILM_K = XQ.findIndex(q => q.film), filmSrc = (i, z) => `${ROOT}media/explore2/film/${z ? 'z' : small ? 's' : 'm'}_${String(i).padStart(3, '0')}.webp`;
+  const FILM_N = 96, FILM_K = XQ.findIndex(q => q.film), filmSrc = (i, z) => `${ROOT}media/explore2/film/${z ? 'z' : small ? 's' : 'm'}_${String(i).padStart(3, '0')}.webp`;
   function filmPic(name) {
-    const p = pics[name] = { film: true, c: null, z: null, tc: null, tz: null, ok: false, fr: [], at: -1 };
-    if (gl) ['tc', 'tz'].forEach(k => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); p[k] = t; });
+    const p = pics[name] = { film: true, c: null, z: null, tc: null, tz: null, tc2: null, tz2: null, ok: false, fr: [], at: -1, at2: -1, mix: 0, sl: [] };
+    const mk = () => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+    if (gl) { p.sl = [{ i: -1, c: mk(), z: mk() }, { i: -1, c: mk(), z: mk() }]; p.tc = p.sl[0].c; p.tz = p.sl[0].z; p.tc2 = p.sl[1].c; p.tz2 = p.sl[1].z; }
     const order = [FILM_N - 1]; [8, 4, 2, 1].forEach(st => { for (let i = 0; i < FILM_N; i += st) if (order.indexOf(i) < 0) order.push(i); });
     let qi = 0, live = 0, got = 0;
     const next = () => { while (live < 4 && qi < order.length) { const i = order[qi++], f = p.fr[i] = { c: new Image(), z: new Image(), n: 0, ok: false, bad: false }; live++;
@@ -7167,12 +7169,17 @@ function xqMount(v) {
       f.c.decoding = f.z.decoding = 'async'; f.c.onload = f.z.onload = done; f.c.onerror = f.z.onerror = fail; f.c.src = filmSrc(i); f.z.src = filmSrc(i, true); } };
     next(); return p;
   }
-  function filmShow(p, x) {   // x: 0 to 1 along the film
-    const t = Math.round(cl(x) * (FILM_N - 1)); let b = -1;
-    for (let d = 0; d < FILM_N && b < 0; d++) { if (p.fr[t - d] && p.fr[t - d].ok) b = t - d; else if (p.fr[t + d] && p.fr[t + d].ok) b = t + d; }
-    if (b < 0 || b === p.at) return; const f = p.fr[b]; p.at = b; p.c = f.c; p.z = f.z;
-    if (gl) { gl.activeTexture(gl.TEXTURE0); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-      try { gl.bindTexture(gl.TEXTURE_2D, p.tc); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, f.c); gl.bindTexture(gl.TEXTURE_2D, p.tz); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, f.z); } catch (e) {} }
+  function filmShow(p, x) {   // x: 0 to 1 along the film. Finds the arrived frame at or below that place and the next one above it
+    const pos = cl(x) * (FILM_N - 1), okAt = i => p.fr[i] && p.fr[i].ok; let lo = -1, hi = -1;
+    for (let i = Math.floor(pos); i >= 0 && lo < 0; i--) if (okAt(i)) lo = i;
+    if (lo < 0) for (let i = Math.ceil(pos); i < FILM_N && lo < 0; i++) if (okAt(i)) lo = i;
+    if (lo < 0) return; for (let i = lo + 1; i < FILM_N && hi < 0; i++) if (okAt(i)) hi = i; if (hi < 0) hi = lo;
+    p.mix = hi > lo ? cl((pos - lo) / (hi - lo)) : 0; p.c = p.fr[lo].c; p.z = p.fr[lo].z; if (lo === p.at && hi === p.at2) return; p.at = lo; p.at2 = hi;
+    if (!gl) return;
+    const put = (sl, i) => { if (sl.i === i) return; sl.i = i; const f = p.fr[i]; gl.activeTexture(gl.TEXTURE0); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      try { gl.bindTexture(gl.TEXTURE_2D, sl.c); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, f.c); gl.bindTexture(gl.TEXTURE_2D, sl.z); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, f.z); } catch (e) {} };
+    const [s0, s1] = p.sl, a = s0.i === lo ? s0 : s1.i === lo ? s1 : s0.i === hi ? s1 : s0, b2 = a === s0 ? s1 : s0;   // going forward, the old upper frame becomes the lower one without being sent again
+    put(a, lo); put(b2, hi); p.tc = a.c; p.tz = a.z; p.tc2 = b2.c; p.tz2 = b2.z;
   }
   /* the word that stands in the mountain shot, drawn once into a texture */
   let wordTex = null, wordAsp = 4;
@@ -7226,10 +7233,11 @@ function xqMount(v) {
       const qa = XQ[A], uA = pA.ok && pA.tc ? pA : pB;
       { const fp = pB.film ? pB : pA.film ? pA : null; if (fp && fp.ok) filmShow(fp, still ? (k <= FILM_K ? .62 : 1) : (G - CUM[FILM_K]) / (W[FILM_K] + W[FILM_K + 1])); }
       if (gl && pB.ok && pB.tc) {
-        [[0, uA.tc], [1, uA.tz], [2, pB.tc], [3, pB.tz]].forEach(([n, tx]) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, tx); });
+        const bl = pB.film && t >= 1 && pB.at2 > pB.at && !still;
+        [[0, bl ? pB.tc : uA.tc], [1, bl ? pB.tz : uA.tz], [2, bl ? pB.tc2 : pB.tc], [3, bl ? pB.tz2 : pB.tz]].forEach(([n, tx]) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, tx); });
         if (qa.word) wordUp(qa.word); if (q.word) wordUp(q.word);
-        gl.uniform4fv(U.fitA, fit(qa, a)); gl.uniform4fv(U.fitB, fit(q, a)); gl.uniform3f(U.ppA, push(A), qa.par === undefined ? .46 : qa.par, qa.word && wordTex && t < 1 ? 1 : 0); gl.uniform3f(U.ppB, push(k), q.par === undefined ? .46 : q.par, q.word && wordTex ? 1 : 0);
-        gl.uniform1f(U.t, t); gl.uniform1f(U.mode, mode); gl.uniform1f(U.dim, dimS); gl.uniform1f(U.asp, a);
+        gl.uniform4fv(U.fitA, fit(bl ? q : qa, a)); gl.uniform4fv(U.fitB, fit(q, a)); if (bl) gl.uniform3f(U.ppA, 0, 0, q.word && wordTex ? 1 : 0); else gl.uniform3f(U.ppA, push(A), qa.par === undefined ? .46 : qa.par, qa.word && wordTex && t < 1 ? 1 : 0); gl.uniform3f(U.ppB, push(k), q.par === undefined ? .46 : q.par, q.word && wordTex ? 1 : 0);
+        gl.uniform1f(U.t, bl ? pB.mix : t); gl.uniform1f(U.mode, bl ? 0 : mode); gl.uniform1f(U.dim, dimS); gl.uniform1f(U.asp, a);
         /* the word starts hidden behind the range and rises out of it into the sky as the scroll goes on, growing a little (sinking the other way "looked creepy", organisers) */
         const wq = q.word ? q : qa.word && t < 1 ? qa : null; if (wq) { const ws = still ? .35 : wq === q ? cl((f - .22) / .78) : 1, e = ws * ws * (3 - 2 * ws), hw = Math.min(.46, .24 / a + .22) * (1 + .12 * e), hh = hw * a / wordAsp; gl.uniform4f(U.word, .5, .575 + hh * 1.12 - (1 - e) * (hh * 1.75), hw, hh); gl.uniform1f(U.wordZ, wq.film && pB.film && pB.at >= 0 ? XQ_FILM_WZ[pB.at] || .3 : wq.film && pA.film && pA.at >= 0 ? XQ_FILM_WZ[pA.at] || .3 : wq.wz || .3); }
         /* the opening of the delta (a slit between two words) and of the city (a small framed picture), both drawn as a hole that grows */
@@ -7258,7 +7266,7 @@ function xqMount(v) {
 }
 /* more depth in every still shot (18 December 2026, "a little bit more depth to every single one"): the near parts of a picture now come about half as far again towards the camera as the far parts while a shot plays (.32 to .46; the cyclone .22 to .32 and .3 to .42) */
 /* how near the word stands in each frame of the mountain film: just behind the great peak, by the camera's distance from it (3d/seq.py) */
-const XQ_FILM_WZ = [0.125,0.125,0.125,0.125,0.125,0.125,0.126,0.126,0.126,0.127,0.127,0.128,0.128,0.129,0.13,0.131,0.131,0.132,0.134,0.135,0.136,0.137,0.139,0.141,0.142,0.144,0.146,0.148,0.15,0.152,0.154,0.157,0.159,0.161,0.163,0.166,0.168,0.17,0.173,0.176,0.178,0.181,0.184,0.187,0.19,0.194,0.197,0.2,0.204,0.208,0.211,0.215,0.219,0.223,0.228,0.232,0.237,0.242,0.246,0.252,0.257,0.262,0.268,0.273,0.279,0.285,0.291,0.298,0.304,0.311,0.318,0.325,0.333,0.341,0.349,0.358,0.366,0.375,0.384,0.392,0.401,0.409,0.418,0.426,0.433,0.441,0.447,0.454,0.46,0.465,0.47,0.474,0.479,0.482,0.485,0.488,0.491,0.493,0.495,0.497,0.498,0.499,0.5,0.501,0.502,0.503,0.504,0.504,0.505,0.505,0.506,0.506,0.506,0.507,0.507,0.507,0.507,0.507,0.508,0.508];
+const XQ_FILM_WZ = [0.125,0.125,0.125,0.125,0.125,0.126,0.126,0.127,0.127,0.128,0.129,0.13,0.131,0.132,0.133,0.135,0.136,0.138,0.14,0.142,0.144,0.147,0.149,0.152,0.154,0.157,0.16,0.163,0.166,0.169,0.172,0.175,0.179,0.182,0.186,0.19,0.194,0.198,0.202,0.207,0.212,0.217,0.222,0.227,0.233,0.239,0.245,0.251,0.257,0.264,0.271,0.278,0.286,0.294,0.302,0.31,0.319,0.329,0.338,0.349,0.359,0.37,0.381,0.392,0.402,0.413,0.423,0.433,0.442,0.45,0.458,0.465,0.471,0.476,0.481,0.485,0.489,0.492,0.494,0.497,0.498,0.5,0.501,0.502,0.503,0.504,0.505,0.505,0.506,0.506,0.506,0.507,0.507,0.507,0.508,0.508];
 
 /* ---------- log in, register, my account ---------- */
 const logoImg = new Image(); logoImg.src = LOGO_FULL;
