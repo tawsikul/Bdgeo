@@ -1798,6 +1798,9 @@ const Lang = (() => {
     "To ensure every stage of BdGeO meets rigorous scholarly standards, the Organizing Committee works closely with faculty members and researchers from the Department of Geography and Environment and the Department of Geology at the University of Dhaka. Together with a nationwide network of university volunteers, former Olympiad medalists and regional coordinators, the committee oversees curriculum design, question moderation, fieldwork supervision and student outreach across Bangladesh.": "BdGeO-এর প্রতিটি ধাপ যেন উচ্চতর একাডেমিক মানদণ্ড বজায় রাখে, সে লক্ষ্যে আয়োজক কমিটি ঢাকা বিশ্ববিদ্যালয়ের ভূগোল ও পরিবেশ বিভাগ এবং ভূতত্ত্ব বিভাগের সম্মানিত শিক্ষকমণ্ডলী ও গবেষকদের সাথে নিবিড়ভাবে কাজ করছে। দেশের বিভিন্ন বিশ্ববিদ্যালয়ের স্বেচ্ছাসেবক, সাবেক অলিম্পিয়াড পদকজয়ী এবং আঞ্চলিক সমন্বয়কদের সক্রিয় অংশগ্রহণে এই কমিটি পাঠ্যসূচি প্রণয়ন, প্রশ্নপত্রের মান নিয়ন্ত্রণ, মাঠপর্যায়ের গবেষণা পরিচালনা এবং সারাদেশের শিক্ষার্থীদের মাঝে ভৌগোলিক চর্চা বিস্তারে কাজ করে যাচ্ছে।",
     "Step by step": "ধাপে ধাপে",
     'Please tick the box to agree to the Privacy Policy.': 'প্রাইভেসি পলিসিতে সম্মতি জানাতে বক্সটিতে টিক দাও।',
+    'Please tick the box to agree to the Terms & Conditions and the Privacy Policy.': 'শর্তাবলি ও প্রাইভেসি পলিসিতে সম্মতি জানাতে বক্সটিতে টিক দাও।',
+    'Terms & Conditions': 'শর্তাবলি',
+    'The BdGeO Committee retains complete authority regarding judging criteria, participation rules, team formation guidelines, competition format, scheduling, and all related decisions and adjustments. All members, participants, and organizers are expected to maintain a high standard of ethical conduct throughout the competition.': 'বিচারের মানদণ্ড, অংশগ্রহণের নিয়ম, দল গঠনের নির্দেশিকা, প্রতিযোগিতার ধরন, সময়সূচি এবং এ-সংক্রান্ত সব সিদ্ধান্ত ও পরিবর্তনের বিষয়ে BdGeO কমিটির পূর্ণ কর্তৃত্ব রয়েছে। সব সদস্য, অংশগ্রহণকারী ও আয়োজক প্রতিযোগিতার পুরো সময়জুড়ে উচ্চ নৈতিক মান বজায় রাখবেন বলে আশা করা হয়।',
     /* the dashboard's new look */
     'Need help?': 'সাহায্য দরকার?',
     'The answers to the common questions are on one page. For anything else, write to the organisers.': 'সাধারণ প্রশ্নের উত্তরগুলো এক পাতায় আছে। অন্য কিছু জানার থাকলে আয়োজকদের লেখো।',
@@ -1823,6 +1826,7 @@ const Lang = (() => {
   const BLOCKS = [
     [/^The 1st Bangladesh Geography Olympiad (\d{4}), open to all young geographers and bright minds\.$/, m => `<strong>১ম বাংলাদেশ জিওগ্রাফি অলিম্পিয়াড ${bnNum(m[1])}</strong>, সব তরুণ ভূগোলপ্রেমী আর মেধাবী মনের জন্য উন্মুক্ত।`],
     [/^I have read and agree to the Privacy Policy, and I have permission from a parent, legal guardian or my school or college to register\.$/, () => `<label for="rg-agree">আমি <a href="${urlOf('privacy')}" target="_blank" rel="noopener">প্রাইভেসি পলিসি</a> পড়েছি ও এতে সম্মত, এবং রেজিস্ট্রেশন করার জন্য আমার বাবা-মা, আইনি অভিভাবক অথবা স্কুল বা কলেজের অনুমতি নিয়েছি।</label>`],
+    [/^I have read and agree to the Terms & Conditions above, the Terms of Use and the Privacy Policy, and I have permission from a parent, legal guardian or my school or college to register\.$/, () => `<label for="rg-agree">আমি ওপরের শর্তাবলি, <a href="${urlOf('terms')}" target="_blank" rel="noopener">ব্যবহারের শর্ত</a> ও <a href="${urlOf('privacy')}" target="_blank" rel="noopener">প্রাইভেসি পলিসি</a> পড়েছি ও এগুলোতে সম্মত, এবং রেজিস্ট্রেশন করার জন্য আমার বাবা-মা, আইনি অভিভাবক অথবা স্কুল বা কলেজের অনুমতি নিয়েছি।</label>`],
     [/^Still stuck\? See the contact page\.$/, () => 'এখনো আটকে আছ? <a href="#contact">যোগাযোগ পাতা</a> দেখো।'],
     [/^We sent a confirmation link to (\S+)\. Open it, then log in here\.$/, m => `আমরা <b>${safe(m[1])}</b> ঠিকানায় একটা নিশ্চিতকরণ লিংক পাঠিয়েছি। সেটা খুলে তারপর এখানে লগইন করো।`],
     [/^Did you mean (\S+)\?$/, m => `তুমি কি <b>${safe(m[1])}</b> বোঝাতে চেয়েছ?`],
@@ -7491,7 +7495,11 @@ PAGES.register = () => {
       <section class="sheet"><form class="form marks" id="reg-form" novalidate>
         ${rows.map(r => `<div class="${r.length > 1 ? 'form-2' : 'form-1'}">${r.map(f => fieldHtml(f, '', 'rg')).join('')}</div>`).join('')}
         <p class="note" id="fee-hint" role="status" hidden></p>
-        <div class="check" id="rg-agree-box"><input type="checkbox" name="agree" id="rg-agree"><p class="check-t"><label for="rg-agree">I have read and agree to the <a href="${urlOf('privacy')}" target="_blank" rel="noopener">Privacy Policy</a>, and I have permission from a parent, legal guardian or my school or college to register.</label></p></div>
+        <div class="terms-box" id="rg-terms" role="group" aria-labelledby="rg-terms-h">
+          <p class="terms-h" id="rg-terms-h">Terms &amp; Conditions<span class="req" aria-hidden="true"> *</span></p>
+          <p class="terms-t">The BdGeO Committee retains complete authority regarding judging criteria, participation rules, team formation guidelines, competition format, scheduling, and all related decisions and adjustments. All members, participants, and organizers are expected to maintain a high standard of ethical conduct throughout the competition.</p>
+        </div>
+        <div class="check" id="rg-agree-box"><input type="checkbox" name="agree" id="rg-agree" aria-describedby="rg-terms"><p class="check-t"><label for="rg-agree">I have read and agree to the Terms &amp; Conditions above, the <a href="${urlOf('terms')}" target="_blank" rel="noopener">Terms of Use</a> and the <a href="${urlOf('privacy')}" target="_blank" rel="noopener">Privacy Policy</a>, and I have permission from a parent, legal guardian or my school or college to register.</label></p></div>
         <div class="note" id="mail-hint" role="alert" hidden></div>
         <p class="err" role="alert" hidden></p>${previewNote}
         <div class="btnrow"><button class="btn btn-lime" type="submit">Create my account</button><a class="textlink" href="#login">I already have an account</a></div></form></section></div>`,
@@ -7523,7 +7531,7 @@ PAGES.register = () => {
         $$('.bad', form).forEach(x => x.classList.remove('bad'));
         const flag = key => { const el = form.elements[key], box = el && el.closest('.field, .check'); if (box) { box.classList.add('bad'); el.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center' }); } };
         if (miss) { r = { error: `Please fill in "${miss.label}".` }; flag(miss.key); }
-        else if (!form.elements.agree.checked) { r = { error: 'Please tick the box to agree to the Privacy Policy.' }; flag('agree'); }   // the Privacy Policy's own rule (its section 6): nobody registers without this box ticked
+        else if (!form.elements.agree.checked) { r = { error: 'Please tick the box to agree to the Terms & Conditions and the Privacy Policy.' }; flag('agree'); }   // the Privacy Policy's own rule (its section 6): nobody registers without this box ticked
         else if (dobProblem(vals.dob)) { r = { error: dobProblem(vals.dob) }; flag('dob'); }
         else if (phoneProblem(vals.phone)) { r = { error: phoneProblem(vals.phone) }; flag('phone'); }
         else if (vals.password.length < 8) { r = { error: 'Choose a password with at least 8 characters.' }; flag('password'); }

@@ -2907,3 +2907,9 @@ body.has-cookies .foot-legal [data-cookies]{display:inline-flex;align-items:cent
 .menu .mn-r:focus-visible{outline:2px solid var(--lime);outline-offset:-3px}
 .menu-foot{padding:0 24px;max-width:680px}
 
+/* ---------- registration form: the committee's Terms & Conditions, in a box above the tick that agrees to them ---------- */
+.terms-box{margin:18px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:#f6f8fb}
+.terms-h{margin:0 0 6px;font-weight:600;font-size:.96rem;color:var(--ink)}
+.terms-t{margin:0;font-size:.93rem;line-height:1.55;color:var(--ink-soft);max-width:none}
+.terms-box + #rg-agree-box{margin-top:0}
+
