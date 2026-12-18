@@ -3132,3 +3132,46 @@ body.ats-open{overflow:hidden}
 .ats-drawer{grid-template-columns:minmax(0,1fr)}
 .atd-list{grid-template-columns:minmax(0,1fr)}.atd-list .ats-who{flex:1;min-width:0}
 
+/* ---------- admin: the Campus ambassadors page, made to look the part (19 December 2026) ---------- */
+.ca-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:18px 28px;flex-wrap:wrap;padding:26px 28px;border-radius:14px;background:#04214f;color:#fff}
+.ca-hero h2{margin:0;font:600 .95rem/1.3 var(--body);color:rgba(255,255,255,.72)}
+.ca-big{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:6px 0 0}
+.ca-big b{font:700 clamp(3rem,7vw,4.6rem)/1 var(--body);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#fff}
+.ca-big span{font:500 1.15rem/1.3 var(--body);color:#fff}
+.ca-sub{margin:10px 0 0;font:400 .88rem/1.5 var(--body);color:rgba(255,255,255,.72)}
+.ca-hero-a{display:flex;flex-wrap:wrap;gap:8px}
+.adm2 .is-admin .ca-hero .btn-quiet{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff}
+.adm2 .is-admin .ca-hero .btn-quiet:hover{background:rgba(255,255,255,.18)}
+.ca-podium{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
+.ca-pod{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 14px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.05),0 10px 22px -16px rgba(16,24,40,.28)}
+.ca-pod:hover{border-color:#c9d2e0}
+.ca-pod:focus-visible{outline:2px solid #2f6db8;outline-offset:2px}
+.ca-pod-rank{position:absolute;top:10px;right:18px;font:700 3.2rem/1 var(--body);letter-spacing:-.03em;color:#e3e8ef}
+.ca-pod.p1 .ca-pod-rank{color:#9ad96f}
+.ca-pod-who{display:grid;gap:1px;min-width:0;padding-right:44px}
+.ca-pod-who b{font:600 1rem/1.3 var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ca-pod-who small{font-size:.82rem;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ca-pod-n{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;margin-top:10px}
+.ca-pod-n b{font:700 2.1rem/1 var(--body);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ca-pod.p1 .ca-pod-n b{font-size:2.9rem}
+.ca-pod-n span{font-size:.9rem;color:var(--ink-soft)}
+.ca-pod-bar{grid-column:1/-1;height:8px;margin-top:6px;border-radius:999px;background:#eef1f5;overflow:hidden}
+.ca-pod-bar i{display:block;height:100%;border-radius:999px;background:#2f6db8}
+.ca-pod.p1 .ca-pod-bar i{background:#52b848}
+.ca-pod-pct{grid-column:1/-1;font-size:.78rem;color:var(--ink-soft)}
+.ca-seg{display:inline-flex;padding:3px;border-radius:10px;background:#eef1f5;gap:2px;max-width:100%;overflow-x:auto}
+.ca-seg button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--ink-soft);font:500 .86rem var(--body);white-space:nowrap;cursor:pointer}
+.ca-seg button b{font-weight:600;font-variant-numeric:tabular-nums}
+.ca-seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.12)}
+.ca-seg button:focus-visible{outline:2px solid #2f6db8;outline-offset:1px}
+@media(pointer:coarse){.ca-seg button{min-height:44px}}
+.ats-table.ca .ats-row{padding-top:14px;padding-bottom:14px}
+.ats-table.ca .ats-meter{height:8px;max-width:180px}
+@media(max-width:900px){.ca-podium{grid-template-columns:minmax(0,1fr)}.ca-pod.p1 .ca-pod-n b{font-size:2.4rem}}
+@media(max-width:760px){.ca-hero{padding:20px 18px;align-items:flex-start}.ca-hero-a .btn{flex:1 1 auto}}
+.ca-podium.n2{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.ca-podium.n1{grid-template-columns:minmax(0,560px)}
+@media(max-width:900px){.ca-podium.n2,.ca-podium.n1{grid-template-columns:minmax(0,1fr)}}
+.adm2 .is-admin .ca-pod,.adm2 .is-admin .ca-seg button{text-transform:none}
+.ca-big b{font-style:normal}
+.ats-table.ca .ats-meter i{background:#2f6db8}
+
