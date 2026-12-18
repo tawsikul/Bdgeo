@@ -2913,3 +2913,24 @@ body.has-cookies .foot-legal [data-cookies]{display:inline-flex;align-items:cent
 .terms-t{margin:0;font-size:.93rem;line-height:1.55;color:var(--ink-soft);max-width:none}
 .terms-box + #rg-agree-box{margin-top:0}
 
+/* ---------- usability pass, 18 Dec ---------- */
+/* a form's mistake, said under the box it is about */
+.field small.field-err,small.field-err{display:block;margin-top:6px;color:#b3261e;font-weight:600;font-size:.92rem;line-height:1.4}
+.check + small.field-err{margin:-2px 0 6px 32px}
+#view .field.bad input,#view .field.bad select,#view .field.bad textarea,#view .field.bad input:focus,#view .field.bad select:focus,#view .field.bad textarea:focus{border-color:#d92d20!important;box-shadow:0 0 0 3px rgba(217,45,32,.18)!important;outline:0}
+/* phones: the "Next up" strip sits over the top of the pinned journey, so its heading starts below the strip */
+@media(max-width:739px){#view:has(.nextstrip:not(.away)) .road-in{padding-top:max(64px,4.6vh)}}
+/* things to press are at least 44 px tall on touch screens */
+@media(pointer:coarse){
+  #foot-email,#foot-phone{display:inline-block;padding:10px 0;margin:-7px 0}
+  .foot-links a{min-height:44px;display:flex;align-items:center;padding:6px 0}
+  .xa-chips button,.xo-names button{min-height:44px}
+}
+/* results on a phone: the name gets the room, the award stays in one piece */
+@media(max-width:560px){
+  #rs-out th,#rs-out td{padding:10px 6px}
+  #rs-out th:first-child,#rs-out td:first-child{width:1%;padding-left:8px}
+  #rs-out th:last-child,#rs-out td:last-child{font-size:.88rem;white-space:nowrap;padding-right:8px}
+  #rs-out td small{display:block;line-height:1.35;margin-top:2px}
+}
+
