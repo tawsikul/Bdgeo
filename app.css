@@ -3174,48 +3174,6 @@ body.ats-open{overflow:hidden}
 .adm2 .is-admin .ca-pod,.adm2 .is-admin .ca-seg button{text-transform:none}
 .ca-big b{font-style:normal}
 .ats-table.ca .ats-meter i{background:#2f6db8}
-
-/* ---------- admin: layout and motion after the reference reel (20 December 2026). Colours stay exactly as they were. ---------- */
-@media(min-width:960px){
-  .adm2 .is-admin .adm-side{margin:12px 0 12px 12px;height:calc(100vh - 24px);height:calc(100dvh - 24px);border-radius:16px;box-shadow:0 18px 40px -24px rgba(11,27,58,.55);display:flex;flex-direction:column;overflow:hidden}
-  .adm2 .is-admin .adm-nav{flex:1;min-height:0;overflow-y:auto}
-}
-.adm2 .is-admin .adm-side{display:flex;flex-direction:column}.adm2 .is-admin .adm-nav{flex:1;min-height:0}
-.adm2 .is-admin .adm-me{display:flex;align-items:center;gap:10px;margin:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
-.adm2 .is-admin .adm-me-av{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:#2f6db8;color:#fff;font:700 .78rem var(--body)}
-.adm2 .is-admin .adm-me-t{flex:1;min-width:0;display:grid;line-height:1.25}
-.adm2 .is-admin .adm-me-t b{font:600 .86rem var(--body);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.adm2 .is-admin .adm-me-t small{font-size:.74rem;color:#93a4c4}
-.adm2 .is-admin .adm-me-on{flex:none;width:8px;height:8px;border-radius:50%;background:#22c55e}
-.adm2 .is-admin .adm-mini .adm-me{justify-content:center;padding:8px}.adm2 .is-admin .adm-mini .adm-me-t,.adm2 .is-admin .adm-mini .adm-me-on{display:none}
-.adm2 .is-admin .adm-group p{text-transform:uppercase;letter-spacing:.08em;font-size:.66rem}
-.adm2 .is-admin .adm-nav a{border-radius:10px}
-.adm2 .is-admin .adm-shell .panel,.adm2 .is-admin .adm-shell .tile,.adm2 .is-admin .kpi,.adm2 .is-admin .ats-kpi,.adm2 .is-admin .ats-table,.adm2 .is-admin .ca-pod{border-radius:14px}
-/* the busiest-day label on the registrations chart */
-.adm2 .is-admin .lnp-peak rect{fill:#111827}.adm2 .is-admin .lnp-peak text{font:600 10.5px var(--body);fill:#fff}
-/* a page fades up into place when you open it, and the registrations line draws itself once */
-@media(prefers-reduced-motion:no-preference){
-  .adm2 .is-admin #adm-main > *,.adm2 .is-admin #adm-main .dash-grid > *,.adm2 .is-admin #adm-main .ov > *{animation:admIn .38s cubic-bezier(.2,.7,.2,1) both!important}
-  .adm2 .is-admin #adm-main .ov > *:nth-child(2),.adm2 .is-admin #adm-main .dash-grid > *:nth-child(2){animation-delay:.04s!important}
-  .adm2 .is-admin #adm-main .ov > *:nth-child(3),.adm2 .is-admin #adm-main .dash-grid > *:nth-child(3){animation-delay:.08s!important}
-  .adm2 .is-admin #adm-main .ov > *:nth-child(4),.adm2 .is-admin #adm-main .dash-grid > *:nth-child(4){animation-delay:.12s!important}
-  .adm2 .is-admin #adm-main .ov > *:nth-child(n+5),.adm2 .is-admin #adm-main .dash-grid > *:nth-child(n+5){animation-delay:.16s!important}
-}
-@keyframes admIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes admDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-/* the Overview after the reference: every number tile in one row, the graphs near the top, no lonely tile on a row of its own (20 December 2026) */
-.adm2 .is-admin .kpis.ov-kpis{grid-template-columns:repeat(var(--n,6),minmax(0,1fr))}
-.adm2 .is-admin .kpis.ov-kpis:has(> :nth-child(4):last-child){--n:4}.adm2 .is-admin .kpis.ov-kpis:has(> :nth-child(5):last-child){--n:5}
-.adm2 .is-admin .ov-kpi b{font-size:1.5rem}.adm2 .is-admin .ov-kpi .kpi-l{font-size:.76rem}
-@media(max-width:1180px){.adm2 .is-admin .kpis.ov-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.adm2 .is-admin .kpis.ov-kpis:has(> :nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.adm2 .is-admin .kpis.ov-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ov-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.ov-three > *{min-width:0}
-@media(max-width:1000px){.ov-three{grid-template-columns:minmax(0,1fr)}}
-@media(min-width:960px){.adm2 .is-admin .adm-side{overflow:visible}.adm2 .is-admin .adm-nav{overflow-x:hidden}}
-/* number tiles share each row out between them, so a short last row has no empty gap */
-.adm2 .is-admin .kpis.ov-kpis{display:flex!important;flex-wrap:wrap;gap:12px}
-.adm2 .is-admin .kpis.ov-kpis > .ov-kpi{flex:1 1 150px;min-width:0}
-@media(max-width:560px){.adm2 .is-admin .kpis.ov-kpis > .ov-kpi{flex-basis:130px}}
 /* ---------- number cards with a small graph at the foot, after the Cloudflare dashboard (20 December 2026) ---------- */
 .adm2 .is-admin .kpi.has-spark{display:flex;flex-direction:column}
 .adm2 .is-admin .kpi.has-spark > small{flex:1}
@@ -3242,30 +3200,9 @@ body.ats-open{overflow:hidden}
 .kpi-foot{flex-wrap:wrap;row-gap:4px}.kpi-foot > span{white-space:normal;overflow:visible}
 .kpi-foot em.same{background:#eef1f5;color:#4b5563}
 .regcd-go{display:flex;justify-content:center;margin-top:22px}
-/* ---------- the Overview's analytics panel, after the Cloudflare dashboard (20 December 2026) ---------- */
-.adm2 .is-admin .panel.cf{padding:0;gap:0;overflow:hidden}
-.cf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px 16px;flex-wrap:wrap;padding:16px 18px 14px}
-.cf-head h2{margin:0;font:600 .95rem/1.3 var(--body);color:var(--ink)}.cf-head p{margin:3px 0 0;font-size:.82rem;color:var(--ink-soft)}
-.cf-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.cf-tab{position:relative;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 8px;padding:14px 18px 10px;border:0;border-right:1px solid var(--line);background:#fafbfc;color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-width:0}
-.cf-tab:last-child{border-right:0}
-.cf-tab:hover{background:#f4f6f9}
-.cf-tab[aria-selected="true"]{background:#fff}
-.cf-tab[aria-selected="true"]::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
-.cf-tab:focus-visible{outline:2px solid #2f6db8;outline-offset:-2px}
-.cf-l{grid-column:1/-1;font:500 .8rem var(--body);color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cf-tab b{font:600 1.6rem/1.15 var(--body);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.cf-tab em{font-style:normal;font:600 .72rem var(--body);padding:1px 7px;border-radius:999px;justify-self:end}
-.cf-tab em.up{background:#e2f5e9;color:#067647}.cf-tab em.down{background:#fdecea;color:#b42318}.cf-tab em.same{background:#eef1f5;color:#4b5563}
-.cf-tab .spark{grid-column:1/-1;height:30px;margin-top:8px}
-.cf-plot{position:relative;padding:14px 18px 6px}
-.cf-svgbox{position:relative}
-.cf-svgbox svg{display:block;width:100%;height:auto}
-.cf-key{display:flex;gap:16px;margin:6px 0 0;padding:0;list-style:none;font-size:.78rem;color:var(--ink-soft)}.cf-key li{display:flex;align-items:center;gap:6px}
-.cf-key i{width:14px;height:3px;border-radius:2px}.cf-key i.dash{background:repeating-linear-gradient(90deg,#9aa4b2 0 4px,transparent 4px 7px)}
-.cf-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border-top:1px solid var(--line);margin-top:10px}
-.cf-stats a{display:flex;flex-direction:column;gap:2px;padding:12px 18px;border-right:1px solid var(--line);color:var(--ink);text-decoration:none}
-.cf-stats a:last-child{border-right:0}.cf-stats a:hover{background:#f8fafc}
-.cf-stats span{font-size:.76rem;color:var(--ink-soft)}.cf-stats b{font:600 1.05rem var(--body);font-variant-numeric:tabular-nums}
-@media(max-width:700px){.cf-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-tab:nth-child(2n){border-right:0}.cf-tab{border-bottom:1px solid var(--line)}.cf-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-stats a:nth-child(2n){border-right:0}.cf-stats a{border-bottom:1px solid var(--line)}}
+/* the number cards share each row out between them, so a short last row has no empty gap */
+.adm2 .is-admin .kpis.ov-kpis{display:flex!important;flex-wrap:wrap;gap:12px}
+.adm2 .is-admin .kpis.ov-kpis > .ov-kpi{flex:1 1 150px;min-width:0}
+/* the small arrow that folded the menu is gone (asked for on 20 December 2026) */
+.adm2 .is-admin .adm-fold,.adm-fold{display:none!important}
 
