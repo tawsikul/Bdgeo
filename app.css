@@ -3216,4 +3216,29 @@ body.ats-open{overflow:hidden}
 .adm2 .is-admin .kpis.ov-kpis{display:flex!important;flex-wrap:wrap;gap:12px}
 .adm2 .is-admin .kpis.ov-kpis > .ov-kpi{flex:1 1 150px;min-width:0}
 @media(max-width:560px){.adm2 .is-admin .kpis.ov-kpis > .ov-kpi{flex-basis:130px}}
+/* ---------- number cards with a small graph at the foot, after the Cloudflare dashboard (20 December 2026) ---------- */
+.adm2 .is-admin .kpi.has-spark{display:flex;flex-direction:column}
+.adm2 .is-admin .kpi.has-spark > small{flex:1}
+.paysum > .has-spark{display:flex!important;flex-direction:column}.paysum > .has-spark > span:not(.kpi-foot):not(.pay-meter){flex:1}
+.spark{display:block;width:100%;height:34px;margin-top:10px;overflow:visible}
+.spark.none line{stroke:#d5dce6;stroke-width:1.5;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.kpi-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font:500 .72rem/1.3 var(--body);color:var(--ink-soft)}
+.kpi-foot > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi-foot em{flex:none;font-style:normal;font-weight:600;padding:1px 7px;border-radius:999px}
+.kpi-foot em.up{background:#e2f5e9;color:#067647}.kpi-foot em.down{background:#fdecea;color:#b42318}
+.pay-meter{display:block;height:8px;margin-top:22px;border-radius:999px;background:#e6ebf2;overflow:hidden}.pay-meter i{display:block;height:100%;border-radius:999px;background:#0aac23}
+.pay-trend{margin:4px 0 6px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.pt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px 16px;flex-wrap:wrap}
+.pt-head h3{margin:0;font:600 .95rem/1.3 var(--body);color:var(--ink)}
+.pt-head p{margin:4px 0 0;font-size:.86rem;color:var(--ink-soft)}.pt-head p b{color:var(--ink);font-weight:600}
+.pt-key{display:flex;gap:14px;margin:0;padding:0;list-style:none;font-size:.8rem;color:var(--ink-soft)}.pt-key li{display:flex;align-items:center;gap:6px}.pt-key i{width:10px;height:10px;border-radius:3px}
+.pt-plot{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;align-items:end;height:140px;margin-top:14px;padding-bottom:1px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to top,transparent 0 34px,#f1f4f8 34px 35px)}
+.pt-day{display:flex;flex-direction:column-reverse;height:100%;min-width:0}
+.pt-day i{display:block;width:100%;min-height:2px}.pt-day i.p{background:#0aac23}.pt-day i.w{background:#fbb315}
+.pt-day i:last-child{border-radius:3px 3px 0 0}
+.pt-x{display:flex;justify-content:space-between;margin-top:6px;font-size:.74rem;color:var(--ink-soft)}
+.pt-split{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:.84rem;color:var(--ink-soft)}.pt-split b{color:var(--ink);font-weight:600}
+.pt-empty{display:grid;justify-items:center;gap:4px;padding:26px 12px;text-align:center;color:var(--ink-soft)}.pt-empty b{color:var(--ink);font:600 .95rem var(--body)}.pt-empty span{font-size:.84rem}
+.kpi-foot{flex-wrap:wrap;row-gap:4px}.kpi-foot > span{white-space:normal;overflow:visible}
+.kpi-foot em.same{background:#eef1f5;color:#4b5563}
 
