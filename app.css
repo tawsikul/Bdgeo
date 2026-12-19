@@ -3205,4 +3205,7 @@ body.ats-open{overflow:hidden}
 .adm2 .is-admin .kpis.ov-kpis > .ov-kpi{flex:1 1 150px;min-width:0}
 /* the small arrow that folded the menu is gone (asked for on 20 December 2026) */
 .adm2 .is-admin .adm-fold,.adm-fold{display:none!important}
+/* unslop pass, Overview (20 Dec): the activity row keeps each panel as tall as its own content, and on phones the names in ranked lists wrap instead of being cut */
+.ov-two.even{align-items:start}
+@media(max-width:560px){.adm2 .is-admin .rk-row{grid-template-columns:minmax(0,1fr) minmax(44px,30%) 2em 2.8em}.adm2 .is-admin .rk-row span{white-space:normal;overflow-wrap:anywhere;line-height:1.3}}
 
