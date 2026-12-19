@@ -3200,8 +3200,20 @@ body.ats-open{overflow:hidden}
   .adm2 .is-admin #adm-main .ov > *:nth-child(3),.adm2 .is-admin #adm-main .dash-grid > *:nth-child(3){animation-delay:.08s!important}
   .adm2 .is-admin #adm-main .ov > *:nth-child(4),.adm2 .is-admin #adm-main .dash-grid > *:nth-child(4){animation-delay:.12s!important}
   .adm2 .is-admin #adm-main .ov > *:nth-child(n+5),.adm2 .is-admin #adm-main .dash-grid > *:nth-child(n+5){animation-delay:.16s!important}
-  .adm2 .is-admin .lnp-line{stroke-dasharray:1;animation:admDraw .9s cubic-bezier(.3,.6,.2,1) both}
 }
 @keyframes admIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes admDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+/* the Overview after the reference: every number tile in one row, the graphs near the top, no lonely tile on a row of its own (20 December 2026) */
+.adm2 .is-admin .kpis.ov-kpis{grid-template-columns:repeat(var(--n,6),minmax(0,1fr))}
+.adm2 .is-admin .kpis.ov-kpis:has(> :nth-child(4):last-child){--n:4}.adm2 .is-admin .kpis.ov-kpis:has(> :nth-child(5):last-child){--n:5}
+.adm2 .is-admin .ov-kpi b{font-size:1.5rem}.adm2 .is-admin .ov-kpi .kpi-l{font-size:.76rem}
+@media(max-width:1180px){.adm2 .is-admin .kpis.ov-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.adm2 .is-admin .kpis.ov-kpis:has(> :nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.adm2 .is-admin .kpis.ov-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ov-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.ov-three > *{min-width:0}
+@media(max-width:1000px){.ov-three{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:960px){.adm2 .is-admin .adm-side{overflow:visible}.adm2 .is-admin .adm-nav{overflow-x:hidden}}
+/* number tiles share each row out between them, so a short last row has no empty gap */
+.adm2 .is-admin .kpis.ov-kpis{display:flex!important;flex-wrap:wrap;gap:12px}
+.adm2 .is-admin .kpis.ov-kpis > .ov-kpi{flex:1 1 150px;min-width:0}
+@media(max-width:560px){.adm2 .is-admin .kpis.ov-kpis > .ov-kpi{flex-basis:130px}}
 
