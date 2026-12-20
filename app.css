@@ -3382,4 +3382,9 @@ body:has(.bugo-page),body:has(.bugo-page) #view,body:has(.bugo-page) .foot{backg
 @media(max-width:400px){.bugo-card{grid-template-columns:1fr}}
 body:has(.bugo-page) .foot,body:has(.bugo-page) #site,body:has(.bugo-page) main{background:#0c2f72!important}
 body:has(.bugo-page) .page,body:has(.bugo-page) .page-light{background:#0c2f72!important}
+/* old answers stay sharp; only the strip at the top edge blurs, so a message softens only while it slides out of view (21 Dec) */
+.bugo-msg{filter:none!important;opacity:1!important}
+.bugo-logwrap{position:relative;min-width:0}
+.bugo-log{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 46px);mask-image:linear-gradient(180deg,transparent 0,#000 46px)}
+.bugo-edge{position:absolute;left:0;right:0;top:0;height:64px;pointer-events:none;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);-webkit-mask-image:linear-gradient(180deg,#000 0,transparent 100%);mask-image:linear-gradient(180deg,#000 0,transparent 100%)}
 
