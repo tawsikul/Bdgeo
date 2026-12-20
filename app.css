@@ -3304,4 +3304,33 @@ body.ats-open{overflow:hidden}
 
 .bugo-ask input,.bugo-ask input:focus{border:0!important;box-shadow:none!important;outline:0!important;background:transparent!important;border-radius:8px}
 .bugo-log > :first-child{margin-top:auto}
+/* BUGO page, round two (21 Dec): he sits big at the side on a stack of books (iPads too), a warm light behind him and a fine
+   dot field instead of globe lines, his answers in a poster-style box with his name tag, and an up-arrow to send */
+.bugo-grid{display:none}
+.bugo-page{background:linear-gradient(180deg,#071f52 0%,#0a2c6e 100%)}
+.bugo-glow{position:absolute;left:24%;top:52%;width:min(820px,110vw);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,170,72,.26) 0%,rgba(255,170,72,.08) 38%,rgba(47,109,184,0) 66%);animation:bugoGlow 9s ease-in-out infinite alternate}
+@keyframes bugoGlow{from{opacity:.75;scale:.96}to{opacity:1;scale:1.04}}
+.bugo-dotsbg{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1.4px);background-size:22px 22px;-webkit-mask-image:radial-gradient(70% 70% at 30% 50%,#000 0,transparent 75%);mask-image:radial-gradient(70% 70% at 30% 50%,#000 0,transparent 75%)}
+.bugo-wrap{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:end}
+.bugo-stage{width:min(380px,92%);aspect-ratio:905/1560;align-self:end}
+.bugo-fig{bottom:15.5%;left:6%;right:6%}
+.bugo-floor{display:none}
+.bugo-books{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;display:block}
+.bugo-dots{right:0;top:4%}
+.bugo-msg.bot{max-width:94%}
+.bugo-msg.bot p{background:linear-gradient(180deg,#ffffff 0%,#eef4ff 100%);border:1.5px solid #cfe0f7;border-radius:18px;border-top-left-radius:6px;box-shadow:0 14px 30px -18px rgba(2,12,40,.7);color:#04214f;padding:14px 18px;font-size:1.02rem}
+.bugo-tag{display:inline-flex;align-items:center;gap:7px;margin:0 0 6px 2px;font:700 .82rem/1 var(--body);color:#cfe0f7}
+.bugo-tag img{width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);display:block}
+.bugo-send{width:46px;height:46px;border-radius:50%}
+@media(max-width:820px){.bugo-wrap{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}.bugo-stage{width:100%}.bugo-chat{max-width:none}.bugo-log{height:min(56svh,520px)}.bugo-glow{left:22%}}
+@media(max-width:600px){.bugo-wrap{grid-template-columns:1fr}.bugo-stage{width:min(190px,48vw);justify-self:start;margin-left:4px}.bugo-log{height:min(44svh,380px)}.bugo-glow{left:24%;top:22%}}
+@media(prefers-reduced-motion:reduce){.bugo-glow{animation:none}}
+/* the home card: BUGO stands a little out of the top of the box, for depth */
+.bugo-band{padding-top:34px}
+.bugo-card{overflow:visible;padding-left:128px;position:relative}
+.bugo-card-fig{position:absolute;left:18px;bottom:0;width:100px;height:auto;margin:0;overflow:visible}
+.bugo-card-fig img{filter:drop-shadow(0 10px 12px rgba(2,10,34,.45))}
+@media(max-width:620px){.bugo-card{padding-left:100px}.bugo-card-fig{width:80px;left:12px;bottom:auto;top:-26px}}
+.bugo-wrap{align-items:center}
+@media(max-width:820px) and (min-width:601px){.bugo-wrap{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px}.bugo-page{min-height:0;padding-top:28px}.bugo-log{height:min(48svh,520px)}}
 
