@@ -3210,4 +3210,7 @@ body.ats-open{overflow:hidden}
 @media(max-width:560px){.adm2 .is-admin .rk-row{grid-template-columns:minmax(0,1fr) minmax(44px,30%) 2em 2.8em}.adm2 .is-admin .rk-row span{white-space:normal;overflow-wrap:anywhere;line-height:1.3}}
 /* the official Bengali logo (140 x 65) at the top of the admin menu, 20 Dec */
 .adm-brand img.adm-logo,.adm-mini .adm-brand img.adm-logo{width:150px;max-width:100%;height:auto;object-fit:contain}
+/* speed (21 Dec): until a page has drawn itself, its space is held open, so the footer does not sit at the top for a moment
+   and then jump down (the jump counted as a big layout shift) */
+#view{min-height:100vh;min-height:100svh}
 
