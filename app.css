@@ -3422,4 +3422,11 @@ body:has(.bugo-page) .page,body:has(.bugo-page) .page-light{background:#0c2f72!i
 }
 .st-front{box-shadow:inset -7px 0 0 rgba(3,14,48,.16),inset 0 1px 0 rgba(255,255,255,.08)}
 .st-step+.st-step .st-front{border-left:1px solid rgba(3,14,48,.35)}
+/* BUGO drawn on a soft mesh (src/05t-puppet.js): the canvas sits over the picture with room round it for the tail and paws */
+.bugo-gl{position:absolute;left:-14%;right:-14%;top:-5%;bottom:-1.5%;width:128%;height:106.5%;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gl-on > img{visibility:hidden}
+.gl-on > .bugo-lid{display:none}
+.bugo-card-fig.gl-on{filter:drop-shadow(0 10px 12px rgba(2,10,34,.45))}
+.bugo-card-fig.gl-on img{animation:none}
+.bugo-stage .bugo-fig{pointer-events:auto}
 
