@@ -3368,4 +3368,18 @@ body.ats-open{overflow:hidden}
 /* BUGO page (21 Dec, third note): no dot grid and no glow behind him — a plain calm navy */
 .bugo-glow,.bugo-dotsbg{display:none!important}
 .bugo-page{background:linear-gradient(180deg,#0a2456 0%,#0c2f72 100%)}
+/* BUGO page: one background from the top bar to the footer, no white band before the footer */
+body:has(.bugo-page),body:has(.bugo-page) #view,body:has(.bugo-page) .foot{background:#0c2f72}
+.bugo-page{min-height:calc(100svh - 64px)}
+/* the home BUGO card on one line, with a small button (21 Dec), and even spacing above and below it */
+.bugo-band{padding:56px 0 44px}
+.bugo-card{min-height:84px;padding-top:12px;padding-bottom:12px;gap:16px}
+.bugo-card-t b{font-size:1.18rem}
+.bugo-card-go{min-height:36px;padding:0 14px;border-radius:9px;font-size:.92rem;gap:6px}
+@media(max-width:620px){.bugo-band{padding:52px 0 36px}.bugo-card{grid-template-columns:1fr auto;padding:12px 12px 12px 98px;min-height:76px}.bugo-card-go{grid-column:auto;margin:0}.bugo-card-t b{font-size:1rem}}
+@media(max-width:400px){.bugo-card{grid-template-columns:1fr}.bugo-card-go{justify-self:start}}
+.bugo-card{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:400px){.bugo-card{grid-template-columns:1fr}}
+body:has(.bugo-page) .foot,body:has(.bugo-page) #site,body:has(.bugo-page) main{background:#0c2f72!important}
+body:has(.bugo-page) .page,body:has(.bugo-page) .page-light{background:#0c2f72!important}
 
