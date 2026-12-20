@@ -3213,4 +3213,14 @@ body.ats-open{overflow:hidden}
 /* speed (21 Dec): until a page has drawn itself, its space is held open, so the footer does not sit at the top for a moment
    and then jump down (the jump counted as a big layout shift) */
 #view{min-height:100vh;min-height:100svh}
+/* the signed-in admin, at the foot of the menu (21 Dec) */
+.adm-me{display:flex;align-items:center;gap:10px;margin:auto 12px 14px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#fff}
+.adm-me-av{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);color:#fff}
+.adm-me-t{flex:1;min-width:0;display:grid;line-height:1.25}
+.adm-me-t b{font:600 .88rem var(--body);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-me-t small{font-size:.75rem;color:#93a4c4}
+.adm-side .adm-nav{flex:1 1 auto;min-height:0}
+/* the Overview's date line: its parts sit apart, with no dots between them */
+.ov-sub{display:flex;flex-wrap:wrap;column-gap:18px;row-gap:2px}
+.adm-side .adm-nav{overflow-y:auto;overscroll-behavior:contain}
 
