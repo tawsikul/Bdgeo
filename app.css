@@ -3429,4 +3429,8 @@ body:has(.bugo-page) .page,body:has(.bugo-page) .page-light{background:#0c2f72!i
 .bugo-card-fig.gl-on{filter:drop-shadow(0 10px 12px rgba(2,10,34,.45))}
 .bugo-card-fig.gl-on img{animation:none}
 .bugo-stage .bugo-fig{pointer-events:auto}
+/* the chat grows with its messages instead of keeping a tall empty box above the first one; the page centres it all (21 Dec) */
+.bugo-log{height:auto!important;max-height:min(56svh,560px)}
+.bugo-page{display:flex;flex-direction:column;justify-content:center}
+.bugo-page > .wrap{width:100%}
 
