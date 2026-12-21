@@ -3535,8 +3535,8 @@ body:has(.bugo-page) .page,body:has(.bugo-page) .page-light{background:#0c2f72!i
 .rv-text h3{margin:4px 0 8px;font-size:clamp(1.4rem,2.6vw,2rem);line-height:1.15}
 .rv-text p{margin:0;color:#c9d8f5;font-size:clamp(.95rem,1.4vw,1.08rem);line-height:1.55;max-width:50ch}
 .rv-scene{position:relative;flex:1 1 0;min-height:0}
-/* the view from the air: a band from edge to edge of the screen that melts into the page at the top, under the words */
-.rv-air{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%);mask-image:linear-gradient(180deg,transparent 0,#000 16%)}
+/* the river: a band from edge to edge of the screen, lying on the page's own navy */
+.rv-air{position:absolute;inset:0;overflow:hidden}
 .rv-world{position:absolute;left:0;top:0;will-change:transform}
 .rv-img{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-select:none;user-select:none;pointer-events:none}
 .rv-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -3550,11 +3550,11 @@ body:has(.bugo-page) .page,body:has(.bugo-page) .page-light{background:#0c2f72!i
 .rv-wake path{fill:none;stroke:#f2fbff;stroke-width:2.6;stroke-linecap:round;opacity:0}
 .rv-ring{fill:none;stroke:#eef8ff;stroke-width:2.4;opacity:0;transform-box:fill-box;transform-origin:50% 50%}
 .rv-boat{will-change:transform}
-/* the names of the jetties, side by side: dark labels that read on any ground, each inside its bend of the river */
-.rv-chip{position:absolute;display:flex;align-items:center;gap:8px;transform:translate(-50%,-50%);white-space:nowrap;padding:5px 14px 5px 5px;border-radius:999px;background:#06173f;color:#c9d6ee;font-weight:700;font-size:clamp(.82rem,1.2vw,.98rem);transition:color .3s var(--ease),background-color .3s var(--ease)}
+/* the names of the jetties, side by side, each inside its bend of the river */
+.rv-chip{position:absolute;display:flex;align-items:center;gap:8px;transform:translate(-50%,-50%);white-space:nowrap;padding:5px 14px 5px 5px;border-radius:999px;background:#06173f;border:1px solid rgba(255,255,255,.16);color:#c9d6ee;font-weight:700;font-size:clamp(.82rem,1.2vw,.98rem);transition:color .3s var(--ease),background-color .3s var(--ease),border-color .3s var(--ease)}
 .rv-chip b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1b3f86;color:#dbe7ff;font:800 .86rem/1 var(--body);transition:background-color .3s var(--ease),color .3s var(--ease)}
 .rv-chip.on,.rv-chip.done{color:#fff}
-.rv-chip.on{background:#04102e}
+.rv-chip.on{background:#04102e;border-color:rgba(255,255,255,.34)}
 .rv-chip.on b,.rv-chip.done b{background:var(--lime);color:#0b2a12}
 @media(max-width:899px){
   .rv-zone{height:320vh}
