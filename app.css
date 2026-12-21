@@ -3497,3 +3497,22 @@ body:has(.bugo-page) .page,body:has(.bugo-page) .page-light{background:#0c2f72!i
 @media(max-width:360px){.bgc{padding-right:124px}.bgc-fig{right:6px;width:112px}}
 @media(prefers-reduced-motion:reduce){.bgc{transition:none}}
 
+/* BUGO's home card in BUGO's own look (22 December 2026): his orange, painted; his stripes at the edges; his brown for the
+   words and the button; and BUGO as a sticker with a cream edge. Nothing moves, nothing glows. */
+.bgc{background:none;border:0;color:#2b1a10;isolation:isolate;padding-right:288px}
+.bgc-skin{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;background:#f29a2e url(media/bugo/bugo-paint.webp) center/cover}
+.bgc-stripes{position:absolute;right:0;top:0;height:100%;width:auto;fill:#372317}
+.bgc-t{color:#2b1a10}
+.bgc-go{background:#2b1a10;color:#fff3df;border:0}
+.bgc-fig{right:36px;width:220px}
+@media(hover:hover){.bgc:hover{background:none}.bgc:hover .bgc-go{background:#4a2c1a}}
+.bgc:focus-visible{outline:3px solid #fff3df;outline-offset:3px}
+@media(max-width:620px){.bgc{padding-right:152px}.bgc-fig{right:8px;width:140px}}
+@media(max-width:360px){.bgc{padding-right:128px}.bgc-fig{right:4px;width:120px}}
+/* his stripes come in from the card's edges only where there is room: all of them on wide screens, fewer on an upright
+   iPad, and on phones just the ones round him */
+.bgc-stripes .s-small{display:none}
+@media(max-width:999px){.bgc-stripes .s-wide{display:none}}
+@media(max-width:799px){.bgc-stripes .s-mid{display:none}}
+@media(max-width:620px){.bgc-stripes .s-small{display:inline}}
+
