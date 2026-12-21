@@ -3534,23 +3534,31 @@ body:has(.bugo-page) .page,body:has(.bugo-page) .page-light{background:#0c2f72!i
 .rv-text h3{margin:4px 0 8px;font-size:clamp(1.4rem,2.6vw,2rem);line-height:1.15}
 .rv-text p{margin:0;color:#c9d8f5;font-size:clamp(.95rem,1.4vw,1.08rem);line-height:1.55;max-width:34ch}
 .rv-scene{position:relative;min-height:0;height:100%}
-.rv-svg{position:absolute;inset:0;display:block;overflow:visible}
-.rv-shore,.rv-water,.rv-mid,.rv-drift,.rv-wake path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.rv-shore{stroke:#123f8f}
-.rv-water{stroke:#2463cf}
-.rv-mid{stroke:#3f86e8;opacity:.5}
-/* the water's surface: short pale dashes that drift slowly downstream */
-.rv-drift{stroke:#dbe9ff;opacity:.2;stroke-dasharray:3 46;animation:rvDrift 5.5s linear infinite}
-@keyframes rvDrift{to{stroke-dashoffset:98}}
-.rv-wake path{stroke:#eaf3ff;stroke-width:2.2;opacity:0}
-.rv-ring{fill:none;stroke:#dbe9ff;stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:50% 50%}
+/* the view from the air: it covers its space, and fades into the page on the side the words are on */
+.rv-air{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26%);mask-image:linear-gradient(90deg,transparent 0,#000 26%)}
+.rv-scene:not(.to-edge) .rv-air{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26%,#000 86%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 26%,#000 86%,transparent 100%)}
+.rv-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;-webkit-user-select:none;user-select:none;pointer-events:none}
+.rv-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rv-line{fill:none;stroke:none}
+/* pale streaks on the water that drift slowly downstream */
+.rv-drift{fill:none;stroke:#eaf6ff;stroke-width:2;stroke-linecap:round;opacity:.3;stroke-dasharray:7 96;animation:rvDrift 7s linear infinite}
+.rv-drift.b{stroke-dasharray:5 130;animation-duration:9s;opacity:.24}.rv-drift.c{stroke-dasharray:6 150;animation-duration:10.5s;opacity:.22}
+@keyframes rvDrift{from{stroke-dashoffset:0}to{stroke-dashoffset:412}}
+.rv-drift.b{animation-name:rvDriftB}@keyframes rvDriftB{from{stroke-dashoffset:40}to{stroke-dashoffset:445}}
+.rv-drift.c{animation-name:rvDriftC}@keyframes rvDriftC{from{stroke-dashoffset:90}to{stroke-dashoffset:558}}
+.rv-wake path{fill:none;stroke:#f2fbff;stroke-width:2.6;stroke-linecap:round;opacity:0}
+.rv-ring{fill:none;stroke:#eef8ff;stroke-width:2.4;opacity:0;transform-box:fill-box;transform-origin:50% 50%}
 .rv-boat{will-change:transform}
-.rv-chip{position:absolute;display:flex;align-items:center;gap:8px;transform:translate(0,-50%);white-space:nowrap;color:#fff;font-weight:700;font-size:clamp(.82rem,1.25vw,1rem);opacity:.5;transition:opacity .3s var(--ease)}
-.rv-chip.left{transform:translate(-100%,-50%);flex-direction:row-reverse}
-.rv-chip b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1b4aa0;color:#dbe7ff;font:800 .86rem/1 var(--body);transition:background-color .3s var(--ease),color .3s var(--ease)}
-.rv-chip.on,.rv-chip.done{opacity:1}
+/* the names of the jetties: dark labels that read on any ground */
+.rv-chip{position:absolute;display:flex;align-items:center;gap:8px;transform:translate(0,-50%);white-space:nowrap;padding:5px 14px 5px 5px;border-radius:999px;background:#06173f;color:#c9d6ee;font-weight:700;font-size:clamp(.82rem,1.2vw,.98rem);transition:color .3s var(--ease),background-color .3s var(--ease)}
+.rv-chip.left{transform:translate(-100%,-50%);flex-direction:row-reverse;padding:5px 5px 5px 14px}
+.rv-chip b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1b3f86;color:#dbe7ff;font:800 .86rem/1 var(--body);transition:background-color .3s var(--ease),color .3s var(--ease)}
+.rv-chip.on,.rv-chip.done{color:#fff}
+.rv-chip.on{background:#04102e}
 .rv-chip.on b,.rv-chip.done b{background:var(--lime);color:#0b2a12}
-.rv-chip.on span{color:#fff}
+.rv-flag{display:grid;width:0;overflow:hidden;opacity:0;transition:width .45s cubic-bezier(.22,1,.36,1),opacity .3s var(--ease)}
+.rv-flag svg{display:block;border-radius:2px}
+.rv-chip.rv-home .rv-flag{width:30px;opacity:1}
 @media(max-width:899px){
   .rv-zone{height:320vh}
   .rv-in{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
@@ -3562,11 +3570,8 @@ body:has(.bugo-page) .page,body:has(.bugo-page) .page-light{background:#0c2f72!i
   .rv-chip b{width:24px;height:24px;font-size:.78rem}.rv-chip{gap:6px}
 }
 @media(prefers-reduced-motion:reduce){.rv-drift{animation:none}}
-/* the flag goes up the mast at the last ghat */
-.rv-flag{transform-box:fill-box;transform-origin:0 50%;transform:scaleX(0);transition:transform .5s cubic-bezier(.22,1,.36,1)}
-.rv-flag.up{transform:scaleX(1)}
-/* on phones and upright iPads the words sit above the river, so the river fades out before it reaches them */
-@media(max-width:899px){.rv-svg{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%);mask-image:linear-gradient(180deg,transparent 0,#000 16%)}}
+/* on phones and upright iPads the words sit above the view, so it fades into the page at the top instead */
+@media(max-width:899px){.rv-air,.rv-scene:not(.to-edge) .rv-air{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 15%);mask-image:linear-gradient(180deg,transparent 0,#000 15%)}.rv-chip{padding:4px 11px 4px 4px;gap:6px}.rv-chip.left{padding:4px 4px 4px 11px}}
 
 /* ---------- BUGO's page as a chat with an AI tiger (22 December 2026) ----------
    The chat is a window in BUGO's own look, standing on the navy page beside him: a painted orange bar with his stripes
@@ -3604,4 +3609,8 @@ body:has(.bugo-page) .page,body:has(.bugo-page) .page-light{background:#0c2f72!i
 @keyframes bugoPaw{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 @media(max-width:600px){.bugo-top{padding:8px 14px;min-height:58px}.bugo-top-face{width:40px;height:40px}.bugo-top-t small{font-size:.74rem}.bugo-top-st{width:110px}.bugo-page.tg .bugo-logwrap{padding:0 12px}.bugo-page.tg .bugo-chips{padding:8px 12px 2px}.bugo-page.tg .bugo-ask{margin:10px 12px 12px}.bugo-page.tg .bugo-chat{border-radius:18px}}
 @media(prefers-reduced-motion:reduce){.bugo-page.tg .bugo-dots i{animation:none;opacity:.8}}
+/* BUGO's card: its stripes a little fainter, so the words lead (22 December 2026) */
+.bgc-stripes .s-wide,.bgc-stripes .s-mid{opacity:.5}
+.bgc-stripes path{opacity:.72}
+.bgc-stripes .s-small{opacity:.55}
 
