@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<style>html,body{margin:0;background:#04214f}#box{width:600px;height:760px}canvas{width:100%;height:100%;display:block}</style>
+</head><body><div id="box"></div>
+<script type="module">
+import { createBugo3D } from '/vendor/bugo3d.js';
+window.__api = createBugo3D(document.getElementById('box'), {
+  url: '/media/bugo/bugo3d.glb',
+  onReady: () => { window.__ready = true; }, onFail: () => { window.__fail = true; }
+});
+</script></body></html>
