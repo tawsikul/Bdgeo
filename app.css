@@ -3465,3 +3465,16 @@ body:has(.bugo-page) .page,body:has(.bugo-page) .page-light{background:#0c2f72!i
 .sim-end:hover{border-color:var(--ocean,#1d4ed8);background:#f4f8ff}.sim-end:focus-visible{outline:3px solid var(--ocean,#1d4ed8);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.sim-end{transition:none}}
 
+/* BUGO waves from behind the home card (22 December 2026): his picture stands behind the card, which hides him from the chest down */
+.bugo-hi{position:relative;padding-top:112px}
+.bugo-hi-fig{position:absolute;left:30px;top:0;width:168px;height:150px;overflow:hidden;pointer-events:none;z-index:0}
+.bugo-hi-fig img{display:block;width:100%;height:auto;transform-origin:50% 100%;-webkit-user-select:none;user-select:none}
+.bugo-hi .bugo-card{position:relative;z-index:1;padding-left:22px;overflow:hidden}
+.bugo-hi.wait .bugo-hi-fig img{transform:translateY(102%)}
+.bugo-hi.in .bugo-hi-fig img{animation:bugoHiUp .72s cubic-bezier(.2,.8,.2,1) both,bugoHiWave 6.5s ease-in-out .72s infinite}
+@keyframes bugoHiUp{from{transform:translateY(102%)}to{transform:translateY(0)}}
+/* a wave, then a rest: he tips from side to side about his middle three times, then stands still for a while */
+@keyframes bugoHiWave{0%,30%,100%{transform:rotate(0)}5%{transform:rotate(4.5deg)}10%{transform:rotate(-2.5deg)}15%{transform:rotate(4.5deg)}20%{transform:rotate(-2.5deg)}25%{transform:rotate(3deg)}}
+@media(max-width:620px){.bugo-hi{padding-top:86px}.bugo-hi-fig{left:14px;width:124px;height:112px}.bugo-hi .bugo-card{padding:12px 12px 12px 16px}}
+@media(prefers-reduced-motion:reduce){.bugo-hi-fig img{animation:none!important;transform:none!important}}
+
