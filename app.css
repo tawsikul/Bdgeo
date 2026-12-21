@@ -3433,4 +3433,11 @@ body:has(.bugo-page) .page,body:has(.bugo-page) .page-light{background:#0c2f72!i
 .bugo-log{height:auto!important;max-height:min(56svh,560px)}
 .bugo-page{display:flex;flex-direction:column;justify-content:center}
 .bugo-page > .wrap{width:100%}
+/* BUGO in 3D: the canvas sits over his picture with room round it; a finger on it never scrolls the page */
+.bugo-3d{position:absolute;left:-14%;right:-14%;top:-5%;bottom:-1.5%;width:128%;height:106.5%;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.b3d-on > img{visibility:hidden}
+.b3d-on > .bugo-lid{display:none}
+.bugo-card-fig.b3d-on{filter:drop-shadow(0 10px 12px rgba(2,10,34,.45))}
+.bugo-card-fig.b3d-on img{animation:none}
+.bugo-stage .bugo-fig.b3d-on{animation:none!important}
 
