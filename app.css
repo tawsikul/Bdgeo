@@ -3516,3 +3516,10 @@ body:has(.bugo-page) .page,body:has(.bugo-page) .page-light{background:#0c2f72!i
 @media(max-width:799px){.bgc-stripes .s-mid{display:none}}
 @media(max-width:620px){.bgc-stripes .s-small{display:inline}}
 
+/* BUGO's card on phones, sized again (22 December 2026) by the design skill's rules: one type scale (16, 20, 25, 28), spacing
+   in steps of 4 and 8, a 48px button, and BUGO a little bigger. His stripes there come down behind him from the top edge. */
+@media(max-width:620px){.bgc{min-height:160px;padding:20px 160px 20px 20px;border-radius:16px}.bgc-copy{gap:16px}.bgc-t{font-size:1.25rem;line-height:1.2}.bgc-go{min-height:48px;padding:0 16px;font-size:1rem;border-radius:12px}.bgc-fig{right:6px;width:150px}}
+@media(max-width:360px){.bgc{padding:20px 132px 20px 16px}.bgc-t{font-size:1.125rem}.bgc-go{padding:0 14px;font-size:.94rem}.bgc-fig{right:4px;width:126px}}
+@media(max-width:620px){.bgc-stripes .s-r1{display:none}.bgc{padding-right:156px}.bgc-fig{right:4px;width:144px}}
+@media(max-width:360px){.bgc{padding-right:130px}.bgc-fig{right:2px;width:122px}}
+
