@@ -3483,3 +3483,17 @@ body:has(.bugo-page) .page,body:has(.bugo-page) .page-light{background:#0c2f72!i
 @supports not (overflow:clip){.hero-screen{overflow:hidden}}
 .regcd{position:relative;z-index:1}
 
+/* BUGO's home card, second design (22 December 2026): taller, the line and the button stacked, BUGO standing inside it.
+   Nothing on it moves. Spacing on an 8px grid; the button is 48px tall (44px on phones). */
+.bgc{position:relative;display:flex;align-items:center;min-height:176px;padding:32px 272px 32px 40px;border-radius:20px;background:#0a2a66;border:1px solid rgba(255,255,255,.14);color:#fff;text-decoration:none;transition:border-color .18s var(--ease),background-color .18s var(--ease)}
+.bgc-copy{display:grid;gap:20px;justify-items:start;min-width:0}
+.bgc-t{font:700 clamp(1.5rem,1.2rem + 1vw,1.75rem)/1.2 var(--head,var(--body));letter-spacing:-.005em;text-wrap:balance}
+.bgc-go{min-height:48px;padding:0 20px;border-radius:12px;font-size:1rem;gap:8px;white-space:nowrap}
+.bgc-fig{position:absolute;right:40px;bottom:0;width:208px;pointer-events:none}
+.bgc-fig img{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none}
+@media(hover:hover){.bgc:hover{background:#0d3178;border-color:rgba(255,255,255,.3)}}
+.bgc:focus-visible{outline:3px solid var(--lime,#9bdc6e);outline-offset:3px}
+@media(max-width:620px){.bgc{min-height:136px;padding:20px 148px 20px 20px;border-radius:16px}.bgc-copy{gap:16px}.bgc-t{font-size:1.1875rem;line-height:1.25}.bgc-go{min-height:44px;padding:0 16px;font-size:.94rem;border-radius:10px}.bgc-fig{right:10px;width:132px}}
+@media(max-width:360px){.bgc{padding-right:124px}.bgc-fig{right:6px;width:112px}}
+@media(prefers-reduced-motion:reduce){.bgc{transition:none}}
+
