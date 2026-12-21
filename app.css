@@ -3440,4 +3440,21 @@ body:has(.bugo-page) .page,body:has(.bugo-page) .page-light{background:#0c2f72!i
 .bugo-card-fig.b3d-on{filter:drop-shadow(0 10px 12px rgba(2,10,34,.45))}
 .bugo-card-fig.b3d-on img{animation:none}
 .bugo-stage .bugo-fig.b3d-on{animation:none!important}
+/* ---------- paying online through EPS (21 Dec 2026) ---------- */
+.payonline{margin-top:16px;display:grid;gap:10px;justify-items:start}
+.eps-btn{display:grid;gap:8px;justify-items:center;width:min(100%,440px);padding:12px 14px 10px;border:0;border-radius:14px;background:var(--lime);color:#0b2a12;cursor:pointer;font:inherit;transition:transform .12s var(--ease),filter .15s}
+.eps-btn:hover{filter:brightness(1.04)}.eps-btn:active{transform:scale(.985)}
+.eps-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.eps-btn[disabled]{opacity:.6;cursor:progress}
+.eps-btn-t{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:1.08rem}
+.eps-btn img{display:block;width:100%;height:auto;border-radius:9px}
+.payonline-note{color:#55657f;max-width:52ch}
+.linkish{background:none;border:0;padding:4px 0;color:inherit;font:inherit;font-size:.92rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.85}
+.linkish:hover{opacity:1}
+.payonline .err.calm{color:inherit}
+.payor{display:flex;align-items:center;gap:12px;margin:18px 0 0;font-size:.9rem;opacity:.75}
+.payor::before,.payor::after{content:"";flex:1;height:1px;background:currentColor;opacity:.3}
+.foot-eps{margin:18px 0 4px}
+.foot-eps img{display:block;width:100%;max-width:980px;height:auto;margin:0 auto;border-radius:10px}
+@media(max-width:739px){.foot-eps img{max-width:520px}}
 
