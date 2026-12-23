@@ -3793,3 +3793,6 @@ html.pl-flying .bar,html.pl-flying header.top,html.pl-flying .topbar{visibility:
 @media (min-width:760px) and (min-height:860px){.pd-in{padding-top:clamp(60px,14vh,150px);gap:20px}.pd-mark{width:108px}}
 @media (prefers-reduced-motion:reduce){.slp-t span{animation:none;background:none;color:#fff}.pdone[open],.pdone *{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}.is-check .pd-arc,.slp.go .slp-k::after{animation-duration:2.4s!important}}
 
+/* volunteer applications closed (24 December 2026): the links to the Join Us page are put away */
+html.no-join [href="#join-us"],html.no-join [href$="/join-us/"],html.no-join [href$="/join-us"],html.no-join [data-to="join-us"]{display:none!important}
+
