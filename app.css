@@ -3722,16 +3722,15 @@ html.pl-flying .bar,html.pl-flying header.top,html.pl-flying .topbar{visibility:
 .bill{margin:0;display:grid}
 .bill > div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid #e7edf6}
 .bill dt{color:var(--ink-soft);font-weight:400}.bill dd{margin:0;text-align:right;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.bill .bill-t{display:none}
+.bill .bill-t{align-items:baseline;border-bottom:0;padding-top:14px}
+.bill-t dt{color:var(--ink);font-weight:600}.bill-t dd{font-family:var(--display);font-weight:800;font-size:1.9rem;line-height:1;letter-spacing:-.02em}
 .pay2-sec{display:flex;gap:9px;align-items:flex-start;color:var(--ink-soft);font-size:.95rem;line-height:1.45}.pay2-sec .ic{margin-top:3px}
 .pay2 .linkish{justify-self:start;min-height:44px;color:var(--ink)}
+/* one column on every screen: the card, then the facts (24 December, the organisers: "it will be vertical even on iPad or PC") */
 @media (min-width:760px){
-  #dash .wrap.narrow:has(.pay2){width:min(100% - 48px,940px);max-width:none}
-  .pay2:has(.chk){padding:26px}
-  .pay2 .payonline,.pay2.nat .payonline{grid-template-columns:minmax(0,400px) minmax(0,1fr);grid-template-areas:"card body" "err body";grid-template-rows:auto 1fr;gap:16px 36px;align-items:start}
-  .pay2 .chk{min-height:540px;padding:18px}.pay2-b{padding-top:6px}
-  .bill .bill-t{display:flex;align-items:baseline;border-bottom:0;padding-top:14px}
-  .bill-t dt{color:var(--ink);font-weight:600}.bill-t dd{font-family:var(--display);font-weight:800;font-size:1.9rem;line-height:1;letter-spacing:-.02em}
+  #dash .wrap.narrow:has(.pay2){width:min(100% - 48px,600px);max-width:none}
+  .pay2:has(.chk){padding:24px}
+  .pay2 .chk{min-height:540px;padding:20px}
 }
 
 /* the page after EPS: white, one mark, the facts, two buttons */
