@@ -4136,3 +4136,48 @@ button.d3-av{position:relative;flex:none;width:80px;height:80px;padding:0;border
 @media(min-width:760px){.d3-next.d3-card::after{inset:0 0 0 50%;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.22) 32%,#000 74%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.22) 32%,#000 74%)}}
 body.is-sim #dash-view{padding-bottom:104px}
 
+/* ---------- the dashboard's menu down the left (25 December 2026; the organisers: "move the navigation to the left, remove the
+   button type things, and the top navigation") ----------
+   From iPad width up there is no top bar and no row of tabs: one navy column holds the logo, the four sections as plain links (the
+   one you are on is white and bold with a lime mark at the edge, nothing boxed) and, at the foot, admit card, public site and log out.
+   Phones keep their top bar and four-across tabs: .dash-side is not a box there. */
+.dash-side{display:contents}
+.dash-brand,.dash-foot{display:none}
+@media(min-width:760px){
+  #dash:not([hidden]){display:grid;grid-template-columns:204px minmax(0,1fr);align-content:start;--bar-h:0px}
+  #dash > *{grid-column:1/-1;min-width:0}
+  #dash > .dash-side{grid-column:1;display:flex;flex-direction:column;position:sticky;top:0;align-self:start;height:100vh;height:100dvh;overflow-y:auto;background:#04173d;color:#fff;scrollbar-width:none}
+  #dash > .dash-side::-webkit-scrollbar{display:none}
+  #dash #dash-view{grid-column:2}
+  #dash .dash-side .dash-top{display:none}
+  .dash-brand{display:grid;gap:6px;padding:22px 22px 18px}
+  .dash-brand .brand{display:block;width:max-content}
+  .dash-brand img{display:block;height:54px;width:auto}
+  .dash-brand span{font-size:.86rem;font-weight:600;color:#9fb6de}
+  #dash .dash-side nav.dash-tabs{position:static;grid-column:auto;display:flex;flex-direction:column;justify-content:flex-start;gap:0;height:auto;padding:6px 0;overflow:visible;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+  #dash .dash-side nav.dash-tabs a,.dash-foot a,.dash-foot button{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:48px;padding:0 22px;border:0;border-radius:0;background:none;box-shadow:none;font:500 1.02rem/1.2 var(--body);color:#b9cbea;text-align:left;text-decoration:none;white-space:nowrap;cursor:pointer;transition:color .15s var(--ease)}
+  #dash .dash-side nav.dash-tabs a[aria-current="page"]{background:none;box-shadow:inset 3px 0 0 var(--lime);color:#fff;font-weight:700}
+  #dash .dash-side nav.dash-tabs a .ic,.dash-foot .ic{flex:none;opacity:.9}
+  .dash-foot{display:block;margin-top:auto;padding:10px 0 14px;border-top:1px solid rgba(255,255,255,.12)}
+  #dash .dash-side nav.dash-tabs a:focus-visible,.dash-foot a:focus-visible,.dash-foot button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+}
+@media(min-width:760px) and (hover:hover){#dash .dash-side nav.dash-tabs a:not([aria-current]):hover,.dash-foot a:hover,.dash-foot button:hover{background:none;color:#fff}}
+@media(min-width:1100px){#dash:not([hidden]){grid-template-columns:232px minmax(0,1fr)}.dash-brand{padding:26px 26px 20px}#dash .dash-side nav.dash-tabs a,.dash-foot a,.dash-foot button{padding:0 26px}}
+/* with the menu at the left an iPad's page is about 600px wide: the profile's facts and the steps get the room they need, and the
+   red "fee not paid" strip sits over the page only, so the menu runs the full height of the screen */
+@media(min-width:760px){
+  #dash > .dash-side{grid-row:1 / span 2}
+  #dash > .due{grid-column:2;grid-row:1}
+  #dash #dash-view{grid-row:2}
+}
+@media(min-width:760px) and (max-width:1099px){
+  .d3-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 0}
+  .d3-stats > div{padding:0 16px}
+  .d3-stats > .d3-reg{grid-column:1/-1;padding:0}
+  .d3-stats > div:nth-child(2){padding-left:0;border-left:0}
+  .d3-steps{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .d3-steps .d3-step b{white-space:normal}
+  .d3-steps .d3-step{font-size:.95rem;padding-right:8px}
+}
+@media(min-width:760px) and (max-width:1099px){.d3-steps li{padding-right:10px}}
+
