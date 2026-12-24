@@ -4114,3 +4114,12 @@ button.d3-av{position:relative;flex:none;width:80px;height:80px;padding:0;border
   .d3-stats dd{font-size:1.02rem}
 }
 
+/* ---------- the next-step card's map (24 December 2026, 11:55 pm; the organisers: "take inspiration from Esri") ----------
+   A mapping office's look in place of the drawn rings: shaded relief with contour lines, every fifth one heavier and carrying its
+   height (tools/topo/topo_card.py; not a real place). It sits on the right and fades out before it reaches the words. */
+.d3-next.d3-card{background:#0b2a66;overflow:hidden;isolation:isolate}
+.d3-next.d3-card::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(media/ground/topo-card.webp) center/cover no-repeat;opacity:.55;
+  -webkit-mask-image:linear-gradient(180deg,transparent 18%,#000 92%);mask-image:linear-gradient(180deg,transparent 18%,#000 92%)}
+@media(min-width:760px){.d3-next.d3-card::after{inset:0 0 0 34%;opacity:1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 58%);mask-image:linear-gradient(90deg,transparent,#000 58%)}}
+.d3-next .btn{box-shadow:0 1px 2px rgba(3,18,52,.30),0 8px 18px -8px rgba(3,18,52,.55)}
+
