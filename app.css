@@ -4181,3 +4181,22 @@ body.is-sim #dash-view{padding-bottom:104px}
 }
 @media(min-width:760px) and (max-width:1099px){.d3-steps li{padding-right:10px}}
 
+/* ---------- pay first (25 December 2026, organisers): a Dhaka or Rajshahi student sees the payment page alone until the fee is paid ----------
+   One line above the page says why; on a phone the row of tabs is hidden, since Payment would be its only tab. */
+.gate-note{display:flex;align-items:flex-start;gap:10px;margin:0 0 16px;padding:12px 14px;border-radius:12px;background:#fff7e6;border:1px solid #f0d49a;color:#5c3d00;font-weight:600;line-height:1.4}
+.gate-note .ic{flex:none;margin-top:2px}
+@media(max-width:759px){#dash.is-gated .dash-tabs{display:none}}
+
+/* ---------- Slide to Pay out of the picture card (25 December 2026; the organisers: "bring it out of the card, no funny card needed") ----------
+   The payment page is the bill and, right under the total, the slider: a navy track on the white sheet with the lime knob (lime is
+   the main action). The picture card is no longer drawn on this page. */
+.pay2-b .slp{margin-top:4px;border-color:#0b2a66;background:#0b2a66;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 1px 2px rgba(4,33,79,.18),0 12px 24px -14px rgba(4,33,79,.6);color:#fff}
+.pay2-b .slp-fill{background:rgba(255,255,255,.16)}
+.pay2-b .slp-k{background:var(--lime);color:#04214f;box-shadow:0 2px 6px rgba(2,14,44,.35)}
+.pay2-b .slp-k:focus-visible{outline:3px solid #0b2a66;outline-offset:4px;box-shadow:0 2px 6px rgba(2,14,44,.35)}
+.pay2-b .slp.go .slp-k::after{border-color:rgba(4,33,79,.25);border-top-color:#04214f}
+.pay2-b > .err{margin:0}
+.pay2 .payonline,.pay2.nat .payonline{grid-template-areas:"body";gap:0}
+/* the "confirm your email" help after registering and on the login page */
+.cfm{display:grid;gap:10px}.cfm .note{margin:0}.cfm-say{margin:0}
+
