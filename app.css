@@ -3927,3 +3927,60 @@ button.mny-f{cursor:pointer;transition:border-color .15s var(--ease),background-
 .mny-note{color:var(--ink-soft);font-size:.88rem}
 @media(min-width:860px){.mny-main{grid-column:span 7}.mny-side{grid-column:span 5}.mny-split{grid-column:span 6}}
 
+/* ---------- BUGO's page (rebuilt 24 December 2026; 05r-bugo.js) ----------
+   One screen tall, so the question box is always in view and only the talk scrolls. Twelve columns, 24px apart: BUGO five, the talk
+   seven. Orange belongs to BUGO (his name bar, his words); navy to the visitor; the one dark button asks. No glow, no dots, no shadow. */
+#view .bugo-page.bt{display:block;height:calc(100svh - var(--bar-h));min-height:540px;padding:0;background:#0c2f72;color:#fff}
+.bt .bt-wrap{width:min(1200px,100% - 48px);max-width:none;margin:0 auto;padding-left:0;padding-right:0;height:100%;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:minmax(0,820px);align-content:center;gap:24px;align-items:end;padding-top:32px;padding-bottom:32px}
+.bt .bugo-stage{width:min(400px,92%,calc((100svh - var(--bar-h) - 72px) * .58));aspect-ratio:905/1560;justify-self:center;align-self:end}
+.bt-panel{height:100%;max-height:820px;min-width:0;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:#fbf3e4;color:#2b1a10}
+.bt-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;padding:12px 24px;background:#f29a2e url(media/bugo/bugo-paint.webp) center/cover}
+.bt-head h1{margin:0;font:800 1.35rem/1.15 var(--head,var(--body));color:#2b1a10}
+.bt-head p{margin:2px 0 0;font-size:.92rem;line-height:1.35;font-weight:500;color:#3a2113}
+.bt-new{flex:none;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid rgba(43,26,16,.55);background:transparent;color:#2b1a10;font:600 .95rem/1 var(--body);cursor:pointer;transition:background-color .15s var(--ease)}
+.bt-new[hidden]{display:none}
+.bt-log{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:24px;scrollbar-width:thin;scrollbar-color:#d9c4a0 transparent;outline:0}
+.bt-log:focus-visible{box-shadow:inset 0 0 0 3px rgba(43,26,16,.35)}
+.bt-msg{display:grid;justify-items:start;gap:8px;max-width:min(56ch,88%);align-self:flex-start}
+.bt-msg.me{align-self:flex-end;justify-items:end}
+.bt-msg p{margin:0;padding:12px 16px;border-radius:16px;font-size:1.05rem;line-height:1.5;font-weight:400;overflow-wrap:anywhere;white-space:pre-wrap;min-height:1.5em}
+.bt-msg.bot p{background:#ffdca6;color:#2b1a10;border-top-left-radius:4px}
+.bt-msg.me p{background:#0c2f72;color:#fff;border-bottom-right-radius:4px}
+.bt-msg.me + .bt-msg.bot,.bt-msg.bot + .bt-msg.me{margin-top:4px}
+.bt-go{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:#2b1a10;color:#fff3df;font-weight:600;font-size:.98rem;text-decoration:none;transition:background-color .15s var(--ease)}
+.bt-offers{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.bt-offers button{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid #d8c19a;background:#fff;color:#2b1a10;font:500 1rem/1.3 var(--body);text-align:left;cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.bt-offers.first{display:grid;grid-template-columns:1fr 1fr;margin-top:8px}
+.bt-offers.first button{min-height:56px}
+.bt-wait p{display:flex;align-items:center;gap:7px}
+.bt-wait i{width:14px;height:14px;background:#2b1a10;opacity:.25;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='15.6' rx='5.3' ry='4.4'/%3E%3Cellipse cx='5.5' cy='10.3' rx='2' ry='2.6'/%3E%3Cellipse cx='9.6' cy='6.3' rx='2' ry='2.7'/%3E%3Cellipse cx='14.4' cy='6.3' rx='2' ry='2.7'/%3E%3Cellipse cx='18.5' cy='10.3' rx='2' ry='2.6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='15.6' rx='5.3' ry='4.4'/%3E%3Cellipse cx='5.5' cy='10.3' rx='2' ry='2.6'/%3E%3Cellipse cx='9.6' cy='6.3' rx='2' ry='2.7'/%3E%3Cellipse cx='14.4' cy='6.3' rx='2' ry='2.7'/%3E%3Cellipse cx='18.5' cy='10.3' rx='2' ry='2.6'/%3E%3C/svg%3E") center/contain no-repeat;animation:btPaw 1.2s ease-in-out infinite}
+.bt-wait i:nth-of-type(2){animation-delay:.2s}.bt-wait i:nth-of-type(3){animation-delay:.4s}
+@keyframes btPaw{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.bt-ask{flex:none;display:flex;gap:8px;margin:0 24px;padding:5px;border-radius:14px;background:#fff;border:1.5px solid #b99c6d}
+.bt-ask:focus-within{border-color:#2b1a10;outline:3px solid #f29a2e;outline-offset:0}
+#view .bt-ask input{flex:1;min-width:0;height:48px;padding:0 12px;border:0;outline:0;box-shadow:none;background:transparent;border-radius:9px;font:400 1.05rem/1.4 var(--body);color:#2b1a10}
+#view .bt-ask input::placeholder{color:#735e49;opacity:1}
+.bt-ask button{flex:none;min-height:48px;padding:0 22px;border:0;border-radius:10px;background:#2b1a10;color:#fff3df;font:700 1.02rem/1 var(--body);cursor:pointer;transition:background-color .15s var(--ease)}
+.bt-note{flex:none;margin:8px 24px 14px;font-size:.86rem;line-height:1.35;color:#6b5540}
+@media(hover:hover){.bt-new:hover{background:rgba(43,26,16,.1)}.bt-go:hover,.bt-ask button:hover{background:#4a2c1a}.bt-offers button:hover{background:#fff6e6;border-color:#a98a58}}
+.bt :is(.bt-new,.bt-go,.bt-offers button,.bt-ask button):focus-visible{outline:3px solid #0c2f72;outline-offset:2px}
+@media(max-width:700px){
+  #view .bugo-page.bt{min-height:480px}
+  .bt .bt-wrap{width:100%;max-width:none;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0}
+  .bt .bugo-stage{flex:none;position:relative;width:100%;height:clamp(140px,23svh,190px);aspect-ratio:auto;align-self:stretch;justify-self:stretch;overflow:hidden}
+  .bt .bugo-fig{left:20px;right:auto;top:14px;bottom:auto;width:176px;transform-origin:0 0}
+  .bt .bugo-books{display:none}
+  .bt-panel{flex:1;height:auto;max-height:none;min-height:0;border-radius:18px 18px 0 0}
+  .bt-head{position:absolute;left:216px;right:16px;top:0;height:clamp(140px,23svh,190px);min-height:0;padding:0;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;background:none}
+  .bt-head h1{color:#fff;font-size:1.7rem}.bt-head p{color:#d5e3f8}
+  .bt-new{border-color:rgba(255,255,255,.5);color:#fff;padding:0 14px}
+  .bt-log{padding:16px 16px 12px}
+  .bt-msg{max-width:92%}
+  .bt-offers.first{grid-template-columns:1fr}.bt-offers.first button{min-height:46px}
+  .bt-ask{margin:0 16px}.bt-note{margin:8px 16px 12px;font-size:.82rem}
+  .bt.kb .bugo-stage,.bt.kb .bt-head{height:76px}.bt.kb{min-height:0!important}
+  .bt.kb .bugo-fig{left:16px;top:6px;scale:.5}.bt.kb .bt-head{left:120px}
+  .bt.kb .bt-head p,.bt.kb .bt-new,.bt.kb .bt-note{display:none}.bt.kb .bt-ask{margin-bottom:10px}
+}
+@media(prefers-reduced-motion:reduce){.bt-wait i{animation:none;opacity:.8}}
+
