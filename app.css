@@ -3990,3 +3990,67 @@ button.mny-f{cursor:pointer;transition:border-color .15s var(--ease),background-
 .d3-old summary:focus-visible{outline:3px solid #9cc0ff;outline-offset:2px;border-radius:8px}
 .d3-old ul{margin-top:0}
 
+/* ---------- the student dashboard as drawn by the organisers (24 December 2026, evening): 06d-dash3.js ----------
+   Light page. Profile picture and name, one card, one bigger card, then plain lines. The tabs are a white bar under the top bar,
+   and stand down the left side once there is room (1100px). One lime thing in the tabs, one in the next step. */
+.dash2 #dash .dash-tabs{background:#fff;border-bottom:1px solid #e1e8f3;-webkit-backdrop-filter:none;backdrop-filter:none}
+.dash2 #dash .dash-tabs a{color:#3d5078;border-radius:10px}
+.dash2 #dash .dash-tabs a[aria-current="page"]{color:var(--abyss)}
+@media(hover:hover){.dash2 #dash .dash-tabs a:not([aria-current]):hover{background:#eef3fa;color:var(--ink)}}
+#dash .page-light .pagehead{margin:0 0 18px!important;padding:clamp(24px,4vw,36px) 0 0!important;min-height:0;background:none!important;color:var(--ink);overflow:visible}
+#dash .page-light .pagehead h1{color:var(--ink);font-size:clamp(1.6rem,4.6vw,2.1rem)}
+#dash .page-light .pagehead p{color:var(--ink-soft);font-size:1.02rem;text-shadow:none}
+.d3-head{display:flex;align-items:center;gap:18px;padding:clamp(22px,4vw,36px) 0 clamp(18px,3vw,24px)!important}
+.d3-head > div{min-width:0}
+.d3-av{flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:#dce8f8;color:var(--ocean)}
+.d3-head h1{font:700 clamp(1.45rem,4.6vw,1.95rem)/1.2 var(--display);letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
+.d3-id{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin-top:2px;font-size:1rem!important;color:var(--ink-soft)}
+.d3-id b{color:var(--ink)}.d3-head .d3-copy{color:#5b6f93}.d3-head .d3-copy.ok{color:#1f8f43}
+.d3-card{background:#fff;border:1px solid #dfe7f2;border-radius:20px;box-shadow:var(--lift-1);padding:22px;color:var(--ink)}
+.d3-next.d3-card{margin-top:0;box-shadow:var(--lift-1)}
+.d3-next .d3-miss{grid-column:1/-1;margin:0}
+.d3-big{margin-top:16px}
+.d3-big h2{font:700 1.2rem/1.25 var(--body)}
+.d3-steps{list-style:none;margin:20px 0 0;padding:0;display:grid}
+.d3-steps li{position:relative;display:flex;gap:14px;align-items:flex-start;padding-bottom:18px}
+.d3-steps li:last-child{padding-bottom:0}
+.d3-steps li:not(:last-child)::before{content:"";position:absolute;left:15px;top:36px;bottom:4px;width:2px;border-radius:2px;background:#dfe7f2}
+.d3-steps li.is-done:not(:last-child)::before{background:#2aa650}
+@media(min-width:640px){.d3-steps{grid-template-columns:repeat(4,minmax(0,1fr)) auto}.d3-steps li{flex-direction:column;gap:10px;padding:0}
+  .d3-steps li:not(:last-child)::before{left:40px;right:8px;top:15px;bottom:auto;width:auto;height:2px}.d3-steps .d3-step{padding-top:0}}
+@media(min-width:760px){.d3-steps .d3-step b{white-space:nowrap}.d3-card{padding:26px 28px}}
+.d3-tiles{display:grid;gap:10px;margin-top:24px}
+@media(min-width:640px){.d3-tiles{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;margin-top:30px}}
+.d3-tile{display:flex;align-items:center;gap:14px;min-height:72px;padding:14px;border:0;border-radius:14px;background:#f2f6fc;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:background-color .15s var(--ease)}
+@media(hover:hover){.d3-tile:hover{background:#e7eef9}}
+.d3-tile[disabled]{opacity:.6;cursor:progress}
+.d3-tile .d3-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#dce8f8;color:var(--ocean)}
+.d3-tile .d3-ic.ok{background:#d9f2df;color:#17783a}
+.d3-tt{min-width:0;display:grid;gap:2px;line-height:1.3}.d3-tt b{font-weight:600}.d3-tt small{color:#51638a;font-size:.93rem}
+@media(min-width:640px) and (max-width:979px){.d3-tile{flex-direction:column;align-items:flex-start;gap:12px;padding:16px}}
+.d3-lines{margin-top:18px;padding:0 6px}
+.d3-line{display:grid;grid-template-columns:minmax(96px,auto) minmax(0,1fr) auto;gap:4px 18px;align-items:center;min-height:56px;padding:10px 0;color:inherit;text-decoration:none;cursor:pointer;list-style:none}
+.d3-line::-webkit-details-marker{display:none}
+.d3-line b{font-weight:600}.d3-line span{color:#51638a}.d3-line .ic{color:#8a9bb8}
+.d3-lines > * + *{border-top:1px solid #dbe4f0}
+.d3-old{margin:0;border-top:1px solid #dbe4f0}
+.d3-old summary{color:inherit;font-weight:400;font-size:1rem;display:grid}
+.d3-old[open] summary .ic{transform:rotate(90deg)}
+.d3-old ul{list-style:none;margin:0 0 10px;padding:0 0 4px}
+.d3-old li{display:grid;gap:3px;padding:12px 0;border-top:1px solid #e6edf6}.d3-old li b{font-weight:600}.d3-old li p{color:#33466b;max-width:68ch}.d3-old li small{color:#51638a;font-size:.88rem}
+.d3 .d3-help{padding:14px 6px 0;border-top:1px solid #dbe4f0}
+@media(max-width:559px){.d3-av{width:62px;height:62px}.d3-head{gap:14px}.d3-line{grid-template-columns:minmax(0,1fr) auto}.d3-line b{grid-column:1}.d3-line span{grid-column:1}.d3-line .ic{grid-column:2;grid-row:1/3}}
+.d3-line:focus-visible,.d3-tile:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px;border-radius:12px}
+@media(min-width:1100px){
+  #dash:not([hidden]){display:grid;grid-template-columns:228px minmax(0,1fr);align-content:start}
+  #dash > *{grid-column:1/-1;min-width:0}
+  .dash2 #dash .dash-tabs{grid-column:1;position:sticky;top:56px;height:calc(100vh - 56px);display:flex;flex-direction:column;justify-content:flex-start;gap:4px;padding:24px 14px;border-bottom:0;border-right:1px solid #e1e8f3;overflow:auto}
+  .dash2 #dash .dash-tabs a{width:100%;min-height:46px;padding:0 14px;gap:12px;font-size:1.02rem;justify-content:flex-start}
+  #dash #dash-view{grid-column:2}
+}
+#dash{background:#f3f6fb}
+/* the river's boat: one of 36 pictures from a sheet (05u-river.js) */
+.rv-ship{position:absolute;left:0;top:0;background-size:600% 600%;background-repeat:no-repeat;opacity:0;transition:opacity .3s var(--ease);will-change:transform;pointer-events:none}
+.rv-ship.in{opacity:1}
+.dash2 #dash .dash-top{background:#04173d;-webkit-backdrop-filter:none;backdrop-filter:none}
+
