@@ -4200,3 +4200,35 @@ body.is-sim #dash-view{padding-bottom:104px}
 /* the "confirm your email" help after registering and on the login page */
 .cfm{display:grid;gap:10px}.cfm .note{margin:0}.cfm-say{margin:0}
 
+/* ---------- the login page as its own screen (25 December 2026, from the organisers' sketch) ----------
+   Computer and iPad on its side: the atlas picture fills the left half, the form sits in the right half, level with the middle.
+   Phone and upright iPad: the picture is a band across the top and the logo's navy tile sits on its lower edge, then the form.
+   The site's header and footer are not drawn here. The logo's letters are white, so it always stands on a navy tile. */
+body.is-auth #site > .bar,body.is-auth #site > .foot,body.is-auth #site > .menu{display:none}
+body.is-auth #view{padding:0;min-height:0}
+body.is-auth .page{padding:0;margin:0;background:#fff;min-height:0}
+.auth{display:grid;grid-template-rows:auto 1fr;min-height:100vh;min-height:100dvh;background:#fff;color:var(--ink)}
+.auth-art{height:clamp(170px,30vh,300px);background:#0b2a66 url(media/ground/login-map.webp) 58% 34%/cover no-repeat}
+.auth-side{padding:0 22px 44px}
+.auth-box{max-width:430px;margin:0 auto}
+.auth-logo{position:relative;display:inline-flex;margin-top:-38px;padding:12px 18px;border-radius:16px;background:#04173d;box-shadow:0 0 0 5px #fff}
+.auth-logo img{display:block;height:52px;width:auto}
+.auth h1{margin:22px 0 18px;font:700 clamp(1.9rem,6vw,2.3rem)/1.15 var(--display);letter-spacing:-.01em;color:var(--ink)}
+.auth .form{display:grid;gap:16px}
+.auth-go{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:4px}
+.auth-go .btn{min-width:132px;min-height:50px;justify-content:center}
+.auth-go .linkish{min-height:44px;font-weight:600}
+.auth-new{margin:26px 0 0;color:#42547a}
+.auth-home{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:10px;font-weight:600;color:var(--ink);text-decoration:none}
+.auth-home:focus-visible,.auth-logo:focus-visible{outline:2px solid var(--abyss);outline-offset:3px;border-radius:8px}
+.auth-try{margin-top:22px;padding-top:16px;border-top:1px solid #e6edf6;display:grid;gap:10px}
+@media(hover:hover){.auth-home:hover{text-decoration:underline}}
+@media(min-width:900px) and (min-aspect-ratio:1/1){
+  .auth{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .auth-art{height:auto;min-height:100vh;min-height:100dvh;position:sticky;top:0;background-position:50% 40%}
+  .auth-side{display:grid;align-content:center;padding:48px clamp(36px,7vw,112px)}
+  .auth-box{margin:0;width:100%}
+  .auth-logo{margin-top:0;box-shadow:none}
+}
+@media(min-width:700px) and (orientation:portrait){.auth-art{height:clamp(280px,40vh,520px)}}
+
