@@ -4266,3 +4266,7 @@ body.is-auth .page{padding:0;margin:0;background:#fff;min-height:0}
 .pw-eye:focus-visible{outline:2px solid var(--azure);outline-offset:-4px;border-radius:10px}
 @media(hover:hover){.pw-eye:hover{color:var(--abyss)}}
 
+/* the agreement line on the register page uses the form's full width, like the terms above it (25 December 2026; it was held to a
+   narrow column on the left with the right half empty) */
+.check-t{max-width:none;flex:1 1 auto;min-width:0}
+
