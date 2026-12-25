@@ -4270,3 +4270,8 @@ body.is-auth .page{padding:0;margin:0;background:#fff;min-height:0}
    narrow column on the left with the right half empty) */
 .check-t{max-width:none;flex:1 1 auto;min-width:0}
 
+/* ---------- the payment page's help line (25 December 2026, added by the organisers from another chat straight into the published
+   files; it now lives here in the source, because two later updates from this source had dropped it) ---------- */
+.pay-help{margin-top:18px;color:var(--ink-soft);font-size:1rem;line-height:1.5}
+.pay-help a{padding:10px 0;white-space:nowrap;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
