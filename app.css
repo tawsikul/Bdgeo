@@ -3725,7 +3725,6 @@ html.pl-flying .bar,html.pl-flying header.top,html.pl-flying .topbar{visibility:
 .bill .bill-t{align-items:baseline;border-bottom:0;padding-top:14px}
 .bill-t dt{color:var(--ink);font-weight:600}.bill-t dd{font-family:var(--display);font-weight:800;font-size:1.9rem;line-height:1;letter-spacing:-.02em}
 .pay2-sec{display:flex;gap:9px;align-items:flex-start;color:var(--ink-soft);font-size:.95rem;line-height:1.45}.pay2-sec .ic{margin-top:3px}
-.pay-help{margin-top:18px;color:var(--ink-soft);font-size:1rem;line-height:1.5}.pay-help a{padding:10px 0;white-space:nowrap;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .pay2 .linkish{justify-self:start;min-height:44px;color:var(--ink)}
 /* one column on every screen: the card, then the facts (24 December, the organisers: "it will be vertical even on iPad or PC") */
 @media (min-width:760px){
@@ -4257,4 +4256,13 @@ body.is-auth .page{padding:0;margin:0;background:#fff;min-height:0}
 @media(max-width:899px),(max-aspect-ratio:1/1){.auth-logo{margin-left:-22px;padding-left:22px}}
 @media(min-width:900px) and (min-aspect-ratio:1/1){.auth-logo{margin-top:0;padding:0;border-radius:0;background:none}.auth-logo img{height:76px}}
 @media(max-width:899px),(max-aspect-ratio:1/1){.auth-logo{margin-left:-18px;padding:14px 18px 0;border-radius:18px 18px 0 0}}
+
+/* ---------- the eye in a password box (25 December 2026; the organisers: "add the see password option") ---------- */
+.pw{position:relative;display:block}
+.pw input{padding-right:52px}
+.pw input::-ms-reveal,.pw input::-ms-clear{display:none}
+.pw-eye{position:absolute;top:0;right:0;display:grid;place-items:center;width:48px;height:100%;padding:0;border:0;border-radius:0 10px 10px 0;background:none;color:#51638a;cursor:pointer}
+.pw-eye[aria-pressed="true"]{color:var(--abyss)}
+.pw-eye:focus-visible{outline:2px solid var(--azure);outline-offset:-4px;border-radius:10px}
+@media(hover:hover){.pw-eye:hover{color:var(--abyss)}}
 
