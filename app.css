@@ -4209,9 +4209,11 @@ body.is-auth #view{padding:0;min-height:0}
 body.is-auth .page{padding:0;margin:0;background:#fff;min-height:0}
 .auth{display:grid;grid-template-rows:auto 1fr;min-height:100vh;min-height:100dvh;background:#fff;color:var(--ink)}
 .auth-art{position:relative;overflow:hidden;height:clamp(200px,34vh,330px);background:#2b4676 url(media/ground/kangchenjunga.webp) 50% 26%/cover no-repeat}
-.auth-art video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 26%;opacity:0;transition:opacity .9s ease;pointer-events:none}
-.auth-art video.on{opacity:1}
-.auth-art video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
+/* every moving picture (05w-live.js): over the still, unseen until it plays */
+.live-clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease;pointer-events:none}
+.live-clip.on{opacity:1}
+.live-clip::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
+.auth-art .live-clip{object-position:50% 26%}
 .auth-side{padding:0 22px 44px}
 .auth-box{max-width:430px;margin:0 auto}
 .auth-logo{position:relative;display:inline-flex;margin-top:-38px;padding:12px 18px;border-radius:16px;background:#04173d;box-shadow:0 0 0 5px #fff}
@@ -4229,7 +4231,7 @@ body.is-auth .page{padding:0;margin:0;background:#fff;min-height:0}
 @media(min-width:900px) and (min-aspect-ratio:1/1){
   .auth{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .auth-art{height:auto;min-height:100vh;min-height:100dvh;position:sticky;top:0;background-position:54% 50%}
-  .auth-art video{object-position:54% 50%}
+  .auth-art .live-clip{object-position:54% 50%}
   .auth-side{display:grid;align-content:center;padding:48px clamp(36px,7vw,112px)}
   .auth-box{margin:0;width:100%}
   .auth-logo{margin-top:0;box-shadow:none}
@@ -4278,4 +4280,48 @@ body.is-auth .page{padding:0;margin:0;background:#fff;min-height:0}
    files; it now lives here in the source, because two later updates from this source had dropped it) ---------- */
 .pay-help{margin-top:18px;color:var(--ink-soft);font-size:1rem;line-height:1.5}
 .pay-help a{padding:10px 0;white-space:nowrap;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- the Explore quiz over the live mountain, in liquid glass (25 December 2026) ----------
+   The picture runs from edge to edge and the peak stands clear above the card. The canvas .qg (05w-live.js) is the glass; until it is
+   ready, or where WebGL is missing, the card is frosted by the browser instead. No glow anywhere: a thin lit edge and one soft shadow. */
+.xp3 .qz{position:relative;isolation:isolate;width:100vw;margin-left:calc(50% - 50vw);min-height:100vh;min-height:100svh;display:grid;align-items:end;justify-items:center;padding:clamp(210px,33svh,400px) clamp(12px,3vw,28px) clamp(56px,9svh,104px)}
+.qz-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#2b4676 50% 40%/cover no-repeat}
+.qz-bg .live-clip{object-position:50% 40%}
+.qz-bg::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to bottom,#041230 0,rgba(4,18,48,.62) 34px,rgba(4,18,48,.18) 78px,rgba(4,18,48,0) 124px,rgba(4,18,48,0) calc(100% - 64px),rgba(4,18,48,.4) calc(100% - 26px),#041230 100%)}
+.qz .qf{width:min(100%,760px);padding:clamp(20px,3.2vw,30px);gap:18px;border:0;border-radius:30px;color:#04214f;background:rgba(238,245,255,.66);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 22px 44px -22px rgba(3,14,42,.7);isolation:isolate}
+.qz .qf.glass{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.qz .qf::before{display:none}
+.qg{position:absolute;inset:0;z-index:-1;width:100%;height:100%;border-radius:inherit;pointer-events:none}
+.qz .qf h2,.qz .qf .qtext,.qz .qf-top p,.qz .qf-count,.qz .qf-msg,.qz .qf-ring b{color:#04214f}
+.qz .qf-ring span{color:#1d3a68}
+.qz .qf-score,.qz .qf-next .yes{color:#14540f}
+.qz .qf-next .nope{color:#8c1f0c}
+.qz .qf-steps i{background:rgba(4,33,79,.2)}.qz .qf-steps i.now{background:#04214f}.qz .qf-steps i.ok{background:#3f9f37}.qz .qf-steps i.no{background:#c8402a}
+.qz .qf-ring .track{stroke:rgba(4,33,79,.16)}.qz .qf-ring .arc{stroke:#3f9f37}
+.qz #qf{display:grid;gap:14px}
+.qz .opts{gap:10px}
+.qz .opt{background:rgba(255,255,255,.5);border:0;border-radius:16px;min-height:58px;padding:10px 16px;font-weight:600;color:#04214f}
+.qz .glass .opt{background:none}
+.qz .opt .key{background:rgba(4,33,79,.12);color:#04214f}
+@media(hover:hover){.qz .opt:hover:not([disabled]),.qz .glass .opt:hover:not([disabled]){background:rgba(255,255,255,.45)}}
+.qz .opt:focus-visible{outline:3px solid #0b3d8f;outline-offset:2px}
+.qz .opt.right,.qz .glass .opt.right{background:rgba(126,206,104,.62);box-shadow:inset 0 0 0 2px #2f8a28}
+.qz .opt.right .key{background:#2f8a28;color:#fff}
+.qz .opt.wrong,.qz .glass .opt.wrong{background:rgba(247,160,144,.62);box-shadow:inset 0 0 0 2px #c23b22}
+.qz .opt.wrong .key{background:#c23b22;color:#fff}
+@media(min-width:700px){.qz .opts{grid-template-columns:1fr 1fr}}
+@media(max-width:699px){.xp3 .qz{padding-top:clamp(200px,30svh,280px);padding-bottom:64px}.qz .qf{border-radius:26px}}
+.xp3 .xp-credit{margin-top:34px}
+
+/* ---------- the home page's first screen over a live sea (25 December 2026) ----------
+   The Bay of Bengal at first light (05w-live.js, tools/peaks/ocean.c): deep blue sky behind the title, cloud along the horizon behind the
+   globe, moving water along the foot. The horizon is held to the foot of the screen at every size, so the words always have sky behind
+   them. The globe is in the open air here, so the shadow it used to throw on the page is gone. */
+.live-hero{position:relative;isolation:isolate}
+.hero-sea{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#0f3f94 url(media/ground/bay.webp) 50% 100%/cover no-repeat}
+.hero-sea .live-clip{object-position:50% 100%}
+@media(max-aspect-ratio:9/10){.hero-sea{background-image:url(media/ground/bay-tall.webp)}}
+.live-hero .stage::before{display:none}
+/* a little more blue behind the words on wide screens, so the green link stays easy to read over the brighter low sky */
+@media(min-width:740px){.hero-sea::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,34,98,.5),rgba(5,34,98,.4) 32%,rgba(5,34,98,0) 58%)}}
 
