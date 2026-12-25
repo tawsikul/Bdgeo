@@ -4319,11 +4319,11 @@ body.is-auth .page{padding:0;margin:0;background:#fff;min-height:0}
    and no shading. Two patches only, each fading to nothing well before the words and the globe; nothing moves. */
 .live-hero{position:relative;isolation:isolate}
 .hero-topo{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.hero-topo::before,.hero-topo::after{content:"";position:absolute;background:url(media/ground/topo-lines.svg) no-repeat;background-size:1600px 900px;opacity:.9}
-.hero-topo::before{left:0;bottom:0;width:min(56vw,780px);height:min(50%,400px);background-position:0 100%;-webkit-mask-image:radial-gradient(ellipse farthest-side at 0 100%,#000 0,rgba(0,0,0,.55) 48%,transparent 100%);mask-image:radial-gradient(ellipse farthest-side at 0 100%,#000 0,rgba(0,0,0,.55) 48%,transparent 100%)}
-.hero-topo::after{right:0;top:0;width:min(42vw,580px);height:min(46%,360px);background-position:100% 0;-webkit-mask-image:radial-gradient(ellipse farthest-side at 100% 0,#000 0,rgba(0,0,0,.55) 48%,transparent 100%);mask-image:radial-gradient(ellipse farthest-side at 100% 0,#000 0,rgba(0,0,0,.55) 48%,transparent 100%)}
-@media(max-width:739px){
-  .hero-topo::before{bottom:auto;top:36%;width:74vw;height:30%;background-position:0 60%;-webkit-mask-image:radial-gradient(ellipse farthest-side at 0 50%,#000 0,rgba(0,0,0,.5) 48%,transparent 100%);mask-image:radial-gradient(ellipse farthest-side at 0 50%,#000 0,rgba(0,0,0,.5) 48%,transparent 100%)}
+/* (same evening, on his marked screenshot: "a little more here", "here", "here") five patches on wide screens: the top right and bottom
+   left as before, and now the top left above the title, a small one at the middle of the top edge, and the bottom right. One layer
+   carries the lines and one mask lets them show only in those places. A phone keeps its two. */
+.hero-topo::before{content:"";position:absolute;inset:0;background:url(media/ground/topo-lines.svg) 50% 50%/max(100%,1600px) max(100%,900px) no-repeat;opacity:.9;-webkit-mask-image:radial-gradient(ellipse 33% 42% at 100% 0,#000 0,rgba(0,0,0,.55) 48%,transparent 100%),radial-gradient(ellipse 38% 40% at 0 100%,#000 0,rgba(0,0,0,.55) 48%,transparent 100%),radial-gradient(ellipse 35% 25% at 0 0,#000 0,rgba(0,0,0,.55) 48%,transparent 100%),radial-gradient(ellipse 10% 16% at 51% 0,#000 0,rgba(0,0,0,.55) 48%,transparent 100%),radial-gradient(ellipse 29% 36% at 100% 100%,#000 0,rgba(0,0,0,.55) 48%,transparent 100%);mask-image:radial-gradient(ellipse 33% 42% at 100% 0,#000 0,rgba(0,0,0,.55) 48%,transparent 100%),radial-gradient(ellipse 38% 40% at 0 100%,#000 0,rgba(0,0,0,.55) 48%,transparent 100%),radial-gradient(ellipse 35% 25% at 0 0,#000 0,rgba(0,0,0,.55) 48%,transparent 100%),radial-gradient(ellipse 10% 16% at 51% 0,#000 0,rgba(0,0,0,.55) 48%,transparent 100%),radial-gradient(ellipse 29% 36% at 100% 100%,#000 0,rgba(0,0,0,.55) 48%,transparent 100%)}
+@media(max-width:739px){.hero-topo::before{-webkit-mask-image:radial-gradient(ellipse 52% 20% at 100% 0,#000 0,rgba(0,0,0,.55) 48%,transparent 100%),radial-gradient(ellipse 74% 15% at 0 51%,#000 0,rgba(0,0,0,.55) 48%,transparent 100%);mask-image:radial-gradient(ellipse 52% 20% at 100% 0,#000 0,rgba(0,0,0,.55) 48%,transparent 100%),radial-gradient(ellipse 74% 15% at 0 51%,#000 0,rgba(0,0,0,.55) 48%,transparent 100%)}}
   .hero-topo::after{width:52vw;height:20%}
 }
 
