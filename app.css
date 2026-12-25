@@ -4289,41 +4289,41 @@ body.is-auth .page{padding:0;margin:0;background:#fff;min-height:0}
 .qz-bg .live-clip{object-position:50% 40%}
 .qz-bg::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to bottom,#041230 0,rgba(4,18,48,.62) 34px,rgba(4,18,48,.18) 78px,rgba(4,18,48,0) 124px,rgba(4,18,48,0) calc(100% - 64px),rgba(4,18,48,.4) calc(100% - 26px),#041230 100%)}
 /* the card must hold its own glass on every device: the site's older rule for this works only where there is a mouse */
-.qz .qf{position:relative;width:min(100%,760px);padding:clamp(20px,3.2vw,30px);gap:18px;border:0;border-radius:30px;color:#04214f;background:rgba(238,245,255,.66);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 22px 44px -22px rgba(3,14,42,.7);isolation:isolate}
+.qz .qf{position:relative;width:min(100%,760px);padding:clamp(20px,3.2vw,30px);gap:18px;border:0;border-radius:30px;color:#fff;background:rgba(11,48,120,.62);-webkit-backdrop-filter:blur(18px) saturate(1.3) brightness(.8);backdrop-filter:blur(18px) saturate(1.3) brightness(.8);box-shadow:0 22px 44px -22px rgba(3,14,42,.7);isolation:isolate}
 .qz .qf.glass{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .qz .qf::before{display:none}
 .qg{position:absolute;inset:0;z-index:-1;width:100%;height:100%;border-radius:inherit;pointer-events:none}
-.qz .qf h2,.qz .qf .qtext,.qz .qf-top p,.qz .qf-count,.qz .qf-msg,.qz .qf-ring b{color:#04214f}
-.qz .qf-ring span{color:#1d3a68}
-.qz .qf-score,.qz .qf-next .yes{color:#14540f}
-.qz .qf-next .nope{color:#8c1f0c}
-.qz .qf-steps i{background:rgba(4,33,79,.2)}.qz .qf-steps i.now{background:#04214f}.qz .qf-steps i.ok{background:#3f9f37}.qz .qf-steps i.no{background:#c8402a}
-.qz .qf-ring .track{stroke:rgba(4,33,79,.16)}.qz .qf-ring .arc{stroke:#3f9f37}
+.qz .qf h2,.qz .qf .qtext,.qz .qf-top p,.qz .qf-count,.qz .qf-msg,.qz .qf-ring b,.qz .qf-ring span{color:#fff}
+.qz .qf-score,.qz .qf-next .yes{color:#c5f0a4}
+.qz .qf-next .nope{color:#ffd9d1}
+.qz .qf-steps i{background:rgba(255,255,255,.3)}.qz .qf-steps i.now{background:#fff}.qz .qf-steps i.ok{background:var(--lime)}.qz .qf-steps i.no{background:#ff9c8b}
+.qz .qf-ring .track{stroke:rgba(255,255,255,.22)}.qz .qf-ring .arc{stroke:var(--lime)}
 .qz #qf{display:grid;gap:14px}
 .qz .opts{gap:10px}
-.qz .opt{background:rgba(255,255,255,.5);border:0;border-radius:16px;min-height:58px;padding:10px 16px;font-weight:600;color:#04214f}
+.qz .opt{background:rgba(8,40,104,.55);border:0;border-radius:16px;min-height:58px;padding:10px 16px;font-weight:600;color:#fff}
 .qz .glass .opt{background:none}
-.qz .opt .key{background:rgba(4,33,79,.12);color:#04214f}
-@media(hover:hover){.qz .opt:hover:not([disabled]),.qz .glass .opt:hover:not([disabled]){background:rgba(255,255,255,.45)}}
-.qz .opt:focus-visible{outline:3px solid #0b3d8f;outline-offset:2px}
-.qz .opt.right,.qz .glass .opt.right{background:rgba(126,206,104,.62);box-shadow:inset 0 0 0 2px #2f8a28}
-.qz .opt.right .key{background:#2f8a28;color:#fff}
-.qz .opt.wrong,.qz .glass .opt.wrong{background:rgba(247,160,144,.62);box-shadow:inset 0 0 0 2px #c23b22}
-.qz .opt.wrong .key{background:#c23b22;color:#fff}
+.qz .opt .key{background:rgba(255,255,255,.2);color:#fff}
+@media(hover:hover){.qz .opt:hover:not([disabled]),.qz .glass .opt:hover:not([disabled]){background:rgba(255,255,255,.12)}}
+.qz .opt:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.qz .opt.right,.qz .glass .opt.right{background:rgba(47,138,40,.86);box-shadow:inset 0 0 0 2px var(--lime)}
+.qz .opt.right .key{background:var(--lime);color:#04214f}
+.qz .opt.wrong,.qz .glass .opt.wrong{background:rgba(194,59,34,.86);box-shadow:inset 0 0 0 2px #ff9c8b}
+.qz .opt.wrong .key{background:#ff9c8b;color:#3b0a05}
 @media(min-width:700px){.qz .opts{grid-template-columns:1fr 1fr}}
 @media(max-width:699px){.xp3 .qz{padding-top:clamp(200px,30svh,280px);padding-bottom:64px}.qz .qf{border-radius:26px}}
 .xp3 .xp-credit{margin-top:34px}
 
-/* ---------- the home page's first screen over a topographic map (25 December 2026, the organisers: "add a topographical 2D") ----------
-   The hills of Bandarban from real heights: contour lines every 40 m, a stronger one with its height every 200 m. The lines are one
-   sharp SVG laid over a soft relief in the site's navy, and only the light on that relief moves (05w-live.js). Lines are thinner on
-   the ground behind the words. Both layers are cut the same way, so they stay in register at every size. */
+/* ---------- the home page's first screen: its normal background, with small patches of contour lines at the edges ----------
+   (25 December 2026, the organisers: "look at Esri: those map patches will be really minimum, like on the sides, only a little
+   bit, not covering our background fully".) The lines are the real hills of Bandarban (tools/topo2), one hairline weight, no numbers
+   and no shading. Two patches only, each fading to nothing well before the words and the globe; nothing moves. */
 .live-hero{position:relative;isolation:isolate}
-.hero-topo{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#0b3274 url(media/ground/topo-wide.webp) 50% 50%/cover no-repeat}
-.hero-topo .live-clip{object-position:50% 50%}
-.hero-topo::after{content:"";position:absolute;inset:0;background:url(media/ground/topo-wide.svg) 50% 50%/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.62) 0 38%,#000 60%);mask-image:linear-gradient(90deg,rgba(0,0,0,.62) 0 38%,#000 60%)}
-@media(max-aspect-ratio:9/10){
-  .hero-topo{background-image:url(media/ground/topo-tall.webp)}
-  .hero-topo::after{background-image:url(media/ground/topo-tall.svg);-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.6) 0 46%,#000 62%);mask-image:linear-gradient(180deg,rgba(0,0,0,.6) 0 46%,#000 62%)}
+.hero-topo{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.hero-topo::before,.hero-topo::after{content:"";position:absolute;background:url(media/ground/topo-lines.svg) no-repeat;background-size:1600px 900px;opacity:.9}
+.hero-topo::before{left:0;bottom:0;width:min(56vw,780px);height:min(50%,400px);background-position:0 100%;-webkit-mask-image:radial-gradient(ellipse farthest-side at 0 100%,#000 0,rgba(0,0,0,.55) 48%,transparent 100%);mask-image:radial-gradient(ellipse farthest-side at 0 100%,#000 0,rgba(0,0,0,.55) 48%,transparent 100%)}
+.hero-topo::after{right:0;top:0;width:min(42vw,580px);height:min(46%,360px);background-position:100% 0;-webkit-mask-image:radial-gradient(ellipse farthest-side at 100% 0,#000 0,rgba(0,0,0,.55) 48%,transparent 100%);mask-image:radial-gradient(ellipse farthest-side at 100% 0,#000 0,rgba(0,0,0,.55) 48%,transparent 100%)}
+@media(max-width:739px){
+  .hero-topo::before{bottom:auto;top:36%;width:74vw;height:30%;background-position:0 60%;-webkit-mask-image:radial-gradient(ellipse farthest-side at 0 50%,#000 0,rgba(0,0,0,.5) 48%,transparent 100%);mask-image:radial-gradient(ellipse farthest-side at 0 50%,#000 0,rgba(0,0,0,.5) 48%,transparent 100%)}
+  .hero-topo::after{width:52vw;height:20%}
 }
 
