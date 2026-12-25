@@ -4208,7 +4208,10 @@ body.is-auth #site > .bar,body.is-auth #site > .foot,body.is-auth #site > .menu{
 body.is-auth #view{padding:0;min-height:0}
 body.is-auth .page{padding:0;margin:0;background:#fff;min-height:0}
 .auth{display:grid;grid-template-rows:auto 1fr;min-height:100vh;min-height:100dvh;background:#fff;color:var(--ink)}
-.auth-art{height:clamp(170px,30vh,300px);background:#0b2a66 url(media/ground/login-map-2.webp) 46% 30%/cover no-repeat}
+.auth-art{position:relative;overflow:hidden;height:clamp(200px,34vh,330px);background:#2b4676 url(media/ground/kangchenjunga.webp) 50% 26%/cover no-repeat}
+.auth-art video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 26%;opacity:0;transition:opacity .9s ease;pointer-events:none}
+.auth-art video.on{opacity:1}
+.auth-art video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
 .auth-side{padding:0 22px 44px}
 .auth-box{max-width:430px;margin:0 auto}
 .auth-logo{position:relative;display:inline-flex;margin-top:-38px;padding:12px 18px;border-radius:16px;background:#04173d;box-shadow:0 0 0 5px #fff}
@@ -4225,7 +4228,8 @@ body.is-auth .page{padding:0;margin:0;background:#fff;min-height:0}
 @media(hover:hover){.auth-home:hover{text-decoration:underline}}
 @media(min-width:900px) and (min-aspect-ratio:1/1){
   .auth{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .auth-art{height:auto;min-height:100vh;min-height:100dvh;position:sticky;top:0;background-position:50% 34%}
+  .auth-art{height:auto;min-height:100vh;min-height:100dvh;position:sticky;top:0;background-position:54% 50%}
+  .auth-art video{object-position:54% 50%}
   .auth-side{display:grid;align-content:center;padding:48px clamp(36px,7vw,112px)}
   .auth-box{margin:0;width:100%}
   .auth-logo{margin-top:0;box-shadow:none}
