@@ -4353,3 +4353,27 @@ body.is-auth .page{padding:0;margin:0;background:#fff;min-height:0}
 /* while a paper is open the fee strip steps aside: the questions get the screen, and the strip is back on the list */
 body:has(.mk) .due{display:none}
 
+/* ---------- Mock Test: looking at a handed-in paper again (26 December 2026; mockReviewHtml in 06f-mock.js) ----------
+   The same question cards as the paper. The options are a plain list: the correct one is green with a tick and the words "Correct
+   answer", the one the student marked wrongly is red with a cross and "Your answer", so the colour is never the only sign. */
+.mk-backrow{margin:14px 0 6px}
+.mk-seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;margin-bottom:16px;border:1px solid var(--line);border-radius:14px;background:var(--sheet)}
+.mk-seg button{min-height:40px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--ink-soft);font:inherit;font-weight:600;cursor:pointer}
+.mk-seg button[aria-pressed="true"]{background:#e3ecfa;color:var(--ink)}
+.mk-seg button:focus-visible{outline:3px solid #0b4fc4;outline-offset:2px}
+.mk-marks{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.mk-marks li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;min-height:48px;padding:9px 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);line-height:1.45}
+.mk-marks .key{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#eef3fb;font-weight:700}
+.mk-marks .mk-o{flex:1 1 60%;min-width:0}
+.mk-marks em{display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-style:normal;font-weight:700;font-size:.86rem;white-space:nowrap}
+.mk-marks .is-right{border-color:#23762e;background:#eaf7e6}
+.mk-marks .is-right .key{background:#23762e;color:#fff}
+.mk-marks .is-right em{color:#1c6522}
+.mk-marks .is-wrong{border-color:#c93a3a;background:#fdecec}
+.mk-marks .is-wrong .key{background:#c93a3a;color:#fff}
+.mk-marks .is-wrong em{color:#9b1c1c}
+.mk-skip{margin-top:10px;font-weight:600;color:#775000}
+.mk-side .btn{margin-top:8px}
+.mk-resultgo{margin-top:16px}
+.mk-indlg .mk-q{padding:14px 16px}
+
