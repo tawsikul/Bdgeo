@@ -4185,7 +4185,7 @@ body.is-sim #dash-view{padding-bottom:104px}
    One line above the page says why; on a phone the row of tabs is hidden, since Payment would be its only tab. */
 .gate-note{display:flex;align-items:flex-start;gap:10px;margin:0 0 16px;padding:12px 14px;border-radius:12px;background:#fff7e6;border:1px solid #f0d49a;color:#5c3d00;font-weight:600;line-height:1.4}
 .gate-note .ic{flex:none;margin-top:2px}
-@media(max-width:759px){#dash.is-gated .dash-tabs{display:none}}
+@media(max-width:759px){#dash.is-gated.one-tab .dash-tabs{display:none}}
 
 /* ---------- Slide to Pay out of the picture card (25 December 2026; the organisers: "bring it out of the card, no funny card needed") ----------
    The payment page is the bill and, right under the total, the slider: a navy track on the white sheet with the lime knob (lime is
@@ -4324,6 +4324,38 @@ body.is-auth .page{padding:0;margin:0;background:#fff;min-height:0}
    carries the lines and one mask lets them show only in those places. A phone keeps its two. */
 .hero-topo::before{content:"";position:absolute;inset:0;background:url(media/ground/topo-lines-2.svg) 50% 50%/max(100%,1600px) max(100%,900px) no-repeat;opacity:.9;-webkit-mask-image:radial-gradient(ellipse 33% 42% at 100% 0,#000 0,rgba(0,0,0,.55) 48%,transparent 100%),radial-gradient(ellipse 38% 40% at 0 100%,#000 0,rgba(0,0,0,.55) 48%,transparent 100%),radial-gradient(ellipse 35% 25% at 0 0,#000 0,rgba(0,0,0,.55) 48%,transparent 100%),radial-gradient(ellipse 10% 16% at 51% 0,#000 0,rgba(0,0,0,.55) 48%,transparent 100%),radial-gradient(ellipse 29% 36% at 100% 100%,#000 0,rgba(0,0,0,.55) 48%,transparent 100%);mask-image:radial-gradient(ellipse 33% 42% at 100% 0,#000 0,rgba(0,0,0,.55) 48%,transparent 100%),radial-gradient(ellipse 38% 40% at 0 100%,#000 0,rgba(0,0,0,.55) 48%,transparent 100%),radial-gradient(ellipse 35% 25% at 0 0,#000 0,rgba(0,0,0,.55) 48%,transparent 100%),radial-gradient(ellipse 10% 16% at 51% 0,#000 0,rgba(0,0,0,.55) 48%,transparent 100%),radial-gradient(ellipse 29% 36% at 100% 100%,#000 0,rgba(0,0,0,.55) 48%,transparent 100%)}
 @media(max-width:739px){.hero-topo::before{-webkit-mask-image:radial-gradient(ellipse 52% 20% at 100% 0,#000 0,rgba(0,0,0,.55) 48%,transparent 100%),radial-gradient(ellipse 74% 15% at 0 51%,#000 0,rgba(0,0,0,.55) 48%,transparent 100%);mask-image:radial-gradient(ellipse 52% 20% at 100% 0,#000 0,rgba(0,0,0,.55) 48%,transparent 100%),radial-gradient(ellipse 74% 15% at 0 51%,#000 0,rgba(0,0,0,.55) 48%,transparent 100%)}}
-  .hero-topo::after{width:52vw;height:20%}
-}
+
+/* ---------- Mock Test in the student dashboard (26 December 2026; 06f-mock.js) ----------
+   The list is plain rows in one sheet. The paper is one column: each question a white card, each option a full-width row big
+   enough for a thumb, the chosen one in the site's blue. A bar with the count and Submit stays at the foot of the screen. */
+.mk-row{display:flex;gap:14px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.mk-list > .mk-row:first-child{border-top:0;padding-top:2px}
+.mk-list > .mk-row:last-child{padding-bottom:2px}
+.mk-list > h2{margin-bottom:12px}
+.mk-main{flex:1;min-width:0}
+.mk-row h3{font-size:1.08rem}
+.mk-main p{margin-top:3px}
+.mk-side{flex:none;text-align:right}
+.mk-got{font-weight:700;font-size:1.08rem;color:var(--ink);white-space:nowrap}
+.mk-got small{display:block;font-weight:400;font-size:.82rem;color:var(--ink-soft)}
+.mk-result{text-align:center}
+.mk-big{font-size:clamp(2.8rem,10vw,3.8rem);font-weight:700;line-height:1;margin:8px 0 10px;color:var(--ink)}
+.mk-big span{font-size:.36em;font-weight:600;color:var(--ink-soft);margin-left:10px}
+.mk .pagehead p{font-variant-numeric:tabular-nums}
+.mk-qs{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.mk-q{background:var(--sheet);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,22px)}
+.mk-s{background:#eef3fb;border-radius:12px;padding:10px 14px;margin-bottom:12px;line-height:1.6}
+.mk-text{font-weight:600;font-size:1.06rem;line-height:1.55;color:var(--ink)}
+.mk-text span{color:var(--ink-soft);font-weight:700;margin-right:4px;font-variant-numeric:tabular-nums}
+.mk-opts{display:grid;gap:8px;margin-top:14px}
+.mk-opts button{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;padding:9px 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:inherit;line-height:1.45;text-align:left;cursor:pointer}
+.mk-opts .key{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#eef3fb;font-weight:700}
+.mk-opts button[aria-checked="true"]{border-color:#0b4fc4;background:#e8f0fe}
+.mk-opts button[aria-checked="true"] .key{background:#0b4fc4;color:#fff}
+.mk-opts button:focus-visible{outline:3px solid #0b4fc4;outline-offset:2px}
+@media(hover:hover){.mk-opts button:hover{border-color:#9db6dd}}
+.mk-bar{position:sticky;bottom:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--sheet);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+.gate-note a{color:inherit;font-weight:700}
+/* while a paper is open the fee strip steps aside: the questions get the screen, and the strip is back on the list */
+body:has(.mk) .due{display:none}
 
