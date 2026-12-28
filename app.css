@@ -4492,3 +4492,19 @@ body:has(.mk) .due{display:none}
 .pay2 #pay-view,.pay2 #pay-body{display:grid;gap:12px;min-width:0}
 .pay2 .tablewrap{min-width:0;max-width:100%}
 .pay2 .mny{margin-bottom:6px}
+.rg-loc{display:grid;gap:10px;justify-items:start;padding:16px;border-radius:12px;border:1px solid #cfdcec;background:var(--foam);color:var(--ink);font-size:.98rem;line-height:1.6}
+.rg-loc[hidden]{display:none}
+.rg-loc.ask{border-color:#ecd28a;background:#fff6d8;color:#5e4300}
+.rg-loc h3{margin:0;font-size:1.08rem;line-height:1.4;color:inherit}
+.rg-loc p{margin:0}
+.rg-loc small{font-size:.9rem;line-height:1.55}
+.rg-loc .field{width:100%;margin:0}
+.rg-loc .textlink{background:none;border:0;padding:8px 0;font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.rg-loc .rg-loc-err{color:#8c1d13;font-weight:600}
+.rg-card-pick{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.rg-card-pick img{width:132px;height:88px;object-fit:cover;border-radius:10px;border:1px solid #d9bd6b}
+.rg-file{position:relative;cursor:pointer}
+.rg-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.rg-file:focus-within{outline:3px solid #1d4ed8;outline-offset:2px}
+.ats-tag.warn{background:#fff0c2;color:#6b4a00}
+.lc-img{display:block;max-width:100%;max-height:420px;margin:10px 0;border-radius:10px;border:1px solid #d5deec}
