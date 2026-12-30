@@ -4569,3 +4569,62 @@ body:has(.mk) .due{display:none}
 .rs-res dd.rs-big{font-size:1.9rem;line-height:1.15}
 /* The admin portal is set in Segoe UI. A device without it uses its own nearest font. Bangla stays in Anek Bangla. */
 body.is-admin,.adm2 .is-admin #admin{--body:"Segoe UI",Roboto,"Helvetica Neue","Anek Bangla","Noto Sans Bengali",system-ui,sans-serif;--display:var(--body)}
+/* ---------- public Results page: look one student up ---------- */
+.pr-find form{display:grid;gap:14px}
+.pr-kinds{display:flex;flex-wrap:wrap;gap:8px}
+.pr-kinds button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #b6c6dc;background:#fff;color:var(--ink);font-weight:600;font-size:.94rem;cursor:pointer;transition:background var(--m-in) var(--ease),border-color var(--m-in) var(--ease)}
+.pr-kinds button:hover{border-color:var(--azure)}
+.pr-kinds button[aria-checked="true"]{background:var(--abyss);border-color:var(--abyss);color:#fff}
+.pr-row{display:grid;gap:12px;align-items:end}
+.pr-row .btn{height:48px;justify-content:center}
+@media (min-width:640px){.pr-row{grid-template-columns:minmax(0,1fr) auto}.pr-row .btn{min-width:150px}}
+.pr-err{color:#9c3523;font-weight:600;font-size:.94rem}
+#pr-out{margin-top:16px}
+#pr-out:empty{display:none}
+.pr-lists{margin-top:16px}
+.pr-msg p{margin-top:6px;max-width:58ch;color:var(--ink-soft)}
+.pr-msg p + p{margin-top:14px}
+.pr-pick{display:grid;gap:10px;margin:16px 0 0;padding:0;list-style:none}
+.pr-pick button{display:grid;gap:3px;justify-items:start;width:100%;min-height:44px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);text-align:left;cursor:pointer;transition:background var(--m-in) var(--ease),border-color var(--m-in) var(--ease)}
+.pr-pick button:hover{border-color:var(--azure);background:var(--foam)}
+.pr-pick b{font-weight:700;font-size:1.06rem}
+.pr-pick span{color:var(--ink-soft);font-size:.94rem;overflow-wrap:anywhere}
+.pr-pick .chip{margin-top:4px;color:var(--ink)}
+.pr-wait{display:grid;gap:14px}
+.pr-sk{height:16px;border-radius:8px;background:#e3ebf5;animation:prPulse 1.3s ease-in-out infinite}
+@keyframes prPulse{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.pr-sk{animation:none}}
+.pr-card{display:grid;gap:20px}
+.pr-card h2{font:800 clamp(1.55rem,5.4vw,2.1rem)/1.15 var(--display);letter-spacing:0;outline:0;overflow-wrap:anywhere}
+.pr-card h2:focus,.pr-card h2:focus-visible{outline:0;box-shadow:none}
+.pr-kick{color:var(--ink-soft);font-size:.94rem;margin-bottom:6px}
+.pr-reg{margin-top:6px;color:var(--ink-soft)}
+.pr-reg b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.pr-who{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 24px;margin:0;padding:16px;border-radius:14px;background:var(--foam)}
+.pr-who dt{color:var(--ink-soft);font-size:.86rem}
+.pr-who dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.pr-stat{display:grid;gap:12px}
+.pr-stat > div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:14px}
+.pr-stat h3{font:700 1.08rem/1.3 var(--body)}
+.pr-stat p{flex-basis:100%;color:var(--ink-soft);font-size:.94rem}
+.pr-sel{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--lime);color:var(--abyss);font-weight:700;cursor:pointer;transition:background var(--m-in) var(--ease)}
+.pr-sel:hover{background:#a9e381}
+.pr-day{color:var(--ink-soft);font-size:.9rem}
+.pr-acts{display:flex;flex-wrap:wrap;gap:10px}
+.pr-acts .btn{justify-content:center}
+.btn.pr-plain{background:#fff;color:var(--ink);border:1px solid #b6c6dc;box-shadow:none}
+.btn.pr-plain:hover{background:var(--foam);border-color:var(--azure)}
+@media (max-width:560px){.pr-acts .btn{width:100%}.pr-sel{width:100%;justify-content:center}}
+.pr-cong{display:grid;gap:14px;justify-items:start}
+.pr-cong img{width:112px;height:auto}
+.pr-cong .pr-acts{width:100%}
+@media print{
+html:has(#pr-card) body{background:#fff !important}
+html:has(#pr-card) body *{visibility:hidden !important}
+html:has(#pr-card) #pr-card,html:has(#pr-card) #pr-card *{visibility:visible !important}
+html:has(#pr-card) #pr-card{position:absolute;left:0;top:0;width:100%;margin:0;box-shadow:none;border:1px solid #c5d2e3;color:#0a2350}
+html:has(#pr-card) #pr-card .pr-acts{display:none !important}
+html:has(#pr-card) .pr-sel{background:#dcf5d4 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html:has(#pr-card) .pr-who,html:has(#pr-card) .chip{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.pr-card{scroll-margin-top:calc(var(--bar-h) + 14px)}
