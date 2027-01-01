@@ -4568,7 +4568,7 @@ body:has(.mk) .due{display:none}
 .rs-res dd small{font:400 .86rem/1 var(--body);color:var(--ink-soft)}
 .rs-res dd.rs-big{font-size:1.9rem;line-height:1.15}
 /* The admin portal is set in Segoe UI. A device without it uses its own nearest font. Bangla stays in Anek Bangla. */
-body.is-admin,.adm2 .is-admin #admin{--body:"Segoe UI",Roboto,"Helvetica Neue","Anek Bangla","Noto Sans Bengali",system-ui,sans-serif;--display:var(--body)}
+body.is-admin,.adm2 .is-admin #admin{--body:Inter,"Segoe UI",Roboto,"Helvetica Neue","Anek Bangla","Noto Sans Bengali",system-ui,sans-serif;--display:var(--body)}
 /* ---------- public Results page: look one student up ---------- */
 .pr-find form{display:grid;gap:14px}
 .pr-kinds{display:flex;flex-wrap:wrap;gap:8px}
